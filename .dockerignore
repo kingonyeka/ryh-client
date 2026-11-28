@@ -1,0 +1,16 @@
+node_modules
+.next
+out
+coverage
+playwright-report
+test-results
+.git
+.github
+.husky
+.vscode
+e2e
+*.md
+.env*
+!.env.example
+Dockerfile
+docker-compose.yml
