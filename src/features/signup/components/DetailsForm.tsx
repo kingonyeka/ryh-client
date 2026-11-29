@@ -95,6 +95,7 @@ export function DetailsForm() {
         label="Full name"
         autoComplete="name"
         labelClassName="text-body-sm"
+        placeholder="e.g. Jane Test"
         hint="Use the name you'd like your team to see."
         {...fieldProps('fullName')}
       />
@@ -102,6 +103,7 @@ export function DetailsForm() {
         label="Email address"
         type="email"
         autoComplete="email"
+        placeholder="name@example.com"
         leadingIcon={<MailIcon />}
         {...fieldProps('email')}
       />
@@ -109,6 +111,7 @@ export function DetailsForm() {
         label="Mobile number"
         type="tel"
         autoComplete="tel"
+        placeholder="+1 (555) 000-0000"
         leadingIcon={<PhoneIcon />}
         hint="We'll text a 6-digit code to this number and email it to you too."
         hintClassName="mt-5"

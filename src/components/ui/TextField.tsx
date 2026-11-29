@@ -53,7 +53,7 @@ export function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedByIds}
           className={cn(
-            'h-12 w-full rounded-md border border-slate-200 bg-background px-4 text-base text-ink-600 placeholder:text-ink-600',
+            'h-12 w-full rounded-md border border-slate-200 bg-background px-4 text-base text-ink-600 placeholder:text-slate-600',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500',
             leadingIcon && 'pl-12',
             trailingAction && 'pr-12',

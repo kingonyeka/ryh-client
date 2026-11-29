@@ -52,6 +52,20 @@ describe('DetailsForm', () => {
     mockStartSignup.mockReset();
   });
 
+  it('shows an example in each empty field', () => {
+    renderForm();
+
+    expect(screen.getByLabelText('Full name')).toHaveAttribute('placeholder', 'e.g. Jane Test');
+    expect(screen.getByLabelText('Email address')).toHaveAttribute(
+      'placeholder',
+      'name@example.com',
+    );
+    expect(screen.getByLabelText('Mobile number')).toHaveAttribute(
+      'placeholder',
+      '+1 (555) 000-0000',
+    );
+  });
+
   it('shows an error under each empty field and focuses the first one', async () => {
     const user = userEvent.setup();
     renderForm();
