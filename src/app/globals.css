@@ -67,9 +67,21 @@
   --text-display--line-height: 3.5rem;
   --text-display--font-weight: 700;
 
+  /* Sign-up side-panel tagline (size of Figma D-6; the design uses no letter-spacing). */
+  --text-tagline: 2.5rem;
+  --text-tagline--line-height: 3rem;
+  --text-tagline--font-weight: 700;
+
+  /* Letter-spacing measured from the sign-up reference (-2%). */
   --text-h1: 2.25rem;
   --text-h1--line-height: 2.75rem;
   --text-h1--font-weight: 700;
+  --text-h1--letter-spacing: -0.045rem;
+
+  /* Card titles on mobile (size of Figma D-9; the design uses no letter-spacing). */
+  --text-h1-mobile: 1.5rem;
+  --text-h1-mobile--line-height: 2rem;
+  --text-h1-mobile--font-weight: 700;
 
   --text-h2: 1.75rem;
   --text-h2--line-height: 2.25rem;

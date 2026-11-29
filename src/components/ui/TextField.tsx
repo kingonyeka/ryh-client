@@ -10,6 +10,8 @@ export type TextFieldProps = Omit<ComponentProps<'input'>, 'children'> & {
   error?: string;
   /** Decorative icon inside the field, on the left. */
   leadingIcon?: ReactNode;
+  labelClassName?: string;
+  hintClassName?: string;
 };
 
 export function TextField({
@@ -19,6 +21,8 @@ export function TextField({
   leadingIcon,
   id,
   className,
+  labelClassName,
+  hintClassName,
   'aria-describedby': describedBy,
   ...props
 }: TextFieldProps) {
@@ -30,10 +34,10 @@ export function TextField({
 
   return (
     <div className={cn('flex flex-col', className)}>
-      <label htmlFor={inputId} className="text-label font-bold text-ink-600">
+      <label htmlFor={inputId} className={cn('text-body font-bold text-ink-600', labelClassName)}>
         {label}
       </label>
-      <div className="relative mt-3">
+      <div className="relative mt-2">
         {leadingIcon && (
           <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-ink-600">
             {leadingIcon}
@@ -53,7 +57,7 @@ export function TextField({
         />
       </div>
       {hint && (
-        <p id={hintId} className="mt-3 text-caption text-slate-600">
+        <p id={hintId} className={cn('mt-2 text-caption text-slate-600', hintClassName)}>
           {hint}
         </p>
       )}
