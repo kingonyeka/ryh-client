@@ -1,17 +1,12 @@
 'use client';
 
-import Link from 'next/link';
-
 import { Alert } from '@/components/ui/Alert';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { useToast } from '@/components/ui/ToastProvider';
 
 import { DASHBOARD_ROUTE } from '../constants';
 import { useRequiredSignupState } from '../hooks/useRequiredSignupState';
 import { SignupCard } from './SignupCard';
-
-// Same look as the primary Button; this is a link because it navigates.
-const PRIMARY_LINK_CLASSES =
-  'mt-5 flex h-14 w-full items-center justify-start rounded-md bg-primary-500 px-4 text-body font-bold text-white transition-colors hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 lg:justify-center';
 
 export function AccountReadyStep() {
   const { state } = useRequiredSignupState(['firstName']);
@@ -37,9 +32,14 @@ export function AccountReadyStep() {
       <p className="mt-5 text-base text-slate-600">
         Take the free 2-minute assessment, book a consultation with Dr. Dieter or start a course.
       </p>
-      <Link href={DASHBOARD_ROUTE} onClick={handleGoToDashboard} className={PRIMARY_LINK_CLASSES}>
+      <ButtonLink
+        href={DASHBOARD_ROUTE}
+        onClick={handleGoToDashboard}
+        isFullWidth
+        className="mt-5 justify-start px-4 lg:justify-center"
+      >
         Go to my dashboard
-      </Link>
+      </ButtonLink>
     </SignupCard>
   );
 }
