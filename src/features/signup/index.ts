@@ -1,3 +1,4 @@
+export { AccountReadyStep } from './components/AccountReadyStep';
 export { DetailsForm } from './components/DetailsForm';
 export { PasswordStep } from './components/PasswordStep';
 export { SignupCard } from './components/SignupCard';

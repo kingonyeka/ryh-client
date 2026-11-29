@@ -10,6 +10,7 @@ const FONT_SIZES = [
   'h1-mobile',
   'h2',
   'h3',
+  'subheading',
   'title',
   'body-lg',
   'body',

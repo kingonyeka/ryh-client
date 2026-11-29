@@ -5,6 +5,9 @@ export const SIGNUP_ROUTES = {
   done: '/signup/done',
 } as const;
 
+/** Where a new account lands after sign-up (the patient portal home). */
+export const DASHBOARD_ROUTE = '/home';
+
 // Pages outside this flow that the sign-up screens link to (not built yet).
 export const AUTH_LINKS = {
   login: '/login',
