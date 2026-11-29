@@ -2,6 +2,7 @@ import { ApiError } from '@/lib/api-client';
 
 import type { SignupDetails } from './schemas';
 import type {
+  CompleteSignupRequest,
   IdempotentRequestOptions,
   ResendCodeRequest,
   StartSignupResponse,
@@ -51,6 +52,16 @@ export async function verifyCode({ code }: VerifyCodeRequest): Promise<VerifyCod
 /** Sends a new code; earlier codes stop working. */
 export async function resendCode(_request: ResendCodeRequest): Promise<void> {
   // TODO(auth): replace with api<void>('<endpoint tbd>', { method: 'POST', body: request })
+  await wait(MOCK_LATENCY_MS);
+}
+
+/** Sets the password and creates the account. */
+export async function completeSignup(
+  _request: CompleteSignupRequest,
+  _options: IdempotentRequestOptions,
+): Promise<void> {
+  // TODO(auth): replace with
+  // api<void>('<endpoint tbd>', { method: 'POST', body: request, idempotencyKey })
   await wait(MOCK_LATENCY_MS);
 }
 

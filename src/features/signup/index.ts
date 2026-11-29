@@ -1,4 +1,5 @@
 export { DetailsForm } from './components/DetailsForm';
+export { PasswordStep } from './components/PasswordStep';
 export { SignupCard } from './components/SignupCard';
 export { SignupProvider } from './components/SignupProvider';
 export { SignupShell } from './components/SignupShell';

@@ -1,6 +1,7 @@
 import { ApiError } from '@/lib/api-client';
 
 import {
+  completeSignup,
   INVALID_CODE_STATUS,
   isInvalidCodeError,
   MOCK_LATENCY_MS,
@@ -47,6 +48,17 @@ describe('signup api (mock)', () => {
 
     await jest.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
     await assertion;
+  });
+
+  it('completeSignup resolves', async () => {
+    const result = afterLatency(
+      completeSignup(
+        { verificationToken: 'token-1', password: 'Password12' },
+        { idempotencyKey: 'key-1' },
+      ),
+    );
+
+    await expect(result).resolves.toBeUndefined();
   });
 
   it('resendCode resolves', async () => {

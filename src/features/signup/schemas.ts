@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { meetsPasswordRules } from './password-strength';
+
 const PHONE_MIN_DIGITS = 7;
 // E.164 allows at most 15 digits including the country code.
 const PHONE_MAX_DIGITS = 15;
@@ -37,6 +39,18 @@ export const detailsSchema = z.object({
 export type SignupDetails = z.infer<typeof detailsSchema>;
 
 export const CODE_LENGTH = 6;
+
+export const passwordSchema = z
+  .object({
+    password: z
+      .string()
+      .refine(meetsPasswordRules, 'Use 8+ characters with a number and an uppercase letter.'),
+    confirmPassword: z.string(),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    message: "Passwords don't match.",
+    path: ['confirmPassword'],
+  });
 
 export const codeSchema = z
   .string()

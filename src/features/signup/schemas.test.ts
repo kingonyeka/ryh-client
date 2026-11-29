@@ -1,6 +1,31 @@
 import { z } from 'zod';
 
-import { codeSchema, detailsSchema } from './schemas';
+import { codeSchema, detailsSchema, passwordSchema } from './schemas';
+
+describe('passwordSchema', () => {
+  it('accepts a password that meets the rules and matches its confirmation', () => {
+    expect(
+      passwordSchema.safeParse({ password: 'Password12', confirmPassword: 'Password12' }).success,
+    ).toBe(true);
+  });
+
+  it('rejects a password that misses a rule', () => {
+    const result = passwordSchema.safeParse({ password: 'password', confirmPassword: 'password' });
+
+    expect(result.success).toBe(false);
+  });
+
+  it('reports a mismatch on the confirmation field', () => {
+    const result = passwordSchema.safeParse({
+      password: 'Password12',
+      confirmPassword: 'Password13',
+    });
+
+    expect(result.success ? {} : z.flattenError(result.error).fieldErrors).toEqual({
+      confirmPassword: ["Passwords don't match."],
+    });
+  });
+});
 
 describe('codeSchema', () => {
   it.each(['482916', '000000'])('accepts %s', (code) => {
