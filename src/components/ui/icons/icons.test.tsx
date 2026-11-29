@@ -1,11 +1,13 @@
 import { render } from '@testing-library/react';
 
-import { AppleIcon, CheckIcon, LockIcon, MailIcon, PhoneIcon } from '.';
+import { AppleIcon, CheckIcon, EyeIcon, EyeOffIcon, LockIcon, MailIcon, PhoneIcon } from '.';
 
 describe('icons', () => {
   it.each([
     ['AppleIcon', AppleIcon],
     ['CheckIcon', CheckIcon],
+    ['EyeIcon', EyeIcon],
+    ['EyeOffIcon', EyeOffIcon],
     ['LockIcon', LockIcon],
     ['MailIcon', MailIcon],
     ['PhoneIcon', PhoneIcon],
