@@ -22,6 +22,8 @@ export const SIGNUP_STEPS = [
   },
 ] as const;
 
+export const RESEND_COOLDOWN_SECONDS = 30;
+
 /** Route segment under /signup → index into SIGNUP_STEPS. The final "done" screen keeps step 3. */
 export const STEP_INDEX_BY_SEGMENT: Record<string, number> = {
   verify: 1,

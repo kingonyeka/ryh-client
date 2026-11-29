@@ -35,3 +35,9 @@ export const detailsSchema = z.object({
 });
 
 export type SignupDetails = z.infer<typeof detailsSchema>;
+
+export const CODE_LENGTH = 6;
+
+export const codeSchema = z
+  .string()
+  .regex(new RegExp(`^\\d{${CODE_LENGTH}}$`), `Enter all ${CODE_LENGTH} digits.`);

@@ -12,6 +12,7 @@ export default function SignupDetailsPage() {
       eyebrow={['Step 1 of 3', 'Your details']}
       title="Create your account"
       description="Sign up with Google or Apple, or use your email and mobile number."
+      isTall
     >
       <SocialSignupButtons />
       <DetailsForm />

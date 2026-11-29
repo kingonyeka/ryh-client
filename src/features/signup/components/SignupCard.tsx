@@ -1,17 +1,21 @@
 import { Fragment, type ReactNode } from 'react';
 
+import { cn } from '@/lib/utils';
+
 type SignupCardProps = {
   /** Eyebrow parts, joined with a middle dot, e.g. ['Step 1 of 3', 'Your details']. */
   eyebrow: readonly string[];
   title: string;
   description?: ReactNode;
+  /** The tall first step starts 52px higher on desktop than the others, as drawn. */
+  isTall?: boolean;
   children?: ReactNode;
 };
 
-export function SignupCard({ eyebrow, title, description, children }: SignupCardProps) {
+export function SignupCard({ eyebrow, title, description, isTall, children }: SignupCardProps) {
   return (
     <>
-      <p className="text-caption font-bold text-slate-600 uppercase">
+      <p className={cn('text-caption font-bold text-slate-600 uppercase', !isTall && 'lg:mt-13')}>
         {eyebrow.map((part, index) => (
           <Fragment key={part}>
             {index > 0 && <span aria-hidden="true"> · </span>}

@@ -1,6 +1,16 @@
 import { z } from 'zod';
 
-import { detailsSchema } from './schemas';
+import { codeSchema, detailsSchema } from './schemas';
+
+describe('codeSchema', () => {
+  it.each(['482916', '000000'])('accepts %s', (code) => {
+    expect(codeSchema.safeParse(code).success).toBe(true);
+  });
+
+  it.each(['48291', '4829167', '48291a', ''])('rejects %p', (code) => {
+    expect(codeSchema.safeParse(code).success).toBe(false);
+  });
+});
 
 const VALID_DETAILS = {
   fullName: 'Jane Test',
