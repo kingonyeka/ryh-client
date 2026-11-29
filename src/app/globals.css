@@ -24,10 +24,15 @@
   --color-ink-800: #19144b;
   --color-ink-700: #231f40;
   --color-ink-600: #2b2d5c;
+  /* Sign-up side panel: active step row, and muted text on navy */
+  --color-ink-500: #3d3f6d;
+  --color-ink-200: #d4d4e9;
 
   /* Slate — cool grey for secondary text */
   --color-slate-600: #526176;
   --color-slate-500: #798397;
+  /* Input, card and divider lines */
+  --color-slate-200: #d9dced;
 
   /* Gray — neutral greys */
   --color-gray-700: #4a4a4a;
@@ -39,12 +44,16 @@
   --color-gray-100: #e8e8e8;
 
   /* Status */
+  --color-success-25: #edf8f1;
   --color-success-50: #e6f4ed;
   --color-success-300: #84ebb4;
   --color-success-500: #1fc16b;
   --color-success-800: #176246;
   --color-warning-400: #ffdb43;
-  /* TODO: no error/red colour in Figma yet — ask the designer before building error states. */
+  /* Error — from the sign-up "code didn't work" screen (SU·03) */
+  --color-error-50: #fff0f2;
+  --color-error-700: #a92d2d;
+  --color-error-800: #a92636;
 
   /* Semantic aliases — prefer these in components */
   --color-background: #ffffff;

@@ -1,0 +1,19 @@
+import { render } from '@testing-library/react';
+
+import { AppleIcon, CheckIcon, LockIcon, MailIcon, PhoneIcon } from '.';
+
+describe('icons', () => {
+  it.each([
+    ['AppleIcon', AppleIcon],
+    ['CheckIcon', CheckIcon],
+    ['LockIcon', LockIcon],
+    ['MailIcon', MailIcon],
+    ['PhoneIcon', PhoneIcon],
+  ])('%s is decorative and accepts a className', (_name, Icon) => {
+    const { container } = render(<Icon className="size-4" />);
+
+    const svg = container.querySelector('svg');
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg).toHaveClass('size-4');
+  });
+});
