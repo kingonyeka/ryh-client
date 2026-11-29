@@ -1,5 +1,25 @@
 import { clsx, type ClassValue } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { extendTailwindMerge } from 'tailwind-merge';
+
+// Custom type-scale names from globals.css (`--text-*`). Without registering them, tailwind-merge
+// reads `text-body` as a colour and drops it when combined with `text-foreground`.
+const FONT_SIZES = [
+  'display',
+  'h1',
+  'h2',
+  'h3',
+  'title',
+  'body-lg',
+  'body',
+  'body-sm',
+  'label',
+  'caption',
+  'eyebrow',
+];
+
+const twMerge = extendTailwindMerge({
+  extend: { classGroups: { 'font-size': [{ text: FONT_SIZES }] } },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
