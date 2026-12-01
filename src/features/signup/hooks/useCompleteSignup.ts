@@ -1,0 +1,19 @@
+'use client';
+
+import { useMutation } from '@tanstack/react-query';
+
+import { startSession } from '@/lib/auth';
+
+import { completeSignup } from '../api';
+import type { CompleteSignupRequest } from '../types';
+
+type CompleteSignupVariables = CompleteSignupRequest & { idempotencyKey: string };
+
+/** Creates the account; the response signs the user in, so the session starts here. */
+export function useCompleteSignup() {
+  return useMutation({
+    mutationFn: ({ idempotencyKey, ...request }: CompleteSignupVariables) =>
+      completeSignup(request, { idempotencyKey }),
+    onSuccess: startSession,
+  });
+}

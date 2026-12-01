@@ -10,6 +10,11 @@ export type TextFieldProps = Omit<ComponentProps<'input'>, 'children'> & {
   error?: string;
   /** Decorative icon inside the field, on the left. */
   leadingIcon?: ReactNode;
+  /** Interactive control inside the field, on the right (e.g. a show-password button). */
+  trailingAction?: ReactNode;
+  labelClassName?: string;
+  hintClassName?: string;
+  inputClassName?: string;
 };
 
 export function TextField({
@@ -17,8 +22,12 @@ export function TextField({
   hint,
   error,
   leadingIcon,
+  trailingAction,
   id,
   className,
+  labelClassName,
+  hintClassName,
+  inputClassName,
   'aria-describedby': describedBy,
   ...props
 }: TextFieldProps) {
@@ -30,10 +39,10 @@ export function TextField({
 
   return (
     <div className={cn('flex flex-col', className)}>
-      <label htmlFor={inputId} className="text-label font-bold text-ink-600">
+      <label htmlFor={inputId} className={cn('text-body font-bold text-ink-600', labelClassName)}>
         {label}
       </label>
-      <div className="relative mt-3">
+      <div className="relative mt-2">
         {leadingIcon && (
           <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-ink-600">
             {leadingIcon}
@@ -44,16 +53,21 @@ export function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedByIds}
           className={cn(
-            'h-12 w-full rounded-md border border-slate-200 bg-background px-4 text-base text-ink-600 placeholder:text-ink-600',
+            'h-12 w-full rounded-md border border-slate-200 bg-background px-4 text-base text-ink-600 placeholder:text-slate-600',
             'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500',
             leadingIcon && 'pl-12',
+            trailingAction && 'pr-12',
             error && 'border-error-700',
+            inputClassName,
           )}
           {...props}
         />
+        {trailingAction && (
+          <span className="absolute inset-y-0 right-1 flex items-center">{trailingAction}</span>
+        )}
       </div>
       {hint && (
-        <p id={hintId} className="mt-3 text-caption text-slate-600">
+        <p id={hintId} className={cn('mt-2 text-caption text-slate-600', hintClassName)}>
           {hint}
         </p>
       )}

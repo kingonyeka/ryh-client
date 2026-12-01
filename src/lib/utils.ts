@@ -5,9 +5,12 @@ import { extendTailwindMerge } from 'tailwind-merge';
 // reads `text-body` as a colour and drops it when combined with `text-foreground`.
 const FONT_SIZES = [
   'display',
+  'tagline',
   'h1',
+  'h1-mobile',
   'h2',
   'h3',
+  'subheading',
   'title',
   'body-lg',
   'body',

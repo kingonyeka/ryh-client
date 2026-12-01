@@ -1,12 +1,24 @@
 import { env } from '@/env';
 
+import { getAccessToken, setAccessToken } from './auth/token-store';
+import type { RefreshResponse } from './auth/types';
+
+/** A field the API rejected, from a `400 validation_failed` response. */
+export type FieldProblem = { field: string; message: string };
+
 /** RFC 9457 problem details, as returned by every ryh-api service. */
 export interface ProblemDetails {
   type?: string;
   title?: string;
   status?: number;
+  /** Written for people; safe to show as-is. */
   detail?: string;
-  instance?: string;
+  /** Stable machine-readable reason. Branch on this, never on `title` or `detail`. */
+  code?: string;
+  requestId?: string;
+  errors?: FieldProblem[];
+  attemptsRemaining?: number;
+  retryAfterSeconds?: number;
   [key: string]: unknown;
 }
 
@@ -18,6 +30,15 @@ export class ApiError extends Error {
     super(problem.title ?? `Request failed with status ${status}`);
     this.name = 'ApiError';
   }
+
+  get code() {
+    return this.problem.code;
+  }
+}
+
+/** The API error code, or undefined for network failures and non-API errors. */
+export function getErrorCode(error: unknown) {
+  return error instanceof ApiError ? error.code : undefined;
 }
 
 type ApiOptions = Omit<RequestInit, 'body' | 'headers'> & {
@@ -25,13 +46,24 @@ type ApiOptions = Omit<RequestInit, 'body' | 'headers'> & {
   headers?: Record<string, string>;
   /** Send on every POST that creates something (orders, payments, bookings). */
   idempotencyKey?: string;
+  /**
+   * Send the access token when there is one, and refresh it once if it has expired.
+   * Off for the session endpoints themselves.
+   */
+  auth?: boolean;
 };
 
-export async function api<T>(
+const REFRESH_PATH = '/auth/refresh';
+const TOKEN_EXPIRED = 'token_expired';
+const UNAUTHORIZED = 401;
+const NO_CONTENT = 204;
+
+function send(
   path: string,
-  { body, headers, idempotencyKey, ...init }: ApiOptions = {},
-): Promise<T> {
-  const res = await fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
+  { body, headers, idempotencyKey, auth: _auth, ...init }: ApiOptions,
+  token: string | null,
+) {
+  return fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
     ...init,
     credentials: 'include',
     headers: {
@@ -39,14 +71,62 @@ export async function api<T>(
       'x-request-id': crypto.randomUUID(),
       ...(body !== undefined && { 'Content-Type': 'application/json' }),
       ...(idempotencyKey && { 'Idempotency-Key': idempotencyKey }),
+      ...(token && { Authorization: `Bearer ${token}` }),
       ...headers,
     },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+}
 
-  if (res.status === 204) return undefined as T;
+async function readResponse<T>(res: Response): Promise<T> {
+  if (res.status === NO_CONTENT) return undefined as T;
 
   const data: unknown = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, data as ProblemDetails);
   return data as T;
+}
+
+export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  const useAuth = options.auth ?? true;
+  const token = useAuth ? getAccessToken() : null;
+  const res = await send(path, options, token);
+
+  if (res.status === UNAUTHORIZED && token) {
+    try {
+      return await readResponse<T>(res);
+    } catch (error) {
+      if (getErrorCode(error) !== TOKEN_EXPIRED) throw error;
+      // Expired access token: refresh once, then retry the original request.
+      const freshToken = await refreshAccessToken();
+      if (!freshToken) throw error;
+      return readResponse<T>(await send(path, options, freshToken));
+    }
+  }
+
+  return readResponse<T>(res);
+}
+
+let refreshing: Promise<string | null> | null = null;
+
+/**
+ * Gets a new access token from the refresh cookie. Only one refresh runs at a time: the cookie
+ * is rotated on every refresh, and two in parallel would look like token reuse and end the
+ * session. Resolves to null when there is no valid session.
+ */
+export function refreshAccessToken(): Promise<string | null> {
+  refreshing ??= api<RefreshResponse>(REFRESH_PATH, { method: 'POST', auth: false })
+    .then(({ accessToken }) => {
+      setAccessToken(accessToken);
+      return accessToken;
+    })
+    .catch((error: unknown) => {
+      // The API said no (e.g. session_expired): signed out. Network failures still throw.
+      if (!(error instanceof ApiError)) throw error;
+      setAccessToken(null);
+      return null;
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
 }

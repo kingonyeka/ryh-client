@@ -1,0 +1,47 @@
+import type { SignupDetails } from './schemas';
+
+/** POST /auth/register and POST /auth/register/resend */
+export type RegistrationResponse = {
+  registrationId: string;
+  email: string;
+  phoneMasked: string;
+  codeExpiresAt: string;
+  /** When "Resend code" works again (ISO 8601, UTC). */
+  resendAvailableAt: string;
+};
+
+export type VerifyCodeRequest = {
+  registrationId: string;
+  code: string;
+};
+
+/** POST /auth/register/verify. Keep the token in memory for step 3 (valid 30 minutes). */
+export type VerifyCodeResponse = {
+  registrationToken: string;
+  expiresAt: string;
+};
+
+export type ResendCodeRequest = {
+  registrationId: string;
+};
+
+export type CompleteSignupRequest = {
+  registrationToken: string;
+  password: string;
+};
+
+export type IdempotentRequestOptions = {
+  idempotencyKey: string;
+};
+
+/**
+ * What the sign-up steps share in memory. Never persisted: it holds personal data.
+ * The password is deliberately not part of it.
+ */
+export type SignupState = Partial<
+  SignupDetails & {
+    registrationId: string;
+    registrationToken: string;
+    firstName: string;
+  }
+>;
