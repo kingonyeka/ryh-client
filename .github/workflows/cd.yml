@@ -1,0 +1,94 @@
+name: CD
+
+on:
+  # Runs after the CI workflow finishes on main.
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Manual "Run workflow" button in the Actions tab (redeploys the latest main).
+  workflow_dispatch:
+
+# One deploy at a time; a newer one waits instead of cancelling a deploy in progress.
+concurrency:
+  group: deploy-render
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to Render
+    # Only deploy commits pushed to main whose CI passed (never PR runs).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ secrets.RENDER_SERVICE_ID }}
+      APP_URL: ${{ vars.APP_URL }}
+      COMMIT_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+    steps:
+      - name: Check deploy configuration
+        id: config
+        run: |
+          if [ -z "$RENDER_API_KEY" ] || [ -z "$RENDER_SERVICE_ID" ]; then
+            echo "::warning::RENDER_API_KEY or RENDER_SERVICE_ID is not set. Skipping deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger deploy of ${{ env.COMMIT_SHA }}
+        id: trigger
+        if: steps.config.outputs.ready == 'true'
+        run: |
+          response=$(curl -sS --fail-with-body -X POST \
+            "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys" \
+            -H "Authorization: Bearer $RENDER_API_KEY" \
+            -H "Accept: application/json" \
+            -H "Content-Type: application/json" \
+            -d "{\"commitId\":\"$COMMIT_SHA\",\"clearCache\":\"do_not_clear\"}")
+          deploy_id=$(echo "$response" | jq -r '.id')
+          if [ -z "$deploy_id" ] || [ "$deploy_id" = "null" ]; then
+            echo "::error::Render did not return a deploy id: $response"
+            exit 1
+          fi
+          echo "Started Render deploy $deploy_id for commit $COMMIT_SHA"
+          echo "deploy_id=$deploy_id" >> "$GITHUB_OUTPUT"
+
+      - name: Wait until the deploy is live
+        if: steps.config.outputs.ready == 'true'
+        env:
+          DEPLOY_ID: ${{ steps.trigger.outputs.deploy_id }}
+        run: |
+          for attempt in $(seq 1 75); do
+            status=$(curl -sS --fail-with-body \
+              "https://api.render.com/v1/services/$RENDER_SERVICE_ID/deploys/$DEPLOY_ID" \
+              -H "Authorization: Bearer $RENDER_API_KEY" \
+              -H "Accept: application/json" | jq -r '.status')
+            echo "[$attempt] $status"
+            case "$status" in
+              live)
+                echo "Deploy is live."
+                exit 0 ;;
+              build_failed|update_failed|pre_deploy_failed|canceled|deactivated)
+                echo "::error::Deploy ended with status '$status'. Check the deploy logs in Render."
+                exit 1 ;;
+            esac
+            sleep 20
+          done
+          echo "::error::Timed out after 25 minutes waiting for the deploy."
+          exit 1
+
+      - name: Smoke test /api/health
+        if: steps.config.outputs.ready == 'true' && env.APP_URL != ''
+        run: |
+          curl -sS --fail --retry 6 --retry-delay 10 --retry-all-errors "$APP_URL/api/health"
+          echo
+          echo "Health check passed on $APP_URL"

@@ -51,6 +51,7 @@ The patient-facing web app for **Reclaim Your Health (RYH)**. It's built with **
 - [5.7 Docker](#57-docker)
 - [5.8 GitHub Actions CI](#58-github-actions-ci)
 - [5.9 Dependabot](#59-dependabot)
+- [5.10 Deployment (CD)](#510-deployment-cd)
 
 **Part 6: Writing code here**
 
@@ -1230,6 +1231,42 @@ Other details:
 - the Docker base image
 
 These PRs go through the same CI. **The team lead reviews and merges them.** You don't need to act on them unless you're asked to.
+
+## 5.10 Deployment (CD)
+
+`main` deploys itself through GitHub Actions. **Nobody deploys by hand.**
+
+```mermaid
+flowchart LR
+    m["PR merged to main"] --> ci["CI workflow<br/>(ci.yml)"]
+    ci -- "success" --> cd["CD workflow<br/>(cd.yml)"]
+    ci -- "failure" --> x["No deploy"]
+    cd --> api["Render API: deploy this commit"]
+    api --> wait["Wait until live"]
+    wait --> smoke["Smoke test /api/health"]
+```
+
+| Piece                      | What it does                                                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/workflows/ci.yml` | Checks every PR and every push to `main`                                                                                                                                                    |
+| `.github/workflows/cd.yml` | Runs after CI succeeds on `main`. Asks Render to deploy that exact commit, waits for it to go live, then calls `/api/health`. Can also be run by hand from **Actions → CD → Run workflow**. |
+| `render.yaml`              | Defines the Render web service as code: Docker runtime, free plan, health check, port 3100, env vars. Render's own auto-deploy is off, so only CD deploys.                                  |
+
+Secrets and variables (set by the team lead in **GitHub → Settings → Secrets and variables → Actions**):
+
+| Name                | Type     | Purpose                                  |
+| ------------------- | -------- | ---------------------------------------- |
+| `RENDER_API_KEY`    | Secret   | Lets CD call the Render API              |
+| `RENDER_SERVICE_ID` | Secret   | Which Render service to deploy (`srv-…`) |
+| `APP_URL`           | Variable | The live URL, used by the smoke test     |
+
+What this means for you:
+
+- **Everything merged into `main` goes live within minutes,** but only if CI is green. Only merge work that's ready to be seen.
+- Branches and PRs never deploy.
+- Deploy progress shows in **GitHub → Actions → CD**. A red CD run means the new version did **not** go live; the previous one is still running.
+- `NEXT_PUBLIC_*` values are baked in at build time. When one changes in Render, the team lead redeploys with **Clear build cache & deploy**.
+- Dev runs on Render's free plan and sleeps after a period of inactivity, so the first load after a quiet spell is slow. That's expected.
 
 ---
 
