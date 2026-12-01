@@ -2,12 +2,12 @@ import { act, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { useEffect } from 'react';
 
-import { ApiError } from '@/lib/api-client';
 import { renderWithClient } from '@/test/render';
 
-import { INVALID_CODE_STATUS, resendCode, verifyCode } from '../api';
+import { resendCode, verifyCode } from '../api';
 import { RESEND_COOLDOWN_SECONDS } from '../constants';
 import { useSignup } from '../hooks/useSignup';
+import { apiError, REGISTRATION } from '../test-data';
 import type { SignupState } from '../types';
 import { SignupProvider } from './SignupProvider';
 import { VerifyCodeStep } from './VerifyCodeStep';
@@ -112,7 +112,10 @@ describe('VerifyCodeStep', () => {
 
   it('saves the verification and moves on to the password step', async () => {
     const user = userEvent.setup();
-    mockVerifyCode.mockResolvedValue({ verificationToken: 'token-1' });
+    mockVerifyCode.mockResolvedValue({
+      registrationToken: 'reg-token-1',
+      expiresAt: '2026-12-01T10:30:00.000Z',
+    });
     await renderStep();
 
     await enterCode(user, '482916');
@@ -123,7 +126,7 @@ describe('VerifyCodeStep', () => {
       expect.anything(),
     );
     expect(mockPush).toHaveBeenCalledWith('/signup/password');
-    expect(latestState.verificationToken).toBe('token-1');
+    expect(latestState.registrationToken).toBe('reg-token-1');
   });
 
   it('says "Verifying…" while the code is checked', async () => {
@@ -139,14 +142,18 @@ describe('VerifyCodeStep', () => {
 
   it('shows the "try again" state for a wrong code and clears the red boxes on edit', async () => {
     const user = userEvent.setup();
-    mockVerifyCode.mockRejectedValue(new ApiError(INVALID_CODE_STATUS, {}));
+    mockVerifyCode.mockRejectedValue(
+      apiError(400, 'code_invalid', { detail: 'That code is not right', attemptsRemaining: 2 }),
+    );
     await renderStep();
 
     await enterCode(user, '123456');
     await user.click(verifyButton());
 
     expect(await screen.findByRole('heading', { name: "Let's try that again" })).toBeVisible();
-    expect(screen.getByRole('alert')).toHaveTextContent('That code is invalid or has expired');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'That code is invalid or has expiredTry again or request a new registration code. 2 tries left.',
+    );
     const firstBox = screen.getByRole('textbox', { name: 'Digit 1 of 6' });
     expect(firstBox).toHaveAttribute('aria-invalid', 'true');
     expect(firstBox).toHaveValue('1');
@@ -172,9 +179,10 @@ describe('VerifyCodeStep', () => {
   });
 
   it('sends a new code, clears the boxes and waits 30 seconds before allowing another', async () => {
-    jest.useFakeTimers();
+    // 30 seconds before the server's resendAvailableAt (10:00:30).
+    jest.useFakeTimers({ now: new Date('2026-12-01T10:00:00.000Z') });
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    mockResendCode.mockResolvedValue(undefined);
+    mockResendCode.mockResolvedValue(REGISTRATION);
     await renderStep();
     await enterCode(user, '123');
 
@@ -207,6 +215,65 @@ describe('VerifyCodeStep', () => {
     await user.click(screen.getByRole('button', { name: "Didn't get it? Resend code" }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
+  });
+
+  it('says "1 try left" in the singular', async () => {
+    const user = userEvent.setup();
+    mockVerifyCode.mockRejectedValue(apiError(400, 'code_invalid', { attemptsRemaining: 1 }));
+    await renderStep();
+
+    await enterCode(user, '123456');
+    await user.click(verifyButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('1 try left.');
+  });
+
+  it('asks for a new code after too many wrong tries', async () => {
+    const user = userEvent.setup();
+    mockVerifyCode.mockRejectedValue(
+      apiError(429, 'too_many_attempts', { detail: 'Too many wrong codes' }),
+    );
+    await renderStep();
+
+    await enterCode(user, '123456');
+    await user.click(verifyButton());
+
+    expect(await screen.findByRole('heading', { name: "Let's try that again" })).toBeVisible();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Too many wrong codesRequest a new code to try again.',
+    );
+    expect(screen.getByRole('textbox', { name: 'Digit 1 of 6' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+  });
+
+  it('offers to start again when the sign-up has expired', async () => {
+    const user = userEvent.setup();
+    mockVerifyCode.mockRejectedValue(
+      apiError(404, 'registration_not_found', { detail: 'We could not find that sign-up' }),
+    );
+    await renderStep();
+
+    await enterCode(user, '482916');
+    await user.click(verifyButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not find that sign-up');
+    expect(screen.getByRole('link', { name: 'Start again' })).toHaveAttribute('href', '/signup');
+  });
+
+  it('waits as long as the server says when a new code is asked for too soon', async () => {
+    jest.useFakeTimers();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    mockResendCode.mockRejectedValue(
+      apiError(429, 'resend_too_soon', { detail: 'Please wait', retryAfterSeconds: 12 }),
+    );
+    await renderStep();
+
+    await user.click(screen.getByRole('button', { name: "Didn't get it? Resend code" }));
+
+    expect(await screen.findByText('You can request another code in 00:12.')).toBeVisible();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('links back to step 1 to fix the email or number', async () => {

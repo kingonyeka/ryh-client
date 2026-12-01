@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { z } from 'zod';
 
-import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { MailIcon, PhoneIcon } from '@/components/ui/icons';
 import { TextField } from '@/components/ui/TextField';
@@ -14,12 +13,24 @@ import { AUTH_LINKS, SIGNUP_ROUTES } from '../constants';
 import { useSignup } from '../hooks/useSignup';
 import { useStartSignup } from '../hooks/useStartSignup';
 import { detailsSchema, type SignupDetails } from '../schemas';
+import { getFieldErrors } from '../signup-errors';
+import { SignupErrorAlert } from './SignupErrorAlert';
 
 type FieldName = keyof SignupDetails;
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 // Order matters: focus goes to the first invalid field.
 const FIELD_NAMES: readonly FieldName[] = ['fullName', 'email', 'phone'];
+
+function pickFieldErrors(messages: Partial<Record<string, string>>): FieldErrors {
+  return { fullName: messages.fullName, email: messages.email, phone: messages.phone };
+}
+
+function focusFirstInvalid(form: HTMLFormElement, errors: FieldErrors) {
+  const firstInvalid = FIELD_NAMES.find((name) => errors[name]);
+  const field = firstInvalid && form.elements.namedItem(firstInvalid);
+  if (field instanceof HTMLInputElement) field.focus();
+}
 
 const LEGAL_LINK_CLASSES =
   'underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500';
@@ -50,31 +61,42 @@ export function DetailsForm() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     const result = detailsSchema.safeParse(values);
     if (!result.success) {
       const { fieldErrors } = z.flattenError(result.error);
-      const nextErrors: FieldErrors = {
+      const nextErrors = pickFieldErrors({
         fullName: fieldErrors.fullName?.[0],
         email: fieldErrors.email?.[0],
         phone: fieldErrors.phone?.[0],
-      };
+      });
       setErrors(nextErrors);
-      const firstInvalid = FIELD_NAMES.find((name) => nextErrors[name]);
-      const field = firstInvalid && event.currentTarget.elements.namedItem(firstInvalid);
-      if (field instanceof HTMLInputElement) field.focus();
+      focusFirstInvalid(form, nextErrors);
       return;
     }
 
     startSignup.mutate(
       { details: result.data, idempotencyKey },
       {
-        onSuccess: ({ registrationId }) => {
-          update({ ...result.data, registrationId });
+        onSuccess: ({ registrationId, email }) => {
+          // A new registration replaces any earlier one, including a verified code.
+          update({ ...result.data, email, registrationId, registrationToken: undefined });
           router.push(SIGNUP_ROUTES.verify);
+        },
+        onError: (error) => {
+          // The API's own field checks (validation_failed) go under each field.
+          const serverErrors = pickFieldErrors(getFieldErrors(error));
+          if (FIELD_NAMES.some((name) => serverErrors[name])) {
+            setErrors(serverErrors);
+            focusFirstInvalid(form, serverErrors);
+          }
         },
       },
     );
   }
+
+  const hasServerFieldErrors =
+    startSignup.isError && Object.keys(getFieldErrors(startSignup.error)).length > 0;
 
   function fieldProps(name: FieldName) {
     return {
@@ -117,10 +139,8 @@ export function DetailsForm() {
         hintClassName="mt-5"
         {...fieldProps('phone')}
       />
-      {startSignup.isError && (
-        <Alert tone="error" title="We couldn't send your code">
-          Please check your connection and try again.
-        </Alert>
+      {startSignup.isError && !hasServerFieldErrors && (
+        <SignupErrorAlert error={startSignup.error} />
       )}
       <Button
         type="submit"

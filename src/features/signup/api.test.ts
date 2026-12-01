@@ -1,75 +1,71 @@
-import { ApiError } from '@/lib/api-client';
+import { completeSignup, resendCode, startSignup, verifyCode } from './api';
+import { REGISTRATION, SESSION } from './test-data';
 
-import {
-  completeSignup,
-  INVALID_CODE_STATUS,
-  isInvalidCodeError,
-  MOCK_LATENCY_MS,
-  MOCK_VALID_CODE,
-  resendCode,
-  startSignup,
-  verifyCode,
-} from './api';
+const mockFetch = jest.fn();
 
-describe('signup api (mock)', () => {
-  beforeEach(() => {
-    jest.useFakeTimers();
-  });
-
-  afterEach(() => {
-    jest.useRealTimers();
-  });
-
-  async function afterLatency<T>(promise: Promise<T>) {
-    await jest.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
-    return promise;
-  }
-
-  it('startSignup resolves with a registration id', async () => {
-    const result = afterLatency(
-      startSignup(
-        { fullName: 'Jane Test', email: 'test@example.com', phone: '+15550142290' },
-        { idempotencyKey: 'key-1' },
-      ),
-    );
-
-    await expect(result).resolves.toEqual({ registrationId: expect.any(String) });
-  });
-
-  it('verifyCode accepts the mock code', async () => {
-    const result = afterLatency(verifyCode({ registrationId: 'reg-1', code: MOCK_VALID_CODE }));
-
-    await expect(result).resolves.toEqual({ verificationToken: expect.any(String) });
-  });
-
-  it('verifyCode rejects any other code as invalid', async () => {
-    const result = verifyCode({ registrationId: 'reg-1', code: '123456' });
-    const assertion = expect(result).rejects.toMatchObject({ status: INVALID_CODE_STATUS });
-
-    await jest.advanceTimersByTimeAsync(MOCK_LATENCY_MS);
-    await assertion;
-  });
-
-  it('completeSignup resolves', async () => {
-    const result = afterLatency(
-      completeSignup(
-        { verificationToken: 'token-1', password: 'Password12' },
-        { idempotencyKey: 'key-1' },
-      ),
-    );
-
-    await expect(result).resolves.toBeUndefined();
-  });
-
-  it('resendCode resolves', async () => {
-    await expect(afterLatency(resendCode({ registrationId: 'reg-1' }))).resolves.toBeUndefined();
-  });
+beforeEach(() => {
+  mockFetch.mockReset();
+  globalThis.fetch = mockFetch as unknown as typeof fetch;
 });
 
-describe('isInvalidCodeError', () => {
-  it('is true only for an ApiError with the invalid-code status', () => {
-    expect(isInvalidCodeError(new ApiError(INVALID_CODE_STATUS, {}))).toBe(true);
-    expect(isInvalidCodeError(new ApiError(500, {}))).toBe(false);
-    expect(isInvalidCodeError(new Error('network down'))).toBe(false);
+function reply(status: number, body: unknown) {
+  mockFetch.mockResolvedValueOnce({ ok: true, status, json: () => Promise.resolve(body) });
+}
+
+function sent() {
+  const [url, init] = mockFetch.mock.calls[0] as [
+    string,
+    RequestInit & { headers: Record<string, string> },
+  ];
+  return { url, method: init.method, body: JSON.parse(String(init.body)), headers: init.headers };
+}
+
+describe('sign-up api', () => {
+  it('registers the details with an idempotency key', async () => {
+    reply(201, REGISTRATION);
+    const details = { fullName: 'Jane Test', email: 'test@example.com', phone: '+1 555 014 2290' };
+
+    await expect(startSignup(details, { idempotencyKey: 'key-1' })).resolves.toEqual(REGISTRATION);
+
+    expect(sent()).toMatchObject({ method: 'POST', body: details });
+    expect(sent().url).toMatch(/\/auth\/register$/);
+    expect(sent().headers['Idempotency-Key']).toBe('key-1');
+  });
+
+  it('verifies the code for a registration', async () => {
+    reply(200, { registrationToken: 'reg-token', expiresAt: '2026-12-01T10:30:00.000Z' });
+
+    await verifyCode({ registrationId: 'reg-1', code: '482916' });
+
+    expect(sent().url).toMatch(/\/auth\/register\/verify$/);
+    expect(sent().body).toEqual({ registrationId: 'reg-1', code: '482916' });
+  });
+
+  it('asks for a new code', async () => {
+    reply(200, REGISTRATION);
+
+    await expect(resendCode({ registrationId: 'reg-1' })).resolves.toEqual(REGISTRATION);
+
+    expect(sent().url).toMatch(/\/auth\/register\/resend$/);
+  });
+
+  it('completes sign-up, keeping the user signed in, and returns the session', async () => {
+    reply(201, SESSION);
+
+    await expect(
+      completeSignup(
+        { registrationToken: 'reg-token', password: 'Password12' },
+        { idempotencyKey: 'key-2' },
+      ),
+    ).resolves.toEqual(SESSION);
+
+    expect(sent().url).toMatch(/\/auth\/register\/complete$/);
+    expect(sent().body).toEqual({
+      registrationToken: 'reg-token',
+      password: 'Password12',
+      rememberMe: true,
+    });
+    expect(sent().headers['Idempotency-Key']).toBe('key-2');
+    expect(sent().headers.Authorization).toBeUndefined();
   });
 });

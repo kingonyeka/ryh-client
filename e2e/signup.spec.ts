@@ -1,8 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Runs against the client-side mock sign-up API (src/features/signup/api.ts): no backend needed.
-// The mock accepts only this code (M·SU·07 verification email).
-const VALID_CODE = '482916';
+import { mockIdentityApi, VALID_CODE } from './support/mock-identity-api';
+
+// The identity API is stood in for by mockIdentityApi (documented shapes and error codes),
+// so these run without a backend.
+test.beforeEach(async ({ page }) => {
+  await mockIdentityApi(page);
+});
+
 const DETAILS = {
   fullName: 'Jane Test',
   email: 'test@example.com',

@@ -8,15 +8,18 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { OtpInput } from '@/components/ui/OtpInput';
 
-import { isInvalidCodeError } from '../api';
+import { ApiError } from '@/lib/api-client';
+
 import { RESEND_COOLDOWN_SECONDS, SIGNUP_ROUTES } from '../constants';
-import { useCountdown } from '../hooks/useCountdown';
+import { secondsUntil, useCountdown } from '../hooks/useCountdown';
 import { useRequiredSignupState } from '../hooks/useRequiredSignupState';
 import { useResendCode } from '../hooks/useResendCode';
 import { useVerifyCode } from '../hooks/useVerifyCode';
 import { CODE_LENGTH, codeSchema } from '../schemas';
+import { isErrorCode, SIGNUP_ERROR } from '../signup-errors';
 import { ResendCode } from './ResendCode';
 import { SignupCard } from './SignupCard';
+import { SignupErrorAlert } from './SignupErrorAlert';
 
 type Mode = 'entering' | 'invalid' | 'resent';
 
@@ -42,6 +45,17 @@ const FIRST_BOX_ID = 'verification-code';
 const TEXT_LINK_CLASSES =
   'self-start rounded-sm text-label font-bold text-ink-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500';
 
+/** "2 tries left." from a code_invalid error, or nothing if the API didn't say. */
+function triesLeft(error: unknown) {
+  const remaining = error instanceof ApiError ? error.problem.attemptsRemaining : undefined;
+  if (typeof remaining !== 'number') return '';
+  return ` ${remaining} ${remaining === 1 ? 'try' : 'tries'} left.`;
+}
+
+function retryAfter(error: unknown) {
+  return error instanceof ApiError ? error.problem.retryAfterSeconds : undefined;
+}
+
 export function VerifyCodeStep() {
   const router = useRouter();
   const { state, update } = useRequiredSignupState(['registrationId', 'email']);
@@ -54,7 +68,13 @@ export function VerifyCodeStep() {
 
   const code = digits.join('');
   const isComplete = codeSchema.safeParse(code).success;
-  const hasNetworkError = (verify.isError && !isInvalidCodeError(verify.error)) || resend.isError;
+  const isWrongCode = verify.isError && isErrorCode(verify.error, SIGNUP_ERROR.codeInvalid);
+  // "Too soon" is shown by the countdown itself, not as an error.
+  const resendError =
+    resend.isError && !isErrorCode(resend.error, SIGNUP_ERROR.resendTooSoon)
+      ? resend.error
+      : undefined;
+  const otherError = verify.isError && !isWrongCode ? verify.error : resendError;
 
   function handleCodeChange(next: string[]) {
     setDigits(next);
@@ -68,12 +88,15 @@ export function VerifyCodeStep() {
     verify.mutate(
       { registrationId: state.registrationId, code },
       {
-        onSuccess: ({ verificationToken }) => {
-          update({ verificationToken });
+        onSuccess: ({ registrationToken }) => {
+          update({ registrationToken });
           router.push(SIGNUP_ROUTES.password);
         },
         onError: (error) => {
-          if (!isInvalidCodeError(error)) return;
+          const isCodeProblem =
+            isErrorCode(error, SIGNUP_ERROR.codeInvalid) ||
+            isErrorCode(error, SIGNUP_ERROR.tooManyAttempts);
+          if (!isCodeProblem) return;
           setMode('invalid');
           setHasCodeError(true);
         },
@@ -86,12 +109,17 @@ export function VerifyCodeStep() {
     resend.mutate(
       { registrationId: state.registrationId },
       {
-        onSuccess: () => {
+        onSuccess: ({ resendAvailableAt }) => {
           setMode('resent');
           setDigits(EMPTY_CODE);
           setHasCodeError(false);
-          cooldown.start();
+          cooldown.start(secondsUntil(resendAvailableAt) ?? RESEND_COOLDOWN_SECONDS);
           document.getElementById(FIRST_BOX_ID)?.focus();
+        },
+        onError: (error) => {
+          if (isErrorCode(error, SIGNUP_ERROR.resendTooSoon)) {
+            cooldown.start(retryAfter(error) ?? RESEND_COOLDOWN_SECONDS);
+          }
         },
       },
     );
@@ -104,7 +132,7 @@ export function VerifyCodeStep() {
       description={COPY[mode].description}
     >
       <p className="mt-4 text-body-lg font-bold break-all text-ink-600">{state.email}</p>
-      {mode === 'invalid' && (
+      {isWrongCode && (
         // Keyed by attempt so a repeated wrong code is announced again.
         <Alert
           key={verify.submittedAt}
@@ -112,8 +140,11 @@ export function VerifyCodeStep() {
           title="That code is invalid or has expired"
           className="mt-5"
         >
-          Try again or request a new registration code.
+          Try again or request a new registration code.{triesLeft(verify.error)}
         </Alert>
+      )}
+      {otherError && (
+        <SignupErrorAlert key={verify.submittedAt} error={otherError} className="mt-5" />
       )}
       {mode === 'resent' && (
         <Alert tone="success" title="New code sent" className="mt-5">
@@ -135,11 +166,6 @@ export function VerifyCodeStep() {
         <p id={HINT_ID} className="text-body-sm text-slate-600">
           Use the latest code. It expires after 10 minutes.
         </p>
-        {hasNetworkError && (
-          <Alert tone="error" title="Something went wrong">
-            Please check your connection and try again.
-          </Alert>
-        )}
         <Button
           type="submit"
           isFullWidth

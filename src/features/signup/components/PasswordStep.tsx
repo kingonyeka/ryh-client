@@ -3,28 +3,26 @@
 import { useRouter } from 'next/navigation';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 
-import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { PasswordField } from '@/components/ui/PasswordField';
+import { getFirstName } from '@/lib/names';
 
 import { SIGNUP_ROUTES } from '../constants';
 import { useCompleteSignup } from '../hooks/useCompleteSignup';
 import { useRequiredSignupState } from '../hooks/useRequiredSignupState';
 import { passwordSchema } from '../schemas';
+import { getFieldErrors } from '../signup-errors';
 import { PasswordStrength } from './PasswordStrength';
 import { SignupCard } from './SignupCard';
+import { SignupErrorAlert } from './SignupErrorAlert';
 
 const STRENGTH_ID = 'password-strength';
 // SU·05 draws these fields taller on mobile (55px) than other inputs; desktop stays 48px.
 const FIELD_HEIGHT_CLASSES = 'h-14 lg:h-12';
 
-function getFirstName(fullName: string) {
-  return fullName.trim().split(/\s+/)[0] ?? fullName;
-}
-
 export function PasswordStep() {
   const router = useRouter();
-  const { state, update } = useRequiredSignupState(['verificationToken', 'email', 'fullName']);
+  const { state, update } = useRequiredSignupState(['registrationToken', 'email']);
   const completeSignup = useCompleteSignup();
   // Passwords live only in this component's state: never in context, storage or logs.
   const [password, setPassword] = useState('');
@@ -35,6 +33,10 @@ export function PasswordStep() {
 
   const isValid = passwordSchema.safeParse({ password, confirmPassword }).success;
   const isMismatch = confirmPassword !== '' && confirmPassword !== password;
+  // The API's own password check (validation_failed) goes under the field, not in the box.
+  const serverPasswordError = completeSignup.isError
+    ? getFieldErrors(completeSignup.error).password
+    : undefined;
 
   function handleEdit(setValue: (value: string) => void) {
     return (event: ChangeEvent<HTMLInputElement>) => {
@@ -50,10 +52,11 @@ export function PasswordStep() {
     event.preventDefault();
     if (!isValid) return;
     completeSignup.mutate(
-      { verificationToken: state.verificationToken, password, idempotencyKey },
+      { registrationToken: state.registrationToken, password, idempotencyKey },
       {
-        onSuccess: () => {
-          update({ firstName: getFirstName(state.fullName) });
+        // The session itself is started by useCompleteSignup.
+        onSuccess: ({ user }) => {
+          update({ firstName: getFirstName(user.fullName) });
           router.push(SIGNUP_ROUTES.done);
         },
       },
@@ -86,6 +89,7 @@ export function PasswordStep() {
             onChange={handleEdit(setPassword)}
             inputClassName={FIELD_HEIGHT_CLASSES}
             aria-describedby={STRENGTH_ID}
+            error={serverPasswordError}
           />
           <PasswordStrength password={password} id={STRENGTH_ID} />
         </div>
@@ -100,10 +104,8 @@ export function PasswordStep() {
           onBlur={() => setHasLeftConfirm(true)}
           error={hasLeftConfirm && isMismatch ? "Passwords don't match." : undefined}
         />
-        {completeSignup.isError && (
-          <Alert tone="error" title="We couldn't create your account">
-            Please check your connection and try again.
-          </Alert>
+        {completeSignup.isError && !serverPasswordError && (
+          <SignupErrorAlert error={completeSignup.error} />
         )}
         <Button
           type="submit"

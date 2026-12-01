@@ -4,6 +4,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { renderWithClient } from '@/test/render';
 
 import { startSignup } from '../api';
+import { apiError, REGISTRATION } from '../test-data';
 import { DetailsForm } from './DetailsForm';
 import { SignupProvider } from './SignupProvider';
 
@@ -93,7 +94,7 @@ describe('DetailsForm', () => {
 
   it('sends the code with an idempotency key and goes to the verify step', async () => {
     const user = userEvent.setup();
-    mockStartSignup.mockResolvedValue({ registrationId: 'reg-1' });
+    mockStartSignup.mockResolvedValue(REGISTRATION);
     renderForm();
 
     await fillIn(user);
@@ -119,13 +120,13 @@ describe('DetailsForm', () => {
   it('shows a friendly error and retries with the same key', async () => {
     const user = userEvent.setup();
     mockStartSignup.mockRejectedValueOnce(new Error('network down'));
-    mockStartSignup.mockResolvedValueOnce({ registrationId: 'reg-1' });
+    mockStartSignup.mockResolvedValueOnce(REGISTRATION);
     renderForm();
 
     await fillIn(user);
     await submit(user);
 
-    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't send your code");
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
     expect(screen.queryByText('network down')).not.toBeInTheDocument();
 
     await submit(user);
@@ -137,7 +138,7 @@ describe('DetailsForm', () => {
   it('uses a new key once the details are edited after a failure', async () => {
     const user = userEvent.setup();
     mockStartSignup.mockRejectedValueOnce(new Error('network down'));
-    mockStartSignup.mockResolvedValueOnce({ registrationId: 'reg-1' });
+    mockStartSignup.mockResolvedValueOnce(REGISTRATION);
     renderForm();
 
     await fillIn(user);
@@ -151,9 +152,59 @@ describe('DetailsForm', () => {
     expect(sentKey(1)).not.toBe(sentKey(0));
   });
 
+  it('offers log in when the email already has an account', async () => {
+    const user = userEvent.setup();
+    mockStartSignup.mockRejectedValueOnce(
+      apiError(409, 'email_already_registered', { detail: 'That email already has an account' }),
+    );
+    renderForm();
+
+    await fillIn(user);
+    await submit(user);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('That email already has an account');
+    expect(screen.getByRole('link', { name: 'Log in instead' })).toHaveAttribute('href', '/login');
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("shows the API's field errors under the fields instead of in a box", async () => {
+    const user = userEvent.setup();
+    mockStartSignup.mockRejectedValueOnce(
+      apiError(400, 'validation_failed', {
+        detail: 'Some fields are invalid',
+        errors: [{ field: 'phone', message: 'Enter your mobile number with the country code' }],
+      }),
+    );
+    renderForm();
+
+    await fillIn(user);
+    await submit(user);
+
+    const phone = screen.getByLabelText('Mobile number');
+    expect(await screen.findByText('Enter your mobile number with the country code')).toBeVisible();
+    expect(phone).toHaveAttribute('aria-invalid', 'true');
+    expect(phone).toHaveFocus();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('asks for the country code before calling the API', async () => {
+    const user = userEvent.setup();
+    renderForm();
+
+    await user.type(screen.getByLabelText('Full name'), DETAILS.fullName);
+    await user.type(screen.getByLabelText('Email address'), DETAILS.email);
+    await user.type(screen.getByLabelText('Mobile number'), '555 014 2290');
+    await submit(user);
+
+    expect(screen.getByLabelText('Mobile number')).toHaveAccessibleDescription(
+      /Start with \+ and your country code/,
+    );
+    expect(mockStartSignup).not.toHaveBeenCalled();
+  });
+
   it('prefills the details when the user comes back to edit them', async () => {
     const user = userEvent.setup();
-    mockStartSignup.mockResolvedValue({ registrationId: 'reg-1' });
+    mockStartSignup.mockResolvedValue(REGISTRATION);
     const { rerender } = renderForm();
 
     await fillIn(user);

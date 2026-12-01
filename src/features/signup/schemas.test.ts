@@ -15,6 +15,15 @@ describe('passwordSchema', () => {
     expect(result.success).toBe(false);
   });
 
+  it('rejects a password over 128 characters', () => {
+    const password = `Aa1${'a'.repeat(126)}`;
+    const result = passwordSchema.safeParse({ password, confirmPassword: password });
+
+    expect(result.success ? {} : z.flattenError(result.error).fieldErrors).toEqual({
+      password: ['Use 128 characters or fewer.'],
+    });
+  });
+
   it('reports a mismatch on the confirmation field', () => {
     const result = passwordSchema.safeParse({
       password: 'Password12',
@@ -69,15 +78,41 @@ describe('detailsSchema', () => {
     ]);
   });
 
-  it('rejects letters in the phone number', () => {
-    expect(errorsFor({ ...VALID_DETAILS, phone: '555-CALL-NOW' }).phone).toEqual([
-      'Use only numbers, spaces, brackets, dashes and a leading +.',
+  it('needs a name of 2 to 100 characters', () => {
+    expect(errorsFor({ ...VALID_DETAILS, fullName: 'J' }).fullName).toEqual([
+      'Enter at least 2 characters.',
+    ]);
+    expect(errorsFor({ ...VALID_DETAILS, fullName: 'J'.repeat(101) }).fullName).toEqual([
+      'Use 100 characters or fewer.',
     ]);
   });
 
-  it.each(['12345', '+1234567890123456'])('rejects %s (too few or too many digits)', (phone) => {
-    expect(errorsFor({ ...VALID_DETAILS, phone }).phone).toEqual([
-      'Enter a valid mobile number, including the country code.',
-    ]);
+  it('rejects an email over 254 characters', () => {
+    const email = `${'a'.repeat(250)}@example.com`;
+
+    expect(errorsFor({ ...VALID_DETAILS, email }).email).toEqual(['Use 254 characters or fewer.']);
+  });
+
+  it.each(['555 014 2290', '555-CALL-NOW', '+1 555 CALL'])(
+    'asks for + and the country code in %p',
+    (phone) => {
+      expect(errorsFor({ ...VALID_DETAILS, phone }).phone).toEqual([
+        'Start with + and your country code, e.g. +1 555 014 2290.',
+      ]);
+    },
+  );
+
+  it.each(['+1234567', '+1234567890123456'])(
+    'rejects %s (fewer than 8 or more than 15 digits)',
+    (phone) => {
+      expect(errorsFor({ ...VALID_DETAILS, phone }).phone).toEqual([
+        'Enter a valid mobile number, including the country code.',
+      ]);
+    },
+  );
+
+  it('accepts 8 to 15 digits with spaces, brackets and dashes', () => {
+    expect(errorsFor({ ...VALID_DETAILS, phone: '+12345678' })).toEqual({});
+    expect(errorsFor({ ...VALID_DETAILS, phone: '+44 (20) 7946-0958' })).toEqual({});
   });
 });

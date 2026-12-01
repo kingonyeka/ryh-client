@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 
-import { formatCountdown, useCountdown } from './useCountdown';
+import { formatCountdown, secondsUntil, useCountdown } from './useCountdown';
 
 // Each tick schedules the next one after React re-renders, so advance one second per act().
 function advanceSeconds(seconds: number) {
@@ -38,6 +38,41 @@ describe('useCountdown', () => {
 
     advanceSeconds(5);
     expect(result.current.secondsLeft).toBe(0);
+  });
+});
+
+describe('useCountdown with a custom length', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('starts from the given seconds, rounding up and never below zero', () => {
+    jest.useFakeTimers();
+    const { result } = renderHook(() => useCountdown(30));
+
+    act(() => result.current.start(12.2));
+    expect(result.current.secondsLeft).toBe(13);
+
+    act(() => result.current.start(-5));
+    expect(result.current).toMatchObject({ secondsLeft: 0, isRunning: false });
+  });
+});
+
+describe('secondsUntil', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('counts whole seconds until a time, never below zero', () => {
+    jest.useFakeTimers({ now: new Date('2026-12-01T10:00:00.000Z') });
+
+    expect(secondsUntil('2026-12-01T10:00:30.000Z')).toBe(30);
+    expect(secondsUntil('2026-12-01T10:00:00.400Z')).toBe(1);
+    expect(secondsUntil('2026-12-01T09:59:00.000Z')).toBe(0);
+  });
+
+  it('returns null for a time it cannot read', () => {
+    expect(secondsUntil('soon')).toBeNull();
   });
 });
 

@@ -1,7 +1,13 @@
 import type { SignupDetails } from './schemas';
 
-export type StartSignupResponse = {
+/** POST /auth/register and POST /auth/register/resend */
+export type RegistrationResponse = {
   registrationId: string;
+  email: string;
+  phoneMasked: string;
+  codeExpiresAt: string;
+  /** When "Resend code" works again (ISO 8601, UTC). */
+  resendAvailableAt: string;
 };
 
 export type VerifyCodeRequest = {
@@ -9,8 +15,10 @@ export type VerifyCodeRequest = {
   code: string;
 };
 
+/** POST /auth/register/verify. Keep the token in memory for step 3 (valid 30 minutes). */
 export type VerifyCodeResponse = {
-  verificationToken: string;
+  registrationToken: string;
+  expiresAt: string;
 };
 
 export type ResendCodeRequest = {
@@ -18,7 +26,7 @@ export type ResendCodeRequest = {
 };
 
 export type CompleteSignupRequest = {
-  verificationToken: string;
+  registrationToken: string;
   password: string;
 };
 
@@ -31,5 +39,9 @@ export type IdempotentRequestOptions = {
  * The password is deliberately not part of it.
  */
 export type SignupState = Partial<
-  SignupDetails & StartSignupResponse & VerifyCodeResponse & { firstName: string }
+  SignupDetails & {
+    registrationId: string;
+    registrationToken: string;
+    firstName: string;
+  }
 >;

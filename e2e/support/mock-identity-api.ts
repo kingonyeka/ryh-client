@@ -1,0 +1,127 @@
+import type { Page, Route } from '@playwright/test';
+
+// A stand-in for the identity service (references/api-reference.md), so the sign-up journey
+// runs without a backend. Responses copy the documented shapes and error codes.
+
+export const VALID_CODE = '482916';
+
+const APP_ORIGIN = 'http://localhost:3100';
+const RESEND_WAIT_MS = 30_000;
+const CODE_ATTEMPTS = 5;
+
+const CORS_HEADERS = {
+  'access-control-allow-origin': APP_ORIGIN,
+  'access-control-allow-credentials': 'true',
+  'access-control-allow-headers':
+    'accept, content-type, x-request-id, idempotency-key, authorization',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+};
+
+type Details = { fullName: string; email: string; phone: string };
+
+function inFuture(ms: number) {
+  return new Date(Date.now() + ms).toISOString();
+}
+
+function user(details: Details) {
+  return {
+    id: 'user-1',
+    fullName: details.fullName,
+    email: details.email.trim().toLowerCase(),
+    phone: details.phone.replace(/[^\d+]/g, ''),
+    emailVerified: true,
+    phoneVerified: true,
+    createdAt: new Date().toISOString(),
+  };
+}
+
+export async function mockIdentityApi(page: Page) {
+  const state = {
+    details: { fullName: 'Jane Test', email: 'test@example.com', phone: '+15550142290' } as Details,
+    attemptsRemaining: CODE_ATTEMPTS,
+    isSignedIn: false,
+  };
+
+  function registration() {
+    return {
+      registrationId: 'reg-1',
+      email: state.details.email.trim().toLowerCase(),
+      phoneMasked: '+1•••••••2290',
+      codeExpiresAt: inFuture(10 * 60_000),
+      resendAvailableAt: inFuture(RESEND_WAIT_MS),
+    };
+  }
+
+  function json(route: Route, status: number, body: unknown) {
+    return route.fulfill({
+      status,
+      headers: {
+        ...CORS_HEADERS,
+        'content-type': status >= 400 ? 'application/problem+json' : 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+  }
+
+  function problem(route: Route, status: number, code: string, detail: string, extra = {}) {
+    return json(route, status, {
+      type: 'about:blank',
+      title: detail,
+      status,
+      detail,
+      code,
+      ...extra,
+    });
+  }
+
+  await page.route('**/v1/**', async (route) => {
+    const request = route.request();
+    if (request.method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: CORS_HEADERS });
+    }
+    const path = new URL(request.url()).pathname.replace(/^\/v1/, '');
+    const body = (request.postData() ? request.postDataJSON() : {}) as Record<string, string>;
+
+    switch (path) {
+      case '/auth/register':
+        state.details = body as Details;
+        state.attemptsRemaining = CODE_ATTEMPTS;
+        return json(route, 201, registration());
+      case '/auth/register/resend':
+        state.attemptsRemaining = CODE_ATTEMPTS;
+        return json(route, 200, registration());
+      case '/auth/register/verify':
+        if (body.code === VALID_CODE) {
+          return json(route, 200, {
+            registrationToken: 'reg-token',
+            expiresAt: inFuture(30 * 60_000),
+          });
+        }
+        state.attemptsRemaining -= 1;
+        return problem(route, 400, 'code_invalid', 'That code is wrong or has expired', {
+          attemptsRemaining: state.attemptsRemaining,
+        });
+      case '/auth/register/complete':
+        state.isSignedIn = true;
+        return json(route, 201, {
+          accessToken: 'access-token',
+          accessTokenExpiresAt: inFuture(15 * 60_000),
+          user: user(state.details),
+        });
+      case '/auth/refresh':
+        return state.isSignedIn
+          ? json(route, 200, {
+              accessToken: 'access-token-2',
+              accessTokenExpiresAt: inFuture(15 * 60_000),
+            })
+          : problem(route, 401, 'session_expired', 'Please log in again');
+      case '/account/me':
+        return json(route, 200, { ...user(state.details), hasPassword: true });
+      case '/auth/logout':
+        state.isSignedIn = false;
+        return route.fulfill({ status: 204, headers: CORS_HEADERS });
+      default:
+        return problem(route, 404, 'route_not_found', 'No such endpoint');
+    }
+  });
+}

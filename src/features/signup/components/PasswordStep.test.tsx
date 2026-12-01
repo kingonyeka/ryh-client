@@ -2,10 +2,12 @@ import { screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { useEffect } from 'react';
 
+import { getAccessToken, setAccessToken } from '@/lib/auth';
 import { renderWithClient } from '@/test/render';
 
 import { completeSignup } from '../api';
 import { useSignup } from '../hooks/useSignup';
+import { apiError, SESSION } from '../test-data';
 import type { SignupState } from '../types';
 import { PasswordStep } from './PasswordStep';
 import { SignupProvider } from './SignupProvider';
@@ -24,11 +26,11 @@ jest.mock('../api', () => ({ ...jest.requireActual('../api'), completeSignup: je
 const mockCompleteSignup = jest.mocked(completeSignup);
 
 const SEED: SignupState = {
-  fullName: '  Jane   Test ',
+  fullName: 'Jane Test',
   email: 'test@example.com',
   phone: '+1 555 014 2290',
   registrationId: 'reg-1',
-  verificationToken: 'token-1',
+  registrationToken: 'reg-token-1',
 };
 
 let latestState: SignupState = {};
@@ -40,7 +42,7 @@ function ArrivedFromVerify() {
   useEffect(() => {
     latestState = state;
   }, [state]);
-  return state.verificationToken ? <PasswordStep /> : null;
+  return state.registrationToken ? <PasswordStep /> : null;
 }
 
 async function renderStep() {
@@ -75,6 +77,7 @@ function sentKey(callIndex: number) {
 
 describe('PasswordStep', () => {
   beforeEach(() => {
+    setAccessToken(null);
     mockPush.mockReset();
     mockCompleteSignup.mockReset();
     latestState = {};
@@ -136,20 +139,24 @@ describe('PasswordStep', () => {
     expect(screen.queryByText("Passwords don't match.")).not.toBeInTheDocument();
   });
 
-  it('creates the account with a key, keeps only the first name and moves on', async () => {
+  it('creates the account with a key, signs in, keeps only the first name and moves on', async () => {
     const user = userEvent.setup();
-    mockCompleteSignup.mockResolvedValue(undefined);
+    mockCompleteSignup.mockResolvedValue({
+      ...SESSION,
+      user: { ...SESSION.user, fullName: '  Janet   Test ' },
+    });
     await renderStep();
 
     await fillIn(user, 'Password12');
     await user.click(submitButton());
 
     expect(mockCompleteSignup).toHaveBeenCalledWith(
-      { verificationToken: 'token-1', password: 'Password12' },
+      { registrationToken: 'reg-token-1', password: 'Password12' },
       { idempotencyKey: expect.any(String) },
     );
     expect(mockPush).toHaveBeenCalledWith('/signup/done');
-    expect(latestState.firstName).toBe('Jane');
+    expect(latestState.firstName).toBe('Janet');
+    expect(getAccessToken()).toBe(SESSION.accessToken);
     expect(JSON.stringify(latestState)).not.toContain('Password12');
   });
 
@@ -167,12 +174,12 @@ describe('PasswordStep', () => {
   it('shows a friendly error and retries with the same key', async () => {
     const user = userEvent.setup();
     mockCompleteSignup.mockRejectedValueOnce(new Error('network down'));
-    mockCompleteSignup.mockResolvedValueOnce(undefined);
+    mockCompleteSignup.mockResolvedValueOnce(SESSION);
     await renderStep();
 
     await fillIn(user, 'Password12');
     await user.click(submitButton());
-    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't create your account");
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
     expect(screen.queryByText('network down')).not.toBeInTheDocument();
 
     await user.click(submitButton());
@@ -181,10 +188,43 @@ describe('PasswordStep', () => {
     expect(mockPush).toHaveBeenCalledWith('/signup/done');
   });
 
+  it("shows the API's password rule under the password field", async () => {
+    const user = userEvent.setup();
+    mockCompleteSignup.mockRejectedValueOnce(
+      apiError(400, 'validation_failed', {
+        detail: 'Some fields are invalid',
+        errors: [{ field: 'password', message: 'That password is too common' }],
+      }),
+    );
+    await renderStep();
+
+    await fillIn(user, 'Password12');
+    await user.click(submitButton());
+
+    expect(await screen.findByText('That password is too common')).toBeVisible();
+    expect(passwordInput()).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('offers to start again when the sign-up expired before the password was set', async () => {
+    const user = userEvent.setup();
+    mockCompleteSignup.mockRejectedValueOnce(
+      apiError(401, 'registration_token_invalid', { detail: 'This sign-up has expired' }),
+    );
+    await renderStep();
+
+    await fillIn(user, 'Password12');
+    await user.click(submitButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('This sign-up has expired');
+    expect(screen.getByRole('link', { name: 'Start again' })).toHaveAttribute('href', '/signup');
+    expect(getAccessToken()).toBeNull();
+  });
+
   it('uses a new key once the password is edited after a failure', async () => {
     const user = userEvent.setup();
     mockCompleteSignup.mockRejectedValueOnce(new Error('network down'));
-    mockCompleteSignup.mockResolvedValueOnce(undefined);
+    mockCompleteSignup.mockResolvedValueOnce(SESSION);
     await renderStep();
 
     await fillIn(user, 'Password12');
