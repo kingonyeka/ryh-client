@@ -51,7 +51,7 @@ test('a new patient signs up and lands on home with a welcome message', async ({
   await page.getByRole('link', { name: 'Go to my dashboard' }).click();
 
   await expect(page).toHaveURL('/home');
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
   await expect(
     page.getByRole('status').filter({ hasText: 'Welcome to Reclaim, Jane' }),
   ).toBeVisible();
@@ -98,3 +98,23 @@ for (const step of ['/signup/verify', '/signup/password', '/signup/done']) {
     ).toBeVisible();
   });
 }
+
+test('a signed-in patient can log out and is then signed out of home', async ({ page }) => {
+  await submitDetails(page);
+  await enterCode(page, VALID_CODE);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByLabel('Confirm password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Create account & continue' }).click();
+  await page.getByRole('link', { name: 'Go to my dashboard' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
+
+  // A reload clears the in-memory token; the refresh cookie (mocked) restores the session.
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Log out' }).click();
+  await expect(page).toHaveURL('/');
+
+  await page.goto('/home');
+  await expect(page).toHaveURL('/signup');
+});
