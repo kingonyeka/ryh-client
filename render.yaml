@@ -1,0 +1,23 @@
+# Render Blueprint: defines the ryh-client web service as code.
+# Deploys are triggered by GitHub Actions (.github/workflows/cd.yml) after CI passes,
+# so Render's own auto-deploy is off.
+services:
+  - type: web
+    name: ryh-client
+    runtime: docker
+    repo: https://github.com/kingonyeka/ryh-client
+    branch: main
+    plan: free
+    region: frankfurt # change to the region your backend uses
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: PORT
+        value: '3100'
+      # Baked in at build time. Render asks for these when the Blueprint is created.
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
