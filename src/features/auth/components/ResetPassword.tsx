@@ -43,7 +43,6 @@ export function ResetPassword({ token }: { token?: string }) {
   // A link can turn out expired either when the page opens or when the password is sent.
   const linkProblem = getResetLinkProblem(check.error) ?? getResetLinkProblem(reset.error);
 
-  if (reset.isSuccess) return <PasswordUpdated email={check.data?.email ?? ''} />;
   if (linkProblem) return <ResetLinkExpired problem={linkProblem} />;
 
   if (check.isPending) {
@@ -70,6 +69,9 @@ export function ResetPassword({ token }: { token?: string }) {
       </ResetStatusCard>
     );
   }
+
+  // The password can only be sent from the form below, so the check has answered by now.
+  if (reset.isSuccess) return <PasswordUpdated email={check.data.email} />;
 
   return (
     <NewPasswordForm

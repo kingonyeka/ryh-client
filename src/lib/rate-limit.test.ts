@@ -1,5 +1,5 @@
 import { ApiError, RATE_LIMITED } from './api-client';
-import { describeRateLimit, secondsToWait } from './rate-limit';
+import { describeRateLimit, getRetryAfterSeconds, secondsToWait } from './rate-limit';
 
 describe('secondsToWait', () => {
   it('rounds up to whole seconds and says "1 second" for one', () => {
@@ -29,5 +29,16 @@ describe('describeRateLimit', () => {
   it('ignores other errors', () => {
     expect(describeRateLimit(new ApiError(429, { code: 'resend_too_soon' }))).toBeUndefined();
     expect(describeRateLimit(new Error('offline'))).toBeUndefined();
+  });
+});
+
+describe('getRetryAfterSeconds', () => {
+  it('reads the wait from an API error', () => {
+    expect(getRetryAfterSeconds(new ApiError(429, { retryAfterSeconds: 12 }))).toBe(12);
+    expect(getRetryAfterSeconds(new ApiError(429, {}))).toBeUndefined();
+  });
+
+  it('is undefined for errors that did not come from the API', () => {
+    expect(getRetryAfterSeconds(new TypeError('Failed to fetch'))).toBeUndefined();
   });
 });

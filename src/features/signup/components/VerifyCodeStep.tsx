@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { OtpInput } from '@/components/ui/OtpInput';
 
 import { ApiError } from '@/lib/api-client';
+import { getRetryAfterSeconds } from '@/lib/rate-limit';
 import { AuthCard } from '@/components/ui/AuthCard';
 
 import { RESEND_COOLDOWN_SECONDS, SIGNUP_ROUTES } from '../constants';
@@ -48,13 +49,12 @@ const TEXT_LINK_CLASSES =
 
 /** "2 tries left." from a code_invalid error, or nothing if the API didn't say. */
 function triesLeft(error: unknown) {
-  const remaining = error instanceof ApiError ? error.problem.attemptsRemaining : undefined;
+  const remaining =
+    error instanceof ApiError
+      ? error.problem.attemptsRemaining
+      : /* istanbul ignore next -- only called for code_invalid, an ApiError */ undefined;
   if (typeof remaining !== 'number') return '';
   return ` ${remaining} ${remaining === 1 ? 'try' : 'tries'} left.`;
-}
-
-function retryAfter(error: unknown) {
-  return error instanceof ApiError ? error.problem.retryAfterSeconds : undefined;
 }
 
 export function VerifyCodeStep() {
@@ -84,6 +84,7 @@ export function VerifyCodeStep() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // istanbul ignore if -- "Verify" is disabled until all six digits are in.
     if (!isComplete) return;
     resend.reset();
     verify.mutate(
@@ -119,7 +120,7 @@ export function VerifyCodeStep() {
         },
         onError: (error) => {
           if (isErrorCode(error, SIGNUP_ERROR.resendTooSoon)) {
-            cooldown.start(retryAfter(error) ?? RESEND_COOLDOWN_SECONDS);
+            cooldown.start(getRetryAfterSeconds(error) ?? RESEND_COOLDOWN_SECONDS);
           }
         },
       },

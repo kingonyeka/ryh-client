@@ -55,6 +55,7 @@ export function NewPasswordForm({
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // istanbul ignore else -- "Update password" is disabled until the form is valid.
     if (isValid) onSubmit(password);
   }
 

@@ -11,7 +11,8 @@ export function formatToday(now: Date, { locale = 'en-GB', timeZone }: FormatOpt
     timeZone,
   }).formatToParts(now);
   const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((item) => item.type === type)?.value ?? '';
+    parts.find((item) => item.type === type)?.value ??
+    /* istanbul ignore next -- formatToParts always has weekday, day and month parts */ '';
   // Built from parts so the comma sits after the weekday whatever the locale's own order.
   return `${part('weekday')}, ${part('day')} ${part('month')}`;
 }

@@ -263,6 +263,10 @@ describe('LoginForm', () => {
     expect(await screen.findByText("We couldn't find that account")).toBeVisible();
     expect(screen.getByRole('link', { name: 'Create an account' })).toBeVisible();
     expect(mockPush).not.toHaveBeenCalled();
+
+    // Fixing the email answers the error.
+    await user.type(emailField(), 'x');
+    expect(screen.queryByText("We couldn't find that account")).not.toBeInTheDocument();
   });
 
   it('links to the forgot password page', () => {

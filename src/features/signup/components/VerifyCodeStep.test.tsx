@@ -229,6 +229,41 @@ describe('VerifyCodeStep', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('1 try left.');
   });
 
+  it('leaves the tries out when the API does not say how many are left', async () => {
+    const user = userEvent.setup();
+    mockVerifyCode.mockRejectedValue(apiError(400, 'code_invalid', { detail: 'Wrong code' }));
+    await renderStep();
+
+    await enterCode(user, '123456');
+    await user.click(verifyButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Try again or request a new registration code\.$/,
+    );
+  });
+
+  it('waits the usual 30 seconds when a new code is asked for too soon without a wait', async () => {
+    jest.useFakeTimers();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    mockResendCode.mockRejectedValue(apiError(429, 'resend_too_soon', { detail: 'Please wait' }));
+    await renderStep();
+
+    await user.click(screen.getByRole('button', { name: "Didn't get it? Resend code" }));
+
+    expect(await screen.findByText('You can request another code in 00:30.')).toBeVisible();
+  });
+
+  it('waits the usual 30 seconds when the new code has no readable resend time', async () => {
+    jest.useFakeTimers();
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    mockResendCode.mockResolvedValue({ ...REGISTRATION, resendAvailableAt: 'not a date' });
+    await renderStep();
+
+    await user.click(screen.getByRole('button', { name: "Didn't get it? Resend code" }));
+
+    expect(await screen.findByText('You can request another code in 00:30.')).toBeVisible();
+  });
+
   it('asks for a new code after too many wrong tries', async () => {
     const user = userEvent.setup();
     mockVerifyCode.mockRejectedValue(

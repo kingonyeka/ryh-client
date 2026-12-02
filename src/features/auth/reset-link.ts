@@ -1,7 +1,7 @@
 import { ApiError, getErrorCode } from '@/lib/api-client';
 
 // Reset-link codes (references/api-reference.md → Forgot password).
-export const RESET_ERROR = {
+const RESET_ERROR = {
   linkExpired: 'reset_link_expired',
   linkInvalid: 'link_invalid',
 } as const;

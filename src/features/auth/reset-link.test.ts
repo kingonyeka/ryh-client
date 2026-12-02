@@ -38,6 +38,7 @@ describe('getResetLinkProblem', () => {
 
   it.each([
     ['another API error', apiError(400, 'validation_failed', { detail: 'Bad' })],
+    ['an error with no details', apiError(500, 'internal_error')],
     ['a network failure', new TypeError('Failed to fetch')],
     ['no error', null],
   ])('is undefined for %s', (_case, error) => {

@@ -72,6 +72,12 @@ describe('PortalTabs', () => {
       }
     },
   );
+
+  it('does not mark Home as current on another page', () => {
+    render(<PortalTabs variant="top" currentHref="/settings" />);
+
+    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+  });
 });
 
 describe('Avatar', () => {

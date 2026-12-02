@@ -3,14 +3,11 @@
 import { useCallback, useEffect } from 'react';
 
 import { secondsUntil, useCountdown } from '@/hooks/useCountdown';
-import { ApiError, getErrorCode } from '@/lib/api-client';
+import { getErrorCode } from '@/lib/api-client';
+import { getRetryAfterSeconds } from '@/lib/rate-limit';
 
 import { RESEND_WAIT_SECONDS } from '../constants';
 import { LOGIN_ERROR } from '../login-errors';
-
-function retryAfter(error: unknown) {
-  return error instanceof ApiError ? error.problem.retryAfterSeconds : undefined;
-}
 
 /**
  * The wait before "Resend link" works again (LI·04, FP·02). Starts from the server's
@@ -27,7 +24,7 @@ export function useResendCountdown(resendAvailableAt: string) {
   const restartIfTooSoon = useCallback(
     (error: unknown) => {
       if (getErrorCode(error) === LOGIN_ERROR.resendTooSoon) {
-        start(retryAfter(error) ?? RESEND_WAIT_SECONDS);
+        start(getRetryAfterSeconds(error) ?? RESEND_WAIT_SECONDS);
       }
     },
     [start],

@@ -47,6 +47,7 @@ export function OtpInput({
       next[start + offset] = digit;
     });
     onChange(next);
+    // istanbul ignore else -- `start` is a box index and `digits` is never empty here.
     if (accepted.length > 0) focusBox(start + accepted.length);
   }
 
@@ -59,7 +60,12 @@ export function OtpInput({
       }
       // A box that already held a digit receives two characters; keep the newly typed one.
       const isReplacingOneDigit = digits.length === 2 && value[index] !== '';
-      fillFrom(index, isReplacingOneDigit ? digits.replace(value[index] ?? '', '') : digits);
+      fillFrom(
+        index,
+        isReplacingOneDigit
+          ? digits.replace(value[index] ?? /* istanbul ignore next -- one entry per box */ '', '')
+          : digits,
+      );
     };
   }
 

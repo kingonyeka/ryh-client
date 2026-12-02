@@ -14,7 +14,10 @@ const FOCUS_CLASSES =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 function menuItems(menu: HTMLElement | null) {
-  return Array.from(menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
+  return Array.from(
+    menu?.querySelectorAll<HTMLElement>('[role="menuitem"]') ??
+      /* istanbul ignore next -- only called while the menu is open */ [],
+  );
 }
 
 /**

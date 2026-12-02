@@ -1,9 +1,9 @@
-export const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MIN_LENGTH = 8;
 // A password that meets every rule and is at least this long fills the 4th segment.
-export const PASSWORD_VERY_STRONG_LENGTH = 12;
+const PASSWORD_VERY_STRONG_LENGTH = 12;
 export const STRENGTH_SEGMENTS = 4;
 
-export const PASSWORD_RULES = [
+const PASSWORD_RULES = [
   {
     id: 'length',
     label: `${PASSWORD_MIN_LENGTH}+ characters`,
@@ -38,5 +38,10 @@ export function getPasswordStrength(password: string) {
   // Anything typed counts for at least one segment, so "Weak" shows from the first character.
   const score = password === '' ? 0 : Math.max(1, rulesMet + lengthBonus);
 
-  return { rules, score, label: STRENGTH_LABELS[score] ?? '', isStrong };
+  return {
+    rules,
+    score,
+    label: STRENGTH_LABELS[score] ?? /* istanbul ignore next -- score is 0–4, one label each */ '',
+    isStrong,
+  };
 }

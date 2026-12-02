@@ -51,6 +51,7 @@ export function PasswordStep() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // istanbul ignore if -- the submit button is disabled until the form is valid.
     if (!isValid) return;
     completeSignup.mutate(
       { registrationToken: state.registrationToken, password, idempotencyKey },

@@ -2,7 +2,7 @@ import { api, refreshAccessToken } from '@/lib/api-client';
 import { getAccessToken, type Account } from '@/lib/auth';
 
 /** GET /account/me for the signed-in person. */
-export function getAccount() {
+function getAccount() {
   return api<Account>('/account/me');
 }
 

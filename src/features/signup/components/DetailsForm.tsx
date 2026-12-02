@@ -29,6 +29,7 @@ function pickFieldErrors(messages: Partial<Record<string, string>>): FieldErrors
 function focusFirstInvalid(form: HTMLFormElement, errors: FieldErrors) {
   const firstInvalid = FIELD_NAMES.find((name) => errors[name]);
   const field = firstInvalid && form.elements.namedItem(firstInvalid);
+  // istanbul ignore else -- the named field is always an input; the check satisfies the DOM types.
   if (field instanceof HTMLInputElement) field.focus();
 }
 

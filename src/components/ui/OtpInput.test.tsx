@@ -75,6 +75,14 @@ describe('OtpInput', () => {
     expect(currentValue()).toBe('92');
   });
 
+  it('keeps the newly typed digit when a filled box receives two characters', () => {
+    render(<Harness />);
+    fireEvent.change(box(1), { target: { value: '1' } });
+    fireEvent.change(box(1), { target: { value: '19' } });
+
+    expect(currentValue()).toBe('9');
+  });
+
   it('fills every box from a pasted code and keeps only digits', async () => {
     const user = userEvent.setup();
     render(<Harness />);

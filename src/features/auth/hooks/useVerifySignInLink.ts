@@ -1,12 +1,12 @@
 'use client';
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { ACCOUNT_QUERY_KEY, startSession } from '@/lib/auth';
 
 import { verifySignInLink } from '../api';
 
-export const SIGN_IN_LINK_QUERY_KEY = 'sign-in-link';
+const SIGN_IN_LINK_QUERY_KEY = 'sign-in-link';
 
 /**
  * Signs in with the emailed link once, when the page opens, and starts the session. No retries
@@ -18,14 +18,16 @@ export function useVerifySignInLink(token: string | undefined) {
 
   return useQuery({
     queryKey: [SIGN_IN_LINK_QUERY_KEY, token],
-    queryFn: async () => {
-      const session = await verifySignInLink(token ?? '');
-      startSession(session);
-      // Drop any account cached from an earlier session.
-      queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
-      return session;
-    },
-    enabled: Boolean(token),
+    // No token in the URL: nothing to sign in with.
+    queryFn: token
+      ? async () => {
+          const session = await verifySignInLink(token);
+          startSession(session);
+          // Drop any account cached from an earlier session.
+          queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
+          return session;
+        }
+      : skipToken,
     retry: false,
     staleTime: Infinity,
     refetchOnWindowFocus: false,

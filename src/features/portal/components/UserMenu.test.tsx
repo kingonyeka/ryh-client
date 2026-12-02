@@ -151,4 +151,15 @@ describe('UserMenu', () => {
 
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/login'));
   });
+
+  it('stays closed for keys other than the down arrow on the button', async () => {
+    const user = userEvent.setup();
+    renderMenu();
+
+    menuButton().focus();
+    await user.keyboard('{ArrowUp}a');
+
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
 });

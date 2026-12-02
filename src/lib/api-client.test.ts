@@ -104,6 +104,15 @@ describe('api', () => {
     expect((error as ApiError).problem.retryAfterSeconds).toBeUndefined();
   });
 
+  it('copes with an error body that is not an object', async () => {
+    reply(502, 'Bad gateway');
+
+    const error = await api('/orders').catch((caught: unknown) => caught);
+
+    expect(error).toMatchObject({ status: 502, message: 'Request failed with status 502' });
+    expect(getErrorCode(error)).toBeUndefined();
+  });
+
   it('ignores a Retry-After header that is a date', async () => {
     reply(
       429,

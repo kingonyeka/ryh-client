@@ -51,6 +51,7 @@ export function NewSignInLinkForm() {
     if (!result.success) {
       setEmailError(z.flattenError(result.error).fieldErrors.email?.[0]);
       const field = event.currentTarget.elements.namedItem('email');
+      // istanbul ignore else -- the named field is always an input; the check satisfies the DOM types.
       if (field instanceof HTMLInputElement) field.focus();
       return;
     }

@@ -54,7 +54,7 @@ export function buttonClasses({
   size = 'lg',
   isFullWidth = false,
   element = 'button',
-}: ButtonStyleOptions = {}) {
+}: ButtonStyleOptions) {
   return cn(
     BASE_CLASSES,
     VARIANT_CLASSES[variant],

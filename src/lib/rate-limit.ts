@@ -7,6 +7,11 @@ export function secondsToWait(retryAfterSeconds: unknown) {
   return `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
 }
 
+/** How long the API asked us to wait (`retryAfterSeconds`), if the error says. */
+export function getRetryAfterSeconds(error: unknown) {
+  return error instanceof ApiError ? error.problem.retryAfterSeconds : undefined;
+}
+
 /**
  * Our own text for the gateway's rate limit (too many sign-in attempts from this network). The
  * gateway's message is technical ("API rate limit exceeded"), so it's never shown.
