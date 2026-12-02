@@ -178,6 +178,12 @@
   --theme-subtle: var(--color-slate-500); /* OTP empty dash */
   --theme-on-brand: var(--color-white);
   --theme-on-brand-muted: var(--color-navy-200);
+  /* Initials avatar in the portal header (D·00 draws a photo; no photo in the API yet). */
+  --theme-avatar: var(--color-orange-100);
+  --theme-on-avatar: var(--color-navy-900);
+  /* Product icon tiles on the portal home (D·00). Icons only, not text. */
+  --theme-accent-subtle: var(--color-orange-50);
+  --theme-accent: var(--color-orange-800);
 
   /* Lines and focus */
   --theme-border: var(--color-slate-200); /* cards, dividers */
@@ -226,6 +232,10 @@
   --theme-subtle: var(--color-navy-300);
   --theme-on-brand: var(--color-white);
   --theme-on-brand-muted: var(--color-navy-200);
+  --theme-avatar: var(--color-orange-100);
+  --theme-on-avatar: var(--color-navy-900);
+  --theme-accent-subtle: color-mix(in oklab, var(--color-orange-800) 30%, var(--color-navy-900));
+  --theme-accent: var(--color-orange-100);
 
   --theme-border: var(--color-navy-500);
   --theme-border-field: var(--color-navy-300);
@@ -273,6 +283,10 @@
   --color-subtle: var(--theme-subtle);
   --color-on-brand: var(--theme-on-brand);
   --color-on-brand-muted: var(--theme-on-brand-muted);
+  --color-avatar: var(--theme-avatar);
+  --color-on-avatar: var(--theme-on-avatar);
+  --color-accent-subtle: var(--theme-accent-subtle);
+  --color-accent: var(--theme-accent);
   --color-border: var(--theme-border);
   --color-border-field: var(--theme-border-field);
   --color-border-focus: var(--theme-border-focus);

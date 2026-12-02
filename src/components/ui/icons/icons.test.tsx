@@ -2,24 +2,40 @@ import { render } from '@testing-library/react';
 
 import {
   AppleIcon,
+  BellIcon,
+  CalendarIcon,
   CheckIcon,
+  ChevronDownIcon,
   EyeIcon,
   EyeOffIcon,
+  HomeIcon,
   LockIcon,
+  LogOutIcon,
   MailIcon,
+  MessageIcon,
   PhoneIcon,
+  PlayCircleIcon,
+  ReportIcon,
   SpinnerIcon,
 } from '.';
 
 describe('icons', () => {
   it.each([
     ['AppleIcon', AppleIcon],
+    ['BellIcon', BellIcon],
+    ['CalendarIcon', CalendarIcon],
     ['CheckIcon', CheckIcon],
+    ['ChevronDownIcon', ChevronDownIcon],
     ['EyeIcon', EyeIcon],
     ['EyeOffIcon', EyeOffIcon],
+    ['HomeIcon', HomeIcon],
     ['LockIcon', LockIcon],
+    ['LogOutIcon', LogOutIcon],
     ['MailIcon', MailIcon],
+    ['MessageIcon', MessageIcon],
     ['PhoneIcon', PhoneIcon],
+    ['PlayCircleIcon', PlayCircleIcon],
+    ['ReportIcon', ReportIcon],
     ['SpinnerIcon', SpinnerIcon],
   ])('%s is decorative and accepts a className', (_name, Icon) => {
     const { container } = render(<Icon className="size-4" />);
