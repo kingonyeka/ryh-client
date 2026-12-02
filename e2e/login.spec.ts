@@ -40,6 +40,15 @@ test.describe('with the identity API', () => {
     await expect(page).toHaveURL('/home');
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'Welcome back, Jane' })).toBeVisible();
+
+    // D·00 for a member with nothing booked: the assessment first, the rest still to come.
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Start with your free metabolic assessment' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Take the free assessment (coming soon)' }).first(),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByRole('heading', { name: 'No consultations booked yet' })).toBeVisible();
   });
 
   test('home has the portal header: Home tab, tabs still to come and the member menu', async ({
