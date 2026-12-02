@@ -5,6 +5,8 @@ import type {
   LoginRequest,
   PasswordResetRequest,
   PasswordResetResponse,
+  ResetCheckResponse,
+  ResetPasswordRequest,
   SignInLinkRequest,
   SignInLinkResponse,
 } from './types';
@@ -32,6 +34,24 @@ export function requestSignInLink(request: SignInLinkRequest) {
  */
 export function requestPasswordReset(request: PasswordResetRequest) {
   return api<PasswordResetResponse>('/auth/password/forgot', {
+    method: 'POST',
+    body: request,
+    auth: false,
+  });
+}
+
+/** Is the emailed reset link still good? 410 reset_link_expired / 400 link_invalid if not. */
+export function checkResetLink(token: string) {
+  return api<ResetCheckResponse>('/auth/password/reset/check', {
+    method: 'POST',
+    body: { token },
+    auth: false,
+  });
+}
+
+/** Sets the new password. The API then signs the account out everywhere, this device included. */
+export function resetPassword(request: ResetPasswordRequest) {
+  return api<{ passwordUpdated: boolean }>('/auth/password/reset', {
     method: 'POST',
     body: request,
     auth: false,

@@ -1,4 +1,10 @@
-import { login, requestPasswordReset, requestSignInLink } from './api';
+import {
+  checkResetLink,
+  login,
+  requestPasswordReset,
+  requestSignInLink,
+  resetPassword,
+} from './api';
 import { SESSION } from './test-data';
 
 const mockFetch = jest.fn();
@@ -66,5 +72,34 @@ describe('log-in api', () => {
     const [url, init] = mockFetch.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/[/]auth[/]password[/]forgot$/);
     expect(JSON.parse(String(init.body))).toEqual({ email: 'test@example.com' });
+  });
+
+  it('checks a reset link and sets the new password with its token', async () => {
+    mockFetch
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ email: 'test@example.com' }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: () => Promise.resolve({ passwordUpdated: true }),
+      });
+
+    await expect(checkResetLink('token-1')).resolves.toEqual({ email: 'test@example.com' });
+    await expect(resetPassword({ token: 'token-1', password: 'NewPassword12' })).resolves.toEqual({
+      passwordUpdated: true,
+    });
+
+    const [checkUrl, checkInit] = mockFetch.mock.calls[0] as [string, RequestInit];
+    const [resetUrl, resetInit] = mockFetch.mock.calls[1] as [string, RequestInit];
+    expect(checkUrl).toMatch(/[/]auth[/]password[/]reset[/]check$/);
+    expect(JSON.parse(String(checkInit.body))).toEqual({ token: 'token-1' });
+    expect(resetUrl).toMatch(/[/]auth[/]password[/]reset$/);
+    expect(JSON.parse(String(resetInit.body))).toEqual({
+      token: 'token-1',
+      password: 'NewPassword12',
+    });
   });
 });

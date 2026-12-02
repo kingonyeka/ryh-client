@@ -17,12 +17,25 @@ import { describeLoginError } from '../login-errors';
 import { forgotPasswordSchema } from '../schemas';
 import { LoginErrorAlert } from './LoginErrorAlert';
 
-/** FP·01: the email to send a reset link to. The API answers the same whether or not it exists. */
-export function ForgotPasswordForm() {
+type ForgotPasswordFormProps = {
+  /** FP·05 pre-fills the email the expired link was for. */
+  initialEmail?: string;
+  /** FP·05 says "Send a new reset link". */
+  submitLabel?: string;
+};
+
+/**
+ * FP·01 (and FP·05): the email to send a reset link to. The API answers the same whether or not
+ * an account uses it.
+ */
+export function ForgotPasswordForm({
+  initialEmail,
+  submitLabel = 'Email me a reset link',
+}: ForgotPasswordFormProps) {
   const router = useRouter();
   const { state, update } = useLoginState();
   const reset = useRequestPasswordReset();
-  const [email, setEmail] = useState(state.resetEmail ?? '');
+  const [email, setEmail] = useState(initialEmail ?? state.resetEmail ?? '');
   const [emailError, setEmailError] = useState<string>();
 
   // The API's own field check goes under the field; anything else in a box above it.
@@ -75,7 +88,7 @@ export function ForgotPasswordForm() {
         loadingLabel="Sending…"
         className="mt-5 justify-start px-4 md:justify-center"
       >
-        Email me a reset link
+        {submitLabel}
       </Button>
       <Link
         href={LOGIN_ROUTES.login}

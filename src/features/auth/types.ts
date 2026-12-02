@@ -37,3 +37,9 @@ export type LoginState = Partial<
     resetResendAvailableAt: string;
   }
 >;
+
+/** 200 from POST /auth/password/reset/check: the link is good for this account. */
+export type ResetCheckResponse = { email: string };
+
+/** POST /auth/password/reset */
+export type ResetPasswordRequest = { token: string; password: string };
