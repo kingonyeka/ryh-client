@@ -39,3 +39,10 @@ export function formatCountdown(totalSeconds: number) {
   const seconds = totalSeconds % SECONDS_PER_MINUTE;
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
+
+/** 45 → "0:45", 75 → "1:15" (minutes without a leading zero, as on LI·04). */
+export function formatShortCountdown(totalSeconds: number) {
+  const minutes = Math.floor(totalSeconds / SECONDS_PER_MINUTE);
+  const seconds = totalSeconds % SECONDS_PER_MINUTE;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
