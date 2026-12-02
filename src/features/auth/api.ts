@@ -1,7 +1,13 @@
 import { api } from '@/lib/api-client';
 import type { SessionResponse } from '@/lib/auth';
 
-import type { LoginRequest, SignInLinkRequest, SignInLinkResponse } from './types';
+import type {
+  LoginRequest,
+  PasswordResetRequest,
+  PasswordResetResponse,
+  SignInLinkRequest,
+  SignInLinkResponse,
+} from './types';
 
 // Identity log-in endpoints (references/api-reference.md → Log in with a password). Public: no
 // bearer token. The response sets the refresh cookie, which api() allows via credentials.
@@ -14,6 +20,18 @@ export function login(request: LoginRequest) {
 /** Emails a one-time sign-in link (also "Resend link"; a new link cancels the old one). */
 export function requestSignInLink(request: SignInLinkRequest) {
   return api<SignInLinkResponse>('/auth/magic-link', {
+    method: 'POST',
+    body: request,
+    auth: false,
+  });
+}
+
+/**
+ * Emails a link to choose a new password (also "Resend link"). Always 202, whether or not the
+ * account exists, so this can't be used to find out who has an account.
+ */
+export function requestPasswordReset(request: PasswordResetRequest) {
+  return api<PasswordResetResponse>('/auth/password/forgot', {
     method: 'POST',
     body: request,
     auth: false,

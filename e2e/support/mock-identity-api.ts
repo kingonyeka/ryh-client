@@ -47,6 +47,8 @@ export async function mockIdentityApi(page: Page) {
     loginAttemptsRemaining: LOGIN_ATTEMPTS,
     /** When the last sign-in link was sent (ms), for resend_too_soon. */
     linkSentAt: 0,
+    /** When the last reset link was asked for (ms), for resend_too_soon. */
+    resetSentAt: 0,
     isSignedIn: false,
   };
 
@@ -150,6 +152,20 @@ export async function mockIdentityApi(page: Page) {
         return json(route, 202, {
           email: state.details.email,
           expiresAt: inFuture(LINK_LIFETIME_MS),
+          resendAvailableAt: inFuture(LINK_RESEND_WAIT_MS),
+        });
+      }
+      case '/auth/password/forgot': {
+        // Always 202, whether or not the account exists (no account discovery).
+        const waitMs = state.resetSentAt + LINK_RESEND_WAIT_MS - Date.now();
+        if (waitMs > 0) {
+          return problem(route, 429, 'resend_too_soon', 'Please wait before asking again', {
+            retryAfterSeconds: Math.ceil(waitMs / 1000),
+          });
+        }
+        state.resetSentAt = Date.now();
+        return json(route, 202, {
+          email: body.email?.trim().toLowerCase(),
           resendAvailableAt: inFuture(LINK_RESEND_WAIT_MS),
         });
       }

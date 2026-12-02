@@ -1,4 +1,4 @@
-import { login, requestSignInLink } from './api';
+import { login, requestPasswordReset, requestSignInLink } from './api';
 import { SESSION } from './test-data';
 
 const mockFetch = jest.fn();
@@ -51,5 +51,20 @@ describe('log-in api', () => {
       email: 'test@example.com',
       rememberMe: false,
     });
+  });
+
+  it('asks for a reset link with just the email', async () => {
+    const response = { email: 'test@example.com', resendAvailableAt: '2026-12-01T10:00:45.000Z' };
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 202,
+      json: () => Promise.resolve(response),
+    });
+
+    await expect(requestPasswordReset({ email: 'test@example.com' })).resolves.toEqual(response);
+
+    const [url, init] = mockFetch.mock.calls[0] as [string, RequestInit];
+    expect(url).toMatch(/[/]auth[/]password[/]forgot$/);
+    expect(JSON.parse(String(init.body))).toEqual({ email: 'test@example.com' });
   });
 });

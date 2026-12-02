@@ -13,3 +13,6 @@ export type LoginValues = z.infer<typeof loginSchema>;
 
 /** "Email me a sign-in link" needs only the email; the password is ignored. */
 export const signInLinkSchema = z.object({ email: emailSchema });
+
+/** FP·01 "Reset your password". */
+export const forgotPasswordSchema = z.object({ email: emailSchema });

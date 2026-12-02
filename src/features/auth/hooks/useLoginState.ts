@@ -16,13 +16,16 @@ export function useLoginState() {
 }
 
 /**
- * For screens after /login: sends the user back there when the data they need is missing (a
- * refresh or a direct visit clears the in-memory state by design).
+ * For screens after a form: sends the user back to it (`/login` unless given) when the data they
+ * need is missing (a refresh or a direct visit clears the in-memory state by design).
  */
-export function useRequiredLoginState<Key extends keyof LoginState>(keys: readonly Key[]) {
+export function useRequiredLoginState<Key extends keyof LoginState>(
+  keys: readonly Key[],
+  redirectTo: string = LOGIN_ROUTES.login,
+) {
   const { state, update } = useLoginState();
   if (keys.some((key) => state[key] === undefined)) {
-    redirect(LOGIN_ROUTES.login);
+    redirect(redirectTo);
   }
   // Safe after the check above: every key in `keys` is defined.
   return { state: state as LoginState & Required<Pick<LoginState, Key>>, update };
