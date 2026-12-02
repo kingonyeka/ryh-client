@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
 import { ChevronDownIcon, LogOutIcon } from '@/components/ui/icons';
 import type { Account } from '@/lib/auth';
-import { getFirstName } from '@/lib/names';
 import { cn } from '@/lib/utils';
 
 import { useLogout } from '../hooks/useLogout';
@@ -31,7 +30,7 @@ export function UserMenu({ account }: { account: Account }) {
   const buttonId = useId();
   const menuId = useId();
   const logout = useLogout();
-  const firstName = getFirstName(account.fullName);
+  const { firstName } = account;
 
   // Opening moves focus into the menu, to its first item.
   useEffect(() => {

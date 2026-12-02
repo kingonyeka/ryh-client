@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 import { AuthCard } from '@/components/ui/AuthCard';
-import { ForgotPasswordForm } from '@/features/auth';
+import { ForgotPasswordForm, RedirectIfSignedIn } from '@/features/auth';
 
 export const metadata: Metadata = {
   title: 'Reset your password',
@@ -17,6 +17,7 @@ export default function ForgotPasswordPage() {
       description="Enter the email you signed up with. We'll send a link to choose a new password. It works for 30 minutes."
       isTall
     >
+      <RedirectIfSignedIn />
       <ForgotPasswordForm />
     </AuthCard>
   );

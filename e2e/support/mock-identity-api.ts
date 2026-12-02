@@ -33,14 +33,20 @@ function inFuture(ms: number) {
 }
 
 function user(details: Details) {
+  const [firstName = '', ...rest] = details.fullName.trim().split(/\s+/);
   return {
     id: 'user-1',
     fullName: details.fullName,
+    // The API splits older accounts' names the same way.
+    firstName,
+    lastName: rest.join(' '),
     email: details.email.trim().toLowerCase(),
     phone: details.phone.replace(/[^\d+]/g, ''),
     emailVerified: true,
     phoneVerified: true,
     createdAt: new Date().toISOString(),
+    avatarUrl: null,
+    timeZone: 'America/New_York',
   };
 }
 
@@ -219,7 +225,11 @@ export async function mockIdentityApi(page: Page) {
             })
           : problem(route, 401, 'session_expired', 'Please log in again');
       case '/account/me':
-        return json(route, 200, { ...user(state.details), hasPassword: true });
+        return json(route, 200, {
+          ...user(state.details),
+          hasPassword: true,
+          passwordChangedAt: new Date().toISOString(),
+        });
       case '/auth/logout':
         state.isSignedIn = false;
         return route.fulfill({ status: 204, headers: CORS_HEADERS });

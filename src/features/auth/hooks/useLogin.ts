@@ -1,20 +1,14 @@
 'use client';
 
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
-import { ACCOUNT_QUERY_KEY, startSession, type SessionResponse } from '@/lib/auth';
+import { useStartSession } from '@/hooks/useStartSession';
 
 import { login } from '../api';
 
-/** Logs in and starts the session. Any account cached from an earlier session is dropped. */
+/** Logs in and starts the session. */
 export function useLogin() {
-  const queryClient = useQueryClient();
+  const startSession = useStartSession();
 
-  return useMutation({
-    mutationFn: login,
-    onSuccess: (session: SessionResponse) => {
-      startSession(session);
-      queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
-    },
-  });
+  return useMutation({ mutationFn: login, onSuccess: startSession });
 }

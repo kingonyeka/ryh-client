@@ -1,3 +1,5 @@
+import { TEST_USER } from '@/test/account';
+
 import { logout, startSession } from './session';
 import { getAccessToken, setAccessToken, subscribeToAccessToken } from './token-store';
 import type { SessionResponse } from './types';
@@ -7,15 +9,7 @@ const mockFetch = jest.fn();
 const SESSION: SessionResponse = {
   accessToken: 'token-1',
   accessTokenExpiresAt: '2026-12-01T10:00:00.000Z',
-  user: {
-    id: 'user-1',
-    fullName: 'Jane Test',
-    email: 'test@example.com',
-    phone: '+15550142290',
-    emailVerified: true,
-    phoneVerified: true,
-    createdAt: '2026-12-01T09:45:00.000Z',
-  },
+  user: TEST_USER,
 };
 
 beforeEach(() => {

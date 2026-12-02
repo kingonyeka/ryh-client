@@ -6,7 +6,6 @@ import { useEffect } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { CalendarIcon, PlayCircleIcon } from '@/components/ui/icons';
-import { getFirstName } from '@/lib/names';
 
 import {
   CONSULTATION_FROM_CENTS,
@@ -15,7 +14,7 @@ import {
   SIGNED_OUT_ROUTE,
 } from '../constants';
 import { formatPrice } from '../format';
-import { useAccount } from '../hooks/useAccount';
+import { useAccount } from '@/hooks/useAccount';
 import { useToday } from '../hooks/useToday';
 import { AssessmentHero } from './AssessmentHero';
 import { HelpBar } from './HelpBar';
@@ -33,7 +32,7 @@ export function PortalHome() {
     if (isSignedOut) router.replace(SIGNED_OUT_ROUTE);
   }, [isSignedOut, router]);
 
-  const name = account.data ? getFirstName(account.data.fullName) : undefined;
+  const name = account.data?.firstName;
 
   return (
     <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">

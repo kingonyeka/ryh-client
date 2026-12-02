@@ -1,5 +1,6 @@
-import { api, refreshAccessToken } from '@/lib/api-client';
-import { getAccessToken, type Account } from '@/lib/auth';
+import { api, refreshAccessToken } from '../api-client';
+import { getAccessToken } from './token-store';
+import type { Account } from './types';
 
 /** GET /account/me for the signed-in person. */
 function getAccount() {

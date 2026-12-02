@@ -112,6 +112,27 @@ test.describe('with the identity API', () => {
     await expect(page).toHaveURL('/login');
   });
 
+  test('a member who is still signed in is sent home from log in, sign-up and forgot password', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+    await expect(page).toHaveURL('/home');
+
+    // Each visit reloads the app, so the session comes back from the refresh cookie.
+    for (const path of ['/login', '/signup', '/forgot-password']) {
+      await page.goto(path);
+      await expect(page).toHaveURL('/home');
+    }
+  });
+
+  test('the Google and Apple buttons are announced as coming soon', async ({ page }) => {
+    for (const provider of ['Google', 'Apple']) {
+      await expect(
+        page.getByRole('button', { name: `Continue with ${provider} (coming soon)` }),
+      ).toHaveAttribute('aria-disabled', 'true');
+    }
+  });
+
   test('a member asks for a sign-in link and can go back to use their password', async ({
     page,
   }) => {

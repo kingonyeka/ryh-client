@@ -2,10 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { ACCOUNT_QUERY_KEY } from '@/lib/auth';
+import { ACCOUNT_QUERY_KEY, getCurrentAccount } from '@/lib/auth';
 
-import { getCurrentAccount } from '../api';
-
+/** The signed-in account (null when signed out), restoring the session after a reload. */
 export function useAccount() {
   return useQuery({
     queryKey: ACCOUNT_QUERY_KEY,

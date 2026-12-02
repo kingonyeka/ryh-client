@@ -6,7 +6,6 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { PasswordStrength } from '@/components/ui/PasswordStrength';
-import { getFirstName } from '@/lib/names';
 import { AuthCard } from '@/components/ui/AuthCard';
 
 import { SIGNUP_ROUTES } from '../constants';
@@ -58,7 +57,7 @@ export function PasswordStep() {
       {
         // The session itself is started by useCompleteSignup.
         onSuccess: ({ user }) => {
-          update({ firstName: getFirstName(user.fullName) });
+          update({ firstName: user.firstName });
           router.push(SIGNUP_ROUTES.done);
         },
       },

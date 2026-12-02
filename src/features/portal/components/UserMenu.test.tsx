@@ -1,7 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { getAccessToken, logout, setAccessToken, type Account } from '@/lib/auth';
+import { getAccessToken, logout, setAccessToken } from '@/lib/auth';
+import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
 import { UserMenu } from './UserMenu';
@@ -13,21 +14,10 @@ jest.mock('@/lib/auth', () => ({ ...jest.requireActual('@/lib/auth'), logout: je
 
 const mockLogout = jest.mocked(logout);
 
-const ACCOUNT: Account = {
-  id: 'user-1',
-  fullName: 'Jane Test',
-  email: 'test@example.com',
-  phone: '+15550142290',
-  emailVerified: true,
-  phoneVerified: true,
-  createdAt: '2026-12-01T10:00:00.000Z',
-  hasPassword: true,
-};
-
 function renderMenu() {
   return renderWithClient(
     <>
-      <UserMenu account={ACCOUNT} />
+      <UserMenu account={TEST_ACCOUNT} />
       <p>Somewhere else on the page</p>
     </>,
   );

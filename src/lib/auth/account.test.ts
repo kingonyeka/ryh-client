@@ -1,6 +1,5 @@
-import { setAccessToken } from '@/lib/auth';
-
-import { getCurrentAccount } from './api';
+import { getCurrentAccount } from './account';
+import { setAccessToken } from './token-store';
 
 const mockFetch = jest.fn();
 

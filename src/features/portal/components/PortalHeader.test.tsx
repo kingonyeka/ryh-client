@@ -1,33 +1,25 @@
 import { render, screen, within } from '@testing-library/react';
 
-import type { Account } from '@/lib/auth';
+import { getCurrentAccount } from '@/lib/auth';
+import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
-import { getCurrentAccount } from '../api';
 import { Avatar } from './Avatar';
 import { PortalHeader } from './PortalHeader';
 import { PortalShell } from './PortalShell';
 import { PortalTabs } from './PortalTabs';
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }));
-jest.mock('../api', () => ({ getCurrentAccount: jest.fn() }));
+jest.mock('@/lib/auth', () => ({
+  ...jest.requireActual('@/lib/auth'),
+  getCurrentAccount: jest.fn(),
+}));
 
 const mockGetCurrentAccount = jest.mocked(getCurrentAccount);
 
-const ACCOUNT: Account = {
-  id: 'user-1',
-  fullName: 'Jane Test',
-  email: 'test@example.com',
-  phone: '+15550142290',
-  emailVerified: true,
-  phoneVerified: true,
-  createdAt: '2026-12-01T10:00:00.000Z',
-  hasPassword: true,
-};
-
 describe('PortalHeader', () => {
   it('shows the logo, a bell that is not live yet and, once loaded, the member menu', async () => {
-    mockGetCurrentAccount.mockResolvedValue(ACCOUNT);
+    mockGetCurrentAccount.mockResolvedValue(TEST_ACCOUNT);
     renderWithClient(<PortalHeader />);
 
     expect(screen.getByRole('link', { name: 'Reclaim Your Health' })).toHaveAttribute('href', '/');

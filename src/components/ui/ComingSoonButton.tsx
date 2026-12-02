@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
-import { buttonClasses, type ButtonVariant } from '@/components/ui/Button';
 import { cn } from '@/lib/utils';
+
+import { buttonClasses, type ButtonVariant } from './Button';
 
 // Hover and press keep the resting colour: nothing happens when it's used.
 const STILL_CLASSES = {
@@ -12,6 +13,7 @@ const STILL_CLASSES = {
 
 type ComingSoonButtonProps = {
   variant?: ButtonVariant;
+  leadingIcon?: ReactNode;
   className?: string;
   children: ReactNode;
 };
@@ -22,6 +24,7 @@ type ComingSoonButtonProps = {
  */
 export function ComingSoonButton({
   variant = 'primary',
+  leadingIcon,
   className,
   children,
 }: ComingSoonButtonProps) {
@@ -36,6 +39,7 @@ export function ComingSoonButton({
         className,
       )}
     >
+      {leadingIcon}
       {children}
       <span className="sr-only"> (coming soon)</span>
     </button>

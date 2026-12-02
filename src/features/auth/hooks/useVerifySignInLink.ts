@@ -1,8 +1,8 @@
 'use client';
 
-import { skipToken, useQuery, useQueryClient } from '@tanstack/react-query';
+import { skipToken, useQuery } from '@tanstack/react-query';
 
-import { ACCOUNT_QUERY_KEY, startSession } from '@/lib/auth';
+import { useStartSession } from '@/hooks/useStartSession';
 
 import { verifySignInLink } from '../api';
 
@@ -14,7 +14,7 @@ const SIGN_IN_LINK_QUERY_KEY = 'sign-in-link';
  * mounts (React's dev double render) share the one request.
  */
 export function useVerifySignInLink(token: string | undefined) {
-  const queryClient = useQueryClient();
+  const startSession = useStartSession();
 
   return useQuery({
     queryKey: [SIGN_IN_LINK_QUERY_KEY, token],
@@ -23,8 +23,6 @@ export function useVerifySignInLink(token: string | undefined) {
       ? async () => {
           const session = await verifySignInLink(token);
           startSession(session);
-          // Drop any account cached from an earlier session.
-          queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
           return session;
         }
       : skipToken,

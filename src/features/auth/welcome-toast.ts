@@ -1,10 +1,9 @@
 import type { SessionUser } from '@/lib/auth';
-import { getFirstName } from '@/lib/names';
 
 /** Shown on home after logging in with a password or an emailed link (placeholder copy). */
-export function welcomeBackToast(user: Pick<SessionUser, 'fullName'>) {
+export function welcomeBackToast(user: Pick<SessionUser, 'firstName'>) {
   return {
-    title: `Welcome back, ${getFirstName(user.fullName)}`,
+    title: `Welcome back, ${user.firstName}`,
     description: "You're logged in.",
   };
 }

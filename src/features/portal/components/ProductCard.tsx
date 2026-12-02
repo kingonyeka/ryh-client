@@ -2,7 +2,7 @@ import { useId, type ComponentType } from 'react';
 
 import type { IconProps } from '@/components/ui/icons';
 
-import { ComingSoonButton } from './ComingSoonButton';
+import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 
 type ProductCardProps = {
   icon: ComponentType<IconProps>;

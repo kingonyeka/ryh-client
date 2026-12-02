@@ -1,6 +1,6 @@
 import { MessageIcon } from '@/components/ui/icons';
 
-import { ComingSoonButton } from './ComingSoonButton';
+import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 
 /** D·00 bottom bar: a nudge towards the assessment for members who aren't sure. */
 export function HelpBar() {

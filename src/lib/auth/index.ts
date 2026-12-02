@@ -1,3 +1,4 @@
+export { getCurrentAccount } from './account';
 export { ACCOUNT_QUERY_KEY } from './query-keys';
 export { logout, startSession } from './session';
 export { getAccessToken, setAccessToken, subscribeToAccessToken } from './token-store';

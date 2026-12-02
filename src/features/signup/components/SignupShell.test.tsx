@@ -47,8 +47,8 @@ describe('SignupShell with a signup card', () => {
     );
   });
 
-  it('offers Google and Apple sign-up buttons', () => {
-    expect(screen.getByRole('button', { name: 'Sign up with Google' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Sign up with Apple' })).toBeVisible();
+  it('shows the Google and Apple sign-up buttons, not live yet', () => {
+    expect(screen.getByRole('button', { name: 'Sign up with Google (coming soon)' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Sign up with Apple (coming soon)' })).toBeVisible();
   });
 });

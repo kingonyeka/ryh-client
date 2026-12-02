@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils';
 
 import { ASSESSMENT_STEPS } from '../constants';
-import { ComingSoonButton } from './ComingSoonButton';
+import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 
 const TITLE_ID = 'assessment-title';
 

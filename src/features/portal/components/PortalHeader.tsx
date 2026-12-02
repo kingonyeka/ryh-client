@@ -4,7 +4,7 @@ import { BellIcon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
 
 import { HOME_ROUTE } from '../constants';
-import { useAccount } from '../hooks/useAccount';
+import { useAccount } from '@/hooks/useAccount';
 import { PortalTabs } from './PortalTabs';
 import { UserMenu } from './UserMenu';
 
