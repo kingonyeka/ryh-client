@@ -1,13 +1,18 @@
 import Image from 'next/image';
 
-import { AppleIcon } from '@/components/ui/icons';
-import { Button } from '@/components/ui/Button';
+import { Button } from './Button';
+import { AppleIcon } from './icons';
 
 const GOOGLE_MARK_SIZE = 18;
 
+export type SocialButtonsProps = {
+  /** "Sign up" on sign-up, "Continue" on log in. */
+  verb: 'Sign up' | 'Continue';
+};
+
 // TODO(auth): wire to Google / Apple sign-in once the frontend auth strategy is decided.
 // Until then these render as designed but do nothing.
-export function SocialSignupButtons() {
+export function SocialButtons({ verb }: SocialButtonsProps) {
   return (
     <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
       <Button
@@ -23,10 +28,10 @@ export function SocialSignupButtons() {
           />
         }
       >
-        Sign up with Google
+        {verb} with Google
       </Button>
       <Button variant="secondary" size="md" className="gap-2" leadingIcon={<AppleIcon />}>
-        Sign up with Apple
+        {verb} with Apple
       </Button>
     </div>
   );

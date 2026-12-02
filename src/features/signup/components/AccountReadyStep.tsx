@@ -3,10 +3,10 @@
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { useToast } from '@/components/ui/ToastProvider';
+import { AuthCard } from '@/components/ui/AuthCard';
 
 import { DASHBOARD_ROUTE } from '../constants';
 import { useRequiredSignupState } from '../hooks/useRequiredSignupState';
-import { SignupCard } from './SignupCard';
 
 export function AccountReadyStep() {
   const { state } = useRequiredSignupState(['firstName']);
@@ -20,7 +20,7 @@ export function AccountReadyStep() {
   }
 
   return (
-    <SignupCard
+    <AuthCard
       eyebrow={['Account ready']}
       title={`You’re all set, ${state.firstName}`}
       description="Your email and mobile number are verified and your password is set."
@@ -40,6 +40,6 @@ export function AccountReadyStep() {
       >
         Go to my dashboard
       </ButtonLink>
-    </SignupCard>
+    </AuthCard>
   );
 }

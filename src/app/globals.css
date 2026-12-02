@@ -168,6 +168,7 @@
   --theme-background: var(--color-white); /* cards, inputs */
   --theme-brand: var(--color-navy-800); /* side panel, mobile header bar */
   --theme-brand-raised: var(--color-navy-700); /* active step row */
+  --theme-brand-deep: var(--color-navy-900); /* log-in side panel */
   --theme-inverse: var(--color-navy-900); /* toast */
 
   /* Text */
@@ -216,6 +217,7 @@
   --theme-background: var(--color-navy-900);
   --theme-brand: var(--color-navy-900);
   --theme-brand-raised: var(--color-navy-800);
+  --theme-brand-deep: var(--color-navy-950);
   --theme-inverse: var(--color-navy-700);
 
   --theme-foreground: var(--color-white);
@@ -263,6 +265,7 @@
   --color-background: var(--theme-background);
   --color-brand: var(--theme-brand);
   --color-brand-raised: var(--theme-brand-raised);
+  --color-brand-deep: var(--theme-brand-deep);
   --color-inverse: var(--theme-inverse);
   --color-foreground: var(--theme-foreground);
   --color-heading: var(--theme-heading);
