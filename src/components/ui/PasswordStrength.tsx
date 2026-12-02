@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { getPasswordStrength, STRENGTH_SEGMENTS } from '../password-strength';
+import { getPasswordStrength, STRENGTH_SEGMENTS } from '@/lib/password-strength';
 
 type PasswordStrengthProps = {
   password: string;

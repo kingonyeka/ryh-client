@@ -20,5 +20,26 @@ export type SignInLinkResponse = {
   resendAvailableAt: string;
 };
 
-/** Kept in memory between /login and /login/link-sent (never in the URL or storage). */
-export type LoginState = Partial<SignInLinkResponse & { rememberMe: boolean }>;
+/** POST /auth/password/forgot ("Email me a reset link" and "Resend link"). */
+export type PasswordResetRequest = { email: string };
+
+/** 202 from POST /auth/password/forgot, sent whether or not the account exists. */
+export type PasswordResetResponse = { email: string; resendAvailableAt: string };
+
+/**
+ * Kept in memory between the log-in screens (never in the URL or storage): the sign-in link
+ * (/login → /login/link-sent) and the reset link (/forgot-password → /forgot-password/sent).
+ */
+export type LoginState = Partial<
+  SignInLinkResponse & {
+    rememberMe: boolean;
+    resetEmail: string;
+    resetResendAvailableAt: string;
+  }
+>;
+
+/** 200 from POST /auth/password/reset/check: the link is good for this account. */
+export type ResetCheckResponse = { email: string };
+
+/** POST /auth/password/reset */
+export type ResetPasswordRequest = { token: string; password: string };

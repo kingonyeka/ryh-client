@@ -4,6 +4,8 @@ import type { Page, Route } from '@playwright/test';
 // runs without a backend. Responses copy the documented shapes and error codes.
 
 export const VALID_CODE = '482916';
+/** Reset-link tokens the mock knows: anything else is `link_invalid`. */
+export const RESET_TOKEN = { valid: 'reset-token-valid', expired: 'reset-token-expired' } as const;
 /** The only password the mocked log in accepts for the known account. */
 export const VALID_PASSWORD = 'Password12';
 
@@ -47,6 +49,9 @@ export async function mockIdentityApi(page: Page) {
     loginAttemptsRemaining: LOGIN_ATTEMPTS,
     /** When the last sign-in link was sent (ms), for resend_too_soon. */
     linkSentAt: 0,
+    /** When the last reset link was asked for (ms), for resend_too_soon. */
+    resetSentAt: 0,
+    resetTokenUsed: false,
     isSignedIn: false,
   };
 
@@ -152,6 +157,40 @@ export async function mockIdentityApi(page: Page) {
           expiresAt: inFuture(LINK_LIFETIME_MS),
           resendAvailableAt: inFuture(LINK_RESEND_WAIT_MS),
         });
+      }
+      case '/auth/password/forgot': {
+        // Always 202, whether or not the account exists (no account discovery).
+        const waitMs = state.resetSentAt + LINK_RESEND_WAIT_MS - Date.now();
+        if (waitMs > 0) {
+          return problem(route, 429, 'resend_too_soon', 'Please wait before asking again', {
+            retryAfterSeconds: Math.ceil(waitMs / 1000),
+          });
+        }
+        state.resetSentAt = Date.now();
+        return json(route, 202, {
+          email: body.email?.trim().toLowerCase(),
+          resendAvailableAt: inFuture(LINK_RESEND_WAIT_MS),
+        });
+      }
+      case '/auth/password/reset/check':
+      case '/auth/password/reset': {
+        if (body.token === RESET_TOKEN.expired || state.resetTokenUsed) {
+          return problem(route, 410, 'reset_link_expired', 'This link has expired', {
+            email: state.details.email,
+            sentAt: new Date(Date.now() - 60 * 60_000).toISOString(),
+            expiredAt: new Date(Date.now() - 30 * 60_000).toISOString(),
+          });
+        }
+        if (body.token !== RESET_TOKEN.valid) {
+          return problem(route, 400, 'link_invalid', 'This reset link is not valid');
+        }
+        if (path === '/auth/password/reset/check') {
+          return json(route, 200, { email: state.details.email });
+        }
+        // Works once, and signs every device out.
+        state.resetTokenUsed = true;
+        state.isSignedIn = false;
+        return json(route, 200, { passwordUpdated: true });
       }
       case '/auth/refresh':
         return state.isSignedIn
