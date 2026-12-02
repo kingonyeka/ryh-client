@@ -15,7 +15,7 @@ type SignupCardProps = {
 export function SignupCard({ eyebrow, title, description, isTall, children }: SignupCardProps) {
   return (
     <>
-      <p className={cn('text-caption font-bold text-slate-600 uppercase', !isTall && 'lg:mt-13')}>
+      <p className={cn('text-caption font-bold text-muted uppercase', !isTall && 'lg:mt-13')}>
         {eyebrow.map((part, index) => (
           <Fragment key={part}>
             {index > 0 && <span aria-hidden="true"> · </span>}
@@ -23,9 +23,9 @@ export function SignupCard({ eyebrow, title, description, isTall, children }: Si
           </Fragment>
         ))}
       </p>
-      <section className="mt-6 rounded-lg border border-slate-200 bg-background px-5 py-6 lg:mt-5 lg:p-12">
-        <h1 className="text-h1-mobile font-bold text-ink-600 lg:text-h1">{title}</h1>
-        {description && <div className="mt-4 text-base text-slate-600">{description}</div>}
+      <section className="mt-6 rounded-lg border border-border bg-background px-5 py-6 md:p-12 lg:mt-5">
+        <h1 className="text-h1-mobile font-bold text-heading md:text-h1">{title}</h1>
+        {description && <div className="mt-4 text-base text-muted">{description}</div>}
         {children}
       </section>
     </>

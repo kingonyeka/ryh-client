@@ -43,7 +43,7 @@ const HINT_ID = 'verification-code-hint';
 const FIRST_BOX_ID = 'verification-code';
 
 const TEXT_LINK_CLASSES =
-  'self-start rounded-sm text-label font-bold text-ink-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500';
+  'self-start rounded-sm text-label font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /** "2 tries left." from a code_invalid error, or nothing if the API didn't say. */
 function triesLeft(error: unknown) {
@@ -131,7 +131,7 @@ export function VerifyCodeStep() {
       title={COPY[mode].title}
       description={COPY[mode].description}
     >
-      <p className="mt-4 text-body-lg font-bold break-all text-ink-600">{state.email}</p>
+      <p className="mt-4 text-body-lg font-bold break-all text-heading">{state.email}</p>
       {isWrongCode && (
         // Keyed by attempt so a repeated wrong code is announced again.
         <Alert
@@ -152,7 +152,7 @@ export function VerifyCodeStep() {
         </Alert>
       )}
       <form noValidate onSubmit={handleSubmit} className="mt-5 flex flex-col gap-5">
-        <p id={LABEL_ID} className="text-label font-bold text-ink-600">
+        <p id={LABEL_ID} className="text-label font-bold text-heading">
           Verification code
         </p>
         <OtpInput
@@ -163,7 +163,7 @@ export function VerifyCodeStep() {
           describedBy={HINT_ID}
           hasError={hasCodeError}
         />
-        <p id={HINT_ID} className="text-body-sm text-slate-600">
+        <p id={HINT_ID} className="text-body-sm text-muted">
           Use the latest code. It expires after 10 minutes.
         </p>
         <Button
@@ -172,7 +172,7 @@ export function VerifyCodeStep() {
           disabled={!isComplete}
           isLoading={verify.isPending}
           loadingLabel="Verifying…"
-          className="justify-start px-4 lg:justify-center"
+          className="justify-start px-4 md:justify-center"
         >
           Verify &amp; continue
         </Button>
@@ -187,7 +187,7 @@ export function VerifyCodeStep() {
         <Link href={SIGNUP_ROUTES.details} className={TEXT_LINK_CLASSES}>
           Wrong email or number? Go back and edit
         </Link>
-        <p className="text-caption text-slate-600">
+        <p className="text-caption text-muted">
           Texts can take a minute. Check your spam folder for the email.
         </p>
       </div>

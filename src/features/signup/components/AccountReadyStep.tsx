@@ -28,15 +28,15 @@ export function AccountReadyStep() {
       <Alert tone="success" title="Account created" className="mt-5">
         Email and mobile number verified.
       </Alert>
-      <h2 className="mt-5 text-subheading font-bold text-ink-600">What&apos;s next</h2>
-      <p className="mt-5 text-base text-slate-600">
+      <h2 className="mt-5 text-subheading font-bold text-heading">What&apos;s next</h2>
+      <p className="mt-5 text-base text-muted">
         Take the free 2-minute assessment, book a consultation with Dr. Dieter or start a course.
       </p>
       <ButtonLink
         href={DASHBOARD_ROUTE}
         onClick={handleGoToDashboard}
         isFullWidth
-        className="mt-5 justify-start px-4 lg:justify-center"
+        className="mt-5 justify-start px-4 md:justify-center"
       >
         Go to my dashboard
       </ButtonLink>

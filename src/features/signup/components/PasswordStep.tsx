@@ -18,7 +18,7 @@ import { SignupErrorAlert } from './SignupErrorAlert';
 
 const STRENGTH_ID = 'password-strength';
 // SU·05 draws these fields taller on mobile (55px) than other inputs; desktop stays 48px.
-const FIELD_HEIGHT_CLASSES = 'h-14 lg:h-12';
+const FIELD_HEIGHT_CLASSES = 'h-14 md:h-12';
 
 export function PasswordStep() {
   const router = useRouter();
@@ -113,7 +113,7 @@ export function PasswordStep() {
           disabled={!isValid}
           isLoading={completeSignup.isPending}
           loadingLabel="Creating…"
-          className="justify-start px-4 lg:justify-center"
+          className="justify-start px-4 md:justify-center"
         >
           Create account &amp; continue
         </Button>

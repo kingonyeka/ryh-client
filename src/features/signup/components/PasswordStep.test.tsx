@@ -168,7 +168,8 @@ describe('PasswordStep', () => {
     await fillIn(user, 'Password12');
     await user.click(submitButton());
 
-    expect(await screen.findByRole('button', { name: 'Creating…' })).toBeDisabled();
+    expect(await screen.findByText('Creating…')).toBeInTheDocument();
+    expect(submitButton()).toBeDisabled();
   });
 
   it('shows a friendly error and retries with the same key', async () => {

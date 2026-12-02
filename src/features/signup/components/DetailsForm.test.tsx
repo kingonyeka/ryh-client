@@ -114,7 +114,8 @@ describe('DetailsForm', () => {
     await fillIn(user);
     await submit(user);
 
-    expect(await screen.findByRole('button', { name: 'Sending…' })).toBeDisabled();
+    expect(await screen.findByText('Sending…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send my code' })).toBeDisabled();
   });
 
   it('shows a friendly error and retries with the same key', async () => {

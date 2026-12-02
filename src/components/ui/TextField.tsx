@@ -39,12 +39,19 @@ export function TextField({
 
   return (
     <div className={cn('flex flex-col', className)}>
-      <label htmlFor={inputId} className={cn('text-body font-bold text-ink-600', labelClassName)}>
+      <label
+        htmlFor={inputId}
+        className={cn(
+          'text-body font-bold text-heading',
+          props.disabled && 'text-muted',
+          labelClassName,
+        )}
+      >
         {label}
       </label>
       <div className="relative mt-2">
         {leadingIcon && (
-          <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-ink-600">
+          <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-heading">
             {leadingIcon}
           </span>
         )}
@@ -53,11 +60,12 @@ export function TextField({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedByIds}
           className={cn(
-            'h-12 w-full rounded-md border border-slate-200 bg-background px-4 text-base text-ink-600 placeholder:text-slate-600',
-            'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500',
+            'h-12 w-full rounded-md border border-border-field bg-background px-4 text-base text-heading placeholder:text-muted',
+            'focus:border-border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+            'disabled:cursor-not-allowed disabled:bg-disabled disabled:text-on-disabled',
             leadingIcon && 'pl-12',
             trailingAction && 'pr-12',
-            error && 'border-error-700',
+            error && 'border-error-field focus:border-error-field',
             inputClassName,
           )}
           {...props}
@@ -67,12 +75,12 @@ export function TextField({
         )}
       </div>
       {hint && (
-        <p id={hintId} className={cn('mt-2 text-caption text-slate-600', hintClassName)}>
+        <p id={hintId} className={cn('mt-2 text-caption text-muted', hintClassName)}>
           {hint}
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-2 text-caption text-error-700">
+        <p id={errorId} className="mt-2 text-caption text-error-field">
           {error}
         </p>
       )}

@@ -26,7 +26,7 @@ export function PasswordField({ id, label, ...props }: PasswordFieldProps) {
           aria-pressed={isVisible}
           aria-controls={inputId}
           onClick={() => setIsVisible((visible) => !visible)}
-          className="flex size-10 items-center justify-center rounded-md text-ink-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500"
+          className="flex size-10 items-center justify-center rounded-md text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {isVisible ? <EyeOffIcon /> : <EyeIcon />}
         </button>

@@ -137,7 +137,8 @@ describe('VerifyCodeStep', () => {
     await enterCode(user, '482916');
     await user.click(verifyButton());
 
-    expect(await screen.findByRole('button', { name: 'Verifying…' })).toBeDisabled();
+    expect(await screen.findByText('Verifying…')).toBeInTheDocument();
+    expect(verifyButton()).toBeDisabled();
   });
 
   it('shows the "try again" state for a wrong code and clears the red boxes on edit', async () => {
@@ -189,7 +190,7 @@ describe('VerifyCodeStep', () => {
     await user.click(screen.getByRole('button', { name: "Didn't get it? Resend code" }));
 
     expect(await screen.findByRole('heading', { name: 'A new code is on its way' })).toBeVisible();
-    expect(screen.getByRole('status')).toHaveTextContent('New code sent');
+    expect(screen.getByText('New code sent')).toBeVisible();
     const firstBox = screen.getByRole('textbox', { name: 'Digit 1 of 6' });
     expect(firstBox).toHaveValue('');
     expect(firstBox).toHaveFocus();

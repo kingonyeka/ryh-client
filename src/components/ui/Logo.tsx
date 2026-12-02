@@ -17,7 +17,7 @@ export function Logo({ className }: LogoProps) {
   return (
     <Link
       href="/"
-      className="inline-flex rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-500"
+      className="inline-flex rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
     >
       <Image
         src="/brand/reclaim-logo.png"

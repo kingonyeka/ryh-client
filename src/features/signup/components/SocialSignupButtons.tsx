@@ -9,9 +9,9 @@ const GOOGLE_MARK_SIZE = 18;
 // Until then these render as designed but do nothing.
 export function SocialSignupButtons() {
   return (
-    <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+    <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
       <Button
-        variant="outline"
+        variant="secondary"
         size="md"
         className="gap-2"
         leadingIcon={
@@ -25,7 +25,7 @@ export function SocialSignupButtons() {
       >
         Sign up with Google
       </Button>
-      <Button variant="outline" size="md" className="gap-2" leadingIcon={<AppleIcon />}>
+      <Button variant="secondary" size="md" className="gap-2" leadingIcon={<AppleIcon />}>
         Sign up with Apple
       </Button>
     </div>

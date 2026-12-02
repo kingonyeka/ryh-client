@@ -48,7 +48,7 @@ describe('PortalHome', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('Loading your account…');
     expect(await screen.findByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
-    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryByText('Loading your account…')).not.toBeInTheDocument();
   });
 
   it('sends signed-out visitors to sign-up', async () => {

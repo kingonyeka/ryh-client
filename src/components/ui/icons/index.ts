@@ -6,3 +6,4 @@ export type { IconProps } from './IconBase';
 export { LockIcon } from './LockIcon';
 export { MailIcon } from './MailIcon';
 export { PhoneIcon } from './PhoneIcon';
+export { SpinnerIcon } from './SpinnerIcon';

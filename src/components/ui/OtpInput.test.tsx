@@ -6,7 +6,13 @@ import { OtpInput } from './OtpInput';
 
 const LENGTH = 6;
 
-function Harness({ hasError = false }: { hasError?: boolean }) {
+function Harness({
+  hasError = false,
+  isDisabled = false,
+}: {
+  hasError?: boolean;
+  isDisabled?: boolean;
+}) {
   const [value, setValue] = useState<string[]>(Array.from({ length: LENGTH }, () => ''));
   return (
     <>
@@ -19,6 +25,7 @@ function Harness({ hasError = false }: { hasError?: boolean }) {
         labelledBy="code-label"
         describedBy="code-hint"
         hasError={hasError}
+        isDisabled={isDisabled}
       />
       <output data-testid="value">{value.join('')}</output>
     </>
@@ -126,5 +133,15 @@ describe('OtpInput', () => {
     screen.getAllByRole('textbox').forEach((input) => {
       expect(input).toHaveAttribute('aria-invalid', 'true');
     });
+  });
+
+  it('ignores typing while disabled', async () => {
+    const user = userEvent.setup();
+    render(<Harness isDisabled />);
+
+    await user.type(box(1), '4');
+
+    expect(box(1)).toBeDisabled();
+    expect(currentValue()).toBe('');
   });
 });

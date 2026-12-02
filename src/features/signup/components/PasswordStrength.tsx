@@ -30,7 +30,7 @@ export function PasswordStrength({ password, id }: PasswordStrengthProps) {
             key={index}
             className={cn(
               'h-1.5 flex-1 rounded-full',
-              index < score ? (isStrong ? 'bg-success-800' : 'bg-slate-600') : 'bg-slate-200',
+              index < score ? (isStrong ? 'bg-success-strong' : 'bg-muted') : 'bg-border',
             )}
           />
         ))}
@@ -39,7 +39,7 @@ export function PasswordStrength({ password, id }: PasswordStrengthProps) {
         id={id}
         className={cn(
           'mt-2 text-caption leading-4 font-semibold',
-          isStrong ? 'text-success-800' : 'text-slate-600',
+          isStrong ? 'text-success-strong' : 'text-muted',
         )}
       >
         {label && (
@@ -52,10 +52,7 @@ export function PasswordStrength({ password, id }: PasswordStrengthProps) {
           <Fragment key={rule.id}>
             {index > 0 && <Separator />}
             <span
-              className={cn(
-                'whitespace-nowrap',
-                rule.isMet ? 'text-success-800' : 'text-slate-600',
-              )}
+              className={cn('whitespace-nowrap', rule.isMet ? 'text-success-strong' : 'text-muted')}
             >
               {rule.isMet && <span aria-hidden="true">✓ </span>}
               {rule.label}
