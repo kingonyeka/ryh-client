@@ -5,6 +5,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { PasswordField } from '@/components/ui/PasswordField';
+import { PasswordStrength } from '@/components/ui/PasswordStrength';
 import { getFirstName } from '@/lib/names';
 import { AuthCard } from '@/components/ui/AuthCard';
 
@@ -13,7 +14,6 @@ import { useCompleteSignup } from '../hooks/useCompleteSignup';
 import { useRequiredSignupState } from '../hooks/useRequiredSignupState';
 import { passwordSchema } from '../schemas';
 import { getFieldErrors } from '../signup-errors';
-import { PasswordStrength } from './PasswordStrength';
 
 import { SignupErrorAlert } from './SignupErrorAlert';
 
