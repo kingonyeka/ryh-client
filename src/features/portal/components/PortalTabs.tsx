@@ -1,4 +1,7 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 import { cn } from '@/lib/utils';
 
@@ -10,15 +13,15 @@ const FOCUS_CLASSES =
 type PortalTabsProps = {
   /** "top": D·00's tab group in the header (≥1200px). "bottom": M·LI·06's tab bar below that. */
   variant: 'top' | 'bottom';
-  /** The page being shown, to mark its tab as current. */
-  currentHref: string;
 };
 
 /**
- * The portal's main navigation. Tabs without a page yet are disabled links: announced, but not
- * focusable or clickable.
+ * The portal's main navigation; the tab for the page being shown is marked current (none on pages
+ * outside the tabs, such as Profile). Tabs without a page yet are disabled links: announced, but
+ * not focusable or clickable.
  */
-export function PortalTabs({ variant, currentHref }: PortalTabsProps) {
+export function PortalTabs({ variant }: PortalTabsProps) {
+  const pathname = usePathname();
   const isTop = variant === 'top';
 
   return (
@@ -38,7 +41,7 @@ export function PortalTabs({ variant, currentHref }: PortalTabsProps) {
         )}
       >
         {PORTAL_TABS.map(({ label, icon: Icon, href }) => {
-          const isCurrent = href === currentHref;
+          const isCurrent = href === pathname;
           const content = (
             <>
               <Icon className={cn('size-5', isCurrent ? 'text-primary' : 'text-on-brand-muted')} />

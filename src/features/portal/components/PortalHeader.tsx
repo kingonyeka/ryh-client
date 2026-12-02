@@ -2,9 +2,8 @@
 
 import { BellIcon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
-
-import { HOME_ROUTE } from '../constants';
 import { useAccount } from '@/hooks/useAccount';
+
 import { PortalTabs } from './PortalTabs';
 import { UserMenu } from './UserMenu';
 
@@ -18,7 +17,7 @@ export function PortalHeader() {
   return (
     <header className="relative z-30 flex h-18 shrink-0 items-center justify-between gap-4 bg-brand px-6 md:px-8 lg:px-12">
       <Logo className="h-8 lg:h-10" />
-      <PortalTabs variant="top" currentHref={HOME_ROUTE} />
+      <PortalTabs variant="top" />
       <div className="flex items-center gap-3">
         {/* Notifications aren't built yet. */}
         <button

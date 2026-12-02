@@ -15,7 +15,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   images: {
     remotePatterns: [
-      // Add the object storage / CDN host here once it is chosen.
+      // Profile photos (`avatarUrl` from the identity API).
+      { protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' },
     ],
   },
   async headers() {

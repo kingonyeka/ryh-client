@@ -1,16 +1,24 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
-import { ChevronDownIcon, LogOutIcon } from '@/components/ui/icons';
+import { Avatar } from '@/components/ui/Avatar';
+import { ChevronDownIcon, GearIcon, LogOutIcon } from '@/components/ui/icons';
+import { useLogout } from '@/hooks/useLogout';
 import type { Account } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
-import { useLogout } from '../hooks/useLogout';
-import { Avatar } from './Avatar';
+import { PROFILE_ROUTE } from '../constants';
 
 const FOCUS_CLASSES =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+
+const ITEM_CLASSES = cn(
+  'flex h-10 w-full items-center gap-3 px-4 text-left text-body-sm hover:bg-action-hover focus-visible:bg-action-hover',
+  FOCUS_CLASSES,
+  'focus-visible:-outline-offset-2',
+);
 
 function menuItems(menu: HTMLElement | null) {
   return Array.from(
@@ -20,8 +28,8 @@ function menuItems(menu: HTMLElement | null) {
 }
 
 /**
- * "Tolu ▾" in the portal header: a menu button (WAI-ARIA pattern) with the member's details and
- * Log out. Esc or a click outside closes it; the arrow keys move between items.
+ * "Tolu ▾" in the portal header (P2·45): a menu button (WAI-ARIA pattern) with Profile & Settings
+ * and Logout. Esc or a click outside closes it; the arrow keys move between items.
  */
 export function UserMenu({ account }: { account: Account }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -109,7 +117,7 @@ export function UserMenu({ account }: { account: Account }) {
           FOCUS_CLASSES,
         )}
       >
-        <Avatar fullName={account.fullName} />
+        <Avatar fullName={account.fullName} src={account.avatarUrl} />
         <span className="hidden lg:inline">{firstName}</span>
         <ChevronDownIcon className="hidden size-4 text-on-brand-muted lg:block" />
       </button>
@@ -120,13 +128,19 @@ export function UserMenu({ account }: { account: Account }) {
           role="menu"
           aria-labelledby={buttonId}
           onKeyDown={handleMenuKeyDown}
-          className="absolute top-full right-0 z-50 mt-2 w-64 rounded-lg border border-border bg-background py-2 shadow-raised"
+          className="absolute top-full right-0 z-50 mt-2 min-w-40 rounded-lg bg-background py-1 whitespace-nowrap shadow-raised"
         >
-          <div className="px-4 py-2">
-            <p className="truncate text-label font-bold text-heading">{account.fullName}</p>
-            <p className="truncate text-caption text-muted">{account.email}</p>
-          </div>
-          <div role="separator" className="my-2 border-t border-border" />
+          <Link
+            href={PROFILE_ROUTE}
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => setIsOpen(false)}
+            className={cn(ITEM_CLASSES, 'text-foreground')}
+          >
+            <GearIcon className="size-5" />
+            Profile &amp; Settings
+          </Link>
+          <div role="separator" className="mx-4 my-1 border-t border-border" />
           <button
             type="button"
             role="menuitem"
@@ -134,14 +148,10 @@ export function UserMenu({ account }: { account: Account }) {
             onClick={() => logout.mutate()}
             disabled={logout.isPending}
             aria-busy={logout.isPending || undefined}
-            className={cn(
-              'flex w-full items-center gap-3 px-4 py-2 text-left text-body text-heading hover:bg-action-hover focus-visible:bg-action-hover disabled:cursor-progress',
-              FOCUS_CLASSES,
-              'focus-visible:-outline-offset-2',
-            )}
+            className={cn(ITEM_CLASSES, 'text-error-600 disabled:cursor-progress')}
           >
-            <LogOutIcon className="size-4 text-muted" />
-            {logout.isPending ? 'Logging out…' : 'Log out'}
+            <LogOutIcon className="size-5" />
+            {logout.isPending ? 'Logging out…' : 'Logout'}
           </button>
         </div>
       )}

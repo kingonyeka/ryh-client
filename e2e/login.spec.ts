@@ -67,9 +67,38 @@ test.describe('with the identity API', () => {
     await expect(page.getByRole('button', { name: 'Notifications' })).toBeDisabled();
 
     await page.getByRole('button', { name: 'Jane, account menu' }).click();
-    await expect(page.getByRole('menu')).toContainText('test@example.com');
+    await expect(page.getByRole('menuitem', { name: 'Profile & Settings' })).toBeFocused();
+    await expect(page.getByRole('menuitem', { name: 'Logout' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menu')).toBeHidden();
+  });
+
+  test('the member menu opens profile and settings, and its tabs switch pages', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+    await expect(page).toHaveURL('/home');
+
+    await page.getByRole('button', { name: 'Jane, account menu' }).click();
+    await page.getByRole('menuitem', { name: 'Profile & Settings' }).click();
+
+    await expect(page).toHaveURL('/profile');
+    await expect(page.getByRole('heading', { level: 1, name: 'Profile & settings' })).toBeVisible();
+    const settings = page.getByRole('navigation', { name: 'Settings' });
+    await expect(settings.getByRole('link', { name: 'Profile' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    await settings.getByRole('link', { name: 'Security' }).click();
+    await expect(page).toHaveURL('/profile/security');
+    await expect(settings.getByRole('link', { name: 'Security' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+
+    await page.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page).toHaveURL('/login');
   });
 
   test('a wrong password says how many tries are left until the password is edited', async ({
@@ -104,7 +133,7 @@ test.describe('with the identity API', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Jane, account menu' }).click();
-    await page.getByRole('menuitem', { name: 'Log out' }).click();
+    await page.getByRole('menuitem', { name: 'Logout' }).click();
     await expect(page).toHaveURL('/login');
     await expect(page.getByRole('status').filter({ hasText: 'Logged out' })).toBeVisible();
 

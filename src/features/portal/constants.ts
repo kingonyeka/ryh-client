@@ -9,10 +9,9 @@ import {
   type IconProps,
 } from '@/components/ui/icons';
 
-/** Where signed-out visitors to the portal, and people who log out, are sent. */
-export const SIGNED_OUT_ROUTE = '/login';
-
 export const HOME_ROUTE = '/home';
+
+export const PROFILE_ROUTE = '/profile';
 
 export type PortalTab = {
   label: string;
