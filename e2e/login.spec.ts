@@ -42,6 +42,27 @@ test.describe('with the identity API', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Welcome back, Jane' })).toBeVisible();
   });
 
+  test('home has the portal header: Home tab, tabs still to come and the member menu', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+    await expect(page).toHaveURL('/home');
+
+    // Desktop viewport: the tabs sit in the header.
+    const nav = page.getByRole('navigation', { name: 'Main' }).first();
+    await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Consultations' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await expect(page.getByRole('button', { name: 'Notifications' })).toBeDisabled();
+
+    await page.getByRole('button', { name: 'Jane, account menu' }).click();
+    await expect(page.getByRole('menu')).toContainText('test@example.com');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toBeHidden();
+  });
+
   test('a wrong password says how many tries are left until the password is edited', async ({
     page,
   }) => {
@@ -73,7 +94,8 @@ test.describe('with the identity API', () => {
     await logIn(page, 'test@example.com', VALID_PASSWORD);
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
 
-    await page.getByRole('button', { name: 'Log out' }).click();
+    await page.getByRole('button', { name: 'Jane, account menu' }).click();
+    await page.getByRole('menuitem', { name: 'Log out' }).click();
     await expect(page).toHaveURL('/login');
     await expect(page.getByRole('status').filter({ hasText: 'Logged out' })).toBeVisible();
 

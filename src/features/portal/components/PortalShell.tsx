@@ -1,0 +1,19 @@
+import type { ReactNode } from 'react';
+
+import { HOME_ROUTE } from '../constants';
+import { PortalHeader } from './PortalHeader';
+import { PortalTabs } from './PortalTabs';
+
+/**
+ * Frame for signed-in pages: header on top, the page, and below 1200px the bottom tab bar
+ * (the page gets room at the bottom so the bar never covers it).
+ */
+export function PortalShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-surface pb-24 lg:pb-0">
+      <PortalHeader />
+      {children}
+      <PortalTabs variant="bottom" currentHref={HOME_ROUTE} />
+    </div>
+  );
+}

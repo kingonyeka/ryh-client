@@ -1,0 +1,78 @@
+import Link from 'next/link';
+
+import { cn } from '@/lib/utils';
+
+import { PORTAL_TABS } from '../constants';
+
+const FOCUS_CLASSES =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+
+type PortalTabsProps = {
+  /** "top": D·00's tab group in the header (≥1200px). "bottom": M·LI·06's tab bar below that. */
+  variant: 'top' | 'bottom';
+  /** The page being shown, to mark its tab as current. */
+  currentHref: string;
+};
+
+/**
+ * The portal's main navigation. Tabs without a page yet are disabled links: announced, but not
+ * focusable or clickable.
+ */
+export function PortalTabs({ variant, currentHref }: PortalTabsProps) {
+  const isTop = variant === 'top';
+
+  return (
+    <nav
+      aria-label="Main"
+      className={cn(
+        // Centred on the page, whatever the widths on either side (D·00).
+        isTop
+          ? 'hidden lg:absolute lg:left-1/2 lg:block lg:-translate-x-1/2'
+          : 'fixed inset-x-0 bottom-0 z-40 bg-brand px-6 pt-3 pb-6 md:px-8 lg:hidden',
+      )}
+    >
+      <ul
+        className={cn(
+          'flex items-center',
+          isTop ? 'gap-1 rounded-lg bg-on-brand/10 p-1' : 'justify-between',
+        )}
+      >
+        {PORTAL_TABS.map(({ label, icon: Icon, href }) => {
+          const isCurrent = href === currentHref;
+          const content = (
+            <>
+              <Icon className={cn('size-5', isCurrent ? 'text-primary' : 'text-on-brand-muted')} />
+              {/* Bottom bar: only the current tab shows its label (M·LI·06). */}
+              <span className={cn(!isTop && !isCurrent && 'sr-only')}>{label}</span>
+            </>
+          );
+          const tabClasses = cn(
+            'flex h-10 items-center gap-2 rounded-md text-label',
+            isTop ? 'px-5' : isCurrent ? 'px-4' : 'w-10 justify-center',
+            isCurrent
+              ? 'bg-background font-semibold text-foreground'
+              : 'font-medium text-on-brand-muted',
+          );
+
+          return (
+            <li key={label}>
+              {href ? (
+                <Link
+                  href={href}
+                  aria-current={isCurrent ? 'page' : undefined}
+                  className={cn(tabClasses, FOCUS_CLASSES)}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <span role="link" aria-disabled="true" className={cn(tabClasses, 'cursor-default')}>
+                  {content}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
