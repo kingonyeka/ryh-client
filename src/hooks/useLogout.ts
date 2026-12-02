@@ -4,9 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
 import { useToast } from '@/components/ui/ToastProvider';
-import { ACCOUNT_QUERY_KEY, logout } from '@/lib/auth';
-
-import { SIGNED_OUT_ROUTE } from '../constants';
+import { ACCOUNT_QUERY_KEY, logout, SIGNED_OUT_ROUTE } from '@/lib/auth';
 
 export function useLogout() {
   const queryClient = useQueryClient();

@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { HOME_ROUTE } from '../constants';
 import { PortalHeader } from './PortalHeader';
 import { PortalTabs } from './PortalTabs';
 
@@ -13,7 +12,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col bg-surface pb-24 lg:pb-0">
       <PortalHeader />
       {children}
-      <PortalTabs variant="bottom" currentHref={HOME_ROUTE} />
+      <PortalTabs variant="bottom" />
     </div>
   );
 }

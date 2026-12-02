@@ -1,20 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { CalendarIcon, PlayCircleIcon } from '@/components/ui/icons';
 
-import {
-  CONSULTATION_FROM_CENTS,
-  COURSE_FROM_CENTS,
-  PRICE_CURRENCY,
-  SIGNED_OUT_ROUTE,
-} from '../constants';
+import { CONSULTATION_FROM_CENTS, COURSE_FROM_CENTS, PRICE_CURRENCY } from '../constants';
 import { formatPrice } from '../format';
-import { useAccount } from '@/hooks/useAccount';
+import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { useToday } from '../hooks/useToday';
 import { AssessmentHero } from './AssessmentHero';
 import { HelpBar } from './HelpBar';
@@ -22,15 +14,8 @@ import { ProductCard } from './ProductCard';
 
 /** D·00: home for a new member with nothing booked yet. */
 export function PortalHome() {
-  const router = useRouter();
-  const account = useAccount();
+  const account = useRequireAccount();
   const today = useToday();
-  // Also true right after "Log out" (the account is set to null); both go to log in.
-  const isSignedOut = account.isSuccess && account.data === null;
-
-  useEffect(() => {
-    if (isSignedOut) router.replace(SIGNED_OUT_ROUTE);
-  }, [isSignedOut, router]);
 
   const name = account.data?.firstName;
 

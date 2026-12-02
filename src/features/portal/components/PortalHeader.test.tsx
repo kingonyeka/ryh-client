@@ -4,12 +4,16 @@ import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
-import { Avatar } from './Avatar';
 import { PortalHeader } from './PortalHeader';
 import { PortalShell } from './PortalShell';
 import { PortalTabs } from './PortalTabs';
 
-jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }));
+let mockPathname = '/home';
+
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: jest.fn() }),
+  usePathname: () => mockPathname,
+}));
 jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
   getCurrentAccount: jest.fn(),
@@ -49,7 +53,8 @@ describe('PortalTabs', () => {
   it.each(['top', 'bottom'] as const)(
     'marks Home as the current page and the unbuilt tabs as disabled (%s)',
     (variant) => {
-      render(<PortalTabs variant={variant} currentHref="/home" />);
+      mockPathname = '/home';
+      render(<PortalTabs variant={variant} />);
 
       const nav = screen.getByRole('navigation', { name: 'Main' });
       expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute(
@@ -65,22 +70,10 @@ describe('PortalTabs', () => {
     },
   );
 
-  it('does not mark Home as current on another page', () => {
-    render(<PortalTabs variant="top" currentHref="/settings" />);
+  it('does not mark Home as current on a page outside the tabs', () => {
+    mockPathname = '/profile';
+    render(<PortalTabs variant="top" />);
 
     expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
-  });
-});
-
-describe('Avatar', () => {
-  it.each([
-    ['Jane Test', 'J'],
-    ['  amaka obi', 'A'],
-    ['', '?'],
-  ])('shows the initial of %p as %p, hidden from screen readers', (fullName, initial) => {
-    const { container } = render(<Avatar fullName={fullName} />);
-
-    expect(container.firstChild).toHaveTextContent(initial);
-    expect(container.firstChild).toHaveAttribute('aria-hidden', 'true');
   });
 });

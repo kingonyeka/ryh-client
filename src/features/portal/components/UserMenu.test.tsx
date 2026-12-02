@@ -43,36 +43,50 @@ describe('UserMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('opens on click with the member details and moves focus to Log out', async () => {
+  it('opens on click with Profile & Settings and Logout, focusing the first', async () => {
     const user = userEvent.setup();
     renderMenu();
 
     await user.click(menuButton());
 
-    const menu = screen.getByRole('menu', { name: 'Jane, account menu' });
+    expect(screen.getByRole('menu', { name: 'Jane, account menu' })).toBeVisible();
     expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
-    expect(menu).toHaveTextContent('Jane Test');
-    expect(menu).toHaveTextContent('test@example.com');
-    expect(screen.getByRole('menuitem', { name: 'Log out' })).toHaveFocus();
+    const profile = screen.getByRole('menuitem', { name: 'Profile & Settings' });
+    expect(profile).toHaveAttribute('href', '/profile');
+    expect(profile).toHaveFocus();
+    expect(screen.getByRole('menuitem', { name: 'Logout' })).toBeVisible();
   });
 
-  it('opens with the down arrow and keeps focus on the items with the arrow keys', async () => {
+  it('opens with the down arrow and moves between the items with the arrow keys', async () => {
     const user = userEvent.setup();
     renderMenu();
     menuButton().focus();
 
     await user.keyboard('{ArrowDown}');
-    const logOut = screen.getByRole('menuitem', { name: 'Log out' });
-    expect(logOut).toHaveFocus();
+    const profile = screen.getByRole('menuitem', { name: 'Profile & Settings' });
+    const logOut = screen.getByRole('menuitem', { name: 'Logout' });
+    expect(profile).toHaveFocus();
 
     await user.keyboard('{ArrowDown}');
     expect(logOut).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(profile).toHaveFocus();
     await user.keyboard('{ArrowUp}');
     expect(logOut).toHaveFocus();
+    await user.keyboard('{Home}');
+    expect(profile).toHaveFocus();
     await user.keyboard('{End}');
     expect(logOut).toHaveFocus();
-    await user.keyboard('{Home}');
-    expect(logOut).toHaveFocus();
+  });
+
+  it('closes after choosing Profile & Settings', async () => {
+    const user = userEvent.setup();
+    renderMenu();
+    await user.click(menuButton());
+
+    await user.click(screen.getByRole('menuitem', { name: 'Profile & Settings' }));
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
   it('closes on Escape and gives focus back to the button', async () => {
@@ -99,7 +113,7 @@ describe('UserMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
 
     await user.click(menuButton());
-    await user.click(screen.getByText('Jane Test'));
+    await user.click(screen.getByRole('separator'));
     expect(screen.getByRole('menu')).toBeInTheDocument();
     await user.click(menuButton());
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
@@ -112,7 +126,7 @@ describe('UserMenu', () => {
     renderMenu();
 
     await user.click(menuButton());
-    await user.click(screen.getByRole('menuitem', { name: 'Log out' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Logout' }));
 
     expect(mockLogout).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/login'));
@@ -126,7 +140,7 @@ describe('UserMenu', () => {
     renderMenu();
 
     await user.click(menuButton());
-    await user.click(screen.getByRole('menuitem', { name: 'Log out' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Logout' }));
 
     expect(await screen.findByRole('menuitem', { name: 'Logging out…' })).toBeDisabled();
   });
@@ -137,7 +151,7 @@ describe('UserMenu', () => {
     renderMenu();
 
     await user.click(menuButton());
-    await user.click(screen.getByRole('menuitem', { name: 'Log out' }));
+    await user.click(screen.getByRole('menuitem', { name: 'Logout' }));
 
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/login'));
   });
