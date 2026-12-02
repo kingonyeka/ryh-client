@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api-client';
+import { describeRateLimit, secondsToWait } from '@/lib/rate-limit';
 
 // Identity error codes the log-in screens react to: log in and the sign-in link
 // (references/api-reference.md → Error codes).
@@ -33,12 +34,6 @@ function triesLeft(attempts: unknown) {
   return ` ${attempts} ${attempts === 1 ? 'try' : 'tries'} left before we pause log-in for 15 minutes.`;
 }
 
-function secondsToWait(retryAfterSeconds: unknown) {
-  if (typeof retryAfterSeconds !== 'number') return 'a moment';
-  const seconds = Math.max(1, Math.ceil(retryAfterSeconds));
-  return `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
-}
-
 function minutesUntil(retryAfterSeconds: unknown) {
   if (typeof retryAfterSeconds !== 'number') return 'a few minutes';
   const minutes = Math.max(1, Math.ceil(retryAfterSeconds / SECONDS_PER_MINUTE));
@@ -48,6 +43,8 @@ function minutesUntil(retryAfterSeconds: unknown) {
 /** Friendly text for a failed log in or sign-in link. Never shows raw technical errors. */
 export function describeLoginError(error: unknown): LoginErrorMessage {
   if (!(error instanceof ApiError)) return FALLBACK;
+  const rateLimit = describeRateLimit(error);
+  if (rateLimit) return rateLimit;
   // `detail` is written for people and safe to show; server errors get the generic text.
   const detail = error.status < SERVER_ERROR_STATUS ? error.problem.detail : undefined;
   if (!detail) return FALLBACK;

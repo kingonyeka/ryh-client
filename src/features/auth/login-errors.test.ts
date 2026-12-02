@@ -94,4 +94,12 @@ describe('describeLoginError', () => {
       body: 'Please check your connection and try again.',
     });
   });
+
+  it("asks the user to wait out the gateway's rate limit, without its message", () => {
+    expect(
+      describeLoginError(
+        apiError(429, 'rate_limited', { detail: 'API rate limit exceeded', retryAfterSeconds: 20 }),
+      ),
+    ).toEqual({ title: 'Too many attempts', body: 'Please wait 20 seconds and try again.' });
+  });
 });

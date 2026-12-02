@@ -55,6 +55,12 @@ describe('describeSignupError', () => {
     ).toEqual(generic);
     expect(describeSignupError(apiError(400, 'invalid_json'))).toEqual(generic);
   });
+
+  it("asks the user to wait out the gateway's rate limit, without its message", () => {
+    expect(
+      describeSignupError(apiError(429, 'rate_limited', { detail: 'API rate limit exceeded' })),
+    ).toEqual({ title: 'Too many attempts', body: 'Please wait a moment and try again.' });
+  });
 });
 
 describe('getFieldErrors', () => {
