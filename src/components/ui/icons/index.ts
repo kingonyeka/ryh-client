@@ -1,9 +1,17 @@
 export { AppleIcon } from './AppleIcon';
+export { BellIcon } from './BellIcon';
+export { CalendarIcon } from './CalendarIcon';
 export { CheckIcon } from './CheckIcon';
+export { ChevronDownIcon } from './ChevronDownIcon';
 export { EyeIcon } from './EyeIcon';
 export { EyeOffIcon } from './EyeOffIcon';
+export { HomeIcon } from './HomeIcon';
 export type { IconProps } from './IconBase';
 export { LockIcon } from './LockIcon';
+export { LogOutIcon } from './LogOutIcon';
 export { MailIcon } from './MailIcon';
+export { MessageIcon } from './MessageIcon';
 export { PhoneIcon } from './PhoneIcon';
+export { PlayCircleIcon } from './PlayCircleIcon';
+export { ReportIcon } from './ReportIcon';
 export { SpinnerIcon } from './SpinnerIcon';

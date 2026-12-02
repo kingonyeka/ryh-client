@@ -9,15 +9,13 @@ import { getFirstName } from '@/lib/names';
 
 import { SIGNED_OUT_ROUTE } from '../constants';
 import { useAccount } from '../hooks/useAccount';
-import { useLogout } from '../hooks/useLogout';
 
-/** Placeholder home until the portal is designed: greeting, intro line and log out. */
+/** Placeholder home until D·00's content is built (slice 7): greeting and intro line. */
 export function PortalHome() {
   const router = useRouter();
   const account = useAccount();
-  const logout = useLogout();
-  // After "Log out" the logout itself decides where to go; don't redirect a second time.
-  const isSignedOut = account.isSuccess && account.data === null && logout.isIdle;
+  // Also true right after "Log out" (the account is set to null); both go to log in.
+  const isSignedOut = account.isSuccess && account.data === null;
 
   useEffect(() => {
     if (isSignedOut) router.replace(SIGNED_OUT_ROUTE);
@@ -26,7 +24,7 @@ export function PortalHome() {
   const name = account.data ? getFirstName(account.data.fullName) : undefined;
 
   return (
-    <main className="min-h-screen bg-surface px-6 py-12 md:px-8 lg:px-20">
+    <main className="flex-1 px-6 py-12 md:px-8 lg:px-20">
       <h1 className="text-h1-mobile font-bold text-heading md:text-h1">
         {name ? `Welcome, ${name}` : 'Welcome'}
       </h1>
@@ -52,21 +50,9 @@ export function PortalHome() {
       )}
 
       {account.data && (
-        <>
-          <p className="mt-2 text-body-lg text-muted">
-            Your account is ready. Nothing booked yet, so here&apos;s the best place to start.
-          </p>
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => logout.mutate()}
-            isLoading={logout.isPending}
-            loadingLabel="Logging out…"
-            className="mt-6"
-          >
-            Log out
-          </Button>
-        </>
+        <p className="mt-2 text-body-lg text-muted">
+          Your account is ready. Nothing booked yet, so here&apos;s the best place to start.
+        </p>
       )}
     </main>
   );
