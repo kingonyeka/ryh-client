@@ -10,6 +10,8 @@ export const LOGIN_ERROR = {
   passwordNotSet: 'password_not_set',
   accountDisabled: 'account_disabled',
   resendTooSoon: 'resend_too_soon',
+  /** The emailed sign-in link was expired, used, replaced or made up. */
+  linkInvalidOrExpired: 'link_invalid_or_expired',
 } as const;
 
 export type LoginErrorMessage = {

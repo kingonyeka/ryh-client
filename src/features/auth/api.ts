@@ -29,6 +29,18 @@ export function requestSignInLink(request: SignInLinkRequest) {
 }
 
 /**
+ * Signs in with the token from the emailed link. It works once: expired, used or replaced links
+ * answer 400 link_invalid_or_expired.
+ */
+export function verifySignInLink(token: string) {
+  return api<SessionResponse>('/auth/magic-link/verify', {
+    method: 'POST',
+    body: { token },
+    auth: false,
+  });
+}
+
+/**
  * Emails a link to choose a new password (also "Resend link"). Always 202, whether or not the
  * account exists, so this can't be used to find out who has an account.
  */

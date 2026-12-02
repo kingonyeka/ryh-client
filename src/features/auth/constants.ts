@@ -5,6 +5,8 @@ export const LOGIN_ROUTES = {
   linkSent: '/login/link-sent',
   forgotPassword: '/forgot-password',
   resetLinkSent: '/forgot-password/sent',
+  /** Where the emailed sign-in link lands (identity's link format). */
+  signInLink: '/auth/sign-in-link',
 } as const;
 
 /**

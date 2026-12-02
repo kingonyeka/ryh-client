@@ -15,7 +15,6 @@ import { TextField } from '@/components/ui/TextField';
 import { useToast } from '@/components/ui/ToastProvider';
 import { getFieldErrors } from '@/lib/api-client';
 import type { SessionResponse } from '@/lib/auth';
-import { getFirstName } from '@/lib/names';
 import { cn } from '@/lib/utils';
 
 import { HOME_ROUTE, LOGIN_ROUTES, SIGNUP_ROUTE } from '../constants';
@@ -26,6 +25,7 @@ import { describeLoginError } from '../login-errors';
 import { loginSchema, signInLinkSchema, type LoginValues } from '../schemas';
 import { linkSentToast } from '../sign-in-link';
 import type { SignInLinkResponse } from '../types';
+import { welcomeBackToast } from '../welcome-toast';
 import { LoginErrorAlert } from './LoginErrorAlert';
 import { SignInLinkOption } from './SignInLinkOption';
 
@@ -75,10 +75,7 @@ export function LoginForm() {
   }
 
   function handleLoggedIn(session: SessionResponse) {
-    toast.show({
-      title: `Welcome back, ${getFirstName(session.user.fullName)}`,
-      description: "You're logged in.",
-    });
+    toast.show(welcomeBackToast(session.user));
     router.push(HOME_ROUTE);
   }
 

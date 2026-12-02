@@ -1,14 +1,14 @@
 import { render, screen } from '@testing-library/react';
-import { useSelectedLayoutSegment } from 'next/navigation';
+import { useSelectedLayoutSegments } from 'next/navigation';
 
 import { LoginShell } from './LoginShell';
 
-jest.mock('next/navigation', () => ({ useSelectedLayoutSegment: jest.fn() }));
+jest.mock('next/navigation', () => ({ useSelectedLayoutSegments: jest.fn() }));
 
-const mockSegment = jest.mocked(useSelectedLayoutSegment);
+const mockSegments = jest.mocked(useSelectedLayoutSegments);
 
-function renderShell(segment: string | null) {
-  mockSegment.mockReturnValue(segment);
+function renderShell(path: string) {
+  mockSegments.mockReturnValue(path === '' ? [] : path.split('/'));
   render(
     <LoginShell>
       <h1>Log in</h1>
@@ -38,11 +38,14 @@ describe('LoginShell', () => {
 
   it.each([
     ['login', 'Reclaim Your Health · Member log in'],
-    [null, 'Reclaim Your Health · Member log in'],
+    ['login/link-sent', 'Reclaim Your Health · Member log in'],
+    ['', 'Reclaim Your Health · Member log in'],
+    ['auth/sign-in-link', 'Reclaim Your Health · Member log in'],
     ['forgot-password', 'Reclaim Your Health · Reset password'],
-    ['auth', 'Reclaim Your Health · Reset password'],
-  ])('labels the footer for the %p pages', (segment, footer) => {
-    renderShell(segment);
+    ['forgot-password/sent', 'Reclaim Your Health · Reset password'],
+    ['auth/reset-password', 'Reclaim Your Health · Reset password'],
+  ])('labels the footer for the %p pages', (path, footer) => {
+    renderShell(path);
 
     expect(screen.getByRole('contentinfo')).toHaveTextContent(footer);
   });

@@ -6,6 +6,8 @@ import type { Page, Route } from '@playwright/test';
 export const VALID_CODE = '482916';
 /** Reset-link tokens the mock knows: anything else is `link_invalid`. */
 export const RESET_TOKEN = { valid: 'reset-token-valid', expired: 'reset-token-expired' } as const;
+/** The sign-in-link token the mock accepts (once): anything else is `link_invalid_or_expired`. */
+export const SIGN_IN_LINK_TOKEN = 'sign-in-link-token';
 /** The only password the mocked log in accepts for the known account. */
 export const VALID_PASSWORD = 'Password12';
 
@@ -52,6 +54,7 @@ export async function mockIdentityApi(page: Page) {
     /** When the last reset link was asked for (ms), for resend_too_soon. */
     resetSentAt: 0,
     resetTokenUsed: false,
+    signInLinkUsed: false,
     isSignedIn: false,
   };
 
@@ -158,6 +161,22 @@ export async function mockIdentityApi(page: Page) {
           resendAvailableAt: inFuture(LINK_RESEND_WAIT_MS),
         });
       }
+      case '/auth/magic-link/verify':
+        if (body.token !== SIGN_IN_LINK_TOKEN || state.signInLinkUsed) {
+          return problem(
+            route,
+            400,
+            'link_invalid_or_expired',
+            'This sign-in link has expired or was already used',
+          );
+        }
+        state.signInLinkUsed = true;
+        state.isSignedIn = true;
+        return json(route, 200, {
+          accessToken: 'access-token',
+          accessTokenExpiresAt: inFuture(15 * 60_000),
+          user: user(state.details),
+        });
       case '/auth/password/forgot': {
         // Always 202, whether or not the account exists (no account discovery).
         const waitMs = state.resetSentAt + LINK_RESEND_WAIT_MS - Date.now();

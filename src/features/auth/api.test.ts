@@ -4,6 +4,7 @@ import {
   requestPasswordReset,
   requestSignInLink,
   resetPassword,
+  verifySignInLink,
 } from './api';
 import { SESSION } from './test-data';
 
@@ -101,5 +102,24 @@ describe('log-in api', () => {
       token: 'token-1',
       password: 'NewPassword12',
     });
+  });
+
+  it('signs in with the token from the emailed link, without a bearer token', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(SESSION),
+    });
+
+    await expect(verifySignInLink('link-token')).resolves.toEqual(SESSION);
+
+    const [url, init] = mockFetch.mock.calls[0] as [
+      string,
+      RequestInit & { headers: Record<string, string> },
+    ];
+    expect(url).toMatch(/[/]auth[/]magic-link[/]verify$/);
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(String(init.body))).toEqual({ token: 'link-token' });
+    expect(init.headers.Authorization).toBeUndefined();
   });
 });
