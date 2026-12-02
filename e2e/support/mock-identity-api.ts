@@ -4,10 +4,13 @@ import type { Page, Route } from '@playwright/test';
 // runs without a backend. Responses copy the documented shapes and error codes.
 
 export const VALID_CODE = '482916';
+/** The only password the mocked log in accepts for the known account. */
+export const VALID_PASSWORD = 'Password12';
 
 const APP_ORIGIN = 'http://localhost:3100';
 const RESEND_WAIT_MS = 30_000;
 const CODE_ATTEMPTS = 5;
+const LOGIN_ATTEMPTS = 3;
 
 const CORS_HEADERS = {
   'access-control-allow-origin': APP_ORIGIN,
@@ -39,6 +42,7 @@ export async function mockIdentityApi(page: Page) {
   const state = {
     details: { fullName: 'Jane Test', email: 'test@example.com', phone: '+15550142290' } as Details,
     attemptsRemaining: CODE_ATTEMPTS,
+    loginAttemptsRemaining: LOGIN_ATTEMPTS,
     isSignedIn: false,
   };
 
@@ -104,6 +108,24 @@ export async function mockIdentityApi(page: Page) {
       case '/auth/register/complete':
         state.isSignedIn = true;
         return json(route, 201, {
+          accessToken: 'access-token',
+          accessTokenExpiresAt: inFuture(15 * 60_000),
+          user: user(state.details),
+        });
+      case '/auth/login':
+        if (body.email?.trim().toLowerCase() !== state.details.email) {
+          return problem(route, 404, 'account_not_found', "We couldn't find that account", {
+            maskedEmail: 't•••@example.com',
+          });
+        }
+        if (body.password !== VALID_PASSWORD) {
+          state.loginAttemptsRemaining -= 1;
+          return problem(route, 401, 'invalid_password', "That password doesn't match", {
+            attemptsRemaining: state.loginAttemptsRemaining,
+          });
+        }
+        state.isSignedIn = true;
+        return json(route, 200, {
           accessToken: 'access-token',
           accessTokenExpiresAt: inFuture(15 * 60_000),
           user: user(state.details),

@@ -36,6 +36,16 @@ export class ApiError extends Error {
   }
 }
 
+const VALIDATION_FAILED = 'validation_failed';
+
+/** Field messages from a `400 validation_failed`, keyed by field name. */
+export function getFieldErrors(error: unknown): Record<string, string> {
+  if (!(error instanceof ApiError) || error.code !== VALIDATION_FAILED) return {};
+  return Object.fromEntries(
+    (error.problem.errors ?? []).map(({ field, message }) => [field, message]),
+  );
+}
+
 /** The API error code, or undefined for network failures and non-API errors. */
 export function getErrorCode(error: unknown) {
   return error instanceof ApiError ? error.code : undefined;

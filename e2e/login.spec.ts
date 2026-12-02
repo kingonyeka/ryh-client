@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+import { mockIdentityApi, VALID_PASSWORD } from './support/mock-identity-api';
 
 test('sign-up links to log in, which checks the form and links back to sign-up', async ({
   page,
@@ -17,4 +19,65 @@ test('sign-up links to log in, which checks the form and links back to sign-up',
 
   await page.getByRole('link', { name: 'New to Reclaim? Create an account' }).click();
   await expect(page).toHaveURL('/signup');
+});
+
+test.describe('with the identity API', () => {
+  // The identity API is stood in for by mockIdentityApi (documented shapes and error codes).
+  test.beforeEach(async ({ page }) => {
+    await mockIdentityApi(page);
+    await page.goto('/login');
+  });
+
+  async function logIn(page: Page, email: string, password: string) {
+    await page.getByLabel('Email address').fill(email);
+    await page.getByLabel('Password', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Log in' }).click();
+  }
+
+  test('a member logs in and lands on home with a welcome-back message', async ({ page }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+
+    await expect(page).toHaveURL('/home');
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Welcome back, Jane' })).toBeVisible();
+  });
+
+  test('a wrong password says how many tries are left until the password is edited', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', 'Wrong-password1');
+
+    // Filtered by text: Next.js's route announcer is also an alert.
+    const alert = page.getByRole('alert').filter({ hasText: "That password doesn't match" });
+    await expect(alert).toContainText('2 tries left before we pause log-in for 15 minutes.');
+    await expect(page.getByText('Incorrect password.')).toBeVisible();
+
+    await page.getByLabel('Password', { exact: true }).fill(VALID_PASSWORD);
+    await expect(alert).toBeHidden();
+  });
+
+  test('an unknown email offers to create an account', async ({ page }) => {
+    await logIn(page, 'nobody@example.com', VALID_PASSWORD);
+
+    await expect(
+      page.getByRole('alert').filter({ hasText: "We couldn't find that account" }),
+    ).toContainText('No account uses t•••@example.com.');
+
+    await page.getByRole('link', { name: 'Create an account', exact: true }).click();
+    await expect(page).toHaveURL('/signup');
+  });
+
+  test('logging out returns to log in with a message, and home then asks to log in', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Log out' }).click();
+    await expect(page).toHaveURL('/login');
+    await expect(page.getByRole('status').filter({ hasText: 'Logged out' })).toBeVisible();
+
+    await page.goto('/home');
+    await expect(page).toHaveURL('/login');
+  });
 });

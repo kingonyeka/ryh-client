@@ -16,7 +16,7 @@ export function PortalHome() {
   const router = useRouter();
   const account = useAccount();
   const logout = useLogout();
-  // After "Log out" the logout itself decides where to go; don't also send them to sign-up.
+  // After "Log out" the logout itself decides where to go; don't redirect a second time.
   const isSignedOut = account.isSuccess && account.data === null && logout.isIdle;
 
   useEffect(() => {

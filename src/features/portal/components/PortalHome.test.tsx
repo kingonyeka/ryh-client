@@ -46,16 +46,16 @@ describe('PortalHome', () => {
     mockGetCurrentAccount.mockResolvedValue(ACCOUNT);
     renderWithClient(<PortalHome />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading your account…');
+    expect(screen.getByText('Loading your account…')).toHaveAttribute('role', 'status');
     expect(await screen.findByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
     expect(screen.queryByText('Loading your account…')).not.toBeInTheDocument();
   });
 
-  it('sends signed-out visitors to sign-up', async () => {
+  it('sends signed-out visitors to log in', async () => {
     mockGetCurrentAccount.mockResolvedValue(null);
     renderWithClient(<PortalHome />);
 
-    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/signup'));
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/login'));
     expect(screen.queryByRole('button', { name: 'Log out' })).not.toBeInTheDocument();
   });
 
@@ -73,7 +73,7 @@ describe('PortalHome', () => {
     expect(await screen.findByRole('heading', { name: 'Welcome, Jane' })).toBeVisible();
   });
 
-  it('logs out and goes back to the landing page', async () => {
+  it('logs out, says so and goes to log in', async () => {
     const user = userEvent.setup();
     setAccessToken('token');
     mockGetCurrentAccount.mockResolvedValue(ACCOUNT);
@@ -83,9 +83,10 @@ describe('PortalHome', () => {
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
 
     expect(mockLogout).toHaveBeenCalledTimes(1);
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/login'));
+    expect(await screen.findByText("You've been logged out safely.")).toBeVisible();
     expect(getAccessToken()).toBeNull();
-    // Only the landing page: no competing redirect to sign-up, no reload of the account.
+    // Only log in: no competing signed-out redirect, no reload of the account.
     expect(mockReplace).not.toHaveBeenCalled();
     expect(mockGetCurrentAccount).toHaveBeenCalledTimes(1);
   });
@@ -98,6 +99,6 @@ describe('PortalHome', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Log out' }));
 
-    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/'));
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/login'));
   });
 });

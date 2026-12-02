@@ -6,6 +6,9 @@ export const LOGIN_ROUTES = {
   forgotPassword: '/forgot-password',
 } as const;
 
+/** Where a successful log in lands (the patient portal home). */
+export const HOME_ROUTE = '/home';
+
 /** Where "Create an account" goes (the sign-up flow). */
 export const SIGNUP_ROUTE = '/signup';
 
