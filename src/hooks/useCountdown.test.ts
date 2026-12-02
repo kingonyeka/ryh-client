@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 
-import { formatCountdown, secondsUntil, useCountdown } from './useCountdown';
+import { formatCountdown, formatShortCountdown, secondsUntil, useCountdown } from './useCountdown';
 
 // Each tick schedules the next one after React re-renders, so advance one second per act().
 function advanceSeconds(seconds: number) {
@@ -83,5 +83,15 @@ describe('formatCountdown', () => {
     [75, '01:15'],
   ])('formats %i seconds as %s', (seconds, expected) => {
     expect(formatCountdown(seconds)).toBe(expected);
+  });
+});
+
+describe('formatShortCountdown', () => {
+  it.each([
+    [45, '0:45'],
+    [5, '0:05'],
+    [75, '1:15'],
+  ])('shows %i seconds as %s', (seconds, expected) => {
+    expect(formatShortCountdown(seconds)).toBe(expected);
   });
 });

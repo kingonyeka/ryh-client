@@ -11,6 +11,8 @@ const APP_ORIGIN = 'http://localhost:3100';
 const RESEND_WAIT_MS = 30_000;
 const CODE_ATTEMPTS = 5;
 const LOGIN_ATTEMPTS = 3;
+const LINK_RESEND_WAIT_MS = 45_000;
+const LINK_LIFETIME_MS = 15 * 60_000;
 
 const CORS_HEADERS = {
   'access-control-allow-origin': APP_ORIGIN,
@@ -43,6 +45,8 @@ export async function mockIdentityApi(page: Page) {
     details: { fullName: 'Jane Test', email: 'test@example.com', phone: '+15550142290' } as Details,
     attemptsRemaining: CODE_ATTEMPTS,
     loginAttemptsRemaining: LOGIN_ATTEMPTS,
+    /** When the last sign-in link was sent (ms), for resend_too_soon. */
+    linkSentAt: 0,
     isSignedIn: false,
   };
 
@@ -130,6 +134,25 @@ export async function mockIdentityApi(page: Page) {
           accessTokenExpiresAt: inFuture(15 * 60_000),
           user: user(state.details),
         });
+      case '/auth/magic-link': {
+        if (body.email?.trim().toLowerCase() !== state.details.email) {
+          return problem(route, 404, 'account_not_found', "We couldn't find that account", {
+            maskedEmail: 't•••@example.com',
+          });
+        }
+        const waitMs = state.linkSentAt + LINK_RESEND_WAIT_MS - Date.now();
+        if (waitMs > 0) {
+          return problem(route, 429, 'resend_too_soon', 'Please wait before asking again', {
+            retryAfterSeconds: Math.ceil(waitMs / 1000),
+          });
+        }
+        state.linkSentAt = Date.now();
+        return json(route, 202, {
+          email: state.details.email,
+          expiresAt: inFuture(LINK_LIFETIME_MS),
+          resendAvailableAt: inFuture(LINK_RESEND_WAIT_MS),
+        });
+      }
       case '/auth/refresh':
         return state.isSignedIn
           ? json(route, 200, {

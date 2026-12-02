@@ -67,6 +67,17 @@ describe('describeLoginError', () => {
     ).toBe('Please contact support for help with your account.');
   });
 
+  it('says how long to wait before asking for another link', () => {
+    const tooSoon = (retryAfterSeconds?: number) =>
+      describeLoginError(
+        apiError(429, 'resend_too_soon', { detail: 'Please wait', retryAfterSeconds }),
+      ).body;
+
+    expect(tooSoon(30)).toBe('You can ask for another link in 30 seconds.');
+    expect(tooSoon(0.4)).toBe('You can ask for another link in 1 second.');
+    expect(tooSoon()).toBe('You can ask for another link in a moment.');
+  });
+
   it('shows other API messages as they are', () => {
     expect(describeLoginError(apiError(400, 'invalid_json', { detail: 'Bad request' }))).toEqual({
       title: 'Bad request',

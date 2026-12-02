@@ -1,12 +1,14 @@
 import { ApiError } from '@/lib/api-client';
 
-// Identity error codes the log-in screen reacts to (references/api-reference.md → Error codes).
+// Identity error codes the log-in screens react to: log in and the sign-in link
+// (references/api-reference.md → Error codes).
 export const LOGIN_ERROR = {
   accountNotFound: 'account_not_found',
   invalidPassword: 'invalid_password',
   accountLocked: 'account_locked',
   passwordNotSet: 'password_not_set',
   accountDisabled: 'account_disabled',
+  resendTooSoon: 'resend_too_soon',
 } as const;
 
 export type LoginErrorMessage = {
@@ -31,13 +33,19 @@ function triesLeft(attempts: unknown) {
   return ` ${attempts} ${attempts === 1 ? 'try' : 'tries'} left before we pause log-in for 15 minutes.`;
 }
 
+function secondsToWait(retryAfterSeconds: unknown) {
+  if (typeof retryAfterSeconds !== 'number') return 'a moment';
+  const seconds = Math.max(1, Math.ceil(retryAfterSeconds));
+  return `${seconds} ${seconds === 1 ? 'second' : 'seconds'}`;
+}
+
 function minutesUntil(retryAfterSeconds: unknown) {
   if (typeof retryAfterSeconds !== 'number') return 'a few minutes';
   const minutes = Math.max(1, Math.ceil(retryAfterSeconds / SECONDS_PER_MINUTE));
   return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
 }
 
-/** Friendly text for a failed log in. Never shows raw technical errors. */
+/** Friendly text for a failed log in or sign-in link. Never shows raw technical errors. */
 export function describeLoginError(error: unknown): LoginErrorMessage {
   if (!(error instanceof ApiError)) return FALLBACK;
   // `detail` is written for people and safe to show; server errors get the generic text.
@@ -71,6 +79,11 @@ export function describeLoginError(error: unknown): LoginErrorMessage {
       return {
         title: detail,
         body: 'This account uses Google or Apple. Continue with one of those, or email yourself a sign-in link.',
+      };
+    case LOGIN_ERROR.resendTooSoon:
+      return {
+        title: detail,
+        body: `You can ask for another link in ${secondsToWait(problem.retryAfterSeconds)}.`,
       };
     case LOGIN_ERROR.accountDisabled:
       return { title: detail, body: 'Please contact support for help with your account.' };

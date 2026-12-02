@@ -80,4 +80,31 @@ test.describe('with the identity API', () => {
     await page.goto('/home');
     await expect(page).toHaveURL('/login');
   });
+
+  test('a member asks for a sign-in link and can go back to use their password', async ({
+    page,
+  }) => {
+    await page.getByLabel('Email address').fill('test@example.com');
+    await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+
+    await expect(page).toHaveURL('/login/link-sent');
+    await expect(page).toHaveTitle('Check your inbox | Reclaim Your Health');
+    await expect(page.getByRole('heading', { level: 1, name: 'Check your inbox' })).toBeVisible();
+    await expect(page.getByText('test@example.com', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Check t•••@example.com.' }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Resend link' })).toBeDisabled();
+    await expect(page.getByText(/resend in 0:\d\d\./)).toBeVisible();
+
+    await page.getByRole('link', { name: 'Use my password instead' }).click();
+    await expect(page).toHaveURL('/login');
+  });
+});
+
+test('opening the link-sent page directly goes back to log in', async ({ page }) => {
+  await page.goto('/login/link-sent');
+
+  await expect(page).toHaveURL('/login');
+  await expect(page.getByRole('heading', { level: 1, name: 'Log in' })).toBeVisible();
 });

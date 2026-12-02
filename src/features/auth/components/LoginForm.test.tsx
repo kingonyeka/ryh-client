@@ -4,9 +4,10 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { getAccessToken, setAccessToken } from '@/lib/auth';
 import { renderWithClient } from '@/test/render';
 
-import { login } from '../api';
+import { login, requestSignInLink } from '../api';
 import { apiError, SESSION } from '../test-data';
 import { LoginForm } from './LoginForm';
+import { LoginProvider } from './LoginProvider';
 
 const mockPush = jest.fn();
 
@@ -14,9 +15,18 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-jest.mock('../api', () => ({ login: jest.fn() }));
+jest.mock('../api', () => ({ login: jest.fn(), requestSignInLink: jest.fn() }));
 
 const mockLogin = jest.mocked(login);
+const mockRequestSignInLink = jest.mocked(requestSignInLink);
+
+function renderForm() {
+  return renderWithClient(
+    <LoginProvider>
+      <LoginForm />
+    </LoginProvider>,
+  );
+}
 
 function emailField() {
   return screen.getByLabelText('Email address');
@@ -40,12 +50,13 @@ describe('LoginForm', () => {
   beforeEach(() => {
     mockPush.mockReset();
     mockLogin.mockReset();
+    mockRequestSignInLink.mockReset();
     setAccessToken(null);
   });
 
   it('asks for both fields on an empty submit, focuses the email and calls nothing', async () => {
     const user = userEvent.setup();
-    renderWithClient(<LoginForm />);
+    renderForm();
 
     await user.click(screen.getByRole('button', { name: 'Log in' }));
 
@@ -57,7 +68,7 @@ describe('LoginForm', () => {
 
   it('explains an invalid email and focuses the password when only it is missing', async () => {
     const user = userEvent.setup();
-    renderWithClient(<LoginForm />);
+    renderForm();
 
     await user.type(emailField(), 'test@');
     await user.click(screen.getByRole('button', { name: 'Log in' }));
@@ -75,7 +86,7 @@ describe('LoginForm', () => {
   it('logs in, starts the session, welcomes the member back and goes home', async () => {
     const user = userEvent.setup();
     mockLogin.mockResolvedValue(SESSION);
-    renderWithClient(<LoginForm />);
+    renderForm();
 
     await logIn(user);
 
@@ -93,7 +104,7 @@ describe('LoginForm', () => {
   it('sends the remember-me choice', async () => {
     const user = userEvent.setup();
     mockLogin.mockResolvedValue(SESSION);
-    renderWithClient(<LoginForm />);
+    renderForm();
     const rememberMe = screen.getByRole('checkbox', { name: 'Keep me logged in' });
 
     expect(rememberMe).toBeChecked();
@@ -106,7 +117,7 @@ describe('LoginForm', () => {
   it('is busy while logging in', async () => {
     const user = userEvent.setup();
     mockLogin.mockReturnValue(new Promise(() => {}));
-    renderWithClient(<LoginForm />);
+    renderForm();
 
     await logIn(user);
 
@@ -122,7 +133,7 @@ describe('LoginForm', () => {
         attemptsRemaining: 2,
       }),
     );
-    renderWithClient(<LoginForm />);
+    renderForm();
 
     await logIn(user);
 
@@ -149,7 +160,7 @@ describe('LoginForm', () => {
         maskedEmail: 't•••@example.com',
       }),
     );
-    renderWithClient(<LoginForm />);
+    renderForm();
 
     await logIn(user);
 
@@ -171,7 +182,7 @@ describe('LoginForm', () => {
         errors: [{ field: 'email', message: 'Enter a valid email address' }],
       }),
     );
-    renderWithClient(<LoginForm />);
+    renderForm();
 
     await logIn(user);
 
@@ -183,7 +194,7 @@ describe('LoginForm', () => {
   it('shows friendly text, not the raw error, when the network fails', async () => {
     const user = userEvent.setup();
     mockLogin.mockRejectedValue(new TypeError('Failed to fetch'));
-    renderWithClient(<LoginForm />);
+    renderForm();
 
     await logIn(user);
 
@@ -194,12 +205,14 @@ describe('LoginForm', () => {
   it('checks only the email for a sign-in link and drops errors about the password', async () => {
     const user = userEvent.setup();
     mockLogin.mockRejectedValue(apiError(401, 'invalid_password', { detail: 'Wrong password' }));
-    renderWithClient(<LoginForm />);
+    mockRequestSignInLink.mockReturnValue(new Promise(() => {}));
+    renderForm();
     const sendLink = screen.getByRole('button', { name: 'Email me a sign-in link' });
 
     await user.click(sendLink);
     expect(emailField()).toHaveAccessibleDescription('Enter your email address.');
     expect(emailField()).toHaveFocus();
+    expect(mockRequestSignInLink).not.toHaveBeenCalled();
 
     await logIn(user);
     expect(await screen.findByText('Wrong password')).toBeVisible();
@@ -207,11 +220,53 @@ describe('LoginForm', () => {
     await user.click(sendLink);
     expect(screen.queryByText('Wrong password')).not.toBeInTheDocument();
     expect(passwordField()).not.toHaveAttribute('aria-invalid');
-    expect(mockLogin).toHaveBeenCalledTimes(1);
+    expect(mockRequestSignInLink.mock.calls[0]?.[0]).toEqual({
+      email: 'test@example.com',
+      rememberMe: true,
+    });
+    expect(await screen.findByText('Sending…')).toBeInTheDocument();
+  });
+
+  it('emails a sign-in link, says so and goes to the check-your-inbox page', async () => {
+    const user = userEvent.setup();
+    mockRequestSignInLink.mockResolvedValue({
+      email: 'test@example.com',
+      expiresAt: new Date(Date.now() + 15 * 60_000).toISOString(),
+      resendAvailableAt: new Date(Date.now() + 45_000).toISOString(),
+    });
+    renderForm();
+
+    await user.type(emailField(), 'test@example.com');
+    await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
+
+    expect(await screen.findByText('Sign-in link sent')).toBeVisible();
+    expect(
+      screen.getByText('Check t•••@example.com. The link expires in 15 minutes.'),
+    ).toBeVisible();
+    expect(mockPush).toHaveBeenCalledWith('/login/link-sent');
+    expect(mockLogin).not.toHaveBeenCalled();
+  });
+
+  it('shows LI·03 when a sign-in link is asked for an unknown email', async () => {
+    const user = userEvent.setup();
+    mockRequestSignInLink.mockRejectedValue(
+      apiError(404, 'account_not_found', {
+        detail: "We couldn't find that account",
+        maskedEmail: 'n•••@example.com',
+      }),
+    );
+    renderForm();
+
+    await user.type(emailField(), 'nobody@example.com');
+    await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
+
+    expect(await screen.findByText("We couldn't find that account")).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Create an account' })).toBeVisible();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it('links to the forgot password page', () => {
-    renderWithClient(<LoginForm />);
+    renderForm();
 
     expect(screen.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
       'href',

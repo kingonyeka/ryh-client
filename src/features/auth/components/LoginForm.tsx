@@ -19,24 +19,18 @@ import { getFirstName } from '@/lib/names';
 import { cn } from '@/lib/utils';
 
 import { HOME_ROUTE, LOGIN_ROUTES, SIGNUP_ROUTE } from '../constants';
-import { useLogin } from '../hooks/useLogin';
+import { useLoginRequests } from '../hooks/useLoginRequests';
+import { useLoginState } from '../hooks/useLoginState';
+import { FIELD_NAMES, focusFirstInvalid, type FieldErrors, type FieldName } from '../login-fields';
 import { describeLoginError } from '../login-errors';
 import { loginSchema, signInLinkSchema, type LoginValues } from '../schemas';
+import { linkSentToast } from '../sign-in-link';
+import type { SignInLinkResponse } from '../types';
 import { LoginErrorAlert } from './LoginErrorAlert';
+import { SignInLinkOption } from './SignInLinkOption';
 
-type FieldName = 'email' | 'password';
-type FieldErrors = Partial<Record<FieldName, string>>;
-
-// Order matters: focus goes to the first invalid field.
-const FIELD_NAMES: readonly FieldName[] = ['email', 'password'];
-
-function focusFirstInvalid(form: HTMLFormElement | null, errors: FieldErrors) {
-  const firstInvalid = FIELD_NAMES.find((name) => errors[name]);
-  const field = firstInvalid && form?.elements.namedItem(firstInvalid);
-  if (field instanceof HTMLInputElement) field.focus();
-}
-
-// LI·02 puts the field message's text 24px under the field (20px gap + line height; sign-up uses 8px).
+// LI·02 puts the field message's text 24px under the field: a 20px gap plus line height.
+// Sign-up uses 8px.
 const FIELD_ERROR_CLASSES = 'mt-5';
 
 const LINK_CLASSES =
@@ -49,7 +43,8 @@ const LINK_CLASSES =
 export function LoginForm() {
   const router = useRouter();
   const toast = useToast();
-  const login = useLogin();
+  const { update } = useLoginState();
+  const { login, signInLink, error: requestError, clearErrors } = useLoginRequests();
   const [values, setValues] = useState<LoginValues>({
     email: '',
     password: '',
@@ -59,10 +54,10 @@ export function LoginForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
 
   // The API's own field checks (validation_failed) go under each field; other errors in a box.
-  const serverFieldErrors: FieldErrors = login.isError ? getFieldErrors(login.error) : {};
+  const serverFieldErrors: FieldErrors = requestError ? getFieldErrors(requestError) : {};
   const hasServerFieldErrors = FIELD_NAMES.some((name) => serverFieldErrors[name]);
   const loginError =
-    login.isError && !hasServerFieldErrors ? describeLoginError(login.error) : undefined;
+    requestError && !hasServerFieldErrors ? describeLoginError(requestError) : undefined;
   const emailError = errors.email ?? serverFieldErrors.email;
   const passwordError = errors.password ?? serverFieldErrors.password ?? loginError?.passwordError;
 
@@ -71,7 +66,7 @@ export function LoginForm() {
       setValues((previous) => ({ ...previous, [name]: event.target.value }));
       setErrors((previous) => ({ ...previous, [name]: undefined }));
       // Editing answers the error, so the box and field messages from the API go away.
-      if (login.isError) login.reset();
+      clearErrors();
     };
   }
 
@@ -87,6 +82,12 @@ export function LoginForm() {
     router.push(HOME_ROUTE);
   }
 
+  function handleLinkSent(response: SignInLinkResponse) {
+    update({ ...response, rememberMe: values.rememberMe });
+    toast.show(linkSentToast(response));
+    router.push(LOGIN_ROUTES.linkSent);
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = loginSchema.safeParse(values);
@@ -98,6 +99,7 @@ export function LoginForm() {
       return;
     }
     setErrors({});
+    clearErrors();
     login.mutate(result.data, { onSuccess: handleLoggedIn });
   }
 
@@ -111,8 +113,11 @@ export function LoginForm() {
     }
     // The password is not needed for a link, so errors about it no longer apply.
     setErrors({});
-    login.reset();
-    // TODO(slice 3): POST /auth/magic-link with result.data, then go to LOGIN_ROUTES.linkSent.
+    clearErrors();
+    signInLink.mutate(
+      { email: result.data.email, rememberMe: values.rememberMe },
+      { onSuccess: handleLinkSent },
+    );
   }
 
   return (
@@ -183,21 +188,11 @@ export function LoginForm() {
             Create an account
           </ButtonLink>
         )}
-        <p className="mt-5 text-caption text-muted md:text-center">or skip the password</p>
-        <Button
-          variant="secondary"
-          isFullWidth
-          className="mt-5 text-label"
-          onClick={handleSignInLink}
-        >
-          Email me a sign-in link
-        </Button>
-        {/* LI·02 and LI·03 drop this line while an error is showing. */}
-        {!loginError && (
-          <p className="mt-5 text-caption text-muted md:text-center">
-            No password needed. We&apos;ll email you a secure one-time link.
-          </p>
-        )}
+        <SignInLinkOption
+          isPending={signInLink.isPending}
+          isExplainerShown={!loginError}
+          onRequest={handleSignInLink}
+        />
       </form>
     </>
   );

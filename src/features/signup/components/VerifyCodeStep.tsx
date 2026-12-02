@@ -12,7 +12,7 @@ import { ApiError } from '@/lib/api-client';
 import { AuthCard } from '@/components/ui/AuthCard';
 
 import { RESEND_COOLDOWN_SECONDS, SIGNUP_ROUTES } from '../constants';
-import { secondsUntil, useCountdown } from '../hooks/useCountdown';
+import { secondsUntil, useCountdown } from '@/hooks/useCountdown';
 import { useRequiredSignupState } from '../hooks/useRequiredSignupState';
 import { useResendCode } from '../hooks/useResendCode';
 import { useVerifyCode } from '../hooks/useVerifyCode';
