@@ -49,13 +49,8 @@ export function describeSignupError(error: unknown): SignupErrorMessage {
   }
 }
 
-/** Field messages from a `400 validation_failed`, keyed by field name. */
-export function getFieldErrors(error: unknown): Record<string, string> {
-  if (!(error instanceof ApiError) || error.code !== SIGNUP_ERROR.validationFailed) return {};
-  return Object.fromEntries(
-    (error.problem.errors ?? []).map(({ field, message }) => [field, message]),
-  );
-}
+// Shared with log in; kept here so sign-up imports stay in one place.
+export { getFieldErrors } from '@/lib/api-client';
 
 export function isErrorCode(
   error: unknown,

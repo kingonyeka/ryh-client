@@ -14,6 +14,7 @@ export type TextFieldProps = Omit<ComponentProps<'input'>, 'children'> & {
   trailingAction?: ReactNode;
   labelClassName?: string;
   hintClassName?: string;
+  errorClassName?: string;
   inputClassName?: string;
 };
 
@@ -27,6 +28,7 @@ export function TextField({
   className,
   labelClassName,
   hintClassName,
+  errorClassName,
   inputClassName,
   'aria-describedby': describedBy,
   ...props
@@ -80,7 +82,7 @@ export function TextField({
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-2 text-caption text-error-field">
+        <p id={errorId} className={cn('mt-2 text-caption text-error-field', errorClassName)}>
           {error}
         </p>
       )}

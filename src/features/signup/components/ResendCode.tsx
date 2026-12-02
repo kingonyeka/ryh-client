@@ -1,4 +1,4 @@
-import { formatCountdown } from '../hooks/useCountdown';
+import { formatCountdown } from '@/hooks/useCountdown';
 
 type ResendCodeProps = {
   secondsLeft: number;

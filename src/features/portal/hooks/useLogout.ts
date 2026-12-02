@@ -3,14 +3,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 
-import { logout } from '@/lib/auth';
+import { useToast } from '@/components/ui/ToastProvider';
+import { ACCOUNT_QUERY_KEY, logout } from '@/lib/auth';
 
-import { LANDING_ROUTE } from '../constants';
-import { ACCOUNT_QUERY_KEY } from './useAccount';
+import { SIGNED_OUT_ROUTE } from '../constants';
 
 export function useLogout() {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const toast = useToast();
 
   return useMutation({
     mutationFn: logout,
@@ -18,7 +19,9 @@ export function useLogout() {
     // null, rather than removing it, avoids loading it again while this page is still open.
     onSettled: () => {
       queryClient.setQueryData(ACCOUNT_QUERY_KEY, null);
-      router.push(LANDING_ROUTE);
+      // LI·07 draws no toast; placeholder copy until the design arrives.
+      toast.show({ title: 'Logged out', description: "You've been logged out safely." });
+      router.push(SIGNED_OUT_ROUTE);
     },
   });
 }

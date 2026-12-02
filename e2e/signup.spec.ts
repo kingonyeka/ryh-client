@@ -112,9 +112,10 @@ test('a signed-in patient can log out and is then signed out of home', async ({ 
   await page.reload();
   await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Log out' }).click();
-  await expect(page).toHaveURL('/');
+  await page.getByRole('button', { name: 'Jane, account menu' }).click();
+  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await expect(page).toHaveURL('/login');
 
   await page.goto('/home');
-  await expect(page).toHaveURL('/signup');
+  await expect(page).toHaveURL('/login');
 });

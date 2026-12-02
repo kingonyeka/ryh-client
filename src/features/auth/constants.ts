@@ -4,7 +4,17 @@ export const LOGIN_ROUTES = {
   login: '/login',
   linkSent: '/login/link-sent',
   forgotPassword: '/forgot-password',
+  resetLinkSent: '/forgot-password/sent',
 } as const;
+
+/**
+ * Wait before "Resend link" works again when the server doesn't say (it refuses a new sign-in
+ * link within 45 s of the last one: resend_too_soon).
+ */
+export const RESEND_WAIT_SECONDS = 45;
+
+/** Where a successful log in lands (the patient portal home). */
+export const HOME_ROUTE = '/home';
 
 /** Where "Create an account" goes (the sign-up flow). */
 export const SIGNUP_ROUTE = '/signup';

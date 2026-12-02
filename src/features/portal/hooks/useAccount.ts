@@ -2,9 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { getCurrentAccount } from '../api';
+import { ACCOUNT_QUERY_KEY } from '@/lib/auth';
 
-export const ACCOUNT_QUERY_KEY = ['account', 'me'] as const;
+import { getCurrentAccount } from '../api';
 
 export function useAccount() {
   return useQuery({
