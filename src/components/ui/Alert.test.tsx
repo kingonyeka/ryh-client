@@ -21,4 +21,16 @@ describe('Alert', () => {
     expect(screen.getByRole('status')).toHaveTextContent('New code sent');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
+
+  it.each(['info', 'warning'] as const)('announces %s politely as a status', (tone) => {
+    render(
+      <Alert tone={tone} title="Your code expires soon">
+        Request a new code if you need more time.
+      </Alert>,
+    );
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Your code expires soonRequest a new code if you need more time.',
+    );
+  });
 });

@@ -30,7 +30,7 @@ export function SignupErrorAlert({ error, className }: SignupErrorAlertProps) {
             <Link
               href={link.href}
               className={cn(
-                'rounded-sm font-bold text-ink-600 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500',
+                'rounded-sm font-bold text-heading underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                 body && 'ml-1',
               )}
             >

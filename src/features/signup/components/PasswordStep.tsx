@@ -5,20 +5,20 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { PasswordField } from '@/components/ui/PasswordField';
-import { getFirstName } from '@/lib/names';
+import { PasswordStrength } from '@/components/ui/PasswordStrength';
+import { AuthCard } from '@/components/ui/AuthCard';
 
 import { SIGNUP_ROUTES } from '../constants';
 import { useCompleteSignup } from '../hooks/useCompleteSignup';
 import { useRequiredSignupState } from '../hooks/useRequiredSignupState';
 import { passwordSchema } from '../schemas';
 import { getFieldErrors } from '../signup-errors';
-import { PasswordStrength } from './PasswordStrength';
-import { SignupCard } from './SignupCard';
+
 import { SignupErrorAlert } from './SignupErrorAlert';
 
 const STRENGTH_ID = 'password-strength';
 // SU·05 draws these fields taller on mobile (55px) than other inputs; desktop stays 48px.
-const FIELD_HEIGHT_CLASSES = 'h-14 lg:h-12';
+const FIELD_HEIGHT_CLASSES = 'h-14 md:h-12';
 
 export function PasswordStep() {
   const router = useRouter();
@@ -50,13 +50,14 @@ export function PasswordStep() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // istanbul ignore if -- the submit button is disabled until the form is valid.
     if (!isValid) return;
     completeSignup.mutate(
       { registrationToken: state.registrationToken, password, idempotencyKey },
       {
         // The session itself is started by useCompleteSignup.
         onSuccess: ({ user }) => {
-          update({ firstName: getFirstName(user.fullName) });
+          update({ firstName: user.firstName });
           router.push(SIGNUP_ROUTES.done);
         },
       },
@@ -64,7 +65,7 @@ export function PasswordStep() {
   }
 
   return (
-    <SignupCard
+    <AuthCard
       eyebrow={['Step 3 of 3', 'Create a password']}
       title="Create a password"
       description="You're verified. Choose a password to log in with next time."
@@ -113,11 +114,11 @@ export function PasswordStep() {
           disabled={!isValid}
           isLoading={completeSignup.isPending}
           loadingLabel="Creating…"
-          className="justify-start px-4 lg:justify-center"
+          className="justify-start px-4 md:justify-center"
         >
           Create account &amp; continue
         </Button>
       </form>
-    </SignupCard>
+    </AuthCard>
   );
 }

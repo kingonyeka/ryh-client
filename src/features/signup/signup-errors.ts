@@ -1,4 +1,5 @@
 import { ApiError, getErrorCode } from '@/lib/api-client';
+import { describeRateLimit } from '@/lib/rate-limit';
 
 // Identity error codes the sign-up screens react to (references/api-reference.md → Error codes).
 export const SIGNUP_ERROR = {
@@ -31,6 +32,8 @@ const SERVER_ERROR_STATUS = 500;
 /** Friendly text for an error from a sign-up call. Never shows raw technical errors. */
 export function describeSignupError(error: unknown): SignupErrorMessage {
   if (!(error instanceof ApiError)) return FALLBACK;
+  const rateLimit = describeRateLimit(error);
+  if (rateLimit) return rateLimit;
   // `detail` is written for people and safe to show; server errors get the generic text.
   const detail = error.status < SERVER_ERROR_STATUS ? error.problem.detail : undefined;
   if (!detail) return FALLBACK;
@@ -49,13 +52,8 @@ export function describeSignupError(error: unknown): SignupErrorMessage {
   }
 }
 
-/** Field messages from a `400 validation_failed`, keyed by field name. */
-export function getFieldErrors(error: unknown): Record<string, string> {
-  if (!(error instanceof ApiError) || error.code !== SIGNUP_ERROR.validationFailed) return {};
-  return Object.fromEntries(
-    (error.problem.errors ?? []).map(({ field, message }) => [field, message]),
-  );
-}
+// Shared with log in; kept here so sign-up imports stay in one place.
+export { getFieldErrors } from '@/lib/api-client';
 
 export function isErrorCode(
   error: unknown,

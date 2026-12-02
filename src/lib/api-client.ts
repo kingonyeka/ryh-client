@@ -36,6 +36,16 @@ export class ApiError extends Error {
   }
 }
 
+const VALIDATION_FAILED = 'validation_failed';
+
+/** Field messages from a `400 validation_failed`, keyed by field name. */
+export function getFieldErrors(error: unknown): Record<string, string> {
+  if (!(error instanceof ApiError) || error.code !== VALIDATION_FAILED) return {};
+  return Object.fromEntries(
+    (error.problem.errors ?? []).map(({ field, message }) => [field, message]),
+  );
+}
+
 /** The API error code, or undefined for network failures and non-API errors. */
 export function getErrorCode(error: unknown) {
   return error instanceof ApiError ? error.code : undefined;
@@ -78,11 +88,43 @@ function send(
   });
 }
 
+/** The gateway (Kong) answers some errors itself: a 429 with no `code` is its rate limit. */
+export const RATE_LIMITED = 'rate_limited';
+const TOO_MANY_REQUESTS = 429;
+const RETRY_AFTER_HEADER = 'Retry-After';
+
+/** Whole seconds from a `Retry-After` header, or undefined when missing or an HTTP date. */
+function parseRetryAfter(value: string | null) {
+  if (value === null || value.trim() === '') return undefined;
+  const seconds = Number(value);
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined;
+}
+
+/**
+ * Services answer with RFC 9457 problem details. The gateway's own errors (rate limit, body too
+ * large) are just `{ "message": "…" }` with no `code`, so they're reshaped into the same form.
+ */
+function toProblem(res: Response, data: unknown): ProblemDetails {
+  const problem = (typeof data === 'object' && data !== null ? data : {}) as ProblemDetails;
+  if (problem.code !== undefined) return problem;
+
+  const message = typeof problem.message === 'string' ? problem.message : undefined;
+  const isRateLimited = res.status === TOO_MANY_REQUESTS;
+  return {
+    ...problem,
+    title: problem.title ?? message,
+    detail: problem.detail ?? message,
+    ...(isRateLimited && { code: RATE_LIMITED }),
+    retryAfterSeconds:
+      problem.retryAfterSeconds ?? parseRetryAfter(res.headers.get(RETRY_AFTER_HEADER)),
+  };
+}
+
 async function readResponse<T>(res: Response): Promise<T> {
   if (res.status === NO_CONTENT) return undefined as T;
 
   const data: unknown = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ApiError(res.status, data as ProblemDetails);
+  if (!res.ok) throw new ApiError(res.status, toProblem(res, data));
   return data as T;
 }
 

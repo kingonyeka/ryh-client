@@ -139,11 +139,11 @@ describe('PasswordStep', () => {
     expect(screen.queryByText("Passwords don't match.")).not.toBeInTheDocument();
   });
 
-  it('creates the account with a key, signs in, keeps only the first name and moves on', async () => {
+  it("creates the account with a key, signs in, keeps the API's first name and moves on", async () => {
     const user = userEvent.setup();
     mockCompleteSignup.mockResolvedValue({
       ...SESSION,
-      user: { ...SESSION.user, fullName: '  Janet   Test ' },
+      user: { ...SESSION.user, fullName: 'Janet Test', firstName: 'Janet' },
     });
     await renderStep();
 
@@ -168,7 +168,8 @@ describe('PasswordStep', () => {
     await fillIn(user, 'Password12');
     await user.click(submitButton());
 
-    expect(await screen.findByRole('button', { name: 'Creating…' })).toBeDisabled();
+    expect(await screen.findByText('Creating…')).toBeInTheDocument();
+    expect(submitButton()).toBeDisabled();
   });
 
   it('shows a friendly error and retries with the same key', async () => {

@@ -10,7 +10,7 @@ describe('cn', () => {
   });
 
   it('keeps the last of two design font sizes', () => {
-    expect(cn('text-h1 text-primary-500', 'text-body-sm')).toBe('text-primary-500 text-body-sm');
+    expect(cn('text-h1 text-primary', 'text-body-sm')).toBe('text-primary text-body-sm');
   });
 
   it('drops falsy values', () => {

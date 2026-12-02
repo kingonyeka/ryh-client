@@ -1,0 +1,162 @@
+import { expect, test, type Page } from '@playwright/test';
+
+import { mockIdentityApi, VALID_PASSWORD } from './support/mock-identity-api';
+
+test('sign-up links to log in, which checks the form and links back to sign-up', async ({
+  page,
+}) => {
+  await page.goto('/signup');
+  await page.getByRole('link', { name: 'Already have an account? Log in' }).click();
+
+  await expect(page).toHaveURL('/login');
+  await expect(page).toHaveTitle('Log in | Reclaim Your Health');
+  await expect(page.getByRole('heading', { level: 1, name: 'Log in' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Log in' }).click();
+  await expect(page.getByText('Enter your email address.')).toBeVisible();
+  await expect(page.getByText('Enter your password.')).toBeVisible();
+  await expect(page.getByLabel('Email address')).toBeFocused();
+
+  await page.getByRole('link', { name: 'New to Reclaim? Create an account' }).click();
+  await expect(page).toHaveURL('/signup');
+});
+
+test.describe('with the identity API', () => {
+  // The identity API is stood in for by mockIdentityApi (documented shapes and error codes).
+  test.beforeEach(async ({ page }) => {
+    await mockIdentityApi(page);
+    await page.goto('/login');
+  });
+
+  async function logIn(page: Page, email: string, password: string) {
+    await page.getByLabel('Email address').fill(email);
+    await page.getByLabel('Password', { exact: true }).fill(password);
+    await page.getByRole('button', { name: 'Log in' }).click();
+  }
+
+  test('a member logs in and lands on home with a welcome-back message', async ({ page }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+
+    await expect(page).toHaveURL('/home');
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Welcome back, Jane' })).toBeVisible();
+
+    // D·00 for a member with nothing booked: the assessment first, the rest still to come.
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Start with your free metabolic assessment' }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Take the free assessment (coming soon)' }).first(),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByRole('heading', { name: 'No consultations booked yet' })).toBeVisible();
+  });
+
+  test('home has the portal header: Home tab, tabs still to come and the member menu', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+    await expect(page).toHaveURL('/home');
+
+    // Desktop viewport: the tabs sit in the header.
+    const nav = page.getByRole('navigation', { name: 'Main' }).first();
+    await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
+    await expect(nav.getByRole('link', { name: 'Consultations' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await expect(page.getByRole('button', { name: 'Notifications' })).toBeDisabled();
+
+    await page.getByRole('button', { name: 'Jane, account menu' }).click();
+    await expect(page.getByRole('menu')).toContainText('test@example.com');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toBeHidden();
+  });
+
+  test('a wrong password says how many tries are left until the password is edited', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', 'Wrong-password1');
+
+    // Filtered by text: Next.js's route announcer is also an alert.
+    const alert = page.getByRole('alert').filter({ hasText: "That password doesn't match" });
+    await expect(alert).toContainText('2 tries left before we pause log-in for 15 minutes.');
+    await expect(page.getByText('Incorrect password.')).toBeVisible();
+
+    await page.getByLabel('Password', { exact: true }).fill(VALID_PASSWORD);
+    await expect(alert).toBeHidden();
+  });
+
+  test('an unknown email offers to create an account', async ({ page }) => {
+    await logIn(page, 'nobody@example.com', VALID_PASSWORD);
+
+    await expect(
+      page.getByRole('alert').filter({ hasText: "We couldn't find that account" }),
+    ).toContainText('No account uses t•••@example.com.');
+
+    await page.getByRole('link', { name: 'Create an account', exact: true }).click();
+    await expect(page).toHaveURL('/signup');
+  });
+
+  test('logging out returns to log in with a message, and home then asks to log in', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+    await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'Jane, account menu' }).click();
+    await page.getByRole('menuitem', { name: 'Log out' }).click();
+    await expect(page).toHaveURL('/login');
+    await expect(page.getByRole('status').filter({ hasText: 'Logged out' })).toBeVisible();
+
+    await page.goto('/home');
+    await expect(page).toHaveURL('/login');
+  });
+
+  test('a member who is still signed in is sent home from log in, sign-up and forgot password', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+    await expect(page).toHaveURL('/home');
+
+    // Each visit reloads the app, so the session comes back from the refresh cookie.
+    for (const path of ['/login', '/signup', '/forgot-password']) {
+      await page.goto(path);
+      await expect(page).toHaveURL('/home');
+    }
+  });
+
+  test('the Google and Apple buttons are announced as coming soon', async ({ page }) => {
+    for (const provider of ['Google', 'Apple']) {
+      await expect(
+        page.getByRole('button', { name: `Continue with ${provider} (coming soon)` }),
+      ).toHaveAttribute('aria-disabled', 'true');
+    }
+  });
+
+  test('a member asks for a sign-in link and can go back to use their password', async ({
+    page,
+  }) => {
+    await page.getByLabel('Email address').fill('test@example.com');
+    await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+
+    await expect(page).toHaveURL('/login/link-sent');
+    await expect(page).toHaveTitle('Check your inbox | Reclaim Your Health');
+    await expect(page.getByRole('heading', { level: 1, name: 'Check your inbox' })).toBeVisible();
+    await expect(page.getByText('test@example.com', { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Check t•••@example.com.' }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Resend link' })).toBeDisabled();
+    await expect(page.getByText(/resend in 0:\d\d\./)).toBeVisible();
+
+    await page.getByRole('link', { name: 'Use my password instead' }).click();
+    await expect(page).toHaveURL('/login');
+  });
+});
+
+test('opening the link-sent page directly goes back to log in', async ({ page }) => {
+  await page.goto('/login/link-sent');
+
+  await expect(page).toHaveURL('/login');
+  await expect(page.getByRole('heading', { level: 1, name: 'Log in' })).toBeVisible();
+});

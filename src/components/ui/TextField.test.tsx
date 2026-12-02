@@ -41,6 +41,17 @@ describe('TextField', () => {
     );
   });
 
+  it('can be disabled and then ignores typing', async () => {
+    const user = userEvent.setup();
+    render(<TextField label="Email address" defaultValue="test@example.com" disabled />);
+
+    const input = screen.getByLabelText('Email address');
+    await user.type(input, 'x');
+
+    expect(input).toBeDisabled();
+    expect(input).toHaveValue('test@example.com');
+  });
+
   it('is not marked invalid without an error', () => {
     render(<TextField label="Mobile number" />);
 

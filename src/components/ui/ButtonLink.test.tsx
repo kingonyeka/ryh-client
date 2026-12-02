@@ -17,7 +17,7 @@ describe('ButtonLink', () => {
     // jsdom can't navigate, so the handler also cancels the navigation.
     const handleClick = jest.fn((event: MouseEvent) => event.preventDefault());
     render(
-      <ButtonLink href="/home" variant="outline" size="md" isFullWidth onClick={handleClick}>
+      <ButtonLink href="/home" variant="secondary" size="md" isFullWidth onClick={handleClick}>
         Go to my dashboard
       </ButtonLink>,
     );

@@ -1,66 +1,65 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens from the Figma file "Reclaim your Health".
- * Colours come from what the designs actually use; type and elevation from the Reclaim/* styles.
- * Light mode only. Add a token here instead of hard-coding a hex value in a component.
+ * Design tokens from "Reclaim · Design system" (references/) and the Figma file "Reclaim your
+ * Health". Add a token here instead of hard-coding a hex value in a component.
  */
 @theme {
   /* Only the design palette exists: Tailwind's default colours are removed. */
   --color-*: initial;
 
+  /*
+   * Raw palette, named and numbered as in the design system (Foundations 01).
+   * Components use the semantic aliases further down, not these.
+   */
   --color-white: #ffffff;
   --color-black: #000000;
 
-  /* Primary — orange, used for main actions, focus rings and highlights */
-  --color-primary-100: #ffe5d9;
-  --color-primary-500: #ff5c28;
-  --color-primary-600: #e34a16;
-  --color-primary-700: #a6380e;
+  --color-navy-950: #17182f;
+  --color-navy-900: #231f40;
+  --color-navy-800: #2b2d5c;
+  --color-navy-700: #3d3f6d;
+  --color-navy-500: #65678f;
+  --color-navy-300: #a5a6c4;
+  /* Not a design-system swatch: muted text on navy, from the sign-up side panel. */
+  --color-navy-200: #d4d4e9;
+  --color-navy-100: #e9e9f3;
+  --color-navy-50: #f4f3f9;
 
-  /* Ink — dark navy, used for headings and body text */
-  --color-ink-950: #130f26;
-  --color-ink-900: #17182f;
-  --color-ink-800: #19144b;
-  --color-ink-700: #231f40;
-  --color-ink-600: #2b2d5c;
-  /* Sign-up side panel: active step row, and muted text on navy */
-  --color-ink-500: #3d3f6d;
-  --color-ink-200: #d4d4e9;
+  --color-orange-900: #86300c;
+  --color-orange-800: #a6380e;
+  --color-orange-700: #b93d10;
+  --color-orange-600: #e34a16;
+  --color-orange-500: #ff5c28;
+  --color-orange-100: #ffe5d9;
+  --color-orange-50: #fff3ed;
 
-  /* Slate — cool grey for secondary text */
-  --color-slate-600: #526176;
+  --color-slate-900: #192534;
+  --color-slate-700: #526176;
   --color-slate-500: #798397;
-  /* Input, card and divider lines */
+  --color-slate-300: #bdc5d1;
   --color-slate-200: #d9dced;
+  --color-slate-100: #edf0f5;
 
-  /* Gray — neutral greys */
-  --color-gray-700: #4a4a4a;
-  --color-gray-600: #606060;
-  --color-gray-500: #777777;
-  --color-gray-400: #8e8e8e;
-  --color-gray-300: #a4a4a4;
-  --color-gray-200: #dadada;
-  --color-gray-100: #e8e8e8;
-
-  /* Status */
+  /* Status: design system "Purpose before palette" plus the sign-up screens' values. */
+  --color-info-50: #ebf2ff;
+  --color-info-700: #235cab;
   --color-success-25: #edf8f1;
   --color-success-50: #e6f4ed;
   --color-success-300: #84ebb4;
   --color-success-500: #1fc16b;
   --color-success-800: #176246;
+  --color-warning-50: #fff3d6;
   --color-warning-400: #ffdb43;
-  /* Error — from the sign-up "code didn't work" screen (SU·03) */
+  --color-warning-800: #7f5100;
   --color-error-50: #fff0f2;
+  --color-error-100: #fcebed;
+  --color-error-600: #b42336;
   --color-error-700: #a92d2d;
   --color-error-800: #a92636;
 
-  /* Semantic aliases — prefer these in components */
-  --color-background: #ffffff;
-  --color-foreground: #17182f;
-  --color-muted: #526176;
-  --color-border: #d3d2d9;
-  --color-surface: #f4f3f9;
+  /* Layout recipes: Compact <768px (base), Medium 768–1199px (md), Wide ≥1200px (lg). */
+  --breakpoint-lg: 75rem;
 
   /* Type scale — Figma "Reclaim/*" text styles (px → rem at 16px) */
   --text-display: 3rem;
@@ -154,9 +153,163 @@
   }
 }
 
+/*
+ * Semantic aliases: what components use. Light and dark share the names (design system
+ * "Purpose before palette"). The app always renders light; dark applies only inside
+ * data-theme="dark" until dark screens are designed. Where the design system and the confirmed
+ * sign-up screens differ, sign-up wins and the design-system value is noted.
+ */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --theme-surface: var(--color-navy-50); /* page */
+  --theme-background: var(--color-white); /* cards, inputs */
+  --theme-brand: var(--color-navy-800); /* side panel, mobile header bar */
+  --theme-brand-raised: var(--color-navy-700); /* active step row */
+  --theme-brand-deep: var(--color-navy-900); /* log-in side panel */
+  --theme-inverse: var(--color-navy-900); /* toast */
+
+  /* Text */
+  --theme-foreground: var(--color-navy-950); /* body */
+  --theme-heading: var(--color-navy-800); /* headings, labels, links, input text */
+  --theme-muted: var(--color-slate-700); /* helper, eyebrow, placeholder */
+  --theme-subtle: var(--color-slate-500); /* OTP empty dash */
+  --theme-on-brand: var(--color-white);
+  --theme-on-brand-muted: var(--color-navy-200);
+  /* Initials avatar in the portal header (D·00 draws a photo; no photo in the API yet). */
+  --theme-avatar: var(--color-orange-100);
+  --theme-on-avatar: var(--color-navy-900);
+  /* Product icon tiles on the portal home (D·00). Icons only, not text. */
+  --theme-accent-subtle: var(--color-orange-50);
+  --theme-accent: var(--color-orange-800);
+
+  /* Lines and focus */
+  --theme-border: var(--color-slate-200); /* cards, dividers */
+  --theme-border-field: var(--color-slate-200); /* inputs, secondary buttons (DS: slate-500) */
+  --theme-border-focus: var(--color-navy-900); /* focused input */
+  --theme-focus: var(--color-orange-500); /* 2px focus outline (DS: navy-900) */
+
+  /* Actions: primary (DS fill: orange-600), then secondary / tertiary */
+  --theme-primary: var(--color-orange-500);
+  --theme-primary-hover: var(--color-orange-600);
+  --theme-primary-pressed: var(--color-orange-700);
+  --theme-on-primary: var(--color-white);
+  --theme-action-text: var(--color-navy-900);
+  --theme-action-hover: var(--color-navy-50);
+  --theme-action-pressed: var(--color-navy-100);
+  --theme-disabled: var(--color-slate-100);
+  --theme-on-disabled: var(--color-slate-700);
+
+  /* Status: -subtle = background, -strong = title and text on it */
+  --theme-info-subtle: var(--color-info-50);
+  --theme-info-strong: var(--color-info-700);
+  --theme-success-subtle: var(--color-success-25);
+  --theme-success-strong: var(--color-success-800);
+  --theme-success-solid: var(--color-success-800); /* toast check circle */
+  --theme-warning-subtle: var(--color-warning-50);
+  --theme-warning-strong: var(--color-warning-800);
+  --theme-error-subtle: var(--color-error-50);
+  --theme-error-strong: var(--color-error-800);
+  --theme-error-field: var(--color-error-700); /* invalid field border and message */
+}
+
+/* From the design system's "Compact · two modes" card; states it doesn't draw follow its steps. */
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --theme-surface: var(--color-navy-950);
+  --theme-background: var(--color-navy-900);
+  --theme-brand: var(--color-navy-900);
+  --theme-brand-raised: var(--color-navy-800);
+  --theme-brand-deep: var(--color-navy-950);
+  --theme-inverse: var(--color-navy-700);
+
+  --theme-foreground: var(--color-white);
+  --theme-heading: var(--color-white);
+  --theme-muted: var(--color-navy-200);
+  --theme-subtle: var(--color-navy-300);
+  --theme-on-brand: var(--color-white);
+  --theme-on-brand-muted: var(--color-navy-200);
+  --theme-avatar: var(--color-orange-100);
+  --theme-on-avatar: var(--color-navy-900);
+  --theme-accent-subtle: color-mix(in oklab, var(--color-orange-800) 30%, var(--color-navy-900));
+  --theme-accent: var(--color-orange-100);
+
+  --theme-border: var(--color-navy-500);
+  --theme-border-field: var(--color-navy-300);
+  --theme-border-focus: var(--color-white);
+  --theme-focus: var(--color-orange-500);
+
+  --theme-primary: var(--color-orange-500);
+  --theme-primary-hover: var(--color-orange-600);
+  --theme-primary-pressed: var(--color-orange-700);
+  --theme-on-primary: var(--color-white);
+  --theme-action-text: var(--color-white);
+  --theme-action-hover: var(--color-navy-800);
+  --theme-action-pressed: var(--color-navy-700);
+  --theme-disabled: var(--color-navy-800);
+  --theme-on-disabled: var(--color-navy-300);
+
+  /* Status tints: the light-mode text colour mixed into the card colour, with light text. */
+  --theme-info-subtle: color-mix(in oklab, var(--color-info-700) 35%, var(--color-navy-900));
+  --theme-info-strong: var(--color-info-50);
+  --theme-success-subtle: color-mix(in oklab, var(--color-success-800) 45%, var(--color-navy-900));
+  --theme-success-strong: var(--color-success-25);
+  --theme-success-solid: var(--color-success-800);
+  --theme-warning-subtle: color-mix(in oklab, var(--color-warning-800) 45%, var(--color-navy-900));
+  --theme-warning-strong: var(--color-warning-50);
+  --theme-error-subtle: color-mix(in oklab, var(--color-error-800) 45%, var(--color-navy-900));
+  --theme-error-strong: var(--color-error-50);
+  --theme-error-field: color-mix(in oklab, var(--color-error-600) 45%, var(--color-white));
+}
+
 @theme inline {
   /* Set on <html> by next/font in src/app/layout.tsx */
   --font-sans: var(--font-plus-jakarta-sans), ui-sans-serif, system-ui, sans-serif;
+
+  /* "inline" makes bg-surface use var(--theme-surface) where it is applied, so a
+     data-theme="dark" wrapper switches everything inside it. */
+  --color-surface: var(--theme-surface);
+  --color-background: var(--theme-background);
+  --color-brand: var(--theme-brand);
+  --color-brand-raised: var(--theme-brand-raised);
+  --color-brand-deep: var(--theme-brand-deep);
+  --color-inverse: var(--theme-inverse);
+  --color-foreground: var(--theme-foreground);
+  --color-heading: var(--theme-heading);
+  --color-muted: var(--theme-muted);
+  --color-subtle: var(--theme-subtle);
+  --color-on-brand: var(--theme-on-brand);
+  --color-on-brand-muted: var(--theme-on-brand-muted);
+  --color-avatar: var(--theme-avatar);
+  --color-on-avatar: var(--theme-on-avatar);
+  --color-accent-subtle: var(--theme-accent-subtle);
+  --color-accent: var(--theme-accent);
+  --color-border: var(--theme-border);
+  --color-border-field: var(--theme-border-field);
+  --color-border-focus: var(--theme-border-focus);
+  --color-focus: var(--theme-focus);
+  --color-primary: var(--theme-primary);
+  --color-primary-hover: var(--theme-primary-hover);
+  --color-primary-pressed: var(--theme-primary-pressed);
+  --color-on-primary: var(--theme-on-primary);
+  --color-action-text: var(--theme-action-text);
+  --color-action-hover: var(--theme-action-hover);
+  --color-action-pressed: var(--theme-action-pressed);
+  --color-disabled: var(--theme-disabled);
+  --color-on-disabled: var(--theme-on-disabled);
+  --color-info-subtle: var(--theme-info-subtle);
+  --color-info-strong: var(--theme-info-strong);
+  --color-success-subtle: var(--theme-success-subtle);
+  --color-success-strong: var(--theme-success-strong);
+  --color-success-solid: var(--theme-success-solid);
+  --color-warning-subtle: var(--theme-warning-subtle);
+  --color-warning-strong: var(--theme-warning-strong);
+  --color-error-subtle: var(--theme-error-subtle);
+  --color-error-strong: var(--theme-error-strong);
+  --color-error-field: var(--theme-error-field);
 }
 
 @layer base {

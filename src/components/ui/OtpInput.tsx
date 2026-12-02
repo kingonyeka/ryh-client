@@ -47,6 +47,7 @@ export function OtpInput({
       next[start + offset] = digit;
     });
     onChange(next);
+    // istanbul ignore else -- `start` is a box index and `digits` is never empty here.
     if (accepted.length > 0) focusBox(start + accepted.length);
   }
 
@@ -59,7 +60,12 @@ export function OtpInput({
       }
       // A box that already held a digit receives two characters; keep the newly typed one.
       const isReplacingOneDigit = digits.length === 2 && value[index] !== '';
-      fillFrom(index, isReplacingOneDigit ? digits.replace(value[index] ?? '', '') : digits);
+      fillFrom(
+        index,
+        isReplacingOneDigit
+          ? digits.replace(value[index] ?? /* istanbul ignore next -- one entry per box */ '', '')
+          : digits,
+      );
     };
   }
 
@@ -111,16 +117,16 @@ export function OtpInput({
             onPaste={handlePaste(index)}
             onFocus={(event) => event.target.select()}
             className={cn(
-              'h-11 w-full rounded-md border bg-background text-center text-title font-bold text-ink-600 lg:h-16 lg:text-h2',
-              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500',
-              'disabled:cursor-not-allowed disabled:opacity-60',
-              hasError ? 'border-error-700' : 'border-slate-200',
+              'h-11 w-full rounded-md border bg-background text-center text-title font-bold text-heading md:h-16 md:text-h2',
+              'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+              'disabled:cursor-not-allowed disabled:bg-disabled disabled:text-on-disabled',
+              hasError ? 'border-error-field' : 'border-border-field focus:border-border-focus',
             )}
           />
           {digit === '' && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 m-auto h-0.75 w-3 rounded-full bg-slate-500"
+              className="pointer-events-none absolute inset-0 m-auto h-0.75 w-3 rounded-full bg-subtle"
             />
           )}
         </div>

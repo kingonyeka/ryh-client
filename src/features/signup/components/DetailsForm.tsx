@@ -29,11 +29,12 @@ function pickFieldErrors(messages: Partial<Record<string, string>>): FieldErrors
 function focusFirstInvalid(form: HTMLFormElement, errors: FieldErrors) {
   const firstInvalid = FIELD_NAMES.find((name) => errors[name]);
   const field = firstInvalid && form.elements.namedItem(firstInvalid);
+  // istanbul ignore else -- the named field is always an input; the check satisfies the DOM types.
   if (field instanceof HTMLInputElement) field.focus();
 }
 
 const LEGAL_LINK_CLASSES =
-  'underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500';
+  'underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 export function DetailsForm() {
   const router = useRouter();
@@ -110,9 +111,7 @@ export function DetailsForm() {
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <p className="mt-5 text-left text-body-sm text-slate-600 lg:text-center">
-        or sign up with email
-      </p>
+      <p className="mt-5 text-left text-body-sm text-muted md:text-center">or sign up with email</p>
       <TextField
         label="Full name"
         autoComplete="name"
@@ -147,11 +146,11 @@ export function DetailsForm() {
         isFullWidth
         isLoading={startSignup.isPending}
         loadingLabel="Sending…"
-        className="justify-start px-4 lg:justify-center"
+        className="justify-start px-4 md:justify-center"
       >
         Send my code
       </Button>
-      <p className="text-caption text-slate-600">
+      <p className="text-caption text-muted">
         By continuing, you agree to our{' '}
         <Link href={AUTH_LINKS.terms} className={LEGAL_LINK_CLASSES}>
           Terms of Service

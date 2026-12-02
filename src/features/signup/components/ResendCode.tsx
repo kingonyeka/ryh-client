@@ -1,4 +1,4 @@
-import { formatCountdown } from '../hooks/useCountdown';
+import { formatCountdown } from '@/hooks/useCountdown';
 
 type ResendCodeProps = {
   secondsLeft: number;
@@ -11,7 +11,7 @@ type ResendCodeProps = {
 export function ResendCode({ secondsLeft, isCoolingDown, isPending, onResend }: ResendCodeProps) {
   if (isCoolingDown) {
     return (
-      <p className="text-body-sm text-slate-600">
+      <p className="text-body-sm text-muted">
         You can request another code in {formatCountdown(secondsLeft)}.
       </p>
     );
@@ -23,7 +23,7 @@ export function ResendCode({ secondsLeft, isCoolingDown, isPending, onResend }: 
       onClick={onResend}
       disabled={isPending}
       aria-busy={isPending || undefined}
-      className="self-start rounded-sm text-left text-label font-bold text-ink-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 disabled:cursor-not-allowed disabled:opacity-60"
+      className="self-start rounded-sm text-left text-label font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
     >
       Didn&apos;t get it? Resend code
     </button>

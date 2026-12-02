@@ -90,7 +90,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {/* The live region is always present so screen readers announce toasts added to it. */}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-6 top-21 z-50 lg:inset-x-auto lg:right-17 lg:w-96"
+        className="pointer-events-none fixed inset-x-6 top-21 z-50 md:inset-x-auto md:right-8 md:w-96 lg:right-17"
       >
         {toast && (
           <Toast

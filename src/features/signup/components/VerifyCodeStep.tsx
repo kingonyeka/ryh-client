@@ -9,16 +9,18 @@ import { Button } from '@/components/ui/Button';
 import { OtpInput } from '@/components/ui/OtpInput';
 
 import { ApiError } from '@/lib/api-client';
+import { getRetryAfterSeconds } from '@/lib/rate-limit';
+import { AuthCard } from '@/components/ui/AuthCard';
 
 import { RESEND_COOLDOWN_SECONDS, SIGNUP_ROUTES } from '../constants';
-import { secondsUntil, useCountdown } from '../hooks/useCountdown';
+import { secondsUntil, useCountdown } from '@/hooks/useCountdown';
 import { useRequiredSignupState } from '../hooks/useRequiredSignupState';
 import { useResendCode } from '../hooks/useResendCode';
 import { useVerifyCode } from '../hooks/useVerifyCode';
 import { CODE_LENGTH, codeSchema } from '../schemas';
 import { isErrorCode, SIGNUP_ERROR } from '../signup-errors';
 import { ResendCode } from './ResendCode';
-import { SignupCard } from './SignupCard';
+
 import { SignupErrorAlert } from './SignupErrorAlert';
 
 type Mode = 'entering' | 'invalid' | 'resent';
@@ -43,17 +45,16 @@ const HINT_ID = 'verification-code-hint';
 const FIRST_BOX_ID = 'verification-code';
 
 const TEXT_LINK_CLASSES =
-  'self-start rounded-sm text-label font-bold text-ink-600 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500';
+  'self-start rounded-sm text-label font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /** "2 tries left." from a code_invalid error, or nothing if the API didn't say. */
 function triesLeft(error: unknown) {
-  const remaining = error instanceof ApiError ? error.problem.attemptsRemaining : undefined;
+  const remaining =
+    error instanceof ApiError
+      ? error.problem.attemptsRemaining
+      : /* istanbul ignore next -- only called for code_invalid, an ApiError */ undefined;
   if (typeof remaining !== 'number') return '';
   return ` ${remaining} ${remaining === 1 ? 'try' : 'tries'} left.`;
-}
-
-function retryAfter(error: unknown) {
-  return error instanceof ApiError ? error.problem.retryAfterSeconds : undefined;
 }
 
 export function VerifyCodeStep() {
@@ -83,6 +84,7 @@ export function VerifyCodeStep() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // istanbul ignore if -- "Verify" is disabled until all six digits are in.
     if (!isComplete) return;
     resend.reset();
     verify.mutate(
@@ -118,7 +120,7 @@ export function VerifyCodeStep() {
         },
         onError: (error) => {
           if (isErrorCode(error, SIGNUP_ERROR.resendTooSoon)) {
-            cooldown.start(retryAfter(error) ?? RESEND_COOLDOWN_SECONDS);
+            cooldown.start(getRetryAfterSeconds(error) ?? RESEND_COOLDOWN_SECONDS);
           }
         },
       },
@@ -126,12 +128,12 @@ export function VerifyCodeStep() {
   }
 
   return (
-    <SignupCard
+    <AuthCard
       eyebrow={['Step 2 of 3', "Verify it's you"]}
       title={COPY[mode].title}
       description={COPY[mode].description}
     >
-      <p className="mt-4 text-body-lg font-bold break-all text-ink-600">{state.email}</p>
+      <p className="mt-4 text-body-lg font-bold break-all text-heading">{state.email}</p>
       {isWrongCode && (
         // Keyed by attempt so a repeated wrong code is announced again.
         <Alert
@@ -152,7 +154,7 @@ export function VerifyCodeStep() {
         </Alert>
       )}
       <form noValidate onSubmit={handleSubmit} className="mt-5 flex flex-col gap-5">
-        <p id={LABEL_ID} className="text-label font-bold text-ink-600">
+        <p id={LABEL_ID} className="text-label font-bold text-heading">
           Verification code
         </p>
         <OtpInput
@@ -163,7 +165,7 @@ export function VerifyCodeStep() {
           describedBy={HINT_ID}
           hasError={hasCodeError}
         />
-        <p id={HINT_ID} className="text-body-sm text-slate-600">
+        <p id={HINT_ID} className="text-body-sm text-muted">
           Use the latest code. It expires after 10 minutes.
         </p>
         <Button
@@ -172,7 +174,7 @@ export function VerifyCodeStep() {
           disabled={!isComplete}
           isLoading={verify.isPending}
           loadingLabel="Verifying…"
-          className="justify-start px-4 lg:justify-center"
+          className="justify-start px-4 md:justify-center"
         >
           Verify &amp; continue
         </Button>
@@ -187,10 +189,10 @@ export function VerifyCodeStep() {
         <Link href={SIGNUP_ROUTES.details} className={TEXT_LINK_CLASSES}>
           Wrong email or number? Go back and edit
         </Link>
-        <p className="text-caption text-slate-600">
+        <p className="text-caption text-muted">
           Texts can take a minute. Check your spam folder for the email.
         </p>
       </div>
-    </SignupCard>
+    </AuthCard>
   );
 }

@@ -1,4 +1,4 @@
-import { api, ApiError, getErrorCode, refreshAccessToken } from './api-client';
+import { api, ApiError, getErrorCode, RATE_LIMITED, refreshAccessToken } from './api-client';
 import { getAccessToken, setAccessToken } from './auth/token-store';
 
 const API = 'http://localhost:8000/v1';
@@ -10,10 +10,11 @@ beforeEach(() => {
   setAccessToken(null);
 });
 
-function reply(status: number, body?: unknown) {
+function reply(status: number, body?: unknown, headers: Record<string, string> = {}) {
   mockFetch.mockResolvedValueOnce({
     ok: status >= 200 && status < 300,
     status,
+    headers: new Headers(headers),
     json: () => (body === undefined ? Promise.reject(new Error('no body')) : Promise.resolve(body)),
   });
 }
@@ -69,6 +70,59 @@ describe('api', () => {
   it('uses a generic message when the error has no body', async () => {
     reply(502);
     await expect(api('/orders')).rejects.toThrow('Request failed with status 502');
+  });
+
+  it("turns the gateway's rate limit into a rate_limited error with the wait from Retry-After", async () => {
+    reply(429, { message: 'API rate limit exceeded' }, { 'Retry-After': '42' });
+
+    const error = await api('/auth/login').catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(getErrorCode(error)).toBe(RATE_LIMITED);
+    expect((error as ApiError).problem).toMatchObject({
+      detail: 'API rate limit exceeded',
+      retryAfterSeconds: 42,
+    });
+  });
+
+  it('keeps a service error as it is, even with a Retry-After header', async () => {
+    const problem = { code: 'resend_too_soon', detail: 'Wait a moment', retryAfterSeconds: 30 };
+    reply(429, problem, { 'Retry-After': '30' });
+
+    const error = await api('/auth/magic-link').catch((caught: unknown) => caught);
+
+    expect((error as ApiError).problem).toEqual(problem);
+  });
+
+  it('uses the message of other gateway errors without a code', async () => {
+    reply(413, { message: 'Request size limit exceeded' });
+
+    const error = await api('/orders').catch((caught: unknown) => caught);
+
+    expect(getErrorCode(error)).toBeUndefined();
+    expect(error).toMatchObject({ status: 413, message: 'Request size limit exceeded' });
+    expect((error as ApiError).problem.retryAfterSeconds).toBeUndefined();
+  });
+
+  it('copes with an error body that is not an object', async () => {
+    reply(502, 'Bad gateway');
+
+    const error = await api('/orders').catch((caught: unknown) => caught);
+
+    expect(error).toMatchObject({ status: 502, message: 'Request failed with status 502' });
+    expect(getErrorCode(error)).toBeUndefined();
+  });
+
+  it('ignores a Retry-After header that is a date', async () => {
+    reply(
+      429,
+      { message: 'API rate limit exceeded' },
+      { 'Retry-After': 'Wed, 02 Dec 2026 10:00:00 GMT' },
+    );
+
+    const error = await api('/auth/login').catch((caught: unknown) => caught);
+
+    expect((error as ApiError).problem.retryAfterSeconds).toBeUndefined();
   });
 
   it('has no error code for errors that did not come from the API', () => {
