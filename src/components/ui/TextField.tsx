@@ -51,7 +51,7 @@ export function TextField({
       </label>
       <div className="relative mt-2">
         {leadingIcon && (
-          <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-heading">
+          <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-muted">
             {leadingIcon}
           </span>
         )}

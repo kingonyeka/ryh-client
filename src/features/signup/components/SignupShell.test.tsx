@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 
-import { SignupCard } from './SignupCard';
+import { AuthCard } from '@/components/ui/AuthCard';
+import { SocialButtons } from '@/components/ui/SocialButtons';
+
 import { SignupShell } from './SignupShell';
-import { SocialSignupButtons } from './SocialSignupButtons';
 
 jest.mock('next/navigation', () => ({ useSelectedLayoutSegment: () => null }));
 
@@ -10,13 +11,13 @@ describe('SignupShell with a signup card', () => {
   beforeEach(() => {
     render(
       <SignupShell>
-        <SignupCard
+        <AuthCard
           eyebrow={['Step 1 of 3', 'Your details']}
           title="Create your account"
           description="Sign up with Google or Apple, or use your email and mobile number."
         >
-          <SocialSignupButtons />
-        </SignupCard>
+          <SocialButtons verb="Sign up" />
+        </AuthCard>
       </SignupShell>,
     );
   });

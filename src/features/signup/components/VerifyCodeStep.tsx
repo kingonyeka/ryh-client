@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { OtpInput } from '@/components/ui/OtpInput';
 
 import { ApiError } from '@/lib/api-client';
+import { AuthCard } from '@/components/ui/AuthCard';
 
 import { RESEND_COOLDOWN_SECONDS, SIGNUP_ROUTES } from '../constants';
 import { secondsUntil, useCountdown } from '../hooks/useCountdown';
@@ -18,7 +19,7 @@ import { useVerifyCode } from '../hooks/useVerifyCode';
 import { CODE_LENGTH, codeSchema } from '../schemas';
 import { isErrorCode, SIGNUP_ERROR } from '../signup-errors';
 import { ResendCode } from './ResendCode';
-import { SignupCard } from './SignupCard';
+
 import { SignupErrorAlert } from './SignupErrorAlert';
 
 type Mode = 'entering' | 'invalid' | 'resent';
@@ -126,7 +127,7 @@ export function VerifyCodeStep() {
   }
 
   return (
-    <SignupCard
+    <AuthCard
       eyebrow={['Step 2 of 3', "Verify it's you"]}
       title={COPY[mode].title}
       description={COPY[mode].description}
@@ -191,6 +192,6 @@ export function VerifyCodeStep() {
           Texts can take a minute. Check your spam folder for the email.
         </p>
       </div>
-    </SignupCard>
+    </AuthCard>
   );
 }

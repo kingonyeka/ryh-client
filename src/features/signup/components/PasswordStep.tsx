@@ -6,6 +6,7 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { getFirstName } from '@/lib/names';
+import { AuthCard } from '@/components/ui/AuthCard';
 
 import { SIGNUP_ROUTES } from '../constants';
 import { useCompleteSignup } from '../hooks/useCompleteSignup';
@@ -13,7 +14,7 @@ import { useRequiredSignupState } from '../hooks/useRequiredSignupState';
 import { passwordSchema } from '../schemas';
 import { getFieldErrors } from '../signup-errors';
 import { PasswordStrength } from './PasswordStrength';
-import { SignupCard } from './SignupCard';
+
 import { SignupErrorAlert } from './SignupErrorAlert';
 
 const STRENGTH_ID = 'password-strength';
@@ -64,7 +65,7 @@ export function PasswordStep() {
   }
 
   return (
-    <SignupCard
+    <AuthCard
       eyebrow={['Step 3 of 3', 'Create a password']}
       title="Create a password"
       description="You're verified. Choose a password to log in with next time."
@@ -118,6 +119,6 @@ export function PasswordStep() {
           Create account &amp; continue
         </Button>
       </form>
-    </SignupCard>
+    </AuthCard>
   );
 }
