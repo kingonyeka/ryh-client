@@ -3,6 +3,7 @@ import { TEST_ACCOUNT } from '@/test/account';
 
 import {
   changePassword,
+  getBillingHistory,
   getNotificationPreferences,
   removePhoto,
   resetNotificationPreferences,
@@ -11,6 +12,7 @@ import {
   updateProfile,
   uploadPhoto,
 } from './api';
+import { BILLING_FIXTURES } from './fixtures/billing';
 import { TEST_PREFERENCES } from './test-preferences';
 
 jest.mock('@/lib/api-client', () => ({ api: jest.fn() }));
@@ -82,5 +84,10 @@ describe('profile api', () => {
     mockApi.mockResolvedValue({ channels: 'none' });
 
     await expect(getNotificationPreferences()).rejects.toThrow();
+  });
+
+  it('serves the billing history from fixtures until the commerce API exists', async () => {
+    await expect(getBillingHistory()).resolves.toBe(BILLING_FIXTURES);
+    expect(mockApi).not.toHaveBeenCalled();
   });
 });

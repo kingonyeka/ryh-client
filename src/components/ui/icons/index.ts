@@ -6,6 +6,7 @@ export { CheckIcon } from './CheckIcon';
 export { ClockIcon } from './ClockIcon';
 export { ChevronDownIcon } from './ChevronDownIcon';
 export { CloseIcon } from './CloseIcon';
+export { DocumentIcon } from './DocumentIcon';
 export { EyeIcon } from './EyeIcon';
 export { EyeOffIcon } from './EyeOffIcon';
 export { GearIcon } from './GearIcon';
