@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 
 /*
+ * Auth screens on laptop-height windows (1000px tall or less, side-by-side layout; the frames are
+ * 1024 tall): big vertical gaps step down so the screen fits one viewport with room to spare.
+ */
+@custom-variant short (@media (min-width: 75rem) and (max-height: 62.5rem));
+
+/*
  * Design tokens from "Reclaim · Design system" (references/) and the Figma file "Reclaim your
  * Health". Add a token here instead of hard-coding a hex value in a component.
  */
@@ -313,7 +319,53 @@
 }
 
 @layer base {
+  /*
+   * Everything is sized in rem, so the root size scales the whole UI. Up to 1440px wide (the
+   * design frames) it is the browser's own size; wider screens grow with the width, like zoom,
+   * up to 1.5× (reached at 2160px). Breakpoints are unaffected: media queries ignore it.
+   */
+  html {
+    font-size: clamp(100%, calc(100vw / 90), 150%);
+  }
+
+  /*
+   * Auth screens (AuthFrame sets data-fit-viewport) are drawn 1440×1024 and fit one screen from
+   * 1200px wide: they also scale with the height (1024px tall = 1×), never below 0.85×.
+   */
+  @media (min-width: 75rem) {
+    html:has([data-fit-viewport]) {
+      font-size: clamp(85%, min(calc(100vw / 90), calc(100dvh / 64)), 150%);
+    }
+  }
+
+  /* With the `short` gaps the layout is ~130px shorter, so it only needs 896px for 1×. */
+  @media (min-width: 75rem) and (max-height: 62.5rem) {
+    html:has([data-fit-viewport]) {
+      font-size: clamp(85%, min(calc(100vw / 90), calc(100dvh / 56)), 150%);
+    }
+  }
+
   body {
     @apply bg-background font-sans text-body text-foreground;
+  }
+
+  /* Anything clickable shows the pointer; anything unavailable says so. */
+  button:not(:disabled, [aria-disabled='true']),
+  [role='button']:not([aria-disabled='true']),
+  summary,
+  label[for],
+  select,
+  input:is([type='checkbox'], [type='radio'], [type='range'], [type='file']):not(:disabled) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  /* A click on a modal's backdrop closes it (Dialog). */
+  dialog::backdrop {
+    cursor: pointer;
   }
 }

@@ -152,7 +152,7 @@ export function LoginForm() {
           required
           className="mt-5"
         />
-        <div className="mt-8 flex items-center justify-between gap-4">
+        <div className="mt-8 flex items-center justify-between gap-4 short:mt-5">
           <Checkbox
             name="rememberMe"
             label="Keep me logged in"
@@ -171,7 +171,7 @@ export function LoginForm() {
           isFullWidth
           isLoading={login.isPending}
           loadingLabel="Logging in…"
-          className="mt-7 justify-start px-4 md:justify-center"
+          className="mt-7 justify-start px-4 md:justify-center short:mt-5"
         >
           Log in
         </Button>

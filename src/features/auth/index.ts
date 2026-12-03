@@ -8,3 +8,4 @@ export { RedirectIfSignedIn } from './components/RedirectIfSignedIn';
 export { ResetPassword } from './components/ResetPassword';
 export { SignInLinkLanding } from './components/SignInLinkLanding';
 export { LOGIN_ROUTES } from './constants';
+export { useRequestPasswordReset } from './hooks/useRequestPasswordReset';

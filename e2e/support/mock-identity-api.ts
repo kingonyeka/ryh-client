@@ -1,15 +1,22 @@
 import type { Page, Route } from '@playwright/test';
 
-// A stand-in for the identity service (references/api-reference.md), so the sign-up journey
-// runs without a backend. Responses copy the documented shapes and error codes.
+// A stand-in for the identity service (references/api-reference.md), so the sign-up, log-in and
+// profile journeys run without a backend. Responses copy the documented shapes and error codes.
 
 export const VALID_CODE = '482916';
 /** Reset-link tokens the mock knows: anything else is `link_invalid`. */
 export const RESET_TOKEN = { valid: 'reset-token-valid', expired: 'reset-token-expired' } as const;
 /** The sign-in-link token the mock accepts (once): anything else is `link_invalid_or_expired`. */
 export const SIGN_IN_LINK_TOKEN = 'sign-in-link-token';
-/** The only password the mocked log in accepts for the known account. */
+/** The only password the mocked log in accepts for the known account (until it's changed). */
 export const VALID_PASSWORD = 'Password12';
+/** Where an uploaded profile photo "lives"; see mockImageOptimizer. */
+export const PHOTO_URL = 'https://res.cloudinary.com/demo/avatars/user-1.jpg';
+/** A real 48×32 PNG, small enough to inline, for uploads and image responses. */
+export const TEST_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAADAAAAAgCAIAAADbtmxLAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAMUlEQVRYw+3OMQ0AAAgDsCnmRgSicUE4mlRAU9OvREhISEhISEhISEhISEhISEjo0gIxNax5f+11iwAAAABJRU5ErkJggg==',
+  'base64',
+);
 
 const APP_ORIGIN = 'http://localhost:3100';
 const RESEND_WAIT_MS = 30_000;
@@ -23,10 +30,46 @@ const CORS_HEADERS = {
   'access-control-allow-credentials': 'true',
   'access-control-allow-headers':
     'accept, content-type, x-request-id, idempotency-key, authorization',
-  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
 };
 
 type Details = { fullName: string; email: string; phone: string };
+type ChannelSettings = { email: boolean; sms: boolean; inApp: boolean };
+type Preferences = {
+  channels: Record<string, ChannelSettings>;
+  required: string[];
+  quietHours: { enabled: boolean; start: string; end: string };
+  timeZone: string;
+  isDefault: boolean;
+};
+
+function defaultPreferences(): Preferences {
+  return {
+    channels: {
+      visitReminders: { email: true, sms: true, inApp: true },
+      reportsAndResults: { email: true, sms: false, inApp: true },
+      planReminders: { email: false, sms: false, inApp: true },
+      careTeamMessages: { email: true, sms: true, inApp: true },
+      courseUpdates: { email: true, sms: false, inApp: true },
+      paymentsAndReceipts: { email: true, sms: false, inApp: true },
+      newsAndOffers: { email: false, sms: false, inApp: false },
+    },
+    required: ['visitReminders', 'paymentsAndReceipts'],
+    quietHours: { enabled: true, start: '21:00', end: '07:00' },
+    timeZone: 'America/New_York',
+    isDefault: true,
+  };
+}
+
+/**
+ * Answers the image optimiser itself with TEST_PNG, so uploaded photos (PHOTO_URL) show without the
+ * dev server fetching anything from the internet.
+ */
+export async function mockImageOptimizer(page: Page) {
+  await page.route('**/_next/image**', (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: TEST_PNG }),
+  );
+}
 
 function inFuture(ms: number) {
   return new Date(Date.now() + ms).toISOString();
@@ -62,7 +105,27 @@ export async function mockIdentityApi(page: Page) {
     resetTokenUsed: false,
     signInLinkUsed: false,
     isSignedIn: false,
+    password: VALID_PASSWORD,
+    passwordChangedAt: new Date(Date.now() - 90 * 24 * 60 * 60_000).toISOString(),
+    avatarUrl: null as string | null,
+    /** The photo before the last change, for Undo; undefined when there's nothing to undo. */
+    previousAvatarUrl: undefined as string | null | undefined,
+    preferences: defaultPreferences(),
   };
+
+  function account() {
+    return {
+      ...user(state.details),
+      avatarUrl: state.avatarUrl,
+      hasPassword: true,
+      passwordChangedAt: state.passwordChangedAt,
+    };
+  }
+
+  function changePhoto(next: string | null) {
+    state.previousAvatarUrl = state.avatarUrl;
+    state.avatarUrl = next;
+  }
 
   function registration() {
     return {
@@ -102,7 +165,73 @@ export async function mockIdentityApi(page: Page) {
       return route.fulfill({ status: 204, headers: CORS_HEADERS });
     }
     const path = new URL(request.url()).pathname.replace(/^\/v1/, '');
-    const body = (request.postData() ? request.postDataJSON() : {}) as Record<string, string>;
+    const method = request.method();
+    // The photo upload is multipart; only JSON bodies are read.
+    const isJson = request.headers()['content-type']?.includes('application/json');
+    const body = (isJson && request.postData() ? request.postDataJSON() : {}) as Record<
+      string,
+      string
+    >;
+
+    switch (`${method} ${path}`) {
+      case 'PATCH /account/profile': {
+        const [firstName = '', ...rest] = state.details.fullName.split(' ');
+        const next = { firstName, lastName: rest.join(' '), ...body };
+        state.details = { ...state.details, fullName: `${next.firstName} ${next.lastName}` };
+        return json(route, 200, account());
+      }
+      case 'PUT /account/photo':
+        changePhoto(PHOTO_URL);
+        return json(route, 200, account());
+      case 'DELETE /account/photo':
+        changePhoto(null);
+        return json(route, 200, account());
+      case 'POST /account/photo/undo':
+        if (state.previousAvatarUrl === undefined) {
+          return problem(route, 400, 'nothing_to_undo', 'There is nothing to undo');
+        }
+        state.avatarUrl = state.previousAvatarUrl;
+        state.previousAvatarUrl = undefined;
+        return json(route, 200, account());
+      case 'POST /account/password':
+        if (body.currentPassword !== state.password) {
+          return problem(route, 400, 'current_password_invalid', 'Current password is wrong');
+        }
+        if (body.newPassword === state.password) {
+          return problem(route, 400, 'password_unchanged', 'That is your current password');
+        }
+        state.password = body.newPassword ?? state.password;
+        state.passwordChangedAt = new Date().toISOString();
+        return json(route, 200, {
+          passwordUpdated: true,
+          passwordChangedAt: state.passwordChangedAt,
+          otherDevicesSignedOut: 2,
+        });
+      case 'GET /account/notification-preferences':
+        return json(route, 200, state.preferences);
+      case 'PUT /account/notification-preferences': {
+        const update = request.postDataJSON() as Partial<Preferences>;
+        const channels = { ...state.preferences.channels, ...update.channels };
+        if (state.preferences.required.some((topic) => channels[topic]?.email === false)) {
+          return problem(route, 400, 'validation_failed', 'Required topics keep email on');
+        }
+        const next = {
+          ...state.preferences,
+          channels,
+          quietHours: { ...state.preferences.quietHours, ...update.quietHours },
+        };
+        const { isDefault: _ignored, ...defaults } = defaultPreferences();
+        const { isDefault: _current, ...current } = next;
+        state.preferences = {
+          ...next,
+          isDefault: JSON.stringify(current) === JSON.stringify(defaults),
+        };
+        return json(route, 200, state.preferences);
+      }
+      case 'DELETE /account/notification-preferences':
+        state.preferences = defaultPreferences();
+        return json(route, 200, state.preferences);
+    }
 
     switch (path) {
       case '/auth/register':
@@ -136,7 +265,7 @@ export async function mockIdentityApi(page: Page) {
             maskedEmail: 't•••@example.com',
           });
         }
-        if (body.password !== VALID_PASSWORD) {
+        if (body.password !== state.password) {
           state.loginAttemptsRemaining -= 1;
           return problem(route, 401, 'invalid_password', "That password doesn't match", {
             attemptsRemaining: state.loginAttemptsRemaining,
@@ -225,11 +354,7 @@ export async function mockIdentityApi(page: Page) {
             })
           : problem(route, 401, 'session_expired', 'Please log in again');
       case '/account/me':
-        return json(route, 200, {
-          ...user(state.details),
-          hasPassword: true,
-          passwordChangedAt: new Date().toISOString(),
-        });
+        return json(route, 200, account());
       case '/auth/logout':
         state.isSignedIn = false;
         return route.fulfill({ status: 204, headers: CORS_HEADERS });
