@@ -1,3 +1,5 @@
+import type { ChannelSettings, QuietHours } from './schemas';
+
 /** PATCH /account/profile: only the fields that changed. */
 export type ProfilePatch = {
   firstName?: string;
@@ -15,4 +17,10 @@ export type PasswordChangeResult = {
   passwordUpdated: true;
   passwordChangedAt: string;
   otherDevicesSignedOut: number;
+};
+
+/** PUT /account/notification-preferences: the changed rows only, and/or quiet hours. */
+export type NotificationPreferencesUpdate = {
+  channels?: Record<string, ChannelSettings>;
+  quietHours?: Partial<QuietHours>;
 };

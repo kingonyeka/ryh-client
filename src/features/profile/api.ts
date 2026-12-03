@@ -1,7 +1,13 @@
 import { api } from '@/lib/api-client';
 import type { Account } from '@/lib/auth';
 
-import type { PasswordChange, PasswordChangeResult, ProfilePatch } from './types';
+import { notificationPreferencesSchema } from './schemas';
+import type {
+  NotificationPreferencesUpdate,
+  PasswordChange,
+  PasswordChangeResult,
+  ProfilePatch,
+} from './types';
 
 // Identity account endpoints (references/api-reference.md → Account). Every call needs the
 // member's bearer token, which api() sends by default.
@@ -34,4 +40,28 @@ export function undoPhoto() {
 /** Security → "Update password". */
 export function changePassword(change: PasswordChange) {
   return api<PasswordChangeResult>('/account/password', { method: 'POST', body: change });
+}
+
+const NOTIFICATION_PREFERENCES_PATH = '/account/notification-preferences';
+
+// The rows on screen come from this response, so it's checked before use.
+async function notificationPreferences(request: Promise<unknown>) {
+  return notificationPreferencesSchema.parse(await request);
+}
+
+/** NT·02: the switch table and quiet hours. */
+export function getNotificationPreferences() {
+  return notificationPreferences(api<unknown>(NOTIFICATION_PREFERENCES_PATH));
+}
+
+/** "Save preferences" (changed rows only), and Undo (the previous values). */
+export function updateNotificationPreferences(update: NotificationPreferencesUpdate) {
+  return notificationPreferences(
+    api<unknown>(NOTIFICATION_PREFERENCES_PATH, { method: 'PUT', body: update }),
+  );
+}
+
+/** "Reset to default". */
+export function resetNotificationPreferences() {
+  return notificationPreferences(api<unknown>(NOTIFICATION_PREFERENCES_PATH, { method: 'DELETE' }));
 }

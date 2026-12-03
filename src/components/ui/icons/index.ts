@@ -3,6 +3,7 @@ export { BellIcon } from './BellIcon';
 export { CalendarIcon } from './CalendarIcon';
 export { CameraIcon } from './CameraIcon';
 export { CheckIcon } from './CheckIcon';
+export { ClockIcon } from './ClockIcon';
 export { ChevronDownIcon } from './ChevronDownIcon';
 export { CloseIcon } from './CloseIcon';
 export { EyeIcon } from './EyeIcon';
