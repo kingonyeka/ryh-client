@@ -13,8 +13,10 @@ import { describeRateLimit } from '@/lib/rate-limit';
 
 import { PHOTO_REMOVED_TOAST, PHOTO_UPDATED_TOAST, type PhotoToast } from '../constants';
 import { PhotoReadError } from '../crop-photo';
+import { usePhotoCrop } from '../hooks/usePhotoCrop';
 import { useRemovePhoto, useUploadPhoto } from '../hooks/useProfilePhoto';
 import { checkPhotoFile } from '../photo-file';
+import { PhotoCropper } from './PhotoCropper';
 import { PhotoDropzone } from './PhotoDropzone';
 
 const PREVIEW_SIZE = '176px';
@@ -22,10 +24,10 @@ const TRY_AGAIN = 'Please check your connection and try again.';
 
 type Problem = { title: string; body?: string };
 
+const UNREADABLE: Problem = { title: "We couldn't read that photo", body: 'Try a JPG or PNG.' };
+
 function describeUploadError(error: unknown): Problem {
-  if (error instanceof PhotoReadError) {
-    return { title: "We couldn't read that photo", body: 'Try a JPG or PNG.' };
-  }
+  if (error instanceof PhotoReadError) return UNREADABLE;
   switch (getErrorCode(error)) {
     case 'photo_too_large':
       return { title: 'Choose a photo under 5 MB.' };
@@ -63,6 +65,7 @@ function PhotoEditor({ account, headingId, onClose, onDone }: PhotoEditorProps) 
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string>();
   const previewUrlRef = useRef<string | null>(null);
+  const cropState = usePhotoCrop(previewUrl);
   const isBusy = upload.isPending || remove.isPending;
 
   // The preview's object URL is released when the dialog closes.
@@ -86,7 +89,11 @@ function PhotoEditor({ account, headingId, onClose, onDone }: PhotoEditorProps) 
   }
 
   function handleSave() {
-    if (file) upload.mutate(file, { onSuccess: () => onDone(PHOTO_UPDATED_TOAST) });
+    if (file)
+      upload.mutate(
+        { file, crop: cropState.crop },
+        { onSuccess: () => onDone(PHOTO_UPDATED_TOAST) },
+      );
   }
 
   function handleRemove() {
@@ -95,14 +102,16 @@ function PhotoEditor({ account, headingId, onClose, onDone }: PhotoEditorProps) 
 
   const problem: Problem | undefined = fileError
     ? { title: fileError }
-    : upload.isError
-      ? describeUploadError(upload.error)
-      : remove.isError
-        ? (describeRateLimit(remove.error) ?? {
-            title: "We couldn't remove your photo",
-            body: TRY_AGAIN,
-          })
-        : undefined;
+    : cropState.isUnreadable
+      ? UNREADABLE
+      : upload.isError
+        ? describeUploadError(upload.error)
+        : remove.isError
+          ? (describeRateLimit(remove.error) ?? {
+              title: "We couldn't remove your photo",
+              body: TRY_AGAIN,
+            })
+          : undefined;
 
   return (
     <div className="p-6 md:px-8 md:pt-8 md:pb-7">
@@ -123,13 +132,17 @@ function PhotoEditor({ account, headingId, onClose, onDone }: PhotoEditorProps) 
         </button>
       </div>
 
-      <div className="mt-4 flex justify-center rounded-lg bg-surface py-6">
-        <Avatar
-          fullName={account.fullName}
-          src={previewUrl ?? account.avatarUrl}
-          sizes={PREVIEW_SIZE}
-          className="size-44 border-8 border-background text-display"
-        />
+      <div className="mt-4 flex flex-col items-center rounded-lg bg-surface py-6">
+        {previewUrl && !cropState.isUnreadable ? (
+          <PhotoCropper src={previewUrl} cropState={cropState} />
+        ) : (
+          <Avatar
+            fullName={account.fullName}
+            src={account.avatarUrl}
+            sizes={PREVIEW_SIZE}
+            className="size-44 border-8 border-background text-display"
+          />
+        )}
       </div>
 
       <PhotoDropzone onChoose={handleChoose} isDisabled={isBusy} className="mt-5" />
@@ -158,7 +171,8 @@ function PhotoEditor({ account, headingId, onClose, onDone }: PhotoEditorProps) 
         <Button
           size="md"
           onClick={handleSave}
-          disabled={!file || remove.isPending}
+          // Not until the chosen photo has loaded in the cropper.
+          disabled={!cropState.image || remove.isPending}
           isLoading={upload.isPending}
           loadingLabel="Saving photo…"
           className="px-6"

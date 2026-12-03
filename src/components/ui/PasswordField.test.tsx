@@ -47,3 +47,13 @@ describe('PasswordField', () => {
     expect(handleSubmit).not.toHaveBeenCalled();
   });
 });
+
+describe('PasswordField without the lock', () => {
+  it('drops the lock icon but keeps the show/hide button', () => {
+    const { container } = render(<PasswordField label="Current password" hasLockIcon={false} />);
+
+    expect(screen.getByRole('button', { name: 'Show current password' })).toBeVisible();
+    // Only the eye icon is drawn.
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
+  });
+});

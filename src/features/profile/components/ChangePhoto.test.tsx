@@ -7,7 +7,7 @@ import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
 import { removePhoto, undoPhoto, uploadPhoto } from '../api';
-import { cropPhoto, PhotoReadError } from '../crop-photo';
+import { cropPhoto, loadImage, PhotoReadError } from '../crop-photo';
 import { ChangePhoto } from './ChangePhoto';
 
 jest.mock('../api', () => ({
@@ -18,12 +18,14 @@ jest.mock('../api', () => ({
 jest.mock('../crop-photo', () => ({
   ...jest.requireActual('../crop-photo'),
   cropPhoto: jest.fn(),
+  loadImage: jest.fn(),
 }));
 
 const mockUploadPhoto = jest.mocked(uploadPhoto);
 const mockRemovePhoto = jest.mocked(removePhoto);
 const mockUndoPhoto = jest.mocked(undoPhoto);
 const mockCropPhoto = jest.mocked(cropPhoto);
+const mockLoadImage = jest.mocked(loadImage);
 
 const PHOTO_URL = 'https://res.cloudinary.com/demo/avatars/jane.webp';
 const WITH_PHOTO: Account = { ...TEST_ACCOUNT, avatarUrl: PHOTO_URL };
@@ -48,10 +50,17 @@ function saveButton() {
   return screen.getByRole('button', { name: 'Save photo' });
 }
 
+/** Picks a photo and waits for it to load in the cropper, which enables Save. */
+async function choosePhoto(user: ReturnType<typeof userEvent.setup>, file = photoFile()) {
+  await user.upload(screen.getByLabelText('Choose a photo'), file);
+  await waitFor(() => expect(saveButton()).toBeEnabled());
+}
+
 describe('ChangePhoto', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     mockCropPhoto.mockResolvedValue(CROPPED);
+    mockLoadImage.mockResolvedValue({ naturalWidth: 800, naturalHeight: 600 } as HTMLImageElement);
     URL.createObjectURL = jest.fn(() => 'blob:http://localhost/preview');
     URL.revokeObjectURL = jest.fn();
   });
@@ -77,11 +86,12 @@ describe('ChangePhoto', () => {
     const dialog = await openDialog(user);
     const file = photoFile();
 
-    await user.upload(screen.getByLabelText('Choose a photo'), file);
+    await choosePhoto(user, file);
     expect(dialog.querySelector('img')).toHaveAttribute('src', 'blob:http://localhost/preview');
+    fireEvent.change(screen.getByRole('slider', { name: 'Zoom' }), { target: { value: '2' } });
     await user.click(saveButton());
 
-    expect(mockCropPhoto).toHaveBeenCalledWith(file);
+    expect(mockCropPhoto).toHaveBeenCalledWith(file, { zoom: 2, x: 0, y: 0 });
     expect(mockUploadPhoto.mock.calls[0]?.[0]).toBe(CROPPED);
     expect(await screen.findByText('Profile photo updated')).toBeVisible();
     expect(screen.getByText('Your care team will see it on your next visit.')).toBeVisible();
@@ -106,7 +116,7 @@ describe('ChangePhoto', () => {
     fireEvent.drop(zone, { dataTransfer: { files: [photoFile('me.heic', '')] } });
 
     expect(dragOver.defaultPrevented).toBe(true);
-    expect(saveButton()).toBeEnabled();
+    await waitFor(() => expect(saveButton()).toBeEnabled());
   });
 
   it.each([
@@ -138,11 +148,26 @@ describe('ChangePhoto', () => {
     renderChangePhoto();
     const dialog = await openDialog(user);
 
-    await user.upload(screen.getByLabelText('Choose a photo'), photoFile());
+    await choosePhoto(user);
     await user.click(saveButton());
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(message);
     expect(dialog).toHaveAttribute('open');
+  });
+
+  it("explains a photo the browser can't read as soon as it's chosen", async () => {
+    const user = userEvent.setup();
+    mockLoadImage.mockRejectedValue(new PhotoReadError());
+    renderChangePhoto(WITH_PHOTO);
+    await openDialog(user);
+
+    await user.upload(screen.getByLabelText('Choose a photo'), photoFile('me.heic', 'image/heic'));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "We couldn't read that photoTry a JPG or PNG.",
+    );
+    expect(screen.queryByRole('group', { name: 'Photo position' })).not.toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
   });
 
   it('removes the current photo and offers Undo', async () => {

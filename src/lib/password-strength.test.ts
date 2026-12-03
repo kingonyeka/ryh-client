@@ -38,3 +38,41 @@ describe('meetsPasswordRules', () => {
     expect(meetsPasswordRules('abcdefg1')).toBe(false);
   });
 });
+
+describe('the "not your email" rule', () => {
+  const email = 'Test@Example.com';
+
+  it('is only checked when an email is given', () => {
+    expect(getPasswordStrength('Password12').rules.map((rule) => rule.id)).not.toContain('email');
+    expect(getPasswordStrength('', { email }).rules.at(-1)).toEqual({
+      id: 'email',
+      label: 'not your email',
+      isMet: false,
+    });
+  });
+
+  it('passes a password without the email', () => {
+    expect(getPasswordStrength('Password12', { email })).toMatchObject({
+      score: 3,
+      isStrong: true,
+    });
+    expect(meetsPasswordRules('Password12', { email })).toBe(true);
+  });
+
+  it('rates a password containing the email (any case) as weak and not acceptable', () => {
+    const password = 'X1test@example.COM';
+
+    expect(getPasswordStrength(password, { email })).toMatchObject({
+      score: 1,
+      label: 'Weak password',
+      isStrong: false,
+    });
+    expect(meetsPasswordRules(password, { email })).toBe(false);
+    // Without the email rule the same password is fine.
+    expect(meetsPasswordRules(password)).toBe(true);
+  });
+
+  it('ignores an empty email', () => {
+    expect(meetsPasswordRules('Password12', { email: '' })).toBe(true);
+  });
+});
