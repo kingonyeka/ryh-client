@@ -78,8 +78,11 @@ export function BillingHistory() {
       );
     }
     return (
-      <table aria-labelledby={titleId} className="w-full border-collapse text-left md:table-fixed">
-        <thead className="sr-only bg-surface md:not-sr-only md:table-header-group">
+      <table
+        aria-labelledby={titleId}
+        className="w-full border-collapse text-left @3xl:table-fixed"
+      >
+        <thead className="sr-only bg-surface @3xl:not-sr-only @3xl:table-header-group">
           <tr className="text-caption font-semibold text-foreground">
             {HEADINGS.map(([heading, column]) => (
               <th key={heading} scope="col" className={cn('h-10 font-semibold', column)}>
@@ -108,7 +111,7 @@ export function BillingHistory() {
   return (
     <section
       aria-labelledby={titleId}
-      className="overflow-hidden rounded-lg border border-border bg-background"
+      className="@container overflow-hidden rounded-lg border border-border bg-background"
     >
       <div className="flex flex-col items-start gap-2 px-4 py-5 md:flex-row md:items-center md:px-6">
         <div className="flex flex-1 items-center gap-4">

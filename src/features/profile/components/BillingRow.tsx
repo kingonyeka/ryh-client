@@ -11,17 +11,18 @@ export const BILLING_STATUS: Record<BillingStatus, { label: string; tone: BadgeT
   failed: { label: 'Failed', tone: 'error' },
 };
 
-// Desktop column widths from PY·01 (the first includes the card's 24px inset).
+// Column widths from PY·01 (the first includes the card's 24px inset). The table shows once the
+// card is 768px wide (`@3xl`, BillingHistory is the container); narrower cards stack each row.
 export const BILLING_COLUMNS = {
-  date: 'md:w-36.5 md:pl-6',
-  item: 'md:w-55.5 md:pr-4',
-  method: 'md:w-35.5',
-  amount: 'md:w-30.5',
+  date: '@3xl:w-36.5 @3xl:pl-6',
+  item: '@3xl:w-55.5 @3xl:pr-4',
+  method: '@3xl:w-35.5',
+  amount: '@3xl:w-30.5',
   status: '',
-  action: 'md:pr-6 md:text-right',
+  action: '@3xl:pr-6 @3xl:text-right',
 } as const;
 
-const CELL_CLASSES = 'block md:table-cell md:py-4 md:align-middle';
+const CELL_CLASSES = 'block @3xl:table-cell @3xl:py-4 @3xl:align-middle';
 
 type BillingRowProps = {
   record: BillingRecord;
@@ -35,7 +36,7 @@ export function BillingRow({ record, timeZone, onOpenReceipt }: BillingRowProps)
   const isFailed = record.status === 'failed';
 
   return (
-    <tr className="flex flex-col items-start gap-3 border-t border-border px-4 py-5 md:table-row md:p-0">
+    <tr className="flex flex-col items-start gap-3 border-t border-border px-4 py-5 @3xl:table-row @3xl:p-0">
       <td className={cn(CELL_CLASSES, BILLING_COLUMNS.date, 'text-body text-muted')}>
         {formatBillingDate(record.chargedAt, timeZone)}
       </td>

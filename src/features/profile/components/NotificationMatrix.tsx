@@ -49,7 +49,7 @@ function TopicRow({ topic, row, isRequired, onChange }: TopicRowProps) {
           </span>
         )}
       </div>
-      <div className="flex gap-6 md:gap-0">
+      <div className="flex flex-wrap gap-x-6 gap-y-3 md:flex-nowrap md:gap-0">
         {NOTIFICATION_CHANNELS.map((channel) => {
           const isLocked = isRequired && channel.key === 'email';
           return (
