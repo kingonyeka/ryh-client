@@ -2,9 +2,12 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-// Only the neutral tone is designed so far (NT·02 "Required").
+// NT·02 "Required" (neutral), PY·01 "Included" (subtle), "Paid" (success), "Failed" (error).
 const TONE_CLASSES = {
   neutral: 'bg-surface text-muted',
+  subtle: 'bg-slate-100 text-muted',
+  success: 'bg-success-subtle text-success-strong',
+  error: 'bg-error-subtle text-error-strong',
 } as const;
 
 export type BadgeTone = keyof typeof TONE_CLASSES;

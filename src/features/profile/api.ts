@@ -1,8 +1,10 @@
 import { api } from '@/lib/api-client';
 import type { Account } from '@/lib/auth';
 
+import { BILLING_FIXTURES } from './fixtures/billing';
 import { notificationPreferencesSchema } from './schemas';
 import type {
+  BillingRecord,
   NotificationPreferencesUpdate,
   PasswordChange,
   PasswordChangeResult,
@@ -64,4 +66,13 @@ export function updateNotificationPreferences(update: NotificationPreferencesUpd
 /** "Reset to default". */
 export function resetNotificationPreferences() {
   return notificationPreferences(api<unknown>(NOTIFICATION_PREFERENCES_PATH, { method: 'DELETE' }));
+}
+
+/**
+ * PY·01 billing history, newest first.
+ * TODO(commerce): fetch it with api() once the commerce service publishes its billing endpoint;
+ * until then the screen shows fixtures in the shape it will need (`BillingRecord`).
+ */
+export async function getBillingHistory(): Promise<BillingRecord[]> {
+  return BILLING_FIXTURES;
 }
