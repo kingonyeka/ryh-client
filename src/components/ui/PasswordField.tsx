@@ -5,10 +5,13 @@ import { useId, useState } from 'react';
 import { EyeIcon, EyeOffIcon, LockIcon } from './icons';
 import { TextField, type TextFieldProps } from './TextField';
 
-export type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'leadingIcon' | 'trailingAction'>;
+export type PasswordFieldProps = Omit<TextFieldProps, 'type' | 'leadingIcon' | 'trailingAction'> & {
+  /** The lock on the left. Settings forms (PF·02) are drawn without it. */
+  hasLockIcon?: boolean;
+};
 
 /** Password input with a lock icon and a button to show or hide what was typed. */
-export function PasswordField({ id, label, ...props }: PasswordFieldProps) {
+export function PasswordField({ id, label, hasLockIcon = true, ...props }: PasswordFieldProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const [isVisible, setIsVisible] = useState(false);
@@ -18,7 +21,7 @@ export function PasswordField({ id, label, ...props }: PasswordFieldProps) {
       id={inputId}
       label={label}
       type={isVisible ? 'text' : 'password'}
-      leadingIcon={<LockIcon />}
+      leadingIcon={hasLockIcon ? <LockIcon /> : undefined}
       trailingAction={
         <button
           type="button"
