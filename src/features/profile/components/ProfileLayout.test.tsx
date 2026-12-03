@@ -6,7 +6,6 @@ import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
 import { ProfileLayout } from './ProfileLayout';
-import { SectionComingSoon } from './SectionComingSoon';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -27,7 +26,7 @@ const mockLogout = jest.mocked(logout);
 function renderLayout() {
   return renderWithClient(
     <ProfileLayout>
-      <SectionComingSoon title="Change password" />
+      <h2>Change password</h2>
     </ProfileLayout>,
   );
 }

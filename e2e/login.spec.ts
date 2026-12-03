@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
+import { logIn } from './support/log-in';
 import { mockIdentityApi, VALID_PASSWORD } from './support/mock-identity-api';
 
 test('sign-up links to log in, which checks the form and links back to sign-up', async ({
@@ -27,12 +28,6 @@ test.describe('with the identity API', () => {
     await mockIdentityApi(page);
     await page.goto('/login');
   });
-
-  async function logIn(page: Page, email: string, password: string) {
-    await page.getByLabel('Email address').fill(email);
-    await page.getByLabel('Password', { exact: true }).fill(password);
-    await page.getByRole('button', { name: 'Log in' }).click();
-  }
 
   test('a member logs in and lands on home with a welcome-back message', async ({ page }) => {
     await logIn(page, 'test@example.com', VALID_PASSWORD);
