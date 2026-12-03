@@ -73,18 +73,21 @@ function send(
   { body, headers, idempotencyKey, auth: _auth, ...init }: ApiOptions,
   token: string | null,
 ) {
+  // Files go as multipart form data; the browser sets that Content-Type with its boundary.
+  const isForm = body instanceof FormData;
+  const isJson = body !== undefined && !isForm;
   return fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
     ...init,
     credentials: 'include',
     headers: {
       Accept: 'application/json',
       'x-request-id': crypto.randomUUID(),
-      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      ...(isJson && { 'Content-Type': 'application/json' }),
       ...(idempotencyKey && { 'Idempotency-Key': idempotencyKey }),
       ...(token && { Authorization: `Bearer ${token}` }),
       ...headers,
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: isForm ? body : isJson ? JSON.stringify(body) : undefined,
   });
 }
 

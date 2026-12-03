@@ -2,6 +2,8 @@ import Image from 'next/image';
 
 import { cn } from '@/lib/utils';
 
+const LOCAL_PREVIEW_PREFIX = 'blob:';
+
 type AvatarProps = {
   fullName: string;
   /** The member's photo; without one, the first letter of their name is shown. */
@@ -27,7 +29,15 @@ export function Avatar({ fullName, src, sizes = '32px', className }: AvatarProps
       )}
     >
       {src ? (
-        <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes={sizes}
+          // A local preview (blob: URL) can't go through the image optimiser.
+          unoptimized={src.startsWith(LOCAL_PREVIEW_PREFIX)}
+          className="object-cover"
+        />
       ) : (
         initial || '?'
       )}

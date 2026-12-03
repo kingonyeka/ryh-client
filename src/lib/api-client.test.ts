@@ -48,6 +48,18 @@ describe('api', () => {
     expect(headers['Idempotency-Key']).toBe('k1');
   });
 
+  it('sends form data as-is, leaving its Content-Type to the browser', async () => {
+    reply(200, { id: '1' });
+    const form = new FormData();
+    form.append('photo', new Blob(['x'], { type: 'image/jpeg' }), 'photo.jpg');
+
+    await api('/account/photo', { method: 'PUT', body: form });
+
+    const { init, headers } = call(0);
+    expect(init.body).toBe(form);
+    expect(headers['Content-Type']).toBeUndefined();
+  });
+
   it('returns undefined for 204 No Content', async () => {
     reply(204);
     await expect(api('/sessions/me', { method: 'DELETE' })).resolves.toBeUndefined();

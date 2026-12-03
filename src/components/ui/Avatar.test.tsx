@@ -23,4 +23,10 @@ describe('Avatar', () => {
     expect(photo).toHaveAttribute('alt', '');
     expect(container.firstChild).not.toHaveTextContent('J');
   });
+
+  it('shows a local preview photo as it is', () => {
+    const { container } = render(<Avatar fullName="Jane Test" src="blob:http://localhost/1" />);
+
+    expect(container.querySelector('img')).toHaveAttribute('src', 'blob:http://localhost/1');
+  });
 });
