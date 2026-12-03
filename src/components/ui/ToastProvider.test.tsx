@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 
 import { TOAST_DURATION_MS, ToastProvider, useToast } from './ToastProvider';
 
+const mockUndo = jest.fn();
+
 function ShowButtons() {
   const toast = useToast();
   return (
@@ -20,6 +22,17 @@ function ShowButtons() {
       </button>
       <button type="button" onClick={() => toast.show({ title: 'Saved' })}>
         Show saved
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          toast.show({
+            title: 'Profile photo updated',
+            action: { label: 'Undo', onClick: mockUndo },
+          })
+        }
+      >
+        Show with undo
       </button>
       <button type="button" onClick={toast.dismiss}>
         Dismiss
@@ -190,6 +203,18 @@ describe('ToastProvider', () => {
     fireEvent.blur(currentToast(region));
     act(() => jest.advanceTimersByTime(TOAST_DURATION_MS));
     finishAnimation(region);
+    expect(region).toBeEmptyDOMElement();
+  });
+
+  it('offers an action that runs and then closes the toast', async () => {
+    const user = userEvent.setup();
+    preferReducedMotion(true);
+    const region = renderWithToasts();
+
+    await user.click(screen.getByRole('button', { name: 'Show with undo' }));
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(mockUndo).toHaveBeenCalledTimes(1);
     expect(region).toBeEmptyDOMElement();
   });
 

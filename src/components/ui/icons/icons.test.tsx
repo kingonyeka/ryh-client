@@ -7,6 +7,7 @@ import {
   CameraIcon,
   CheckIcon,
   ChevronDownIcon,
+  CloseIcon,
   EyeIcon,
   EyeOffIcon,
   GearIcon,
@@ -19,6 +20,7 @@ import {
   PlayCircleIcon,
   ReportIcon,
   SpinnerIcon,
+  UploadIcon,
   UserIcon,
   WalletIcon,
 } from '.';
@@ -31,6 +33,7 @@ describe('icons', () => {
     ['CameraIcon', CameraIcon],
     ['CheckIcon', CheckIcon],
     ['ChevronDownIcon', ChevronDownIcon],
+    ['CloseIcon', CloseIcon],
     ['EyeIcon', EyeIcon],
     ['EyeOffIcon', EyeOffIcon],
     ['GearIcon', GearIcon],
@@ -43,6 +46,7 @@ describe('icons', () => {
     ['PlayCircleIcon', PlayCircleIcon],
     ['ReportIcon', ReportIcon],
     ['SpinnerIcon', SpinnerIcon],
+    ['UploadIcon', UploadIcon],
     ['UserIcon', UserIcon],
     ['WalletIcon', WalletIcon],
   ])('%s is decorative and accepts a className', (_name, Icon) => {

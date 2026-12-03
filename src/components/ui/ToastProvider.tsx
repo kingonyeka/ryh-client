@@ -19,7 +19,10 @@ export const TOAST_DURATION_MS = 6000;
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-type ToastMessage = { title: string; description?: string };
+/** One follow-up the member can take from the toast, e.g. Undo. Choosing it closes the toast. */
+export type ToastAction = { label: string; onClick: () => void };
+
+type ToastMessage = { title: string; description?: string; action?: ToastAction };
 type ActiveToast = ToastMessage & { id: number };
 
 type ToastContextValue = {
@@ -97,6 +100,15 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             key={toast.id}
             title={toast.title}
             description={toast.description}
+            action={
+              toast.action && {
+                label: toast.action.label,
+                onClick: () => {
+                  toast.action?.onClick();
+                  dismiss();
+                },
+              }
+            }
             className={cn(
               isLeaving ? 'animate-toast-out' : 'animate-toast-in',
               'motion-reduce:animate-none',

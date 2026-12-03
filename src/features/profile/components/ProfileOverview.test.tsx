@@ -25,10 +25,7 @@ describe('ProfileOverview', () => {
     expect(summary).toHaveTextContent('Jane Test');
     // TEST_ACCOUNT was created on 1 Dec 2026, New York time.
     expect(summary).toHaveTextContent('Patient since Dec 2026');
-    expect(screen.getByRole('button', { name: /Change photo/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    expect(screen.getByRole('button', { name: 'Change photo' })).toBeEnabled();
     expect(screen.getByRole('heading', { name: 'Personal details' })).toBeVisible();
   });
 

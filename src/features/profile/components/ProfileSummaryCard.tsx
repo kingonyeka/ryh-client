@@ -1,7 +1,7 @@
 import { Avatar } from '@/components/ui/Avatar';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
-import { CameraIcon } from '@/components/ui/icons';
 import type { Account } from '@/lib/auth';
+
+import { ChangePhoto } from './ChangePhoto';
 
 const AVATAR_SIZE = '72px';
 
@@ -34,14 +34,7 @@ export function ProfileSummaryCard({ account }: { account: Account }) {
           Patient since {formatMemberSince(account.createdAt, account.timeZone)}
         </p>
       </div>
-      {/* The photo dialog (PF·01) arrives in the next slice. */}
-      <ComingSoonButton
-        variant="secondary"
-        leadingIcon={<CameraIcon className="size-4" />}
-        className="h-10 gap-2 md:ml-auto"
-      >
-        Change photo
-      </ComingSoonButton>
+      <ChangePhoto account={account} />
     </section>
   );
 }

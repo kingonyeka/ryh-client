@@ -10,3 +10,23 @@ import type { ProfilePatch } from './types';
 export function updateProfile(patch: ProfilePatch) {
   return api<Account>('/account/profile', { method: 'PATCH', body: patch });
 }
+
+const PHOTO_FIELD = 'photo';
+const PHOTO_FILENAME = 'photo.jpg';
+
+/** "Save photo": uploads the cropped JPEG; the account comes back with the new avatarUrl. */
+export function uploadPhoto(photo: Blob) {
+  const form = new FormData();
+  form.append(PHOTO_FIELD, photo, PHOTO_FILENAME);
+  return api<Account>('/account/photo', { method: 'PUT', body: form });
+}
+
+/** "Remove photo": the account comes back with avatarUrl null. */
+export function removePhoto() {
+  return api<Account>('/account/photo', { method: 'DELETE' });
+}
+
+/** Undo on the photo toast: brings back the photo from before the last change or removal. */
+export function undoPhoto() {
+  return api<Account>('/account/photo/undo', { method: 'POST' });
+}
