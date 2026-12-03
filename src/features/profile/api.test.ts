@@ -1,7 +1,7 @@
 import { api } from '@/lib/api-client';
 import { TEST_ACCOUNT } from '@/test/account';
 
-import { removePhoto, undoPhoto, updateProfile, uploadPhoto } from './api';
+import { changePassword, removePhoto, undoPhoto, updateProfile, uploadPhoto } from './api';
 
 jest.mock('@/lib/api-client', () => ({ api: jest.fn() }));
 
@@ -43,5 +43,14 @@ describe('profile api', () => {
 
     expect(mockApi).toHaveBeenCalledWith('/account/photo', { method: 'DELETE' });
     expect(mockApi).toHaveBeenCalledWith('/account/photo/undo', { method: 'POST' });
+  });
+
+  it('changes the password with POST /account/password', async () => {
+    mockApi.mockResolvedValue({ passwordUpdated: true });
+    const change = { currentPassword: 'Reclaim2026', newPassword: 'Fresh2026Start' };
+
+    await changePassword(change);
+
+    expect(mockApi).toHaveBeenCalledWith('/account/password', { method: 'POST', body: change });
   });
 });

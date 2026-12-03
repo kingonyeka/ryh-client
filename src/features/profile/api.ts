@@ -1,7 +1,7 @@
 import { api } from '@/lib/api-client';
 import type { Account } from '@/lib/auth';
 
-import type { ProfilePatch } from './types';
+import type { PasswordChange, PasswordChangeResult, ProfilePatch } from './types';
 
 // Identity account endpoints (references/api-reference.md → Account). Every call needs the
 // member's bearer token, which api() sends by default.
@@ -29,4 +29,9 @@ export function removePhoto() {
 /** Undo on the photo toast: brings back the photo from before the last change or removal. */
 export function undoPhoto() {
   return api<Account>('/account/photo/undo', { method: 'POST' });
+}
+
+/** Security → "Update password". */
+export function changePassword(change: PasswordChange) {
+  return api<PasswordChangeResult>('/account/password', { method: 'POST', body: change });
 }

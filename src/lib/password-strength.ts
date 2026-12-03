@@ -26,17 +26,45 @@ const STRENGTH_LABELS = [
   'Very strong password',
 ] as const;
 
-export function meetsPasswordRules(password: string) {
-  return PASSWORD_RULES.every((rule) => rule.test(password));
+// The weakest score that still shows something, for a password that contains the email.
+const WEAK_SCORE = 1;
+
+type StrengthOptions = {
+  /** The member's email: when given, the password must not contain it (the API's rule). */
+  email?: string;
+};
+
+function containsEmail(password: string, email: string) {
+  return email !== '' && password.toLowerCase().includes(email.toLowerCase());
 }
 
-export function getPasswordStrength(password: string) {
-  const rules = PASSWORD_RULES.map(({ id, label, test }) => ({ id, label, isMet: test(password) }));
-  const rulesMet = rules.filter((rule) => rule.isMet).length;
-  const isStrong = rulesMet === PASSWORD_RULES.length;
+export function meetsPasswordRules(password: string, { email }: StrengthOptions = {}) {
+  return (
+    PASSWORD_RULES.every((rule) => rule.test(password)) &&
+    (email === undefined || !containsEmail(password, email))
+  );
+}
+
+export function getPasswordStrength(password: string, { email }: StrengthOptions = {}) {
+  const baseRules = PASSWORD_RULES.map(({ id, label, test }) => ({
+    id: id as string,
+    label: label as string,
+    isMet: test(password),
+  }));
+  const baseMet = baseRules.filter((rule) => rule.isMet).length;
+  const hasEmail = email !== undefined && password !== '' && containsEmail(password, email);
+  const rules =
+    email === undefined
+      ? baseRules
+      : [
+          ...baseRules,
+          { id: 'email', label: 'not your email', isMet: password !== '' && !hasEmail },
+        ];
+  const isStrong = rules.every((rule) => rule.isMet);
   const lengthBonus = isStrong && password.length >= PASSWORD_VERY_STRONG_LENGTH ? 1 : 0;
   // Anything typed counts for at least one segment, so "Weak" shows from the first character.
-  const score = password === '' ? 0 : Math.max(1, rulesMet + lengthBonus);
+  // Containing the email always rates as weak, however long the password is.
+  const score = password === '' ? 0 : hasEmail ? WEAK_SCORE : Math.max(1, baseMet + lengthBonus);
 
   return {
     rules,

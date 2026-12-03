@@ -17,6 +17,7 @@ export { MessageIcon } from './MessageIcon';
 export { PhoneIcon } from './PhoneIcon';
 export { PlayCircleIcon } from './PlayCircleIcon';
 export { ReportIcon } from './ReportIcon';
+export { ShieldIcon } from './ShieldIcon';
 export { SpinnerIcon } from './SpinnerIcon';
 export { UploadIcon } from './UploadIcon';
 export { UserIcon } from './UserIcon';
