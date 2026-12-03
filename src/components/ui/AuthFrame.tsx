@@ -15,18 +15,23 @@ export type AuthFrameProps = {
 
 /**
  * Page frame for the sign-up and log-in flows: side panel from 1200px, navy header bar below.
+ * From 1200px it fills exactly one screen (`data-fit-viewport` scales it with the height, see
+ * globals.css): the side panel never scrolls, and only the form column does if it must.
  * The top link sits in a 224px box, left-aligned, inside a 668px column centred over the card:
  * at 1440 that starts it at x=1090 as both designs draw it, and it stays beside the card on wide
  * monitors.
  */
 export function AuthFrame({ sidePanel, topLink, footer, children }: AuthFrameProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
+    <div
+      data-fit-viewport
+      className="flex min-h-screen flex-col bg-surface lg:h-dvh lg:min-h-0 lg:flex-row lg:overflow-hidden"
+    >
       <header className="flex h-18 shrink-0 items-center bg-brand px-6 md:px-8 lg:hidden">
         <Logo className="h-8" />
       </header>
       {sidePanel}
-      <div className="flex flex-1 flex-col px-6 pt-6 pb-10 md:px-8 md:pt-12 lg:px-12 lg:pb-16">
+      <div className="flex flex-1 flex-col px-6 pt-6 pb-10 md:px-8 md:pt-12 lg:overflow-y-auto lg:px-12 lg:pb-8 short:pt-6 short:pb-6">
         <nav aria-label="Account" className="mx-auto hidden w-full max-w-167 justify-end lg:flex">
           <div className="flex w-56">
             <Link
@@ -37,8 +42,10 @@ export function AuthFrame({ sidePanel, topLink, footer, children }: AuthFramePro
             </Link>
           </div>
         </nav>
-        <main className="mx-auto flex w-full max-w-140 flex-1 flex-col lg:mt-8">{children}</main>
-        <footer className="mx-auto mt-10 hidden w-full max-w-140 text-eyebrow font-bold text-muted uppercase lg:block">
+        <main className="mx-auto flex w-full max-w-140 flex-1 flex-col lg:mt-8 short:mt-4">
+          {children}
+        </main>
+        <footer className="mx-auto mt-10 hidden w-full max-w-140 text-eyebrow font-bold text-muted uppercase lg:block short:mt-4">
           {footer.map((part, index) => (
             <Fragment key={part}>
               {index > 0 && <span aria-hidden="true"> · </span>}

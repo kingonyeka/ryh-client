@@ -25,7 +25,12 @@ export function AuthCard({
 }: AuthCardProps) {
   return (
     <>
-      <p className={cn('text-caption font-bold text-muted uppercase', !isTall && 'lg:mt-13')}>
+      <p
+        className={cn(
+          'text-caption font-bold text-muted uppercase',
+          !isTall && 'lg:mt-13 short:mt-6',
+        )}
+      >
         {eyebrow.map((part, index) => (
           <Fragment key={part}>
             {index > 0 && <span aria-hidden="true"> {separator} </span>}
@@ -33,7 +38,7 @@ export function AuthCard({
           </Fragment>
         ))}
       </p>
-      <section className="mt-6 rounded-lg border border-border bg-background px-5 py-6 md:p-12 lg:mt-5">
+      <section className="mt-6 rounded-lg border border-border bg-background px-5 py-6 md:p-12 lg:mt-5 short:px-8 short:py-5">
         <h1 className="text-h1-mobile font-bold text-heading md:text-h1">{title}</h1>
         {description && <div className="mt-4 text-base text-muted">{description}</div>}
         {children}

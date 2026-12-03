@@ -21,7 +21,7 @@ export function NumberedList({ items, activeIndex, labelledBy }: NumberedListPro
             key={item.number}
             aria-current={isActive ? 'step' : undefined}
             className={cn(
-              'flex min-h-20 items-baseline rounded-lg px-4 py-3',
+              'flex min-h-20 items-baseline rounded-lg px-4 py-3 short:min-h-16',
               isActive && 'bg-brand-raised',
             )}
           >

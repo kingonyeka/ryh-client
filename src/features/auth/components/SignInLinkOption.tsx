@@ -17,11 +17,11 @@ export function SignInLinkOption({
 }: SignInLinkOptionProps) {
   return (
     <>
-      <p className="mt-5 text-caption text-muted md:text-center">or skip the password</p>
+      <p className="mt-5 text-caption text-muted md:text-center short:mt-3">or skip the password</p>
       <Button
         variant="secondary"
         isFullWidth
-        className="mt-5 text-label"
+        className="mt-5 text-label short:mt-3"
         isLoading={isPending}
         loadingLabel="Sending…"
         onClick={onRequest}

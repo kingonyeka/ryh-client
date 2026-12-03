@@ -110,8 +110,10 @@ export function DetailsForm() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
-      <p className="mt-5 text-left text-body-sm text-muted md:text-center">or sign up with email</p>
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 short:gap-4">
+      <p className="mt-5 text-left text-body-sm text-muted md:text-center short:mt-4">
+        or sign up with email
+      </p>
       <TextField
         label="Full name"
         autoComplete="name"
