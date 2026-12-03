@@ -320,28 +320,38 @@
 
 @layer base {
   /*
-   * Everything is sized in rem, so the root size scales the whole UI. Up to 1440px wide (the
-   * design frames) it is the browser's own size; wider screens grow with the width, like zoom,
-   * up to 1.5× (reached at 2160px). Breakpoints are unaffected: media queries ignore it.
+   * Everything is sized in rem, so the root size scales the whole UI. Up to 1920px wide (every
+   * laptop, and 1080p monitors) it is the browser's own size, so the 1440 design shows as drawn.
+   * Only bigger monitors grow with the width, like zoom: 2560px ≈ 1.33×, capped at 1.5× from
+   * 2880px. Breakpoints are unaffected: media queries ignore it.
    */
   html {
-    font-size: clamp(100%, calc(100vw / 90), 150%);
+    font-size: clamp(100%, calc(100vw / 120), 150%);
   }
 
   /*
    * Auth screens (AuthFrame sets data-fit-viewport) are drawn 1440×1024 and fit one screen from
-   * 1200px wide: they also scale with the height (1024px tall = 1×), never below 0.85×.
+   * 1200px wide. Width: shrinks below 1440 (100vw / 90), 1× up to 1920, then grows like the rest
+   * of the app (100vw / 120). Height: 1024px tall = 1×. Never below 0.85×.
    */
   @media (min-width: 75rem) {
     html:has([data-fit-viewport]) {
-      font-size: clamp(85%, min(calc(100vw / 90), calc(100dvh / 64)), 150%);
+      font-size: clamp(
+        85%,
+        min(max(min(calc(100vw / 90), 100%), calc(100vw / 120)), calc(100dvh / 64)),
+        150%
+      );
     }
   }
 
   /* With the `short` gaps the layout is ~130px shorter, so it only needs 896px for 1×. */
   @media (min-width: 75rem) and (max-height: 62.5rem) {
     html:has([data-fit-viewport]) {
-      font-size: clamp(85%, min(calc(100vw / 90), calc(100dvh / 56)), 150%);
+      font-size: clamp(
+        85%,
+        min(max(min(calc(100vw / 90), 100%), calc(100vw / 120)), calc(100dvh / 56)),
+        150%
+      );
     }
   }
 
