@@ -1,6 +1,7 @@
 export { AppleIcon } from './AppleIcon';
 export { BellIcon } from './BellIcon';
 export { CalendarIcon } from './CalendarIcon';
+export { CameraIcon } from './CameraIcon';
 export { CheckIcon } from './CheckIcon';
 export { ChevronDownIcon } from './ChevronDownIcon';
 export { EyeIcon } from './EyeIcon';
