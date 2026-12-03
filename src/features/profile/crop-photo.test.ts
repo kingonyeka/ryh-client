@@ -1,4 +1,4 @@
-import { cropPhoto, PHOTO_SIZE_PX, PhotoReadError } from './crop-photo';
+import { cropPhoto, cropRegion, PHOTO_SIZE_PX, PhotoReadError } from './crop-photo';
 
 type FakeImageResult = 'load' | 'error';
 
@@ -19,6 +19,26 @@ class FakeImage {
 const drawImage = jest.fn();
 let exported: Blob | null = new Blob(['jpeg'], { type: 'image/jpeg' });
 let context: { drawImage: jest.Mock } | null = { drawImage };
+
+describe('cropRegion', () => {
+  it('takes the whole short side, centred, at zoom 1', () => {
+    expect(cropRegion(800, 600, { zoom: 1, x: 0, y: 0 })).toEqual({ left: 100, top: 0, side: 600 });
+  });
+
+  it('takes a smaller square when zoomed, moved towards the edge the photo was dragged from', () => {
+    // Zoom 2: a 300px square. x = 1 (dragged right) shows the left edge; y = -1 the bottom.
+    expect(cropRegion(800, 600, { zoom: 2, x: 1, y: -1 })).toEqual({
+      left: 0,
+      top: 300,
+      side: 300,
+    });
+    expect(cropRegion(800, 600, { zoom: 2, x: -1, y: 0.5 })).toEqual({
+      left: 500,
+      top: 75,
+      side: 300,
+    });
+  });
+});
 
 describe('cropPhoto', () => {
   const originalImage = globalThis.Image;
@@ -66,6 +86,12 @@ describe('cropPhoto', () => {
       PHOTO_SIZE_PX,
     );
     expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:photo');
+  });
+
+  it('draws the square the member chose', async () => {
+    await cropPhoto(new Blob(['raw']), { zoom: 2, x: 1, y: 0 });
+
+    expect(drawImage.mock.calls[0]?.slice(1, 9)).toEqual([0, 150, 300, 300, 0, 0, 512, 512]);
   });
 
   it('crops a tall photo from the middle too', async () => {
