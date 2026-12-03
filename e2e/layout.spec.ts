@@ -1,0 +1,114 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+import { logIn } from './support/log-in';
+import { mockIdentityApi } from './support/mock-identity-api';
+
+// App-wide layout rules (CLAUDE.local.md → Pixel-exact and responsive screens): pointer cursors,
+// auth screens that fit one viewport, and the UI scaling up on large screens.
+
+async function cursorOf(locator: Locator) {
+  return locator.evaluate((element) => getComputedStyle(element).cursor);
+}
+
+async function rootFontSize(page: Page) {
+  return page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
+}
+
+async function openSignedIn(page: Page, path: string) {
+  await page.goto('/login');
+  await logIn(page);
+  await expect(page).toHaveURL('/home');
+  await page.goto(path);
+}
+
+test.beforeEach(async ({ page }) => {
+  await mockIdentityApi(page);
+});
+
+test('everything clickable shows the pointer, and unavailable actions say so', async ({ page }) => {
+  await page.goto('/login');
+
+  await expect.poll(() => cursorOf(page.getByRole('button', { name: 'Log in' }))).toBe('pointer');
+  await expect
+    .poll(() => cursorOf(page.getByRole('button', { name: 'Show password' })))
+    .toBe('pointer');
+  await expect
+    .poll(() => cursorOf(page.getByRole('link', { name: 'Forgot password?' })))
+    .toBe('pointer');
+  await expect
+    .poll(() => cursorOf(page.getByRole('button', { name: /Continue with Google/ })))
+    .toBe('not-allowed');
+
+  await logIn(page);
+  await expect(page).toHaveURL('/home');
+  await page.goto('/profile/notifications');
+  await expect
+    .poll(() =>
+      cursorOf(
+        page.getByRole('group', { name: 'News and offers' }).getByRole('switch', { name: 'Email' }),
+      ),
+    )
+    .toBe('pointer');
+  await expect
+    .poll(() => cursorOf(page.getByRole('link', { name: 'Payments & receipts' })))
+    .toBe('pointer');
+
+  await page.goto('/profile/payments');
+  await expect
+    .poll(() => cursorOf(page.getByRole('button', { name: /^Receipt for 12-Week/ })))
+    .toBe('pointer');
+});
+
+for (const [width, height] of [
+  [1440, 900],
+  [1366, 768],
+  [1536, 730],
+] as const) {
+  test(`auth screens fit one ${width}×${height} viewport`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+
+    for (const path of ['/login', '/signup', '/forgot-password']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      const overflow = await page.evaluate(() => {
+        const frame = document.querySelector<HTMLElement>('[data-fit-viewport]');
+        const column = frame?.lastElementChild as HTMLElement | null | undefined;
+        return {
+          page: document.documentElement.scrollHeight - window.innerHeight,
+          column: column ? column.scrollHeight - column.clientHeight : -1,
+        };
+      });
+      expect(overflow, path).toEqual({ page: 0, column: 0 });
+    }
+  });
+}
+
+test('the UI keeps the design size at 1440 and scales up on large screens', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1024 });
+  await openSignedIn(page, '/profile');
+  expect(await rootFontSize(page)).toBe(16);
+
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  expect(await rootFontSize(page)).toBeCloseTo(21.33, 1);
+
+  await page.setViewportSize({ width: 3840, height: 2160 });
+  expect(await rootFontSize(page)).toBe(24);
+
+  await page.setViewportSize({ width: 393, height: 852 });
+  expect(await rootFontSize(page)).toBe(16);
+});
+
+test('billing history stacks its rows until the card is wide enough for the table', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await openSignedIn(page, '/profile/payments');
+  const receipt = page.getByRole('button', { name: /^Receipt for 12-Week/ });
+  await receipt.scrollIntoViewIfNeeded();
+  const box = await receipt.boundingBox();
+  expect(box && box.x + box.width).toBeLessThanOrEqual(768);
+  const fits = await page.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+  );
+  expect(fits).toBe(true);
+});
