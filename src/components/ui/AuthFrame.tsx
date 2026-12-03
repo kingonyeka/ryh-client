@@ -31,7 +31,7 @@ export function AuthFrame({ sidePanel, topLink, footer, children }: AuthFramePro
         <Logo className="h-8" />
       </header>
       {sidePanel}
-      <div className="flex flex-1 flex-col px-6 pt-6 pb-10 md:px-8 md:pt-12 lg:overflow-y-auto lg:px-12 lg:pb-8 short:pt-6 short:pb-6">
+      <div className="flex flex-1 flex-col px-6 pt-6 pb-10 md:px-8 md:pt-12 lg:overflow-y-auto lg:px-12 lg:pb-6 short:pt-6 short:pb-4">
         <nav aria-label="Account" className="mx-auto hidden w-full max-w-167 justify-end lg:flex">
           <div className="flex w-56">
             <Link

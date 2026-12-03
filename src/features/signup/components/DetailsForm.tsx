@@ -110,7 +110,7 @@ export function DetailsForm() {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 short:gap-4">
+    <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5 short:gap-3">
       <p className="mt-5 text-left text-body-sm text-muted md:text-center short:mt-4">
         or sign up with email
       </p>

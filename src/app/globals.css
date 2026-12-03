@@ -1,10 +1,10 @@
 @import 'tailwindcss';
 
 /*
- * Auth screens on short laptop screens (under 800px tall, side-by-side layout): big vertical
- * gaps step down so the screen still fits one viewport.
+ * Auth screens on laptop-height windows (1000px tall or less, side-by-side layout; the frames are
+ * 1024 tall): big vertical gaps step down so the screen fits one viewport with room to spare.
  */
-@custom-variant short (@media (min-width: 75rem) and (max-height: 50rem));
+@custom-variant short (@media (min-width: 75rem) and (max-height: 62.5rem));
 
 /*
  * Design tokens from "Reclaim · Design system" (references/) and the Figma file "Reclaim your
@@ -335,6 +335,13 @@
   @media (min-width: 75rem) {
     html:has([data-fit-viewport]) {
       font-size: clamp(85%, min(calc(100vw / 90), calc(100dvh / 64)), 150%);
+    }
+  }
+
+  /* With the `short` gaps the layout is ~130px shorter, so it only needs 896px for 1×. */
+  @media (min-width: 75rem) and (max-height: 62.5rem) {
+    html:has([data-fit-viewport]) {
+      font-size: clamp(85%, min(calc(100vw / 90), calc(100dvh / 56)), 150%);
     }
   }
 
