@@ -1,4 +1,5 @@
 export { AppleIcon } from './AppleIcon';
+export { ArrowRightIcon } from './ArrowRightIcon';
 export { BellIcon } from './BellIcon';
 export { CalendarIcon } from './CalendarIcon';
 export { CameraIcon } from './CameraIcon';
@@ -15,6 +16,7 @@ export type { IconProps } from './IconBase';
 export { LockIcon } from './LockIcon';
 export { LogOutIcon } from './LogOutIcon';
 export { MailIcon } from './MailIcon';
+export { MenuIcon } from './MenuIcon';
 export { MessageIcon } from './MessageIcon';
 export { PhoneIcon } from './PhoneIcon';
 export { PlayCircleIcon } from './PlayCircleIcon';
