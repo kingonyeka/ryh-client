@@ -112,4 +112,44 @@ describe('PhotoCropper', () => {
     const photo = screen.getByRole('presentation', { hidden: true });
     expect(placement(photo)).toBe('translate(0px, 0px) scale(1)');
   });
+
+  it('follows the circle when it is drawn bigger (large screens scale the UI)', async () => {
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+    let resize: () => void = () => {};
+    let circleWidth = 160;
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.getAttribute('aria-label') === 'Photo position' ? circleWidth : 0;
+      },
+    });
+    const disconnect = jest.fn();
+    globalThis.ResizeObserver = class {
+      constructor(callback: () => void) {
+        resize = callback;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect = disconnect;
+    } as unknown as typeof ResizeObserver;
+
+    try {
+      const { photo, area, unmount } = await renderCropper();
+      expect(photo.style.width).toBe('320px');
+
+      // 1.5× root font size: the 160px circle becomes 240px.
+      circleWidth = 240;
+      act(() => resize());
+      expect(photo.style.width).toBe('480px');
+      drag(area, { clientX: 500, clientY: 0 });
+      expect(placement(photo)).toBe('translate(120px, 0px) scale(1)');
+
+      unmount();
+      expect(disconnect).toHaveBeenCalled();
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'clientWidth', original);
+      // @ts-expect-error -- jsdom has no ResizeObserver; put it back as it was.
+      delete globalThis.ResizeObserver;
+    }
+  });
 });

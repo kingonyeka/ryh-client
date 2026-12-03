@@ -15,7 +15,7 @@ export type SocialButtonsProps = {
 // Until then both are drawn as designed but announced as coming soon and do nothing.
 export function SocialButtons({ verb }: SocialButtonsProps) {
   return (
-    <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 short:mt-4">
       <ComingSoonButton
         variant="secondary"
         className="gap-2"
@@ -25,6 +25,7 @@ export function SocialButtons({ verb }: SocialButtonsProps) {
             alt=""
             width={GOOGLE_MARK_SIZE}
             height={GOOGLE_MARK_SIZE}
+            className="size-4.5"
           />
         }
       >

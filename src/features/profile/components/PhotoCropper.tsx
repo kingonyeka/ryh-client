@@ -8,8 +8,8 @@ import type { PhotoCropState } from '../hooks/usePhotoCrop';
 
 const ZOOM_STEP = 0.01;
 const PERCENT = 100;
-/** The design leaves a strip of empty track between the filled part and the thumb. */
-const THUMB_GAP_PX = 12;
+/** The design leaves a strip of empty track (12px at the design size) before the thumb. */
+const THUMB_GAP = '0.75rem';
 
 type PhotoCropperProps = {
   /** A local `blob:` preview of the chosen photo. */
@@ -20,7 +20,7 @@ type PhotoCropperProps = {
 /** PF·01: the chosen photo in the circle, moved by dragging or arrow keys, with a zoom slider. */
 export function PhotoCropper({ src, cropState }: PhotoCropperProps) {
   const hintId = useId();
-  const { crop, image, handlers, setZoom } = cropState;
+  const { crop, image, handlers, setZoom, circleRef } = cropState;
   const zoomPercent = ((crop.zoom - MIN_ZOOM) / (MAX_ZOOM - MIN_ZOOM)) * PERCENT;
 
   return (
@@ -30,8 +30,9 @@ export function PhotoCropper({ src, cropState }: PhotoCropperProps) {
         aria-label="Photo position"
         aria-describedby={hintId}
         tabIndex={0}
+        ref={circleRef}
         {...handlers}
-        // 176px with an 8px ring: the photo shows in the 160px circle inside (CROP_CIRCLE_PX).
+        // 176px with an 8px ring at the design size: the photo shows in the circle inside.
         className="relative size-44 shrink-0 cursor-grab touch-none overflow-hidden rounded-full border-8 border-background bg-surface select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus active:cursor-grabbing"
       >
         {image && (
@@ -72,7 +73,7 @@ export function PhotoCropper({ src, cropState }: PhotoCropperProps) {
           <span className="h-1 w-full rounded-full bg-navy-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-focus" />
           <span
             className="absolute left-0 h-1 rounded-full bg-primary"
-            style={{ width: `max(0px, calc(${zoomPercent}% - ${THUMB_GAP_PX}px))` }}
+            style={{ width: `max(0px, calc(${zoomPercent}% - ${THUMB_GAP}))` }}
           />
           <span
             className="absolute h-2 w-0.5 -translate-x-1/2 rounded-full bg-primary"

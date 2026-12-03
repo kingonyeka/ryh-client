@@ -1,11 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 
 import { CENTRED_CROP, loadImage, MAX_ZOOM, MIN_ZOOM } from '../crop-photo';
 
-/** Inside diameter of the crop circle, in CSS pixels (PhotoCropper's `size-44` less its ring). */
+/**
+ * Inside diameter of the crop circle at the design size (PhotoCropper's `size-44` less its ring),
+ * used until the circle has been measured. It grows on large screens, so it's measured.
+ */
 export const CROP_CIRCLE_PX = 160;
 /** How far one arrow-key press moves the photo, in CSS pixels. */
 export const KEY_STEP_PX = 8;
@@ -49,8 +52,10 @@ function shift(share: number, px: number, maxPx: number) {
  * Crop state for the chosen photo: drag (pointer) or arrow keys to move it, and a zoom value for
  * the slider. Starts centred at zoom 1 for every new photo.
  */
-export function usePhotoCrop(previewUrl: string | null, circlePx = CROP_CIRCLE_PX) {
+export function usePhotoCrop(previewUrl: string | null) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [measuredPx, setMeasuredPx] = useState(0);
+  const circlePx = measuredPx || CROP_CIRCLE_PX;
   const [crop, setCrop] = useState(CENTRED_CROP);
   const [cropUrl, setCropUrl] = useState(previewUrl);
   const lastPointer = useRef<{ x: number; y: number } | null>(null);
@@ -81,6 +86,17 @@ export function usePhotoCrop(previewUrl: string | null, circlePx = CROP_CIRCLE_P
       isCurrent = false;
     };
   }, [previewUrl]);
+
+  // The circle is sized in rem, so its pixel size follows the root font size (large screens).
+  const circleRef = useCallback((node: HTMLElement | null) => {
+    if (!node) return;
+    const measure = () => setMeasuredPx(node.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   const current = previewUrl && loaded?.url === previewUrl ? loaded : null;
   const size = current?.size ?? null;
@@ -133,6 +149,8 @@ export function usePhotoCrop(previewUrl: string | null, circlePx = CROP_CIRCLE_P
       offsetY: crop.y * view.maxY,
     },
     isUnreadable: current?.size === null,
+    /** Goes on the crop circle, so drags and the drawn size match its real size. */
+    circleRef,
     handlers: {
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,
