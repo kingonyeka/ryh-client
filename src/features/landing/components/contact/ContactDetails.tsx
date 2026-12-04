@@ -1,0 +1,57 @@
+import Image from 'next/image';
+
+import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from '@/components/ui/icons';
+
+import { CONTACT_DETAILS, CONTACT_HERO } from '../../content/contact';
+
+const CONTACT_IMAGE = '/marketing/courses/masterclass.jpg';
+
+const ICONS = { email: MailIcon, phone: PhoneIcon, hours: ClockIcon, clinic: MapPinIcon } as const;
+
+/** Frame 05, left column: the promise, how to reach us, and a photo. */
+export function ContactDetails() {
+  return (
+    <div className="flex min-w-0 flex-col">
+      <p className="text-overline text-primary uppercase">{CONTACT_HERO.eyebrow}</p>
+      <h1 className="mt-7 text-display text-action-text md:text-display-lg md:leading-17.5">
+        {CONTACT_HERO.title}
+      </h1>
+      <p className="mt-7 max-w-152 text-body-md text-muted">{CONTACT_HERO.intro}</p>
+      <ul className="mt-7 flex flex-col gap-4">
+        {CONTACT_DETAILS.map((detail) => {
+          const Icon = ICONS[detail.id];
+          const value =
+            'href' in detail ? (
+              <a href={detail.href} className="underline-offset-2 hover:underline">
+                {detail.value}
+              </a>
+            ) : (
+              detail.value
+            );
+          return (
+            <li key={detail.id} className="flex items-center gap-3.5">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-navy-200 text-navy-900">
+                <Icon className="size-5" />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="text-caption text-muted">{detail.label}</span>
+                <span className="text-body-md font-semibold break-words text-action-text">
+                  {value}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="relative mt-7 aspect-3/2 w-full overflow-hidden rounded-lg md:aspect-77/30">
+        <Image
+          src={CONTACT_IMAGE}
+          alt={CONTACT_HERO.imageAlt}
+          fill
+          sizes="(min-width: 90rem) 38.5rem, (min-width: 64rem) 45vw, 100vw"
+          className="object-cover object-[50%_30%]"
+        />
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 export { AboutPage } from './components/about/AboutPage';
 export { CoachingPage } from './components/coaching/CoachingPage';
 export { ComingSoon } from './components/ComingSoon';
+export { ContactPage } from './components/contact/ContactPage';
 export { CoursesPage } from './components/courses/CoursesPage';
 export { LandingPage } from './components/home/LandingPage';
 export { LegalPage } from './components/legal/LegalPage';
@@ -9,6 +10,7 @@ export { MarketingHeader } from './components/MarketingHeader';
 export { MARKETING_ROUTES } from './constants';
 export { ABOUT_HERO } from './content/about';
 export { COACHING_HERO } from './content/coaching';
+export { CONTACT_HERO } from './content/contact';
 export { COURSES_HERO } from './content/courses';
 export { MEDICAL_DISCLAIMER } from './content/legal/medical-disclaimer';
 export { PRIVACY_POLICY } from './content/legal/privacy';

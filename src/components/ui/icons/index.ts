@@ -29,6 +29,7 @@ export { LayersIcon } from './LayersIcon';
 export { LockIcon } from './LockIcon';
 export { LogOutIcon } from './LogOutIcon';
 export { MailIcon } from './MailIcon';
+export { MapPinIcon } from './MapPinIcon';
 export { MenuIcon } from './MenuIcon';
 export { MessageIcon } from './MessageIcon';
 export { MinusIcon } from './MinusIcon';
