@@ -23,6 +23,22 @@ test('the privacy policy contents jump to a section and the tabs reach the other
   await expect(page).toHaveURL('/terms');
 });
 
+test('the legal tabs move between all three documents', async ({ page }) => {
+  await page.goto('/terms');
+  await expect(page).toHaveTitle('Terms of use | Reclaim Your Health');
+  const tabs = page.getByRole('navigation', { name: 'Legal documents' });
+  await expect(tabs.getByRole('link', { name: 'Terms' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByText(/not an emergency service/)).toBeVisible();
+
+  await tabs.getByRole('link', { name: 'Medical disclaimer' }).click();
+  await expect(page).toHaveURL('/medical-disclaimer');
+  await expect(page.getByRole('heading', { level: 1, name: 'Medical disclaimer' })).toBeVisible();
+  await expect(page.getByText(/call or text 988/)).toBeVisible();
+
+  await tabs.getByRole('link', { name: 'Privacy' }).click();
+  await expect(page).toHaveURL('/privacy');
+});
+
 test('on small screens the contents open from a disclosure', async ({ page }) => {
   await page.setViewportSize({ width: 393, height: 852 });
   await page.goto('/privacy');

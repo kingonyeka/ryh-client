@@ -4,4 +4,6 @@ export { LegalPage } from './components/legal/LegalPage';
 export { MarketingFooter } from './components/MarketingFooter';
 export { MarketingHeader } from './components/MarketingHeader';
 export { MARKETING_ROUTES } from './constants';
+export { MEDICAL_DISCLAIMER } from './content/legal/medical-disclaimer';
 export { PRIVACY_POLICY } from './content/legal/privacy';
+export { TERMS_OF_USE } from './content/legal/terms';

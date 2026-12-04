@@ -48,7 +48,7 @@ export function LegalSection({ section, number }: LegalSectionProps) {
     <section
       id={section.id}
       aria-labelledby={titleId}
-      className="scroll-mt-6 border-t border-border pt-11 pb-9 first:border-t-0 first:pt-0"
+      className="scroll-mt-6 border-t border-border pt-11 pb-10 first:border-t-0 first:pt-0"
     >
       <h2 id={titleId} className="flex items-baseline gap-3 text-h2 text-action-text">
         <span className="text-body-sm font-semibold text-primary">{number}</span>
