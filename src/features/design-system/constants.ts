@@ -90,6 +90,7 @@ export const TYPE_SCALE: readonly { name: string; className: string; spec: strin
   { name: 'Display L', className: 'text-display-lg', spec: '72 / 80 · Bold · −2%' },
   { name: 'Display D-3', className: 'text-display-d3', spec: '70 / 76 · Bold · −3.5%' },
   { name: 'Display D-4', className: 'text-display-d4', spec: '58 / 64 · Bold · −3%' },
+  { name: 'Display D-7', className: 'text-display-d7', spec: '34 / 42 · Bold' },
   { name: 'Display', className: 'text-display', spec: '48 / 56 · Bold · −3%' },
   { name: 'Heading 1', className: 'text-h1', spec: '36 / 44 · Bold' },
   { name: 'Heading 2', className: 'text-h2', spec: '28 / 36 · Bold' },

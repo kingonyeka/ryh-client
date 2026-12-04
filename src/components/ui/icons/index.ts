@@ -39,6 +39,7 @@ export { PlayIcon } from './PlayIcon';
 export { PlusIcon } from './PlusIcon';
 export { ReportIcon } from './ReportIcon';
 export { ScaleIcon } from './ScaleIcon';
+export { SearchIcon } from './SearchIcon';
 export { ShieldIcon } from './ShieldIcon';
 export { SpinnerIcon } from './SpinnerIcon';
 export { StarIcon } from './StarIcon';

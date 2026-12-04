@@ -97,7 +97,9 @@ test('on small screens the header links are behind a menu', async ({ page }) => 
     .click();
 
   await expect(page).toHaveURL('/courses');
-  await expect(page.getByRole('heading', { level: 1, name: 'Courses' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Learn at your own pace.' }),
+  ).toBeVisible();
   await expect(menu).toHaveAttribute('aria-expanded', 'false');
 });
 

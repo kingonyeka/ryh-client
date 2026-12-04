@@ -98,6 +98,11 @@
   --text-display-d4--font-weight: 700;
   --text-display-d4--letter-spacing: -0.109rem;
 
+  /* Figma Global Tokens/Display/D-7 (no tracking, as drawn): the featured course title. */
+  --text-display-d7: 2.125rem;
+  --text-display-d7--line-height: 2.625rem;
+  --text-display-d7--font-weight: 700;
+
   /* Sign-up side-panel tagline (size of Figma D-6; the design uses no letter-spacing). */
   --text-tagline: 2.5rem;
   --text-tagline--line-height: 3rem;

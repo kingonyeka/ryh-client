@@ -73,3 +73,20 @@ export type TimelineStep = {
   /** The step the story leads to: orange dot, date and tags. */
   isHighlighted?: boolean;
 };
+
+export type CourseCard = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  meta: string;
+  priceCents: number;
+  /** Under the price: "or 3 × $549", "Lifetime access". */
+  priceNote: string;
+  /** Corner label on the photo; `accent` = orange. */
+  badge: { label: string; isAccent?: boolean };
+  /** Where the button goes; none = not built yet (coming soon). */
+  action: { label: string; href?: string };
+  image: { src: string; alt: string };
+};
+
+export type ComparisonValue = { kind: 'check'; note?: string } | { kind: 'none' } | string;

@@ -9,6 +9,7 @@ const FONT_SIZES = [
   'display-lg',
   'display-d3',
   'display-d4',
+  'display-d7',
   'tagline',
   'h1',
   'h1-mobile',
