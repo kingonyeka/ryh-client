@@ -72,6 +72,12 @@
   --text-display--line-height: 3.5rem;
   --text-display--font-weight: 700;
 
+  /* Figma Global Tokens/Display/D-2: the landing hero h1. */
+  --text-display-xl: 5.25rem;
+  --text-display-xl--line-height: 5.5rem;
+  --text-display-xl--font-weight: 700;
+  --text-display-xl--letter-spacing: -0.21rem;
+
   /* Sign-up side-panel tagline (size of Figma D-6; the design uses no letter-spacing). */
   --text-tagline: 2.5rem;
   --text-tagline--line-height: 3rem;

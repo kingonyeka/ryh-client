@@ -86,6 +86,7 @@ export const ALIASES: readonly Swatch[] = [
 ];
 
 export const TYPE_SCALE: readonly { name: string; className: string; spec: string }[] = [
+  { name: 'Display XL', className: 'text-display-xl', spec: '84 / 88 · Bold · −4%' },
   { name: 'Display', className: 'text-display', spec: '48 / 56 · Bold' },
   { name: 'Heading 1', className: 'text-h1', spec: '36 / 44 · Bold' },
   { name: 'Heading 2', className: 'text-h2', spec: '28 / 36 · Bold' },
