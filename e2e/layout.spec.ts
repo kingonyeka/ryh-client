@@ -83,12 +83,24 @@ for (const [width, height] of [
   });
 }
 
-test('the UI keeps the design size at 1440 and scales up on large screens', async ({ page }) => {
+test('the UI keeps the design size up to 1920 and scales up only on big monitors', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/login');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  expect(await rootFontSize(page)).toBe(16);
+
   await page.setViewportSize({ width: 1440, height: 1024 });
-  await openSignedIn(page, '/profile');
+  await logIn(page);
+  await expect(page).toHaveURL('/home');
+  await page.goto('/profile');
   expect(await rootFontSize(page)).toBe(16);
 
   await page.setViewportSize({ width: 1920, height: 1080 });
+  expect(await rootFontSize(page)).toBe(16);
+
+  await page.setViewportSize({ width: 2560, height: 1440 });
   expect(await rootFontSize(page)).toBeCloseTo(21.33, 1);
 
   await page.setViewportSize({ width: 3840, height: 2160 });
