@@ -49,6 +49,7 @@ import {
   UserIcon,
   UsersIcon,
   WalletIcon,
+  XCircleIcon,
 } from '.';
 
 describe('icons', () => {
@@ -101,6 +102,7 @@ describe('icons', () => {
     ['UserIcon', UserIcon],
     ['UsersIcon', UsersIcon],
     ['WalletIcon', WalletIcon],
+    ['XCircleIcon', XCircleIcon],
   ])('%s is decorative and accepts a className', (_name, Icon) => {
     const { container } = render(<Icon className="size-4" />);
 

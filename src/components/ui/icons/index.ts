@@ -47,3 +47,4 @@ export { UploadIcon } from './UploadIcon';
 export { UserIcon } from './UserIcon';
 export { UsersIcon } from './UsersIcon';
 export { WalletIcon } from './WalletIcon';
+export { XCircleIcon } from './XCircleIcon';

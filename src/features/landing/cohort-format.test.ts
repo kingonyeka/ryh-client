@@ -1,4 +1,12 @@
-import { formatCohortDate, formatCohortPrice, formatPlacesTaken } from './cohort-format';
+import {
+  formatCohortDate,
+  formatCohortFullPrice,
+  formatCohortMonth,
+  formatCohortPrice,
+  formatCohortStartLong,
+  formatInstalments,
+  formatPlacesTaken,
+} from './cohort-format';
 import { NEXT_COHORT } from './content/cohort';
 
 describe('cohort formatting', () => {
@@ -13,5 +21,15 @@ describe('cohort formatting', () => {
 
   it('shows how many places are taken', () => {
     expect(formatPlacesTaken(NEXT_COHORT)).toBe('8 of 12 places taken');
+  });
+
+  it('writes the start the way the coaching page does', () => {
+    expect(formatCohortStartLong(NEXT_COHORT)).toBe('Monday, January 11');
+    expect(formatCohortMonth(NEXT_COHORT)).toBe('January');
+  });
+
+  it('shows the full price and the monthly plan separately', () => {
+    expect(formatCohortFullPrice(NEXT_COHORT)).toBe('$1,497');
+    expect(formatInstalments(NEXT_COHORT)).toBe('3 monthly payments of $549');
   });
 });

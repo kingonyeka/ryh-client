@@ -33,3 +33,37 @@ export function formatCohortPrice(cohort: Cohort) {
 export function formatPlacesTaken(cohort: Cohort) {
   return `${cohort.placesTaken} of ${cohort.capacity} places taken`;
 }
+
+const START_DATE_US = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+const MONTH = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' });
+
+const startDate = (cohort: Cohort) => new Date(`${cohort.startDate}T00:00:00Z`);
+
+/** "Monday, January 11": the coaching page's style (the landing page writes "Mon, 11 January"). */
+export function formatCohortStartLong(cohort: Cohort) {
+  return START_DATE_US.format(startDate(cohort));
+}
+
+/** "January", for "Join the January cohort". */
+export function formatCohortMonth(cohort: Cohort) {
+  return MONTH.format(startDate(cohort));
+}
+
+/** "3 monthly payments of $549" */
+export function formatInstalments(cohort: Cohort) {
+  const instalment = formatMoney(cohort.instalmentCents, cohort.currency, {
+    isTrimmingWholeAmounts: true,
+  });
+  return `${cohort.instalments} monthly payments of ${instalment}`;
+}
+
+/** "$1,497" */
+export function formatCohortFullPrice(cohort: Cohort) {
+  return formatMoney(cohort.priceCents, cohort.currency, { isTrimmingWholeAmounts: true });
+}
