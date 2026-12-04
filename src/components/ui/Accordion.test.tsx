@@ -60,4 +60,17 @@ describe('Accordion', () => {
     await user.keyboard(' ');
     expect(screen.getByText('Second answer')).toBeVisible();
   });
+
+  it('can show a plus that becomes a minus', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <Accordion items={ITEMS} icon="plusMinus" classNames={{ icon: 'icon' }} />,
+    );
+    const paths = () =>
+      [...container.querySelectorAll('svg.icon path')].map((p) => p.getAttribute('d'));
+
+    expect(paths()).toEqual(['M12 5v14M5 12h14', 'M12 5v14M5 12h14']);
+    await user.click(question('First question'));
+    expect(paths()).toEqual(['M5 12h14', 'M12 5v14M5 12h14']);
+  });
 });

@@ -67,5 +67,88 @@ export const COACHING_PLACES = {
   imageAlt: 'A smiling man with his arms around two friends, outdoors among trees',
 } as const;
 
-/** The modules section (built next), which "See the 12-week program" jumps to. */
+/** The modules section, which "See the 12-week program" jumps to. */
 export const MODULES_SECTION_ID = 'modules';
+
+export const COACHING_MODULES = {
+  eyebrow: "What you'll learn",
+  title: 'Twelve modules. One question each.',
+  phases: [
+    {
+      weeks: 'Week 0 onboarding, then 1–4',
+      title: 'Understand',
+      modules: [
+        { week: 'W1', title: 'The Metabolic Wheel' },
+        { week: 'W2', title: 'The Metabolic Bank' },
+        { week: 'W3', title: 'The Metabolic Engine' },
+        { week: 'W4', title: 'Feed the Garden' },
+      ],
+    },
+    {
+      weeks: 'Weeks 5–8',
+      title: 'Reset',
+      modules: [
+        { week: 'W5', title: 'The Metabolic Clock' },
+        { week: 'W6', title: 'Metabolic Roadblocks' },
+        { week: 'W7', title: 'Build Before You Subtract' },
+        { week: 'W8', title: 'Sleep & Stress Reset' },
+      ],
+    },
+    {
+      weeks: 'Weeks 9–12',
+      title: 'Sustain',
+      modules: [
+        { week: 'W9', title: 'Putting EASING Together' },
+        { week: 'W10', title: 'Breaking Through Stalls' },
+        { week: 'W11', title: 'Life After Reset' },
+        { week: 'W12', title: 'Your Reclaim Roadmap' },
+      ],
+    },
+  ],
+} as const;
+
+export const COACHING_WEEK = {
+  eyebrow: 'How a week works',
+  title: 'Two or three hours a week.',
+  cards: [
+    {
+      id: 'live',
+      when: 'Live',
+      title: 'Group coaching',
+      description: 'Live with Dr. Dieter and your cohort: education, questions, accountability.',
+    },
+    {
+      id: 'lesson',
+      when: 'Any day',
+      title: 'Lesson & visual',
+      description: "The week's module, its teaching visual and workbook pages.",
+    },
+    {
+      id: 'experiment',
+      when: 'Through the week',
+      title: 'Experiment',
+      description: 'One small weekly experiment to try in real life.',
+    },
+    {
+      id: 'check-in',
+      when: 'End of week',
+      title: 'Check-in',
+      description: 'Reflection prompts and a progress check-in.',
+    },
+  ],
+} as const;
+
+export const COACHING_COACH = {
+  eyebrow: 'Your coach',
+  name: 'Dr. Dieter',
+  description:
+    'Dual board-certified physician, 16+ years in medicine. Leads every live group coaching session.',
+  imageAlt: 'Dr. Dieter Wefuan in navy Reclaim scrubs, arms folded, smiling',
+} as const;
+
+export const COACHING_QUOTE = {
+  rating: 5,
+  quote: 'Lost 35lbs, belly fat gone, reversed prediabetes and PCOS.',
+  attribution: 'Monica · Program participant',
+  disclaimer: 'Individual experiences vary. No specific result is promised.',
+} as const;

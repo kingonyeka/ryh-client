@@ -41,7 +41,7 @@ export function PlacesSection() {
           <p className="mt-8 max-w-140 text-body-md text-action-text">{COACHING_PLACES.intro}</p>
           <ol className="mt-10 divide-y divide-border">
             {COACHING_PLACES.steps.map((step, index) => (
-              <li key={step.title} className="flex gap-5 py-4 first:pt-0 last:pb-0">
+              <li key={step.title} className="flex gap-5 pt-4 pb-5 first:pt-0 last:pb-0">
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -53,7 +53,7 @@ export function PlacesSection() {
                 </span>
                 <div>
                   <h3 className="text-subheading font-semibold text-action-text">{step.title}</h3>
-                  <p className="text-body-compact text-action-text">{step.description}</p>
+                  <p className="max-w-128 text-body-compact text-action-text">{step.description}</p>
                 </div>
               </li>
             ))}

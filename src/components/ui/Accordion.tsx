@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { ChevronDownIcon } from './icons';
+import { ChevronDownIcon, MinusIcon, PlusIcon } from './icons';
 
 export type AccordionItem = {
   id: string;
@@ -19,6 +19,8 @@ type AccordionClassNames = {
   itemOpen?: string;
   title?: string;
   content?: string;
+  /** The plus / minus icon. */
+  icon?: string;
 };
 
 type AccordionProps = {
@@ -26,6 +28,8 @@ type AccordionProps = {
   /** Items open on first render. */
   defaultOpenIds?: readonly string[];
   classNames?: AccordionClassNames;
+  /** A chevron that turns, or a plus that becomes a minus when open. */
+  icon?: 'chevron' | 'plusMinus';
   className?: string;
 };
 
@@ -37,6 +41,7 @@ export function Accordion({
   items,
   defaultOpenIds = [],
   classNames = {},
+  icon = 'chevron',
   className,
 }: AccordionProps) {
   const [openIds, setOpenIds] = useState<ReadonlySet<string>>(() => new Set(defaultOpenIds));
@@ -74,12 +79,18 @@ export function Accordion({
                 )}
               >
                 {item.title}
-                <ChevronDownIcon
-                  className={cn(
-                    'size-5 shrink-0 motion-safe:transition-transform',
-                    isOpen && 'rotate-180',
-                  )}
-                />
+                {icon === 'chevron' ? (
+                  <ChevronDownIcon
+                    className={cn(
+                      'size-5 shrink-0 motion-safe:transition-transform',
+                      isOpen && 'rotate-180',
+                    )}
+                  />
+                ) : isOpen ? (
+                  <MinusIcon className={cn('size-5 shrink-0', classNames.icon)} />
+                ) : (
+                  <PlusIcon className={cn('size-5 shrink-0', classNames.icon)} />
+                )}
               </button>
             </h3>
             <div

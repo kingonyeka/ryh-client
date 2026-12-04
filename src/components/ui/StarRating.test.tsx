@@ -22,4 +22,12 @@ describe('StarRating', () => {
       'none',
     ]);
   });
+
+  it('can draw every star as an outline', () => {
+    render(<StarRating rating={5} isOutlined starClassName="size-5" />);
+
+    const stars = screen.getByRole('img', { name: '5 out of 5 stars' }).querySelectorAll('svg');
+    expect([...stars].every((star) => star.getAttribute('fill') === 'none')).toBe(true);
+    expect(stars[0]).toHaveClass('size-5');
+  });
 });

@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { CoachingPage } from './CoachingPage';
 
@@ -66,5 +67,49 @@ describe('CoachingPage', () => {
       'href',
       '#modules',
     );
+  });
+
+  it('lists all twelve modules in three phases, where the program link lands', () => {
+    render(<CoachingPage />);
+
+    const modules = screen.getByRole('region', { name: 'Twelve modules. One question each.' });
+    expect(modules).toHaveAttribute('id', 'modules');
+    const content = within(modules);
+    expect(content.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Understand',
+      'Reset',
+      'Sustain',
+    ]);
+    expect(
+      content.getAllByRole('listitem').filter((li) => /^W\d/.test(li.textContent ?? '')),
+    ).toHaveLength(12);
+    expect(content.getByText('Your Reclaim Roadmap')).toBeVisible();
+  });
+
+  it('shows the week, the coach and a member quote', () => {
+    render(<CoachingPage />);
+
+    const week = within(screen.getByRole('region', { name: 'Two or three hours a week.' }));
+    expect(week.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Group coaching',
+      'Lesson & visual',
+      'Experiment',
+      'Check-in',
+    ]);
+    expect(screen.getByRole('heading', { level: 2, name: 'Dr. Dieter' })).toBeVisible();
+    expect(screen.getByText(/Lost 35lbs, belly fat gone/)).toBeVisible();
+    expect(screen.getByText('No specific result is promised.', { exact: false })).toBeVisible();
+  });
+
+  it('ends with the coaching questions, the first answered', async () => {
+    const user = userEvent.setup();
+    render(<CoachingPage />);
+
+    expect(screen.getByRole('button', { name: 'What results should I expect?' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: 'Is the Fit Consultation fee credited?' }));
+    expect(screen.getByText(/the \$149 comes off the price/)).toBeVisible();
   });
 });

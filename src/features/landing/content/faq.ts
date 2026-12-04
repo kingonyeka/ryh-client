@@ -35,3 +35,38 @@ export const LANDING_FAQ: readonly FaqEntry[] = [
       'It depends on your plan, so please check with your insurer. Your receipts are always available in your portal.',
   },
 ];
+
+// TODO(copy): answers 2–5 are drafts for the client to approve, written only from what the site
+// already says (the course is included; the $149 is credited within 7 days).
+export const COACHING_FAQ: readonly FaqEntry[] = [
+  {
+    id: 'results',
+    question: 'What results should I expect?',
+    answer:
+      'Results vary with your starting point, your consistency and your biology. The goal is meaningful progress, a clearer understanding of your body, and tools you keep using after the 12 weeks.',
+  },
+  {
+    id: 'medication',
+    question: 'Will this replace my medication?',
+    answer:
+      'No. The coaching works alongside the care you already have. Never stop or change a medication without talking to the doctor who prescribed it.',
+  },
+  {
+    id: 'course-included',
+    question: 'Is the Complete Course really included?',
+    answer:
+      'Yes. Joining the coaching gives you The Complete Metabolic Course, all 55 lessons, at no extra cost.',
+  },
+  {
+    id: 'fit-consultation-credit',
+    question: 'Is the Fit Consultation fee credited?',
+    answer:
+      'Yes. If you join the coaching within 7 days of your Fit Consultation, the $149 comes off the price.',
+  },
+  {
+    id: 'insurance',
+    question: 'Does insurance cover this?',
+    answer:
+      'It depends on your plan, so please check with your insurer. Your receipts are always available in your portal.',
+  },
+];
