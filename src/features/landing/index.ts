@@ -1,9 +1,11 @@
+export { AboutPage } from './components/about/AboutPage';
 export { ComingSoon } from './components/ComingSoon';
 export { LandingPage } from './components/home/LandingPage';
 export { LegalPage } from './components/legal/LegalPage';
 export { MarketingFooter } from './components/MarketingFooter';
 export { MarketingHeader } from './components/MarketingHeader';
 export { MARKETING_ROUTES } from './constants';
+export { ABOUT_HERO } from './content/about';
 export { MEDICAL_DISCLAIMER } from './content/legal/medical-disclaimer';
 export { PRIVACY_POLICY } from './content/legal/privacy';
 export { TERMS_OF_USE } from './content/legal/terms';

@@ -66,7 +66,9 @@ test('the header and footer reach every public page and sign in', async ({ page 
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL('/about');
   await expect(page).toHaveTitle('About | Reclaim Your Health');
-  await expect(page.getByRole('heading', { level: 1, name: 'About' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: /We help people understand their bodies/ }),
+  ).toBeVisible();
   await expect(
     page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }),
   ).toHaveAttribute('aria-current', 'page');

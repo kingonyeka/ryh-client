@@ -59,3 +59,17 @@ export type LegalDoc = {
   updated: string;
   sections: readonly LegalSection[];
 };
+
+/** A card with a title and a line or two (About values, "How we work"). */
+export type InfoCard = { id: string; title: string; description: string };
+
+export type TimelineStep = {
+  id: string;
+  /** "2019", "The extreme months". */
+  when: string;
+  title: string;
+  description: string;
+  tags: readonly string[];
+  /** The step the story leads to: orange dot, date and tags. */
+  isHighlighted?: boolean;
+};
