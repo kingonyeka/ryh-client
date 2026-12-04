@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 
-import { ComingSoon } from '@/features/landing';
+import { PRODUCTS_HERO, ProductsPage } from '@/features/landing';
 
 export const metadata: Metadata = {
   title: 'Products',
-  description: 'The supplements Dr. Dieter uses with patients, at the member price.',
+  description: PRODUCTS_HERO.intro,
 };
 
-// Placeholder so the header and footer links work until this page is built.
-export default function ProductsPage() {
-  return <ComingSoon title="Products" />;
+export default function ProductsRoute() {
+  return <ProductsPage />;
 }

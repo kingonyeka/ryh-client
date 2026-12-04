@@ -46,6 +46,7 @@
   --color-slate-300: #bdc5d1;
   --color-slate-200: #d9dced;
   --color-slate-100: #edf0f5;
+  --color-gray-50: #fafafa; /* product image area (06), user */
 
   /* Status: design system "Purpose before palette" plus the sign-up screens' values. */
   --color-info-50: #ebf2ff;

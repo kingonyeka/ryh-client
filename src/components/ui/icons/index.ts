@@ -1,6 +1,7 @@
 export { AppleIcon } from './AppleIcon';
 export { ArrowLeftIcon } from './ArrowLeftIcon';
 export { ArrowRightIcon } from './ArrowRightIcon';
+export { ArrowUpRightIcon } from './ArrowUpRightIcon';
 export { ArrowsUpDownIcon } from './ArrowsUpDownIcon';
 export { BarChartIcon } from './BarChartIcon';
 export { BellIcon } from './BellIcon';

@@ -90,3 +90,23 @@ export type CourseCard = {
 };
 
 export type ComparisonValue = { kind: 'check'; note?: string } | { kind: 'none' } | string;
+
+export type ProductCategoryId = 'weight' | 'protein' | 'gut' | 'joints' | 'heart';
+
+export type ProductCategory = { id: ProductCategoryId; label: string };
+
+export type Product = {
+  id: string;
+  name: string;
+  category: ProductCategoryId;
+  /** What one order contains, e.g. "30 stick packs". */
+  size: string;
+  /** Member price through our link, in euro cents. */
+  priceCents: number;
+  /** Unicity's list price, struck through, in euro cents. */
+  listPriceCents: number;
+  badge?: 'top' | 'doctor';
+  image: { src: string; alt: string };
+  /** The Unicity product page. TODO(content): referral URLs; the button is "coming soon" until then. */
+  href?: string;
+};

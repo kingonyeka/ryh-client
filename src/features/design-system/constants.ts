@@ -40,6 +40,7 @@ export const PALETTE: readonly { group: string; swatches: readonly Swatch[] }[] 
       { name: 'slate-300', className: 'bg-slate-300', hex: '#BDC5D1' },
       { name: 'slate-200', className: 'bg-slate-200', hex: '#D9DCED' },
       { name: 'slate-100', className: 'bg-slate-100', hex: '#EDF0F5' },
+      { name: 'gray-50', className: 'bg-gray-50', hex: '#FAFAFA' },
     ],
   },
   {
