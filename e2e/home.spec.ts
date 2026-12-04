@@ -45,6 +45,21 @@ test('the coaching teaser leads to the coaching page; stories all fit on desktop
   await expect(page).toHaveURL('/coaching');
 });
 
+test('the FAQ opens answers and the closing band leads to the program', async ({ page }) => {
+  await page.goto('/');
+
+  const question = page.getByRole('button', { name: 'Will this replace my medication?' });
+  await expect(question).toHaveAttribute('aria-expanded', 'false');
+  await question.click();
+  await expect(page.getByText(/works alongside the care you already have/)).toBeVisible();
+
+  await page
+    .getByRole('region', { name: 'Start with what your body is telling you.' })
+    .getByRole('link', { name: 'See the 12-week program' })
+    .click();
+  await expect(page).toHaveURL('/coaching');
+});
+
 test('the header and footer reach every public page and sign in', async ({ page }) => {
   await page.goto('/');
 

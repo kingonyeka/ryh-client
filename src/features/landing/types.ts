@@ -38,3 +38,5 @@ export type MemberStory = {
   role: string;
   image: { src: string; alt: string };
 };
+
+export type FaqEntry = { id: string; question: string; answer: string };

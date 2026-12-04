@@ -1,9 +1,13 @@
+import { LANDING_FAQ } from '../../content/faq';
+import { FaqSection } from '../shared/FaqSection';
+
+import { ClosingCta } from './ClosingCta';
 import { CoachingTeaser } from './CoachingTeaser';
 import { DriversSection } from './DriversSection';
 import { LandingHero } from './LandingHero';
 import { MemberStories } from './MemberStories';
 
-/** A1 landing page. Sections are added slice by slice (drivers, coaching, stories, FAQ). */
+/** A1 landing page. */
 export function LandingPage() {
   return (
     <main className="flex-1">
@@ -11,6 +15,8 @@ export function LandingPage() {
       <DriversSection />
       <CoachingTeaser />
       <MemberStories />
+      <FaqSection entries={LANDING_FAQ} />
+      <ClosingCta />
     </main>
   );
 }
