@@ -22,6 +22,13 @@ export const NAV_LINKS: readonly MarketingLink[] = [
   { label: 'Contact', href: MARKETING_ROUTES.contact },
 ];
 
+/** The legal pages' tabs (frames 07–09). */
+export const LEGAL_TABS: readonly MarketingLink[] = [
+  { label: 'Privacy', href: MARKETING_ROUTES.privacy },
+  { label: 'Terms', href: MARKETING_ROUTES.terms },
+  { label: 'Medical disclaimer', href: MARKETING_ROUTES.medicalDisclaimer },
+];
+
 export const ASSESSMENT_CTA_LABEL = 'Take the free assessment';
 
 export const FOOTER_BLURB =

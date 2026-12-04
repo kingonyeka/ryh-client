@@ -6,6 +6,7 @@ import { extendTailwindMerge } from 'tailwind-merge';
 const FONT_SIZES = [
   'display',
   'display-xl',
+  'display-lg',
   'tagline',
   'h1',
   'h1-mobile',

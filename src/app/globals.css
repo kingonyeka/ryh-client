@@ -80,6 +80,12 @@
   --text-display-xl--font-weight: 700;
   --text-display-xl--letter-spacing: -0.21rem;
 
+  /* Legal page h1 (~72px in frames 07–09; between Figma D-3 and D-2). */
+  --text-display-lg: 4.5rem;
+  --text-display-lg--line-height: 5rem;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg--letter-spacing: -0.09rem;
+
   /* Sign-up side-panel tagline (size of Figma D-6; the design uses no letter-spacing). */
   --text-tagline: 2.5rem;
   --text-tagline--line-height: 3rem;
@@ -398,6 +404,13 @@
 
   body {
     @apply bg-background font-sans text-body text-foreground;
+  }
+
+  /* In-page links (legal contents, "Meet Dr. Dieter") glide to their section unless motion is reduced. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 
   /* Anything clickable shows the pointer; anything unavailable says so. */

@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 
-import { ComingSoon } from '@/features/landing';
+import { LegalPage, MARKETING_ROUTES, PRIVACY_POLICY } from '@/features/landing';
 
 export const metadata: Metadata = {
-  title: 'Privacy policy',
-  description: 'How Reclaim Your Health collects, uses and protects your information.',
+  title: PRIVACY_POLICY.title,
+  description: PRIVACY_POLICY.intro,
 };
 
-// Placeholder so the header and footer links work until this page is built.
 export default function PrivacyPage() {
-  return <ComingSoon title="Privacy policy" />;
+  return <LegalPage doc={PRIVACY_POLICY} currentHref={MARKETING_ROUTES.privacy} />;
 }

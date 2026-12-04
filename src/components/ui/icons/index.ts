@@ -21,6 +21,7 @@ export { GearIcon } from './GearIcon';
 export { HeartPulseIcon } from './HeartPulseIcon';
 export { HomeIcon } from './HomeIcon';
 export type { IconProps } from './IconBase';
+export { InfoIcon } from './InfoIcon';
 export { LayersIcon } from './LayersIcon';
 export { LockIcon } from './LockIcon';
 export { LogOutIcon } from './LogOutIcon';

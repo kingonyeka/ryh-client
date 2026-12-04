@@ -40,3 +40,22 @@ export type MemberStory = {
 };
 
 export type FaqEntry = { id: string; question: string; answer: string };
+
+/** A run of text, or a link inside it (an email address, another page). */
+export type LegalInline = string | { text: string; href: string };
+
+export type LegalBlock =
+  | { type: 'paragraph'; content: readonly LegalInline[] }
+  | { type: 'list'; items: readonly (readonly LegalInline[])[] }
+  /** Highlighted warning ("We never sell your information…"). */
+  | { type: 'callout'; content: readonly LegalInline[] };
+
+export type LegalSection = { id: string; title: string; blocks: readonly LegalBlock[] };
+
+export type LegalDoc = {
+  title: string;
+  intro: string;
+  /** Calendar date (YYYY-MM-DD). */
+  updated: string;
+  sections: readonly LegalSection[];
+};
