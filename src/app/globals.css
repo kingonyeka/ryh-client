@@ -350,6 +350,15 @@
   --color-error-field: var(--theme-error-field);
 }
 
+/* Swipeable rows (member stories) scroll without a visible scrollbar; arrows and swipe move them. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   /*
    * Everything is sized in rem, so the root size scales the whole UI. Up to 1920px wide (every

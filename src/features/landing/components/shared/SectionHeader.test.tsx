@@ -26,4 +26,11 @@ describe('SectionHeader', () => {
 
     expect(container.querySelectorAll('p')).toHaveLength(1);
   });
+
+  it('uses light text on navy sections', () => {
+    render(<SectionHeader eyebrow="Eyebrow" title="Title" intro="Intro" tone="dark" />);
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveClass('text-on-brand');
+    expect(screen.getByText('Intro')).toHaveClass('text-on-brand-muted');
+  });
 });

@@ -2,11 +2,13 @@ import { render } from '@testing-library/react';
 
 import {
   AppleIcon,
+  ArrowLeftIcon,
   ArrowRightIcon,
   ArrowsUpDownIcon,
   BellIcon,
   BodyIcon,
   BowlIcon,
+  CalendarCheckIcon,
   CalendarIcon,
   CameraIcon,
   CheckCircleIcon,
@@ -21,6 +23,7 @@ import {
   GearIcon,
   HeartPulseIcon,
   HomeIcon,
+  LayersIcon,
   LockIcon,
   LogOutIcon,
   MailIcon,
@@ -35,20 +38,24 @@ import {
   ShieldIcon,
   SpinnerIcon,
   StarIcon,
+  TargetIcon,
   ThermometerIcon,
   UploadIcon,
   UserIcon,
+  UsersIcon,
   WalletIcon,
 } from '.';
 
 describe('icons', () => {
   it.each([
     ['AppleIcon', AppleIcon],
+    ['ArrowLeftIcon', ArrowLeftIcon],
     ['ArrowRightIcon', ArrowRightIcon],
     ['ArrowsUpDownIcon', ArrowsUpDownIcon],
     ['BellIcon', BellIcon],
     ['BodyIcon', BodyIcon],
     ['BowlIcon', BowlIcon],
+    ['CalendarCheckIcon', CalendarCheckIcon],
     ['CalendarIcon', CalendarIcon],
     ['CameraIcon', CameraIcon],
     ['CheckCircleIcon', CheckCircleIcon],
@@ -63,6 +70,7 @@ describe('icons', () => {
     ['GearIcon', GearIcon],
     ['HeartPulseIcon', HeartPulseIcon],
     ['HomeIcon', HomeIcon],
+    ['LayersIcon', LayersIcon],
     ['LockIcon', LockIcon],
     ['LogOutIcon', LogOutIcon],
     ['MailIcon', MailIcon],
@@ -77,9 +85,11 @@ describe('icons', () => {
     ['ShieldIcon', ShieldIcon],
     ['SpinnerIcon', SpinnerIcon],
     ['StarIcon', StarIcon],
+    ['TargetIcon', TargetIcon],
     ['ThermometerIcon', ThermometerIcon],
     ['UploadIcon', UploadIcon],
     ['UserIcon', UserIcon],
+    ['UsersIcon', UsersIcon],
     ['WalletIcon', WalletIcon],
   ])('%s is decorative and accepts a className', (_name, Icon) => {
     const { container } = render(<Icon className="size-4" />);

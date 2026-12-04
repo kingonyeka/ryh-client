@@ -26,6 +26,25 @@ test('the six drivers can be explored from the list and the pager', async ({ pag
   await expect(drivers.getByRole('heading', { level: 3, name: 'Muscle & movement' })).toBeVisible();
 });
 
+test('the coaching teaser leads to the coaching page; stories all fit on desktop', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  const stories = page.getByRole('region', { name: 'Real people. Real lives.' });
+  await expect(stories.getByRole('figure')).toHaveCount(3);
+  await expect(stories.getByRole('button', { name: 'Next stories' })).toHaveAttribute(
+    'aria-disabled',
+    'true',
+  );
+
+  await page
+    .getByRole('region', { name: 'A coaching, not a diet.' })
+    .getByRole('link', { name: 'Explore the coaching' })
+    .click();
+  await expect(page).toHaveURL('/coaching');
+});
+
 test('the header and footer reach every public page and sign in', async ({ page }) => {
   await page.goto('/');
 
