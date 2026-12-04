@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore, type FocusEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FocusEvent,
+} from 'react';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -15,8 +22,9 @@ function subscribeToReducedMotion(onChange: () => void) {
 }
 
 const prefersReducedMotion = () => reducedMotionQuery()?.matches ?? false;
-// The server can't know: render as if motion is fine, and correct it once hydrated.
-const prefersReducedMotionOnServer = () => false;
+// The server can't know, so it renders paused: nothing (a progress bar included) moves before
+// the timer can start in the browser.
+const prefersReducedMotionOnServer = () => true;
 
 type AutoAdvanceOptions = {
   /** Number of items; the index wraps from the last back to the first. */
@@ -45,11 +53,27 @@ export function useAutoAdvance({ count, intervalMs }: AutoAdvanceOptions) {
   const isPlaying = isPlayingChoice ?? !isReducedMotion;
   const isRunning = isPlaying && !isHovered && !isFocused && count > 1;
 
-  // Keyed on the index, so choosing an item by hand gives it a full interval too.
+  // Time left for the current item. A hold or pause keeps it, so the timer (and a progress bar
+  // paused with it) carries on from where it stopped instead of starting again.
+  const remainingMsRef = useRef(intervalMs);
+
+  // Every new item, including one chosen by hand, gets a full interval. Declared before the
+  // timer so it runs first.
+  useEffect(() => {
+    remainingMsRef.current = intervalMs;
+  }, [index, intervalMs]);
+
   useEffect(() => {
     if (!isRunning) return;
-    const timer = setTimeout(() => setIndex((current) => (current + 1) % count), intervalMs);
-    return () => clearTimeout(timer);
+    const startedAt = Date.now();
+    const timer = setTimeout(
+      () => setIndex((current) => (current + 1) % count),
+      remainingMsRef.current,
+    );
+    return () => {
+      clearTimeout(timer);
+      remainingMsRef.current = Math.max(0, remainingMsRef.current - (Date.now() - startedAt));
+    };
   }, [isRunning, index, count, intervalMs]);
 
   const goTo = useCallback((next: number) => setIndex(((next % count) + count) % count), [count]);

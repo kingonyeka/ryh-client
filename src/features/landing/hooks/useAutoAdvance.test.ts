@@ -99,6 +99,20 @@ describe('useAutoAdvance', () => {
     expect(result.current.index).toBe(1);
   });
 
+  it('carries on from where it was held, not from the start', () => {
+    const { result } = renderAutoAdvance();
+
+    wait(INTERVAL_MS * 0.6);
+    act(() => result.current.holdProps.onMouseEnter());
+    wait(INTERVAL_MS * 2);
+    act(() => result.current.holdProps.onMouseLeave());
+
+    wait(INTERVAL_MS * 0.4 - 1);
+    expect(result.current.index).toBe(0);
+    wait(1);
+    expect(result.current.index).toBe(1);
+  });
+
   it('holds while focus is inside, even as it moves between controls', () => {
     const { result } = renderAutoAdvance();
 

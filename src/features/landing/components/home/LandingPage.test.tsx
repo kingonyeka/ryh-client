@@ -17,9 +17,17 @@ describe('LandingPage', () => {
       'href',
       '/signup',
     );
-    expect(screen.getByRole('list')).toHaveTextContent(
-      'Dual board-certified MDPhysician-reviewedPrivate & secure',
+    ['Dual board-certified MD', 'Physician-reviewed', 'Private & secure'].forEach((point) =>
+      expect(screen.getByText(point)).toBeVisible(),
     );
+  });
+
+  it('follows the hero with the six drivers', () => {
+    render(<LandingPage />);
+
+    expect(
+      screen.getByRole('region', { name: 'Six things that decide your weight.' }),
+    ).toBeVisible();
   });
 
   it('describes the hero photo', () => {

@@ -14,6 +14,18 @@ test('the landing page leads to sign-up', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Create your account' })).toBeVisible();
 });
 
+test('the six drivers can be explored from the list and the pager', async ({ page }) => {
+  await page.goto('/');
+  const drivers = page.getByRole('region', { name: 'Six things that decide your weight.' });
+
+  await drivers.getByRole('tab', { name: /Sleep & stress/ }).click();
+  await expect(drivers.getByRole('heading', { level: 3, name: 'Sleep & stress' })).toBeVisible();
+  await expect(drivers.getByText('Waking up tired')).toBeVisible();
+
+  await drivers.getByRole('button', { name: 'Show driver 5 of 6: Muscle & movement' }).click();
+  await expect(drivers.getByRole('heading', { level: 3, name: 'Muscle & movement' })).toBeVisible();
+});
+
 test('the header and footer reach every public page and sign in', async ({ page }) => {
   await page.goto('/');
 

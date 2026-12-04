@@ -21,6 +21,7 @@ const FONT_SIZES = [
   'label',
   'caption',
   'eyebrow',
+  'overline',
 ];
 
 const twMerge = extendTailwindMerge({
