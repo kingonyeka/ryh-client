@@ -40,6 +40,7 @@ export const PALETTE: readonly { group: string; swatches: readonly Swatch[] }[] 
       { name: 'slate-300', className: 'bg-slate-300', hex: '#BDC5D1' },
       { name: 'slate-200', className: 'bg-slate-200', hex: '#D9DCED' },
       { name: 'slate-100', className: 'bg-slate-100', hex: '#EDF0F5' },
+      { name: 'gray-50', className: 'bg-gray-50', hex: '#FAFAFA' },
     ],
   },
   {
@@ -86,17 +87,25 @@ export const ALIASES: readonly Swatch[] = [
 ];
 
 export const TYPE_SCALE: readonly { name: string; className: string; spec: string }[] = [
-  { name: 'Display', className: 'text-display', spec: '48 / 56 · Bold' },
+  { name: 'Display XL', className: 'text-display-xl', spec: '84 / 88 · Bold · −4%' },
+  { name: 'Display L', className: 'text-display-lg', spec: '72 / 80 · Bold · −2%' },
+  { name: 'Display D-3', className: 'text-display-d3', spec: '70 / 76 · Bold · −3.5%' },
+  { name: 'Display D-4', className: 'text-display-d4', spec: '58 / 64 · Bold · −3%' },
+  { name: 'Display D-7', className: 'text-display-d7', spec: '34 / 42 · Bold' },
+  { name: 'Display', className: 'text-display', spec: '48 / 56 · Bold · −3%' },
   { name: 'Heading 1', className: 'text-h1', spec: '36 / 44 · Bold' },
   { name: 'Heading 2', className: 'text-h2', spec: '28 / 36 · Bold' },
   { name: 'Heading 3', className: 'text-h3', spec: '22 / 30 · Bold' },
   { name: 'Title', className: 'text-title', spec: '18 / 26 · Bold' },
   { name: 'Body large', className: 'text-body-lg', spec: '17 / 26 · Regular' },
+  { name: 'Body medium', className: 'text-body-md', spec: '16 / 24 · Regular' },
   { name: 'Body', className: 'text-body', spec: '15 / 24 · Regular' },
+  { name: 'Body compact', className: 'text-body-compact', spec: '14 / 21 · Regular' },
   { name: 'Body small', className: 'text-body-sm', spec: '13 / 20 · Regular' },
   { name: 'Label', className: 'text-label', spec: '14 / 20 · Bold' },
   { name: 'Caption', className: 'text-caption', spec: '12 / 18 · Regular' },
   { name: 'Eyebrow', className: 'text-eyebrow uppercase', spec: '11 / 16 · Bold' },
+  { name: 'Overline', className: 'text-overline uppercase', spec: '12 / 18 · Bold · +8%' },
 ];
 
 export const SPACING: readonly { px: number; className: string }[] = [
