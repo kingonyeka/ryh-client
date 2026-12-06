@@ -22,12 +22,21 @@ describe('LandingPage', () => {
     );
   });
 
-  it('follows the hero with the six drivers', () => {
+  it('runs through its sections in the order drawn', () => {
     render(<LandingPage />);
 
     expect(
-      screen.getByRole('region', { name: 'Six things that decide your weight.' }),
-    ).toBeVisible();
+      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+    ).toEqual([
+      'What members are saying',
+      'Six things that decide your weight.',
+      'Start with a doctor who listens.',
+      'A coaching, not a diet.',
+      'Learn at your own pace.',
+      'Real people. Real lives.',
+      "Questions? We've got answers.",
+      'Start with what your body is telling you.',
+    ]);
   });
 
   it('describes the hero photo', () => {

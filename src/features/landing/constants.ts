@@ -29,21 +29,31 @@ export const LEGAL_TABS: readonly MarketingLink[] = [
   { label: 'Medical disclaimer', href: MARKETING_ROUTES.medicalDisclaimer },
 ];
 
-export const ASSESSMENT_CTA_LABEL = 'Take the free assessment';
+/** The header's main action (A1). Booking isn't built yet, so it is "coming soon". */
+export const BOOK_CONSULTATION_LABEL = 'Book a Consultation';
 
 export const FOOTER_BLURB =
   'Physician-led metabolic health: a free assessment, self-paced courses and a 12-week coaching.';
 
 export type FooterColumn = { heading: string; links: readonly MarketingLink[] };
 
-// TODO(content): social profile links (TikTok, YouTube, Spotify, Instagram, Facebook, X) go next
-// to these columns once the URLs are supplied; the footer leaves their space empty until then.
+const CONSULTATIONS_LINK = `${MARKETING_ROUTES.home}#consultations`;
+
 export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   {
-    heading: 'Program',
+    heading: 'Services',
     links: [
-      { label: 'Coaching', href: MARKETING_ROUTES.coaching },
-      { label: 'Courses', href: MARKETING_ROUTES.courses },
+      { label: '30-min Fit Consultation', href: CONSULTATIONS_LINK },
+      { label: '75-min Strategy Session', href: CONSULTATIONS_LINK },
+      { label: '12-Week Metabolic Reset', href: MARKETING_ROUTES.coaching },
+    ],
+  },
+  {
+    heading: 'Courses',
+    links: [
+      { label: 'Complete Metabolic Course', href: MARKETING_ROUTES.courses },
+      { label: 'Stubborn Weight Masterclass', href: MARKETING_ROUTES.courses },
+      { label: 'All courses', href: MARKETING_ROUTES.courses },
     ],
   },
   {
@@ -62,4 +72,16 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { label: 'Medical disclaimer', href: MARKETING_ROUTES.medicalDisclaimer },
     ],
   },
+];
+
+export type SocialProfile = 'tiktok' | 'youtube' | 'spotify' | 'instagram' | 'facebook' | 'x';
+
+// TODO(content): the profile URLs. Until they arrive the icons are shown but not links (user).
+export const SOCIAL_PROFILES: readonly { id: SocialProfile; label: string }[] = [
+  { id: 'tiktok', label: 'TikTok' },
+  { id: 'youtube', label: 'YouTube' },
+  { id: 'spotify', label: 'Spotify' },
+  { id: 'instagram', label: 'Instagram' },
+  { id: 'facebook', label: 'Facebook' },
+  { id: 'x', label: 'X' },
 ];

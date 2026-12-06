@@ -16,6 +16,8 @@ type SectionHeaderProps = {
   tone?: keyof typeof TONE_CLASSES;
   /** Extra classes for the h2 (the coaching page draws its headings in navy-900). */
   titleClassName?: string;
+  /** Overrides the intro's width (default 816px). */
+  introClassName?: string;
   className?: string;
 };
 
@@ -27,6 +29,7 @@ export function SectionHeader({
   titleId,
   tone = 'light',
   titleClassName,
+  introClassName,
   className,
 }: SectionHeaderProps) {
   const colours = TONE_CLASSES[tone];
@@ -40,7 +43,9 @@ export function SectionHeader({
       >
         {title}
       </h2>
-      {intro && <p className={cn('mt-3 max-w-204 text-body-md', colours.intro)}>{intro}</p>}
+      {intro && (
+        <p className={cn('mt-3 max-w-204 text-body-md', colours.intro, introClassName)}>{intro}</p>
+      )}
     </div>
   );
 }

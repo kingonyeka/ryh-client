@@ -36,7 +36,7 @@ describe('MobileMenu', () => {
     expect(screen.queryByRole('link')).toBeNull();
   });
 
-  it('opens the links, Sign in and the assessment, marking the current page', async () => {
+  it('opens the links, Sign in and Book a Consultation, marking the current page', async () => {
     await openMenu();
 
     expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
@@ -51,9 +51,7 @@ describe('MobileMenu', () => {
     expect(nav.getByRole('link', { name: 'Courses' })).toHaveAttribute('aria-current', 'page');
     expect(nav.getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
-    expect(
-      screen.getByRole('button', { name: 'Take the free assessment (coming soon)' }),
-    ).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Book a Consultation (coming soon)' })).toBeVisible();
   });
 
   it('closes on Esc and gives focus back to the menu button', async () => {

@@ -29,11 +29,11 @@ describe('MarketingHeader', () => {
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 
-  it('announces the assessment as coming soon', () => {
+  it('announces Book a Consultation as coming soon', () => {
     render(<MarketingHeader />);
 
     expect(
-      screen.getByRole('button', { name: 'Take the free assessment (coming soon)' }),
+      screen.getByRole('button', { name: 'Book a Consultation (coming soon)' }),
     ).toHaveAttribute('aria-disabled', 'true');
   });
 

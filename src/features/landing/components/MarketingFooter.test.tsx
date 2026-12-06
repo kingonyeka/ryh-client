@@ -9,14 +9,19 @@ describe('MarketingFooter', () => {
     const footer = within(screen.getByRole('contentinfo'));
     expect(footer.getByRole('link', { name: 'Reclaim Your Health' })).toHaveAttribute('href', '/');
     expect(footer.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
-      'Program',
+      'Services',
+      'Courses',
       'Company',
       'Legal',
     ]);
     const links = within(footer.getByRole('navigation', { name: 'Footer' })).getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Coaching', '/coaching'],
-      ['Courses', '/courses'],
+      ['30-min Fit Consultation', '/#consultations'],
+      ['75-min Strategy Session', '/#consultations'],
+      ['12-Week Metabolic Reset', '/coaching'],
+      ['Complete Metabolic Course', '/courses'],
+      ['Stubborn Weight Masterclass', '/courses'],
+      ['All courses', '/courses'],
       ['About', '/about'],
       ['Our physician', '/about#physician'],
       ['Contact', '/contact'],
@@ -24,6 +29,21 @@ describe('MarketingFooter', () => {
       ['Terms', '/terms'],
       ['Medical disclaimer', '/medical-disclaimer'],
     ]);
+  });
+
+  it('shows the social profiles, not yet as links', () => {
+    render(<MarketingFooter />);
+
+    const socials = within(screen.getByRole('list', { name: 'Social media (coming soon)' }));
+    expect(socials.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'TikTok',
+      'YouTube',
+      'Spotify',
+      'Instagram',
+      'Facebook',
+      'X',
+    ]);
+    expect(socials.queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('describes the service and hides the decorative wordmark from screen readers', () => {

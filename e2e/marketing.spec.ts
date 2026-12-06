@@ -20,7 +20,7 @@ const PAGES: readonly MarketingPage[] = [
     path: '/',
     title: SITE,
     h1: 'Feel lighter. Live fuller.',
-    comingSoon: 'Take the free 2-min assessment',
+    comingSoon: 'Book 30-min call',
   },
   {
     path: '/about',
@@ -153,8 +153,10 @@ test('the header reaches every page and the logo comes back home', async ({ page
 
 test('every footer link lands on its page', async ({ page }) => {
   const footerLinks = [
-    ['Coaching', '/coaching'],
-    ['Courses', '/courses'],
+    ['12-Week Metabolic Reset', '/coaching'],
+    ['Complete Metabolic Course', '/courses'],
+    ['Stubborn Weight Masterclass', '/courses'],
+    ['All courses', '/courses'],
     ['About', '/about'],
     ['Contact', '/contact'],
     ['Privacy', '/privacy'],
@@ -173,6 +175,24 @@ test('every footer link lands on its page', async ({ page }) => {
     .getByRole('link', { name: 'Our physician' })
     .click();
   await expect(page).toHaveURL('/about#physician');
+
+  for (const name of ['30-min Fit Consultation', '75-min Strategy Session']) {
+    await page.goto('/contact');
+    await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name }).click();
+    await expect(page).toHaveURL('/#consultations');
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Start with a doctor who listens.' }),
+    ).toBeInViewport();
+  }
+});
+
+test('the landing page leads from its courses to the full catalogue', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .getByRole('region', { name: 'Learn at your own pace.' })
+    .getByRole('link', { name: 'Browse all courses' })
+    .click();
+  await expectOn(page, '/courses');
 });
 
 test('the pages point people to contact and to the privacy notice', async ({ page }) => {
@@ -218,7 +238,7 @@ test('actions that are not built yet say so and stay on the page', async ({ page
   test.slow();
   for (const item of PAGES) {
     await page.goto(item.path);
-    const names = ['Take the free assessment', ...(item.comingSoon ? [item.comingSoon] : [])];
+    const names = ['Book a Consultation', ...(item.comingSoon ? [item.comingSoon] : [])];
     for (const name of names) {
       const button = page.getByRole('button', { name: `${name} (coming soon)` }).first();
       await expect(button, `${item.path}: ${name}`).toHaveAttribute('aria-disabled', 'true');

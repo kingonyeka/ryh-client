@@ -24,6 +24,8 @@ import { SectionHeader } from '../shared/SectionHeader';
 
 const TITLE_ID = 'coaching-teaser-title';
 const IMAGE = '/marketing/coaching-teaser.jpg';
+// Metallic streaks under a navy layer; only their highlights show through (A1, user).
+const PATTERN = '/marketing/coaching-pattern.jpg';
 
 const FEATURE_ICONS: Record<CoachingFeature, ComponentType<IconProps>> = {
   'Live group coaching with Dr. Dieter every week': UsersIcon,
@@ -36,7 +38,9 @@ const FEATURE_ICONS: Record<CoachingFeature, ComponentType<IconProps>> = {
 /** A1 "A coaching, not a diet.": what the 12 weeks include, the next cohort and the 3 phases. */
 export function CoachingTeaser() {
   return (
-    <section aria-labelledby={TITLE_ID} className="bg-brand-deep">
+    <section aria-labelledby={TITLE_ID} className="relative isolate overflow-hidden bg-navy-900">
+      <Image src={PATTERN} alt="" fill sizes="100vw" className="-z-10 object-cover brightness-35" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-navy-900/85" />
       <div className="mx-auto max-w-360 px-6 py-16 md:px-10 lg:px-20 lg:py-20">
         <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-140">

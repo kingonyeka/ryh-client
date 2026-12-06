@@ -9,7 +9,7 @@ import { CloseIcon, MenuIcon } from '@/components/ui/icons';
 import { AUTH_LINKS } from '@/features/signup';
 import { cn } from '@/lib/utils';
 
-import { ASSESSMENT_CTA_LABEL, NAV_LINKS } from '../constants';
+import { BOOK_CONSULTATION_LABEL, NAV_LINKS } from '../constants';
 
 const FOCUS_CLASSES =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -114,7 +114,9 @@ export function MobileMenu() {
           >
             Sign in
           </Link>
-          <ComingSoonButton className="w-full text-label">{ASSESSMENT_CTA_LABEL}</ComingSoonButton>
+          <ComingSoonButton className="w-full text-label">
+            {BOOK_CONSULTATION_LABEL}
+          </ComingSoonButton>
         </div>
       </div>
     </div>

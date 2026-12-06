@@ -5,13 +5,13 @@ import { ArrowRightIcon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
 import { AUTH_LINKS } from '@/features/signup';
 
-import { ASSESSMENT_CTA_LABEL } from '../constants';
+import { BOOK_CONSULTATION_LABEL } from '../constants';
 
 import { MarketingNav } from './MarketingNav';
 import { MobileMenu } from './MobileMenu';
 
 /**
- * Header of every public page (A1, 02–09): logo, navigation, Sign in and the assessment CTA.
+ * Header of every public page (A1, 02–09): logo, navigation, Sign in and Book a Consultation.
  * Below 1200px the navigation moves into MobileMenu.
  */
 export function MarketingHeader() {
@@ -30,7 +30,7 @@ export function MarketingHeader() {
             Sign in
           </Link>
           <ComingSoonButton className="gap-2 px-6 text-label">
-            {ASSESSMENT_CTA_LABEL}
+            {BOOK_CONSULTATION_LABEL}
             <ArrowRightIcon />
           </ComingSoonButton>
         </div>
