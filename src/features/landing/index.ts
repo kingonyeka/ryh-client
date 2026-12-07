@@ -10,6 +10,7 @@ export { ProductsPage } from './components/products/ProductsPage';
 export { MARKETING_ROUTES } from './constants';
 export { ABOUT_HERO } from './content/about';
 export { COACHING_HERO } from './content/coaching';
+export { getNextCohort } from './content/cohort';
 export { CONTACT_HERO } from './content/contact';
 export { COURSES_HERO } from './content/courses';
 export { PRODUCTS_HERO } from './content/products';

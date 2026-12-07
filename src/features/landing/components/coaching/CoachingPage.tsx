@@ -1,3 +1,4 @@
+import type { Cohort } from '../../types';
 import { COACHING_FAQ } from '../../content/faq';
 import { FaqSection } from '../shared/FaqSection';
 
@@ -9,12 +10,12 @@ import { PlacesSection } from './PlacesSection';
 import { WeekSection } from './WeekSection';
 
 /** Frame 03: the 12-Week Metabolic Reset. */
-export function CoachingPage() {
+export function CoachingPage({ cohort }: { cohort: Cohort }) {
   return (
     <main className="flex-1">
-      <CoachingHero />
+      <CoachingHero cohort={cohort} />
       <FitCheck />
-      <PlacesSection />
+      <PlacesSection cohort={cohort} />
       <ModulesSection />
       <WeekSection />
       <CoachAndQuote />

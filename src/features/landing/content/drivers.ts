@@ -10,9 +10,6 @@ export const DRIVERS_SECTION = {
   assessmentNote: '2-minute free assessment',
 } as const;
 
-/** How long each driver stays before the next one (the pager's bar fills over this time). */
-export const DRIVER_INTERVAL_MS = 8000;
-
 // TODO(content): 2× photos. The supplied files are 400×500, the size they show at on desktop.
 export const DRIVERS: readonly Driver[] = [
   {
@@ -33,7 +30,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['belly-fat', 'hunger'],
     image: {
-      src: '/marketing/drivers/blood-sugar.png',
+      src: '/marketing/drivers/blood-sugar.jpg',
       alt: 'A woman sitting on her bed checking her blood sugar with a finger-prick test',
     },
   },
@@ -55,7 +52,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['blood-sugar', 'life-stage'],
     image: {
-      src: '/marketing/drivers/belly-fat.png',
+      src: '/marketing/drivers/belly-fat.jpg',
       alt: 'Someone measuring their waist with a tape measure',
     },
   },
@@ -69,7 +66,7 @@ export const DRIVERS: readonly Driver[] = [
     helps: ['Protein and fibre at breakfast', 'Regular meal times', 'Fewer ultra-processed snacks'],
     relatedIds: ['blood-sugar', 'belly-fat'],
     image: {
-      src: '/marketing/drivers/hunger.png',
+      src: '/marketing/drivers/hunger.jpg',
       alt: 'A woman eating a snack in front of the open fridge at night',
     },
   },
@@ -87,7 +84,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['hunger', 'blood-sugar'],
     image: {
-      src: '/marketing/drivers/sleep.png',
+      src: '/marketing/drivers/sleep.jpg',
       alt: 'A woman asleep next to a glowing sunrise alarm clock',
     },
   },
@@ -109,7 +106,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['blood-sugar', 'belly-fat'],
     image: {
-      src: '/marketing/drivers/muscle.png',
+      src: '/marketing/drivers/muscle.jpg',
       alt: 'An older woman sitting on a yoga mat at home, lifting light dumbbells',
     },
   },
@@ -131,7 +128,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['sleep', 'belly-fat'],
     image: {
-      src: '/marketing/drivers/life-stage.png',
+      src: '/marketing/drivers/life-stage.jpg',
       alt: 'A smiling woman with short grey hair outdoors',
     },
   },

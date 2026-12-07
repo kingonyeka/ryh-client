@@ -15,10 +15,11 @@ export type MarketingLink = { label: string; href: string };
 
 /** Header navigation (A1 and every marketing frame), in design order. */
 export const NAV_LINKS: readonly MarketingLink[] = [
+  { label: 'Home', href: MARKETING_ROUTES.home },
+  { label: 'About', href: MARKETING_ROUTES.about },
   { label: 'Coaching', href: MARKETING_ROUTES.coaching },
   { label: 'Courses', href: MARKETING_ROUTES.courses },
   { label: 'Products', href: MARKETING_ROUTES.products },
-  { label: 'About', href: MARKETING_ROUTES.about },
   { label: 'Contact', href: MARKETING_ROUTES.contact },
 ];
 
@@ -74,14 +75,12 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   },
 ];
 
-export type SocialProfile = 'tiktok' | 'youtube' | 'spotify' | 'instagram' | 'facebook' | 'x';
+export type SocialProfile = 'tiktok' | 'youtube' | 'instagram' | 'facebook';
 
 // TODO(content): the profile URLs. Until they arrive the icons are shown but not links (user).
 export const SOCIAL_PROFILES: readonly { id: SocialProfile; label: string }[] = [
   { id: 'tiktok', label: 'TikTok' },
   { id: 'youtube', label: 'YouTube' },
-  { id: 'spotify', label: 'Spotify' },
   { id: 'instagram', label: 'Instagram' },
   { id: 'facebook', label: 'Facebook' },
-  { id: 'x', label: 'X' },
 ];

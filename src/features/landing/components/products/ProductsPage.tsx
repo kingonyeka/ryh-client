@@ -5,7 +5,7 @@ import { ProductsHero } from './ProductsHero';
 export function ProductsPage() {
   return (
     <main className="flex-1 bg-surface">
-      <div className="mx-auto max-w-360 px-6 pt-10 pb-16 md:px-10 lg:px-20 lg:pt-14 lg:pb-24">
+      <div className="mx-auto max-w-360 px-6 pt-10 pb-16 md:px-10 lg:px-20 lg:pt-14 lg:pb-24 3xl:max-w-400">
         <ProductsHero />
         <ProductCatalogue />
       </div>

@@ -28,7 +28,7 @@ const ICONS: Record<CardId, { icon: ComponentType<IconProps>; isAccent: boolean 
 export function HowWeWork() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 lg:px-20 lg:py-24">
+      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:py-24 3xl:max-w-400">
         <SectionHeader
           eyebrow={ABOUT_HOW_WE_WORK.eyebrow}
           title={ABOUT_HOW_WE_WORK.title}
@@ -36,7 +36,17 @@ export function HowWeWork() {
         />
         <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {ABOUT_HOW_WE_WORK.cards.map((card) => (
-            <li key={card.id} className="rounded-xl border border-border p-6">
+            <li
+              key={card.id}
+              data-reveal
+              className="relative overflow-hidden rounded-xl border border-border p-6"
+            >
+              {/* An orange accent that draws across the top as the card arrives. */}
+              <span
+                aria-hidden="true"
+                data-draw
+                className="absolute inset-x-0 top-0 h-1 bg-primary"
+              />
               <InfoCardIcon icon={ICONS[card.id].icon} isAccent={ICONS[card.id].isAccent} />
               <h3 className="mt-5 text-body-md font-bold text-foreground">{card.title}</h3>
               <p className="mt-2 text-body-compact text-muted">{card.description}</p>

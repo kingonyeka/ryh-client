@@ -1,12 +1,15 @@
 import Image from 'next/image';
 
-import { PRODUCTS_HERO } from '../../content/products';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { ArrowUpRightIcon } from '@/components/ui/icons';
+
+import { PRODUCTS_HERO, UNICITY_SHOP_URL } from '../../content/products';
 
 const COLLAGE = [
   // Back row: the Feel Great pack; front: StrongHold on the left, Cleanse tilted on the right.
-  { src: '/marketing/products/feel-great-balance.png', className: 'top-0 left-0 w-52' },
-  { src: '/marketing/products/stronghold.png', className: 'top-11 left-1 w-17' },
-  { src: '/marketing/products/cleanse.png', className: 'top-10 left-25 w-30 rotate-7' },
+  { src: '/marketing/products/feel-great-balance.webp', className: 'top-0 left-0 w-52' },
+  { src: '/marketing/products/stronghold.webp', className: 'top-11 left-1 w-17' },
+  { src: '/marketing/products/cleanse.webp', className: 'top-10 left-25 w-30 rotate-7' },
 ] as const;
 
 /** Frame 06 heading: the promise, and a few of the products in a pile. */
@@ -18,6 +21,17 @@ export function ProductsHero() {
           {PRODUCTS_HERO.title}
         </h1>
         <p className="mt-7 max-w-160 text-body-md text-muted">{PRODUCTS_HERO.intro}</p>
+        <ButtonLink
+          href={UNICITY_SHOP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          size="md"
+          className="mt-6 gap-2 px-6 text-label"
+        >
+          {PRODUCTS_HERO.shopAll}
+          <ArrowUpRightIcon className="size-4" strokeWidth={2.5} />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </ButtonLink>
       </div>
       <div
         role="img"
@@ -32,6 +46,7 @@ export function ProductsHero() {
             width={224}
             height={224}
             sizes="13rem"
+            loading="eager"
             className={`absolute h-auto ${item.className}`}
           />
         ))}

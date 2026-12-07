@@ -5,8 +5,8 @@ import { useAutoAdvance } from './useAutoAdvance';
 
 const INTERVAL_MS = 1000;
 
-function renderAutoAdvance(count = 3) {
-  return renderHook(() => useAutoAdvance({ count, intervalMs: INTERVAL_MS }));
+function renderAutoAdvance(count = 3, holdOnFocus?: boolean) {
+  return renderHook(() => useAutoAdvance({ count, intervalMs: INTERVAL_MS, holdOnFocus }));
 }
 
 // One interval per act(): the next timer is only set once React has re-rendered.
@@ -123,6 +123,18 @@ describe('useAutoAdvance', () => {
 
     act(() => result.current.holdProps.onBlur(blurTo(false)));
     wait(INTERVAL_MS);
+    expect(result.current.index).toBe(1);
+  });
+
+  it('keeps moving while focused when told not to hold on focus, but still holds on hover', () => {
+    const { result } = renderAutoAdvance(3, false);
+
+    act(() => result.current.holdProps.onFocus());
+    wait(INTERVAL_MS);
+    expect(result.current.index).toBe(1);
+
+    act(() => result.current.holdProps.onMouseEnter());
+    wait(INTERVAL_MS * 2);
     expect(result.current.index).toBe(1);
   });
 

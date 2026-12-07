@@ -4,13 +4,13 @@ import { StarRating } from '@/components/ui/StarRating';
 
 import { COACHING_COACH, COACHING_QUOTE } from '../../content/coaching';
 
-const COACH_IMAGE = '/marketing/about/dr-dieter.png';
+const COACH_IMAGE = '/marketing/about/dr-dieter.jpg';
 
 /** The coach beside a member's words. */
 export function CoachAndQuote() {
   return (
     <section aria-label="Your coach and a member's story" className="bg-background">
-      <div className="mx-auto grid max-w-360 gap-6 px-6 py-16 md:px-10 lg:grid-cols-2 lg:px-20 lg:pt-30 lg:pb-30">
+      <div className="mx-auto grid max-w-360 gap-6 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-2 lg:px-20 lg:pt-30 lg:pb-30 3xl:max-w-400">
         <div className="flex flex-col gap-6 rounded-2xl border border-border p-7 md:flex-row md:items-center">
           <div className="relative aspect-5/6 w-full max-w-50 shrink-0 overflow-hidden rounded-xl">
             <Image

@@ -11,7 +11,7 @@ export function ModulesSection() {
       aria-labelledby={TITLE_ID}
       className="scroll-mt-6 bg-brand-deep"
     >
-      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 lg:px-20 lg:py-30">
+      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:py-30 3xl:max-w-400">
         <SectionHeader
           eyebrow={COACHING_MODULES.eyebrow}
           title={COACHING_MODULES.title}

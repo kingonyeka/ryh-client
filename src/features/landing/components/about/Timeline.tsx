@@ -1,16 +1,23 @@
 import { cn } from '@/lib/utils';
 
 import type { TimelineStep } from '../../types';
+import { CountUpText } from '../shared/CountUp';
 
 /** Dr. Dieter's story, 2019 to 2025: a line of dated steps, the last one in orange. */
 export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
   return (
-    <ol className="flex flex-col">
+    <ol className="relative flex flex-col">
+      {/* Drawn over the grey track as the story scrolls past (StoryMotion); hidden without it. */}
+      <span
+        aria-hidden="true"
+        data-story-line
+        className="pointer-events-none absolute top-3 left-3 z-10 hidden w-px -translate-x-1/2 bg-primary"
+      />
       {steps.map((step, index) => {
         const isLast = index === steps.length - 1;
 
         return (
-          <li key={step.id} className="relative flex gap-7 pb-8 last:pb-0">
+          <li key={step.id} data-reveal className="relative flex gap-7 pb-8 last:pb-0">
             {!isLast && (
               <span
                 aria-hidden="true"
@@ -19,8 +26,9 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
             )}
             <span
               aria-hidden="true"
+              data-timeline-dot
               className={cn(
-                'relative flex size-6 shrink-0 items-center justify-center rounded-full border-2',
+                'relative z-20 flex size-6 shrink-0 items-center justify-center rounded-full border-2',
                 step.isHighlighted ? 'border-primary bg-primary' : 'border-navy-100 bg-background',
               )}
             >
@@ -54,7 +62,7 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
                           : 'bg-surface text-brand',
                       )}
                     >
-                      {tag}
+                      <CountUpText text={tag} />
                     </li>
                   ))}
                 </ul>

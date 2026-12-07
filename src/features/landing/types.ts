@@ -22,15 +22,12 @@ export type Driver = {
 export type Cohort = {
   /** First live session, as a calendar date (YYYY-MM-DD). */
   startDate: string;
-  placesTaken: number;
   capacity: number;
   priceCents: number;
   instalments: number;
   instalmentCents: number;
   currency: string;
 };
-
-export type CoachingPhase = { weeks: string; title: string; description: string };
 
 export type MemberStory = {
   quote: string;
@@ -101,9 +98,9 @@ export type Product = {
   category: ProductCategoryId;
   /** What one order contains, e.g. "30 stick packs". */
   size: string;
-  /** Member price through our link, in euro cents. */
+  /** Member price through our link, in US cents. */
   priceCents: number;
-  /** Unicity's list price, struck through, in euro cents. */
+  /** Unicity's list price, struck through, in US cents. */
   listPriceCents: number;
   badge?: 'top' | 'doctor';
   image: { src: string; alt: string };

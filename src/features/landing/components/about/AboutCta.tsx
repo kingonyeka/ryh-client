@@ -10,7 +10,10 @@ const TITLE_ID = 'about-cta-title';
 export function AboutCta() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-surface">
-      <div className="mx-auto flex max-w-360 flex-col gap-8 px-6 py-16 md:px-10 lg:flex-row lg:items-center lg:justify-between lg:px-20 lg:py-24">
+      <div
+        data-reveal
+        className="mx-auto flex max-w-360 flex-col gap-8 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:items-center lg:justify-between lg:px-20 lg:py-24 3xl:max-w-400"
+      >
         <h2 id={TITLE_ID} className="max-w-150 text-h1 text-foreground md:text-display">
           {ABOUT_CTA.title}
         </h2>

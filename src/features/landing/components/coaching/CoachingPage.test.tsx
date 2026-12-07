@@ -3,9 +3,14 @@ import userEvent from '@testing-library/user-event';
 
 import { CoachingPage } from './CoachingPage';
 
+import { getNextCohort } from '../../content/cohort';
+
+// The 11 January 2027 cohort, as offered in December 2026.
+const COHORT = getNextCohort(new Date('2026-12-07T12:00:00Z'));
+
 describe('CoachingPage', () => {
   it('opens with the program, its tags and the ways to join (all coming soon)', () => {
-    render(<CoachingPage />);
+    render(<CoachingPage cohort={COHORT} />);
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
@@ -24,18 +29,18 @@ describe('CoachingPage', () => {
   });
 
   it('shows the next cohort from the shared cohort data', () => {
-    render(<CoachingPage />);
+    render(<CoachingPage cohort={COHORT} />);
 
     const card = within(screen.getByRole('complementary', { name: 'Next cohort' }));
     expect(card.getByText('Begins Monday, January 11')).toBeVisible();
     expect(card.getByText('$1,497')).toBeVisible();
     expect(card.getByText('or 3 monthly payments of $549')).toBeVisible();
-    expect(card.getByText('8 of 12 places taken')).toBeVisible();
-    expect(screen.getByRole('img', { name: '8 of 12 places taken' })).toBeVisible();
+    expect(card.getByText('12 places per cohort')).toBeVisible();
+    expect(screen.getByRole('img', { name: '12 places per cohort' })).toBeVisible();
   });
 
   it('says who it is for and who should look elsewhere', () => {
-    render(<CoachingPage />);
+    render(<CoachingPage cohort={COHORT} />);
 
     expect(
       screen.getByRole('heading', {
@@ -50,7 +55,7 @@ describe('CoachingPage', () => {
   });
 
   it('walks through the four steps and ends with the price and the program', () => {
-    render(<CoachingPage />);
+    render(<CoachingPage cohort={COHORT} />);
 
     const places = within(
       screen.getByRole('region', { name: '12 places. 12 weeks. One physician.' }),
@@ -62,7 +67,9 @@ describe('CoachingPage', () => {
       'Sustain',
     ]);
     expect(places.getByText('$1,497 or 3 × $549')).toBeVisible();
-    expect(places.getByText(/Next cohort begins Monday, January 11 · 8 of 12 taken/)).toBeVisible();
+    expect(
+      places.getByText(/Next cohort begins Monday, January 11 · 12 places per cohort/),
+    ).toBeVisible();
     expect(places.getByRole('link', { name: 'See the 12-week program' })).toHaveAttribute(
       'href',
       '#modules',
@@ -70,7 +77,7 @@ describe('CoachingPage', () => {
   });
 
   it('lists all twelve modules in three phases, where the program link lands', () => {
-    render(<CoachingPage />);
+    render(<CoachingPage cohort={COHORT} />);
 
     const modules = screen.getByRole('region', { name: 'Twelve modules. One question each.' });
     expect(modules).toHaveAttribute('id', 'modules');
@@ -87,7 +94,7 @@ describe('CoachingPage', () => {
   });
 
   it('shows the week, the coach and a member quote', () => {
-    render(<CoachingPage />);
+    render(<CoachingPage cohort={COHORT} />);
 
     const week = within(screen.getByRole('region', { name: 'Two or three hours a week.' }));
     expect(week.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
@@ -103,7 +110,7 @@ describe('CoachingPage', () => {
 
   it('ends with the coaching questions, the first answered', async () => {
     const user = userEvent.setup();
-    render(<CoachingPage />);
+    render(<CoachingPage cohort={COHORT} />);
 
     expect(screen.getByRole('button', { name: 'What results should I expect?' })).toHaveAttribute(
       'aria-expanded',

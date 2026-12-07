@@ -38,7 +38,7 @@ function FitList({ title, items, icon: Icon, className, iconClassName }: FitList
 export function FitCheck() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 lg:px-20 lg:py-20">
+      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:py-20 3xl:max-w-400">
         <SectionHeader
           eyebrow={COACHING_FIT.eyebrow}
           title={COACHING_FIT.title}

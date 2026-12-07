@@ -29,9 +29,9 @@ export function formatCohortPrice(cohort: Cohort) {
   return `${full} or ${cohort.instalments} × ${instalment}`;
 }
 
-/** "8 of 12 places taken" */
-export function formatPlacesTaken(cohort: Cohort) {
-  return `${cohort.placesTaken} of ${cohort.capacity} places taken`;
+/** "12 places per cohort" (places taken are hidden until the catalogue API gives real numbers). */
+export function formatCapacity(cohort: Cohort) {
+  return `${cohort.capacity} places per cohort`;
 }
 
 const START_DATE_US = new Intl.DateTimeFormat('en-US', {
