@@ -20,6 +20,7 @@ const PAGES: readonly MarketingPage[] = [
     path: '/',
     title: SITE,
     h1: 'Feel lighter. Live fuller.',
+    navItem: 'Home',
     comingSoon: 'Book 30-min call',
   },
   {
@@ -53,14 +54,13 @@ const PAGES: readonly MarketingPage[] = [
     title: `Products | ${SITE}`,
     h1: 'The supplements Dr. Dieter uses with patients',
     navItem: 'Products',
-    comingSoon: 'Get Feel Great (2× Balance) on Unicity',
   },
   { path: '/privacy', title: `Privacy policy | ${SITE}`, h1: 'Privacy policy' },
   { path: '/terms', title: `Terms of use | ${SITE}`, h1: 'Terms of use' },
   { path: '/medical-disclaimer', title: `Medical disclaimer | ${SITE}`, h1: 'Medical disclaimer' },
 ];
 
-const NAV_ITEMS = ['Coaching', 'Courses', 'Products', 'About', 'Contact'] as const;
+const NAV_ITEMS = ['About', 'Coaching', 'Courses', 'Products', 'Contact'] as const;
 
 function pageFor(path: string) {
   const page = PAGES.find((item) => item.path === path);
@@ -149,9 +149,31 @@ test('the header reaches every page and the logo comes back home', async ({ page
 
   await page.getByRole('banner').getByRole('link', { name: SITE }).click();
   await expectOn(page, '/');
+
+  await page.goto('/about');
+  await mainNav(page).getByRole('link', { name: 'Home' }).click();
+  await expectOn(page, '/');
+});
+
+test('the header links run Home to Contact in the drawn order', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(mainNav(page).getByRole('link')).toHaveText(['Home', ...NAV_ITEMS]);
+});
+
+test('the header stays at the top while the page scrolls', async ({ page }) => {
+  await page.goto('/about');
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+
+  const header = await page.getByRole('banner').boundingBox();
+  expect(header?.y).toBe(0);
+  await expect(mainNav(page).getByRole('link', { name: 'Contact' })).toBeInViewport();
 });
 
 test('every footer link lands on its page', async ({ page }) => {
+  // Visits every page; the dev server compiles each on first load.
+  test.slow();
   const footerLinks = [
     ['12-Week Metabolic Reset', '/coaching'],
     ['Complete Metabolic Course', '/courses'],
@@ -180,9 +202,10 @@ test('every footer link lands on its page', async ({ page }) => {
     await page.goto('/contact');
     await page.getByRole('navigation', { name: 'Footer' }).getByRole('link', { name }).click();
     await expect(page).toHaveURL('/#consultations');
+    // The landing page is the heaviest to render on the dev server; give the scroll time to land.
     await expect(
       page.getByRole('heading', { level: 2, name: 'Start with a doctor who listens.' }),
-    ).toBeInViewport();
+    ).toBeInViewport({ timeout: 15_000 });
   }
 });
 
@@ -251,6 +274,7 @@ test('actions that are not built yet say so and stay on the page', async ({ page
 });
 
 test('no page scrolls sideways on a 320px phone', async ({ page }) => {
+  test.slow();
   await page.setViewportSize({ width: 320, height: 700 });
 
   for (const { path } of PAGES) {

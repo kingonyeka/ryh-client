@@ -17,7 +17,11 @@ test('the category chips and search narrow the products', async ({ page }) => {
   await page.getByRole('button', { name: 'Clear search' }).click();
   await expect(search).toHaveValue('');
   await expect(products).toHaveCount(16);
-  await expect(
-    page.getByRole('button', { name: 'Get Cleanse on Unicity (coming soon)' }),
-  ).toHaveAttribute('aria-disabled', 'true');
+  // Every product opens Unicity's US store with Dr. Dieter's referral code, in a new tab.
+  const shop = page.getByRole('link', { name: 'Get Cleanse on Unicity (opens in a new tab)' });
+  await expect(shop).toHaveAttribute(
+    'href',
+    'https://shop.unicity.com/usa/en/products?referralCode=260122501',
+  );
+  await expect(shop).toHaveAttribute('target', '_blank');
 });

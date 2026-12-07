@@ -33,7 +33,8 @@ const CORS_HEADERS = {
   'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
 };
 
-type Details = { fullName: string; email: string; phone: string };
+// The phone is optional (frontend decision; the real API must accept it missing).
+type Details = { fullName: string; email: string; phone?: string };
 type ChannelSettings = { email: boolean; sms: boolean; inApp: boolean };
 type Preferences = {
   channels: Record<string, ChannelSettings>;
@@ -84,9 +85,9 @@ function user(details: Details) {
     firstName,
     lastName: rest.join(' '),
     email: details.email.trim().toLowerCase(),
-    phone: details.phone.replace(/[^\d+]/g, ''),
+    phone: details.phone ? details.phone.replace(/[^\d+]/g, '') : null,
     emailVerified: true,
-    phoneVerified: true,
+    phoneVerified: Boolean(details.phone),
     createdAt: new Date().toISOString(),
     avatarUrl: null,
     timeZone: 'America/New_York',
@@ -131,7 +132,7 @@ export async function mockIdentityApi(page: Page) {
     return {
       registrationId: 'reg-1',
       email: state.details.email.trim().toLowerCase(),
-      phoneMasked: '+1•••••••2290',
+      phoneMasked: state.details.phone ? '+1•••••••2290' : null,
       codeExpiresAt: inFuture(10 * 60_000),
       resendAvailableAt: inFuture(RESEND_WAIT_MS),
     };
