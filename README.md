@@ -40,10 +40,11 @@ pnpm dev                     # http://localhost:3100
 is missing or invalid). Both are public and inlined at build time, so set them before
 `pnpm build` / `docker build`.
 
-| Variable              | Local value                | Notes                                                        |
-| --------------------- | -------------------------- | ------------------------------------------------------------ |
-| `NEXT_PUBLIC_APP_URL` | `http://localhost:3100`    | This app's own URL                                           |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8000/v1` | Kong gateway. Staging: `https://ryh-gateway.onrender.com/v1` |
+| Variable                       | Local value                | Notes                                                                                                    |
+| ------------------------------ | -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_APP_URL`          | `http://localhost:3100`    | This app's own URL                                                                                       |
+| `NEXT_PUBLIC_API_URL`          | `http://localhost:8000/v1` | Kong gateway. Staging: `https://ryh-gateway.onrender.com/v1`                                             |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | empty                      | Google sign-in Client ID from the backend team (public). Empty: the Google button shows as "coming soon" |
 
 **Scripts**
 
@@ -62,18 +63,18 @@ is missing or invalid). Both are public and inlined at build time, so set them b
 
 ## 2. Status at a glance
 
-| Area                                                               | Status                                                                                          |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| Marketing site (9 pages)                                           | **Built** to the Figma frames at 1440 and 393, responsive 320–2880+. Content is typed constants |
-| Sign-up (3 steps + done)                                           | **Built**, wired to the identity API                                                            |
-| Log in (password, sign-in link), forgot / reset password           | **Built**, wired to the identity API                                                            |
-| Google / Apple sign-in                                             | Drawn, "coming soon" (see [Open items](#9-open-items))                                          |
-| Session handling                                                   | **Built**: access token in memory, refresh token in an httpOnly cookie, silent refresh          |
-| Portal home                                                        | **Built** for a new member with nothing booked (D·00); real dashboard to come                   |
-| Profile & settings (4 pages)                                       | **Built**, wired to the account API; billing history uses fixtures until commerce exists        |
-| Contact form                                                       | **Built** with validation and idempotency; the endpoint doesn't exist yet, so it says so        |
-| Assessment, booking, checkout, courses, messaging, video           | Not started                                                                                     |
-| Real-time (Socket.IO), payments UI (Stripe/Paystack), CSP, hosting | Not started                                                                                     |
+| Area                                                               | Status                                                                                                                             |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Marketing site (9 pages)                                           | **Built** to the Figma frames at 1440 and 393, responsive 320–2880+. Content is typed constants                                    |
+| Sign-up (3 steps + done)                                           | **Built**, wired to the identity API                                                                                               |
+| Log in (password, sign-in link), forgot / reset password           | **Built**, wired to the identity API                                                                                               |
+| Google / Apple sign-in                                             | Google **built** (Google's own button + `POST /auth/google`), live once `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple "coming soon" |
+| Session handling                                                   | **Built**: access token in memory, refresh token in an httpOnly cookie, silent refresh                                             |
+| Portal home                                                        | **Built** for a new member with nothing booked (D·00); real dashboard to come                                                      |
+| Profile & settings (4 pages)                                       | **Built**, wired to the account API; billing history uses fixtures until commerce exists                                           |
+| Contact form                                                       | **Built** with validation and idempotency; the endpoint doesn't exist yet, so it says so                                           |
+| Assessment, booking, checkout, courses, messaging, video           | Not started                                                                                                                        |
+| Real-time (Socket.IO), payments UI (Stripe/Paystack), CSP, hosting | Not started                                                                                                                        |
 
 ---
 
@@ -83,7 +84,7 @@ Route groups (folders in brackets) share a layout and don't appear in the URL.
 
 | Group         | Layout                                                                                                                   | Access                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `(marketing)` | `MarketingHeader` + `MarketingFooter`                                                                                    | Public                                                                               |
+| `(marketing)` | `MarketingHeader` (pinned to the top) + `MarketingFooter`                                                                | Public; `/` sends logged-in members to `/home`                                       |
 | `(auth)`      | `AuthFrame` (split screen that fits one laptop viewport); sign-up and log-in each keep their state in a context provider | Public; `/login`, `/signup` and `/forgot-password` send signed-in members to `/home` |
 | `(portal)`    | `PortalShell` (portal header); `/profile/*` adds the settings side menu                                                  | Signed in; signed-out visitors are sent to `/login`                                  |
 | `(dev)`       | None                                                                                                                     | Development and test builds only; **404 in production**                              |
@@ -94,23 +95,26 @@ Every page exports `metadata`; titles use the template `"%s | Reclaim Your Healt
 
 All copy, prices and images are typed constants in `src/features/landing/content/` until the
 catalogue API exists. Buttons for features that aren't built (assessment, booking, checkout,
-course player, Unicity links) are `ComingSoonButton`s: drawn as designed, announced as
+course player) are `ComingSoonButton`s: drawn as designed, announced as
 "coming soon" and inert.
 
-| Route                 | Page                           | What's on it                                                                                                                                                                                                                                                                                                                                                                                              |
-| --------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                   | Landing                        | Hero with rotating member reviews; "six drivers" explorer (tabs, auto-advance); consultations (`#consultations`: 30-min Fit and 75-min Strategy, booking coming soon); 12-week teaser with the next cohort on a patterned navy background; courses (two courses, "Every course includes", "Browse all courses" → `/courses`); member stories carousel; FAQ; closing band. "Create an Account" → `/signup` |
-| `/about`              | About                          | Values, Dr. Dieter's story timeline, physician section (`#physician`), how we work, contact band                                                                                                                                                                                                                                                                                                          |
-| `/coaching`           | The 12-Week Metabolic Reset    | Hero + next-cohort card, fit check, "12 places" steps, 12 modules (`#modules`), a typical week, coach and quote, FAQ                                                                                                                                                                                                                                                                                      |
-| `/courses`            | Courses                        | Featured course, search over the course cards (with empty state), comparison table, free video                                                                                                                                                                                                                                                                                                            |
-| `/contact`            | Contact us                     | Contact details and the request form (see [4.4](#44-endpoints-still-to-come)); "Message sent" dialog on success                                                                                                                                                                                                                                                                                           |
-| `/products`           | Products (Unicity supplements) | Category chips with counts, name search, 16 product cards in EUR (member + list price); pager hidden at one page                                                                                                                                                                                                                                                                                          |
-| `/privacy`            | Privacy policy                 | Legal template: tabs between the three documents, sticky "On this page" with scroll-spy, help card                                                                                                                                                                                                                                                                                                        |
-| `/terms`              | Terms of use                   | Same template                                                                                                                                                                                                                                                                                                                                                                                             |
-| `/medical-disclaimer` | Medical disclaimer             | Same template                                                                                                                                                                                                                                                                                                                                                                                             |
+| Route                 | Page                           | What's on it                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                   | Landing                        | Hero with rotating member reviews; "six drivers" explorer (tabs, ←/→ arrows; no auto-advance); consultations (`#consultations`: 30-min Fit and 75-min Strategy, booking coming soon); 12-week teaser with the next cohort on a patterned navy background; courses (two course cards, "Every course includes", "Browse all courses" → `/courses`); member stories carousel; FAQ; closing band. "Create an Account" → `/signup` |
+| `/about`              | About                          | Values, Dr. Dieter's story timeline, physician section (`#physician`), how we work, contact band                                                                                                                                                                                                                                                                                                                              |
+| `/coaching`           | The 12-Week Metabolic Reset    | Hero + next-cohort card (cohorts start the 2nd Monday of Jan / Apr / Jul / Oct; the site moves on to the next one when a cohort's month arrives), fit check, "12 places" steps, 12 modules (`#modules`), a typical week, coach and quote, FAQ                                                                                                                                                                                 |
+| `/courses`            | Courses                        | Featured course, search over the course cards (with empty state), comparison table, free video                                                                                                                                                                                                                                                                                                                                |
+| `/contact`            | Contact us                     | Contact details and the request form (see [4.4](#44-endpoints-still-to-come)); "Message sent" dialog on success                                                                                                                                                                                                                                                                                                               |
+| `/products`           | Products (Unicity supplements) | Category chips with counts, name search, 16 product cards in USD (member + list price, converted from Unicity's euro prices until US prices arrive); every "Get on Unicity" and the hero's "Shop all on Unicity" open Unicity's US shop with Dr. Dieter's referral code (`UNICITY_SHOP_URL` in `content/products.ts`) in a new tab; pager hidden at one page                                                                  |
+| `/privacy`            | Privacy policy                 | Legal template: tabs between the three documents, sticky "On this page" with scroll-spy, help card                                                                                                                                                                                                                                                                                                                            |
+| `/terms`              | Terms of use                   | Same template                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `/medical-disclaimer` | Medical disclaimer             | Same template                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-Header: Coaching, Courses, Products, About, Contact (the current page is marked `aria-current`),
-Sign in → `/login`, "Book a Consultation" (coming soon). Below 1200px the links move into a menu
+Header (pinned to the top while scrolling; full width with the portal header's padding): Home,
+About, Coaching, Courses, Products, Contact (the current page is marked `aria-current`), then an
+outline "Sign in" → `/login`, or "Dashboard" → `/home` for a signed-in member (`HeaderAccountLink`),
+and "Book a Consultation" (coming soon). Signed-in members can read the marketing pages; the logo
+always goes to `/`. Below 1200px the links move into a menu
 panel (Esc closes it). Footer columns: Services (both consultations → `/#consultations`, 12-Week
 Metabolic Reset → `/coaching`), Courses (all → `/courses`), Company (About, Our physician →
 `/about#physician`, Contact) and Legal; social icons are shown but not linked until the profile
@@ -118,18 +122,18 @@ URLs arrive.
 
 ### 3.2 Sign-up and log-in (public)
 
-| Route                          | Screen                                       | Backend calls                                                  |
-| ------------------------------ | -------------------------------------------- | -------------------------------------------------------------- |
-| `/signup`                      | Step 1: name, email, mobile                  | `POST /auth/register`                                          |
-| `/signup/verify`               | Step 2: 6-digit code (resend with countdown) | `POST /auth/register/verify`, `POST /auth/register/resend`     |
-| `/signup/password`             | Step 3: password with strength meter         | `POST /auth/register/complete` → starts the session            |
-| `/signup/done`                 | Account ready                                | None (links to `/home`)                                        |
-| `/login`                       | Password, or "email me a sign-in link"       | `POST /auth/login` → session; `POST /auth/magic-link`          |
-| `/login/link-sent`             | Check your inbox (resend)                    | `POST /auth/magic-link`                                        |
-| `/auth/sign-in-link?token=…`   | Opened from the email                        | `POST /auth/magic-link/verify` → session                       |
-| `/forgot-password`             | Ask for a reset link                         | `POST /auth/password/forgot`                                   |
-| `/forgot-password/sent`        | Check your inbox (resend)                    | `POST /auth/password/forgot`                                   |
-| `/auth/reset-password?token=…` | Opened from the email: choose a new password | `POST /auth/password/reset/check`, `POST /auth/password/reset` |
+| Route                          | Screen                                         | Backend calls                                                                        |
+| ------------------------------ | ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `/signup`                      | Step 1: name, email, mobile (optional); Google | `POST /auth/register` (phone left out when empty); `POST /auth/google`               |
+| `/signup/verify`               | Step 2: 6-digit code (resend with countdown)   | `POST /auth/register/verify`, `POST /auth/register/resend`                           |
+| `/signup/password`             | Step 3: password with strength meter           | `POST /auth/register/complete` → starts the session                                  |
+| `/signup/done`                 | Account ready                                  | None (links to `/home`)                                                              |
+| `/login`                       | Password, sign-in link, or Google              | `POST /auth/login` → session; `POST /auth/magic-link`; `POST /auth/google` → session |
+| `/login/link-sent`             | Check your inbox (resend)                      | `POST /auth/magic-link`                                                              |
+| `/auth/sign-in-link?token=…`   | Opened from the email                          | `POST /auth/magic-link/verify` → session                                             |
+| `/forgot-password`             | Ask for a reset link                           | `POST /auth/password/forgot`                                                         |
+| `/forgot-password/sent`        | Check your inbox (resend)                      | `POST /auth/password/forgot`                                                         |
+| `/auth/reset-password?token=…` | Opened from the email: choose a new password   | `POST /auth/password/reset/check`, `POST /auth/password/reset`                       |
 
 The in-between steps (`/signup/verify`, `/signup/password`, `/login/link-sent`,
 `/forgot-password/sent`) need the email held in memory by the flow's provider; opened directly,
@@ -185,7 +189,7 @@ Decided and built (`src/lib/auth`):
 - Sign-up step 3, password log-in and the sign-in link all start a session with
   `startSession()`. A page reload restores it through the refresh cookie.
 - `useRequireAccount()` guards portal pages; `RedirectIfSignedIn` keeps signed-in members off the
-  auth pages.
+  auth pages (log in, sign-up, forgot password), not off the marketing pages.
 
 ### 4.3 Endpoints in use
 
@@ -198,6 +202,7 @@ Decided and built (`src/lib/auth`):
 | `POST /auth/login`                                          | `/login`                                    |
 | `POST /auth/magic-link`                                     | `/login`, `/login/link-sent`                |
 | `POST /auth/magic-link/verify`                              | `/auth/sign-in-link`                        |
+| `POST /auth/google`                                         | `/login`, `/signup` (Google's button)       |
 | `POST /auth/password/forgot`                                | `/forgot-password`, `/forgot-password/sent` |
 | `POST /auth/password/reset/check`                           | `/auth/reset-password`                      |
 | `POST /auth/password/reset`                                 | `/auth/reset-password`                      |
@@ -270,10 +275,10 @@ example, the featured course inside `CourseBrowser`).
 
 ### 5.3 Shared UI (`src/components/ui`)
 
-Accordion, Alert, AuthCard / AuthFrame / AuthSidePanel, Avatar, Badge, Button / ButtonLink,
+Accordion, Alert, AuthCard (with an optional step bar) / AuthFrame / AuthSidePanel, Avatar, Badge, Button / ButtonLink,
 Checkbox, ChipButton, ComingSoonButton, Dialog (native `<dialog>`: focus trap, Esc, bottom sheet
-on phones), Logo, NumberedList, OtpInput, Pagination, PasswordField / PasswordStrength,
-SearchField, SegmentedLinks, SelectField, SocialButtons, StarRating, Switch, TabLinks, TextField,
+on phones), Logo, NumberedList, OtpInput, PageLoader (each route group's `loading.tsx`), Pagination, PasswordField / PasswordStrength,
+SearchField, SegmentedLinks, SelectField, Skeleton (content-shaped loading placeholders), SocialButtons, StarRating, Switch, TabLinks, TextField,
 TextareaField, Toast / ToastProvider, and ~55 icons in `icons/`.
 
 ### 5.4 Forms
@@ -292,12 +297,22 @@ disabled while a mutation is pending.
   components. New text sizes must also be added to `FONT_SIZES` in `src/lib/utils.ts` (so `cn()`
   merges them correctly) and to the `/design-system` lists.
 - **Spacing** follows a 4px grid (Tailwind's scale, no arbitrary pixel values).
-- **Breakpoints:** mobile first; `md` 768px, `lg` 1200px (`--breakpoint-lg: 75rem`), `xl` 1280px.
+- **Breakpoints:** mobile first; `md` 768px, `lg` 1200px (`--breakpoint-lg: 75rem`), `xl` 1280px,
+  `3xl` 1600px (`--breakpoint-3xl: 100rem`).
   Designs exist at 1440 (desktop) and 393 (mobile); everything between is checked for overflow.
+- **Containers:** marketing sections use `max-w-360 3xl:max-w-400` (1440px, 1600px from 1600px
+  viewports) with `px-6 md:px-10 lg:px-20`; section rhythm `py-16 md:py-20` (`lg:py-24` on the
+  tallest sections).
 - **Large screens:** the root font size is 16px up to 1920px wide, then grows with the width
   (2560 ≈ 1.33×, capped at 1.5× from 2880). Everything is sized in rem, so the layout scales.
 - **Auth screens** fit one viewport from 1200px wide (`AuthFrame`, plus `short:` steps for windows
   1000px tall or less): 1440×900, 1366×768, 1536×730 and 1920×961 need no scrolling.
+- **Motion:** wrap a section in `ScrollReveal` (`src/features/landing/components/shared`) and mark
+  blocks with `data-reveal` to fade them up as they scroll in (staggered); `data-draw` lines draw
+  in. `CountUp` / `CountUpText` count numbers up once in view, with the real number always in the
+  DOM. The CSS is in `globals.css`; nothing moves for reduced motion or without JavaScript.
+- **Toasts:** `useToast()`; 4 s, paused while hovered or focused, progress bar, swipe to dismiss
+  on touch, at most 3 at a time (`TOAST_DURATION_MS`, `MAX_TOASTS` in `ToastProvider.tsx`).
 - **Pointer cursor** on everything clickable comes from a base rule in `globals.css`; disabled and
   `aria-disabled` elements get `not-allowed`.
 - **Accessibility:** one `<h1>` per page, headings in order, labelled fields, keyboard-operable
@@ -354,17 +369,18 @@ endpoint).
 
 Search the code for the tag to find each spot.
 
-| Tag / item        | Waiting on       | What                                                                                                                                                                                                 |
-| ----------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TODO(contact)`   | Backend          | Contact request endpoint (path, body, `reference` in the reply)                                                                                                                                      |
-| `TODO(commerce)`  | Backend          | Billing history endpoint for `/profile/payments`                                                                                                                                                     |
-| `TODO(catalogue)` | Backend          | Cohorts, course and consultation prices (currently constants)                                                                                                                                        |
-| `TODO(auth)`      | Backend / client | Google sign-in (script + Client ID approval) and Apple (API returns 503 until configured)                                                                                                            |
-| `TODO(api)`       | Backend          | Programme name on `/account/me` for the profile summary card                                                                                                                                         |
-| `TODO(content)`   | Client           | Real contact, privacy and legal addresses and phone; social profile URLs (footer icons hidden until then); Unicity referral URL per product; photos for 9 products, 3 reviewers and 2× driver photos |
-| `TODO(copy)`      | Client           | Draft FAQ answers (landing 2–4, coaching 2–5); Terms say cohorts "up to 15", everywhere else says 12; cookie wording in the privacy policy                                                           |
-| CORS              | Backend (Kong)   | Staging allows `localhost:3000`; `localhost:3100` has been requested                                                                                                                                 |
-| Not started       | Planning         | Assessment, booking + slot holds, checkout and payments (Stripe / Paystack), course player, messaging and notifications (Socket.IO), video consultations, CSP, hosting                               |
+| Tag / item        | Waiting on       | What                                                                                                                                                                                                                                                                                                                 |
+| ----------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TODO(contact)`   | Backend          | Contact request endpoint (path, body, `reference` in the reply)                                                                                                                                                                                                                                                      |
+| `TODO(commerce)`  | Backend          | Billing history endpoint for `/profile/payments`                                                                                                                                                                                                                                                                     |
+| `TODO(catalogue)` | Backend          | Cohorts, course and consultation prices (currently constants)                                                                                                                                                                                                                                                        |
+| `TODO(auth)`      | Backend / client | Google Client ID for `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (and test users while Google is in test mode); Apple (API returns 503 until configured)                                                                                                                                                                          |
+| `TODO(api)` phone | Backend          | `POST /auth/register` must accept a missing phone (it's optional on the form)                                                                                                                                                                                                                                        |
+| `TODO(api)`       | Backend          | Programme name on `/account/me` for the profile summary card                                                                                                                                                                                                                                                         |
+| `TODO(content)`   | Client           | Real contact, privacy and legal addresses and phone; social profile URLs (footer icons shown, not linked); Unicity US prices (products are converted from euros at a fixed rate); Unicity deep links per product (all open the shop's product list for now); photos for 9 products, 3 reviewers and 2× driver photos |
+| `TODO(copy)`      | Client           | Draft FAQ answers (landing 2–4, coaching 2–5); Terms say cohorts "up to 15", everywhere else says 12; cookie wording in the privacy policy                                                                                                                                                                           |
+| CORS              | Backend (Kong)   | Staging allows `localhost:3000`; `localhost:3100` has been requested                                                                                                                                                                                                                                                 |
+| Not started       | Planning         | Assessment, booking + slot holds, checkout and payments (Stripe / Paystack), course player, messaging and notifications (Socket.IO), video consultations, CSP, hosting                                                                                                                                               |
 
 ---
 
