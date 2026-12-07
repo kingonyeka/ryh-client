@@ -13,11 +13,15 @@ import type {
 
 // Identity sign-up endpoints (references/api-reference.md → Sign up). All public: no bearer token.
 
-/** Step 1 (and "Go back and edit"): sends a 6-digit code by text and email. */
+/**
+ * Step 1 (and "Go back and edit"): sends a 6-digit code by email, and by text when there is a
+ * phone number. An empty phone is left out of the request.
+ */
 export function startSignup(details: SignupDetails, { idempotencyKey }: IdempotentRequestOptions) {
+  const { phone, ...rest } = details;
   return api<RegistrationResponse>('/auth/register', {
     method: 'POST',
-    body: details,
+    body: phone ? details : rest,
     idempotencyKey,
     auth: false,
   });

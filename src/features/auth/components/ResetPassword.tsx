@@ -13,13 +13,14 @@ import { LoginErrorAlert } from './LoginErrorAlert';
 import { NewPasswordForm } from './NewPasswordForm';
 import { PasswordUpdated } from './PasswordUpdated';
 import { ResetLinkExpired } from './ResetLinkExpired';
+import { LOG_IN_CRUMB } from '../constants';
 
 const NO_TOKEN: ResetLinkProblem = { kind: 'invalid' };
 
 function ResetStatusCard({ children }: { children: ReactNode }) {
   return (
     <AuthCard
-      eyebrow={['Log in', 'Reset password']}
+      eyebrow={[LOG_IN_CRUMB, 'Reset password']}
       separator="/"
       title="Reset your password"
       isTall

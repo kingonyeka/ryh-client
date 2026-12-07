@@ -10,6 +10,7 @@ import { formatMoney } from '@/lib/format-money';
 import { useToday } from '../hooks/useToday';
 import { AssessmentHero } from './AssessmentHero';
 import { HelpBar } from './HelpBar';
+import { PortalHomeSkeleton } from './PortalHomeSkeleton';
 import { ProductCard } from './ProductCard';
 
 // D·00 shows whole prices without cents ("From $149").
@@ -32,11 +33,7 @@ export function PortalHome() {
           {name ? `Welcome, ${name}` : 'Welcome'}
         </h1>
 
-        {account.isPending && (
-          <p role="status" className="mt-2 text-body-lg text-muted">
-            Loading your account…
-          </p>
-        )}
+        {account.isPending && <PortalHomeSkeleton />}
 
         {account.isError && (
           <Alert tone="error" title="We couldn't load your account" className="mt-5 max-w-140">

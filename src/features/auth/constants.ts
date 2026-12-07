@@ -15,6 +15,9 @@ export const LOGIN_ROUTES = {
  */
 export const RESEND_WAIT_SECONDS = 45;
 
+/** "Log in" at the start of the log-in breadcrumbs, linking back to the log-in screen. */
+export const LOG_IN_CRUMB = { label: 'Log in', href: LOGIN_ROUTES.login } as const;
+
 /** Where a successful log in lands (the patient portal home). */
 export const HOME_ROUTE = '/home';
 

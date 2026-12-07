@@ -32,6 +32,17 @@ describe('sign-up api', () => {
     expect(sent().headers['Idempotency-Key']).toBe('key-1');
   });
 
+  it('leaves an empty phone out of the registration', async () => {
+    reply(201, { ...REGISTRATION, phoneMasked: null });
+
+    await startSignup(
+      { fullName: 'Jane Test', email: 'test@example.com', phone: '' },
+      { idempotencyKey: 'key-2' },
+    );
+
+    expect(sent().body).toEqual({ fullName: 'Jane Test', email: 'test@example.com' });
+  });
+
   it('verifies the code for a registration', async () => {
     reply(200, { registrationToken: 'reg-token', expiresAt: '2026-12-01T10:30:00.000Z' });
 

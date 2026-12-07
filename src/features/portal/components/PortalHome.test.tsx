@@ -34,9 +34,9 @@ describe('PortalHome', () => {
     mockGetCurrentAccount.mockResolvedValue(TEST_ACCOUNT);
     renderWithClient(<PortalHome />);
 
-    expect(screen.getByText('Loading your account…')).toHaveAttribute('role', 'status');
+    expect(screen.getByRole('status', { name: 'Loading your account' })).toBeInTheDocument();
     expect(await screen.findByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
-    expect(screen.queryByText('Loading your account…')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Loading your account' })).not.toBeInTheDocument();
   });
 
   it('sends signed-out visitors to log in', async () => {

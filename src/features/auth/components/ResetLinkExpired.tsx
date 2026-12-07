@@ -5,6 +5,7 @@ import { AuthCard } from '@/components/ui/AuthCard';
 
 import { describeLinkTimes, type ResetLinkProblem } from '../reset-link';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
+import { LOG_IN_CRUMB } from '../constants';
 
 type ResetLinkExpiredProps = {
   problem: ResetLinkProblem;
@@ -22,7 +23,7 @@ export function ResetLinkExpired({ problem }: ResetLinkExpiredProps) {
 
   return (
     <AuthCard
-      eyebrow={['Log in', 'Reset password']}
+      eyebrow={[LOG_IN_CRUMB, 'Reset password']}
       separator="/"
       title={isExpired ? 'This link has expired' : "This reset link isn't valid"}
       description="Reset links work once and last 30 minutes. Send yourself a new one."

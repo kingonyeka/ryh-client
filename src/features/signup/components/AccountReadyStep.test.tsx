@@ -59,6 +59,8 @@ describe('AccountReadyStep', () => {
       statuses.find((status) => status.textContent?.includes('Account created')),
     ).toBeVisible();
     expect(screen.getByRole('heading', { level: 2, name: "What's next" })).toBeVisible();
+    // Signed up without a phone (it's optional), so only the email was verified.
+    expect(screen.getByText('Email verified and your password is set.')).toBeVisible();
   });
 
   it('links to the dashboard and queues the welcome toast for it', async () => {

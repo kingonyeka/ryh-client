@@ -10,7 +10,7 @@ import { PasswordStrength } from '@/components/ui/PasswordStrength';
 import { getFieldErrors } from '@/lib/api-client';
 import { passwordSchema } from '@/lib/password-schema';
 
-import { LOGIN_ROUTES } from '../constants';
+import { LOGIN_ROUTES, LOG_IN_CRUMB } from '../constants';
 import { describeLoginError } from '../login-errors';
 import { LoginErrorAlert } from './LoginErrorAlert';
 
@@ -61,7 +61,7 @@ export function NewPasswordForm({
 
   return (
     <AuthCard
-      eyebrow={['Log in', 'Reset password']}
+      eyebrow={[LOG_IN_CRUMB, 'Reset password']}
       separator="/"
       title="Choose a new password"
       description={`For ${email}. Use something you don't use anywhere else.`}

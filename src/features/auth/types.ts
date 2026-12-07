@@ -1,3 +1,5 @@
+import type { SessionResponse } from '@/lib/auth';
+
 /** POST /auth/login */
 export type LoginRequest = {
   email: string;
@@ -43,3 +45,9 @@ export type ResetCheckResponse = { email: string };
 
 /** POST /auth/password/reset */
 export type ResetPasswordRequest = { token: string; password: string };
+
+/** POST /auth/google */
+export type GoogleSignInRequest = { idToken: string; rememberMe: boolean };
+
+/** POST /auth/google: the usual session, plus whether the account was just created. */
+export type GoogleSessionResponse = SessionResponse & { isNewUser: boolean };

@@ -131,12 +131,12 @@ export function DetailsForm() {
         {...fieldProps('email')}
       />
       <TextField
-        label="Mobile number"
+        label="Mobile number (optional)"
         type="tel"
         autoComplete="tel"
         placeholder="+1 (555) 000-0000"
         leadingIcon={<PhoneIcon />}
-        hint="We'll text a 6-digit code to this number and email it to you too."
+        hint="We'll email you a 6-digit code, and text it to this number too if you add one."
         hintClassName="mt-5"
         {...fieldProps('phone')}
       />

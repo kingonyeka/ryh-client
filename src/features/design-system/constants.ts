@@ -8,6 +8,7 @@ export const PALETTE: readonly { group: string; swatches: readonly Swatch[] }[] 
     group: 'Navy',
     swatches: [
       { name: 'navy-950', className: 'bg-navy-950', hex: '#17182F' },
+      { name: 'navy-975', className: 'bg-navy-975', hex: '#151630' },
       { name: 'navy-900', className: 'bg-navy-900', hex: '#231F40' },
       { name: 'navy-800', className: 'bg-navy-800', hex: '#2B2D5C' },
       { name: 'navy-700', className: 'bg-navy-700', hex: '#3D3F6D' },
@@ -25,6 +26,7 @@ export const PALETTE: readonly { group: string; swatches: readonly Swatch[] }[] 
       { name: 'orange-800', className: 'bg-orange-800', hex: '#A6380E' },
       { name: 'orange-700', className: 'bg-orange-700', hex: '#B93D10' },
       { name: 'orange-600', className: 'bg-orange-600', hex: '#E34A16' },
+      { name: 'orange-800', className: 'bg-orange-800', hex: '#A23909' },
       { name: 'orange-500', className: 'bg-orange-500', hex: '#FF5C28' },
       { name: 'orange-100', className: 'bg-orange-100', hex: '#FFE5D9' },
       { name: 'orange-50', className: 'bg-orange-50', hex: '#FFF3ED' },
@@ -41,6 +43,11 @@ export const PALETTE: readonly { group: string; swatches: readonly Swatch[] }[] 
       { name: 'slate-200', className: 'bg-slate-200', hex: '#D9DCED' },
       { name: 'slate-100', className: 'bg-slate-100', hex: '#EDF0F5' },
       { name: 'gray-50', className: 'bg-gray-50', hex: '#FAFAFA' },
+      { name: 'sand-50', className: 'bg-sand-50', hex: '#FBF5F0' },
+      { name: 'sage-50', className: 'bg-sage-50', hex: '#F1F5F1' },
+      { name: 'stone-200', className: 'bg-stone-200', hex: '#DDDAD5' },
+      { name: 'umber-900', className: 'bg-umber-900', hex: '#1A1C1B' },
+      { name: 'umber-600', className: 'bg-umber-600', hex: '#58423A' },
     ],
   },
   {

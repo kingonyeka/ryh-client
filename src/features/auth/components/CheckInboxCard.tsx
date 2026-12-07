@@ -7,6 +7,7 @@ import { formatShortCountdown } from '@/hooks/useCountdown';
 
 import type { LoginErrorMessage } from '../login-errors';
 import { LoginErrorAlert } from './LoginErrorAlert';
+import { LOG_IN_CRUMB } from '../constants';
 
 type CheckInboxCardProps = {
   /** Second breadcrumb part after "Log in", e.g. "Sign-in link". */
@@ -38,7 +39,7 @@ export function CheckInboxCard({
 
   return (
     <AuthCard
-      eyebrow={['Log in', eyebrow]}
+      eyebrow={[LOG_IN_CRUMB, eyebrow]}
       separator="/"
       title="Check your inbox"
       description={description}

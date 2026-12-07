@@ -67,6 +67,7 @@ export function PasswordStep() {
   return (
     <AuthCard
       eyebrow={['Step 3 of 3', 'Create a password']}
+      progress={{ current: 3, total: 3 }}
       title="Create a password"
       description="You're verified. Choose a password to log in with next time."
     >

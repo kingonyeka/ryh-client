@@ -8,14 +8,14 @@ import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/ToastProvider';
 import { getErrorCode } from '@/lib/api-client';
 
-import { HOME_ROUTE } from '../constants';
+import { HOME_ROUTE, LOG_IN_CRUMB } from '../constants';
 import { useVerifySignInLink } from '../hooks/useVerifySignInLink';
 import { describeLoginError, LOGIN_ERROR } from '../login-errors';
 import { welcomeBackToast } from '../welcome-toast';
 import { LoginErrorAlert } from './LoginErrorAlert';
 import { NewSignInLinkForm } from './NewSignInLinkForm';
 
-const EYEBROW = ['Log in', 'Sign-in link'] as const;
+const EYEBROW = [LOG_IN_CRUMB, 'Sign-in link'] as const;
 
 function SigningInCard({ children }: { children: ReactNode }) {
   return (

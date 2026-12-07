@@ -2,6 +2,8 @@ import { api } from '@/lib/api-client';
 import type { SessionResponse } from '@/lib/auth';
 
 import type {
+  GoogleSessionResponse,
+  GoogleSignInRequest,
   LoginRequest,
   PasswordResetRequest,
   PasswordResetResponse,
@@ -17,6 +19,18 @@ import type {
 /** Logs in with email and password; the response starts the session. */
 export function login(request: LoginRequest) {
   return api<SessionResponse>('/auth/login', { method: 'POST', body: request, auth: false });
+}
+
+/**
+ * Signs in (or signs up) with the ID token from Google's button. New accounts answer 201 with
+ * isNewUser true; existing ones 200. Either way the response starts the session.
+ */
+export function signInWithGoogle(request: GoogleSignInRequest) {
+  return api<GoogleSessionResponse>('/auth/google', {
+    method: 'POST',
+    body: request,
+    auth: false,
+  });
 }
 
 /** Emails a one-time sign-in link (also "Resend link"; a new link cancels the old one). */

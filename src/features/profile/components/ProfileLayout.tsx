@@ -10,6 +10,7 @@ import { useLogout } from '@/hooks/useLogout';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 
 import { PROFILE_TABS } from '../constants';
+import { ProfileSkeleton } from './ProfileSkeleton';
 
 /**
  * P2·45 frame shared by every settings tab: title, Sign out and the tab bar. The tab's page shows
@@ -44,11 +45,7 @@ export function ProfileLayout({ children }: { children: ReactNode }) {
         <TabLinks label="Settings" items={PROFILE_TABS} className="mt-4 md:mt-6" />
 
         <div className="mt-6">
-          {account.isPending && (
-            <p role="status" className="text-body text-muted">
-              Loading your account…
-            </p>
-          )}
+          {account.isPending && <ProfileSkeleton />}
 
           {account.isError && (
             <Alert tone="error" title="We couldn't load your account">
