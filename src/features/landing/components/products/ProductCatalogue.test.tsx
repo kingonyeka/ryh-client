@@ -38,12 +38,14 @@ describe('ProductCatalogue', () => {
     expect(card.getByText('Top Pick')).toBeVisible();
     expect(card.getByText('Weight & blood sugar')).toBeVisible();
     expect(card.getByText('1 pack')).toBeVisible();
-    expect(card.getByText('€180.31')).toBeVisible();
-    expect(card.getByText('€234.39').tagName).toBe('S');
+    expect(card.getByText('$194.73')).toBeVisible();
+    expect(card.getByText('$253.14').tagName).toBe('S');
     expect(card.getByText('Member price via our link · VAT incl.')).toBeVisible();
-    expect(
-      card.getByRole('button', { name: 'Get Feel Great (2× Balance) on Unicity (coming soon)' }),
-    ).toHaveAttribute('aria-disabled', 'true');
+    const shop = card.getByRole('link', {
+      name: 'Get Feel Great (2× Balance) on Unicity (opens in a new tab)',
+    });
+    expect(shop).toHaveAttribute('href', expect.stringContaining('referralCode=260122501'));
+    expect(shop).toHaveAttribute('target', '_blank');
   });
 
   it('narrows to a category, then a search within it', async () => {
@@ -83,7 +85,8 @@ describe('ProductCatalogue', () => {
 
   it('pages through more than sixteen products', async () => {
     const user = userEvent.setup();
-    const first = PRODUCTS[0];
+    const [first] = PRODUCTS;
+    if (!first) throw new Error('No products');
     const products: Product[] = Array.from({ length: 20 }, (_, index) => ({
       ...first,
       id: `product-${index + 1}`,

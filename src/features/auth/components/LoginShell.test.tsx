@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { useSelectedLayoutSegments } from 'next/navigation';
 
+import { AuthCard } from '@/components/ui/AuthCard';
+
 import { LoginShell } from './LoginShell';
 
 jest.mock('next/navigation', () => ({ useSelectedLayoutSegments: jest.fn() }));
@@ -11,7 +13,7 @@ function renderShell(path: string) {
   mockSegments.mockReturnValue(path === '' ? [] : path.split('/'));
   render(
     <LoginShell>
-      <h1>Log in</h1>
+      <AuthCard eyebrow={['Log in']} title="Log in" />
     </LoginShell>,
   );
 }

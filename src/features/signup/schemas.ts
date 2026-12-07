@@ -24,16 +24,18 @@ export const detailsSchema = z.object({
     .min(FULL_NAME_MIN_LENGTH, { message: 'Enter at least 2 characters.', abort: true })
     .max(FULL_NAME_MAX_LENGTH, 'Use 100 characters or fewer.'),
   email: emailSchema,
+  // Optional (user): left empty, the code goes by email only. Filled in, it must be valid.
+  // TODO(api): the identity API must accept a missing phone on POST /auth/register.
   phone: z
     .string()
     .trim()
-    .min(1, { message: 'Enter your mobile number.', abort: true })
-    .regex(PHONE_FORMAT, {
+    .refine((value) => value === '' || PHONE_FORMAT.test(value), {
       message: 'Start with + and your country code, e.g. +1 555 014 2290.',
       abort: true,
     })
     .refine(
       (value) => {
+        if (value === '') return true;
         const digits = countDigits(value);
         return digits >= PHONE_MIN_DIGITS && digits <= PHONE_MAX_DIGITS;
       },

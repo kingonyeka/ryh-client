@@ -12,6 +12,7 @@ import { MailIcon } from '@/components/ui/icons';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { SocialButtons } from '@/components/ui/SocialButtons';
 import { TextField } from '@/components/ui/TextField';
+import { env } from '@/env';
 import { useToast } from '@/components/ui/ToastProvider';
 import { getFieldErrors } from '@/lib/api-client';
 import type { SessionResponse } from '@/lib/auth';
@@ -26,6 +27,7 @@ import { loginSchema, signInLinkSchema, type LoginValues } from '../schemas';
 import { linkSentToast } from '../sign-in-link';
 import type { SignInLinkResponse } from '../types';
 import { welcomeBackToast } from '../welcome-toast';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { LoginErrorAlert } from './LoginErrorAlert';
 import { SignInLinkOption } from './SignInLinkOption';
 
@@ -120,7 +122,14 @@ export function LoginForm() {
   return (
     <>
       {loginError && <LoginErrorAlert message={loginError} />}
-      <SocialButtons verb="Continue" />
+      <SocialButtons
+        verb="Continue"
+        google={
+          env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ? (
+            <GoogleSignInButton clientId={env.NEXT_PUBLIC_GOOGLE_CLIENT_ID} verb="Continue" />
+          ) : undefined
+        }
+      />
       <form noValidate onSubmit={handleSubmit} className="flex flex-col">
         <p className="mt-5 text-left text-body-sm text-muted md:text-center">
           or log in with email

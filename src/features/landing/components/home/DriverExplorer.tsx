@@ -1,63 +1,58 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
-import { DRIVER_INTERVAL_MS, DRIVERS } from '../../content/drivers';
-import { useAutoAdvance } from '../../hooks/useAutoAdvance';
+import { DRIVERS } from '../../content/drivers';
 
 import { DriverList } from './DriverList';
-import { DriverPager } from './DriverPager';
 import { DriverPanel } from './DriverPanel';
+import { DriverPhoto } from './DriverPhoto';
 
 /**
- * A1 / Driver explorer: the six drivers as a list, one open at a time, moving on by itself.
- * Hovering or focusing anywhere in it holds it; the pager has pause / play.
+ * A1 / Driver explorer (redrawn as three cards): the six drivers as a list, the photo and the
+ * open driver. The visitor moves through them with the list, the arrows or the "often travels
+ * with" chips; the redrawn design has no pager, so it no longer moves on by itself.
  */
 export function DriverExplorer() {
-  const carousel = useAutoAdvance({ count: DRIVERS.length, intervalMs: DRIVER_INTERVAL_MS });
+  const [index, setIndex] = useState(0);
   const panelRef = useRef<HTMLDivElement>(null);
-  const driver = DRIVERS[carousel.index];
+  const driver = DRIVERS[index];
 
   /* istanbul ignore next -- the index always points at a driver */
   if (!driver) return null;
 
   const related = driver.relatedIds.flatMap((id) => {
-    const index = DRIVERS.findIndex((item) => item.id === id);
-    const item = DRIVERS[index];
-    return item ? [{ driver: item, index }] : [];
+    const relatedIndex = DRIVERS.findIndex((item) => item.id === id);
+    const item = DRIVERS[relatedIndex];
+    return item ? [{ driver: item, index: relatedIndex }] : [];
   });
 
+  const goTo = (next: number) => setIndex((next + DRIVERS.length) % DRIVERS.length);
+
   // The chip that was used disappears with the old driver, so focus moves to the new one.
-  function handleRelatedSelect(index: number) {
-    carousel.goTo(index);
+  function handleRelatedSelect(next: number) {
+    goTo(next);
     panelRef.current?.focus();
   }
 
   return (
-    <div {...carousel.holdProps} className="@container mt-12">
-      <div className="flex items-center gap-12">
-        <DriverList drivers={DRIVERS} activeIndex={carousel.index} onSelect={carousel.goTo} />
+    <div className="mt-8 grid gap-6 lg:grid-cols-[20rem_21.25rem_minmax(0,1fr)]">
+      <DriverList drivers={DRIVERS} activeIndex={index} onSelect={goTo} />
+      {/* Photo beside the details on tablets; three columns from 1200px. */}
+      <div className="grid gap-6 md:grid-cols-[15rem_minmax(0,1fr)] lg:contents">
+        <DriverPhoto driver={driver} index={index} total={DRIVERS.length} />
         <DriverPanel
           ref={panelRef}
           driver={driver}
-          index={carousel.index}
-          total={DRIVERS.length}
+          index={index}
           related={related}
           onSelect={handleRelatedSelect}
+          onPrevious={() => goTo(index - 1)}
+          onNext={() => goTo(index + 1)}
         />
       </div>
-      <DriverPager
-        drivers={DRIVERS}
-        activeIndex={carousel.index}
-        intervalMs={DRIVER_INTERVAL_MS}
-        isPlaying={carousel.isPlaying}
-        isRunning={carousel.isRunning}
-        onSelect={carousel.goTo}
-        onTogglePlaying={carousel.togglePlaying}
-      />
-      {/* Changes are announced only when the visitor made them, not every few seconds. */}
-      <p aria-live={carousel.isRunning ? 'off' : 'polite'} className="sr-only">
-        Driver {carousel.index + 1} of {DRIVERS.length}: {driver.title}
+      <p aria-live="polite" className="sr-only">
+        Driver {index + 1} of {DRIVERS.length}: {driver.title}
       </p>
     </div>
   );

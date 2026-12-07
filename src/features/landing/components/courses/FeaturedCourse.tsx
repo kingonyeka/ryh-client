@@ -29,6 +29,7 @@ export function FeaturedCourse() {
           src={course.image.src}
           alt={course.image.alt}
           fill
+          loading="eager"
           sizes="(min-width: 75rem) 40rem, 100vw"
           className="object-cover"
         />

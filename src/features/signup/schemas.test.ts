@@ -30,12 +30,12 @@ describe('detailsSchema', () => {
     expect(result.success && result.data.fullName).toBe('Jane Test');
   });
 
-  it('requires every field', () => {
+  it('requires a name and an email; the phone is optional', () => {
     expect(errorsFor({ fullName: ' ', email: '', phone: '' })).toEqual({
       fullName: ['Enter your full name.'],
       email: ['Enter your email address.'],
-      phone: ['Enter your mobile number.'],
     });
+    expect(errorsFor({ ...VALID_DETAILS, phone: '  ' })).toEqual({});
   });
 
   it('rejects a malformed email', () => {

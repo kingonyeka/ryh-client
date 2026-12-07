@@ -80,7 +80,7 @@ export function MemberStories() {
     <section aria-labelledby={TITLE_ID} className="bg-surface">
       <div
         {...carousel.holdProps}
-        className="mx-auto max-w-360 px-6 py-16 md:px-10 lg:px-20 lg:py-20"
+        className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:py-24 3xl:max-w-400"
       >
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeader
@@ -143,7 +143,11 @@ export function MemberStories() {
           className="-mx-3 mt-12 scrollbar-none flex snap-x snap-mandatory overflow-x-auto"
         >
           {MEMBER_STORIES.map((story) => (
-            <li key={story.name} className="w-full shrink-0 snap-start px-3 md:w-1/2 lg:w-1/3">
+            <li
+              key={story.name}
+              data-reveal
+              className="w-full shrink-0 snap-start px-3 md:w-1/2 lg:w-1/3"
+            >
               <StoryCard story={story} />
             </li>
           ))}

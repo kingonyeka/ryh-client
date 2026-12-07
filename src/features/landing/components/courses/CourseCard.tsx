@@ -9,44 +9,12 @@ import type { CourseCard as Course } from '../../types';
 
 const BUTTON_CLASSES = 'h-10 w-full border-subtle text-label';
 
-// 04 draws the catalogue cards; A1's "Learn at your own pace." draws the same cards with a
-// tighter corner, wider text margins and a shorter foot.
-const VARIANTS = {
-  catalogue: {
-    card: 'rounded-xl',
-    body: 'px-5 pt-6 pb-6',
-    title: 'mt-3',
-    meta: 'mt-2',
-    price: 'mt-3',
-  },
-  teaser: {
-    card: 'rounded-md',
-    body: 'px-6 pt-7 pb-3',
-    title: 'mt-2',
-    meta: 'mt-3',
-    price: 'mt-2',
-  },
-} as const;
-
-type CourseCardProps = {
-  course: Course;
-  variant?: keyof typeof VARIANTS;
-  /** Replaces the course's own button label (A1: "Watch the free intro"). */
-  actionLabel?: string;
-};
-
-/** One course or program: "All courses & programs" (04) and the landing page's courses (A1). */
-export function CourseCard({ course, variant = 'catalogue', actionLabel }: CourseCardProps) {
-  const style = VARIANTS[variant];
-  const label = actionLabel ?? course.action.label;
+/** One course or program in "All courses & programs" (04). */
+export function CourseCard({ course }: { course: Course }) {
+  const label = course.action.label;
 
   return (
-    <article
-      className={cn(
-        'flex h-full flex-col overflow-hidden border border-border bg-background',
-        style.card,
-      )}
-    >
+    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-background">
       <div className="relative h-50 shrink-0">
         <Image
           src={course.image.src}
@@ -64,13 +32,11 @@ export function CourseCard({ course, variant = 'catalogue', actionLabel }: Cours
           {course.badge.label}
         </span>
       </div>
-      <div className={cn('flex flex-1 flex-col', style.body)}>
+      <div className="flex flex-1 flex-col px-5 pt-6 pb-6">
         <p className="text-eyebrow text-primary uppercase">{course.eyebrow}</p>
-        <h3 className={cn('text-body-md font-bold text-foreground', style.title)}>
-          {course.title}
-        </h3>
-        <p className={cn('text-caption text-muted', style.meta)}>{course.meta}</p>
-        <p className={cn('text-h1-mobile text-foreground', style.price)}>
+        <h3 className="mt-3 text-body-md font-bold text-foreground">{course.title}</h3>
+        <p className="mt-2 text-caption text-muted">{course.meta}</p>
+        <p className="mt-3 text-h1-mobile text-foreground">
           {formatMoney(course.priceCents, 'USD', { isTrimmingWholeAmounts: true })}
         </p>
         <p className="mt-1 text-caption text-muted">{course.priceNote}</p>

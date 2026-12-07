@@ -7,6 +7,7 @@ const STEPS_LABEL_ID = 'signup-steps-label';
 export function SignupSidePanel() {
   return (
     <AuthSidePanel
+      tone="brand-deep"
       eyebrow="Your next chapter"
       tagline={
         <>

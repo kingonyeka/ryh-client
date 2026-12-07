@@ -1,7 +1,7 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { TOAST_DURATION_MS, ToastProvider, useToast } from './ToastProvider';
+import { MAX_TOASTS, TOAST_DURATION_MS, ToastProvider, useToast } from './ToastProvider';
 
 const mockUndo = jest.fn();
 
@@ -50,13 +50,20 @@ function renderWithToasts() {
   return screen.getByRole('status');
 }
 
+function toastCards(region: HTMLElement) {
+  return Array.from(region.querySelectorAll<HTMLElement>('[data-toast]'));
+}
+
+/** The newest toast (shown on top). */
 function currentToast(region: HTMLElement) {
-  return region.firstElementChild as HTMLElement;
+  const [newest] = toastCards(region);
+  if (!newest) throw new Error('No toast showing');
+  return newest;
 }
 
 // jsdom doesn't run CSS animations, so tests end them by hand.
-function finishAnimation(region: HTMLElement) {
-  fireEvent.animationEnd(currentToast(region));
+function finishAnimation(region: HTMLElement, toast: HTMLElement = currentToast(region)) {
+  fireEvent.animationEnd(toast);
 }
 
 function preferReducedMotion(isReduced: boolean) {
@@ -70,6 +77,7 @@ describe('ToastProvider', () => {
   afterEach(() => {
     jest.useRealTimers();
     Reflect.deleteProperty(window, 'matchMedia');
+    Reflect.deleteProperty(window, 'PointerEvent');
   });
 
   it('announces a toast through an always-present status region', async () => {
@@ -93,14 +101,21 @@ describe('ToastProvider', () => {
     expect(region).toHaveTextContent('Saved');
   });
 
-  it('shows one toast at a time, the newest replacing the last', async () => {
+  it('stacks new toasts on top, keeping at most three', async () => {
+    preferReducedMotion(true);
     const user = userEvent.setup();
     const region = renderWithToasts();
 
     await user.click(screen.getByRole('button', { name: 'Show welcome' }));
     await user.click(screen.getByRole('button', { name: 'Show saved' }));
+    expect(toastCards(region).map((card) => card.textContent)).toEqual([
+      'Saved',
+      expect.stringContaining('Welcome to Reclaim, Jane'),
+    ]);
 
-    expect(region).toHaveTextContent('Saved');
+    await user.click(screen.getByRole('button', { name: 'Show saved' }));
+    await user.click(screen.getByRole('button', { name: 'Show with undo' }));
+    expect(toastCards(region)).toHaveLength(MAX_TOASTS);
     expect(region).not.toHaveTextContent('Welcome to Reclaim');
   });
 
@@ -126,7 +141,6 @@ describe('ToastProvider', () => {
     expect(region).toBeEmptyDOMElement();
 
     await user.click(screen.getByRole('button', { name: 'Show saved' }));
-    await user.keyboard('{Enter}');
     await user.click(screen.getByRole('button', { name: 'Dismiss' }));
     finishAnimation(region);
     expect(region).toBeEmptyDOMElement();
@@ -161,9 +175,11 @@ describe('ToastProvider', () => {
     await user.click(screen.getByRole('button', { name: 'Show welcome' }));
     await user.keyboard('{Escape}');
     await user.click(screen.getByRole('button', { name: 'Show saved' }));
-    finishAnimation(region);
+    const [newest, leaving] = toastCards(region);
+    expect(newest).toHaveTextContent('Saved');
+    finishAnimation(region, leaving);
 
-    expect(region).toHaveTextContent('Saved');
+    expect(toastCards(region).map((card) => card.textContent)).toEqual(['Saved']);
   });
 
   it('ignores other keys', async () => {
@@ -176,17 +192,21 @@ describe('ToastProvider', () => {
     expect(region).toHaveTextContent('Saved');
   });
 
-  it('goes away on its own, but not while the pointer is over it', () => {
+  it('goes away on its own, but not while the pointer is over it, and resumes where it stopped', () => {
     jest.useFakeTimers();
     const region = renderWithToasts();
 
     fireEvent.click(screen.getByRole('button', { name: 'Show welcome' }));
+    act(() => jest.advanceTimersByTime(TOAST_DURATION_MS / 2));
     fireEvent.pointerEnter(currentToast(region));
     act(() => jest.advanceTimersByTime(TOAST_DURATION_MS * 2));
     expect(region).not.toBeEmptyDOMElement();
+    expect(screen.getByTestId('toast-progress')).toHaveStyle({ animationPlayState: 'paused' });
 
     fireEvent.pointerLeave(currentToast(region));
-    act(() => jest.advanceTimersByTime(TOAST_DURATION_MS));
+    act(() => jest.advanceTimersByTime(TOAST_DURATION_MS / 2 - 1));
+    expect(currentToast(region)).not.toHaveClass('animate-toast-out');
+    act(() => jest.advanceTimersByTime(1));
     finishAnimation(region);
     expect(region).toBeEmptyDOMElement();
   });
@@ -203,6 +223,32 @@ describe('ToastProvider', () => {
     fireEvent.blur(currentToast(region));
     act(() => jest.advanceTimersByTime(TOAST_DURATION_MS));
     finishAnimation(region);
+    expect(region).toBeEmptyDOMElement();
+  });
+
+  it('can be swiped away on a touch screen, and springs back from a short swipe', () => {
+    // jsdom has no PointerEvent; a MouseEvent that carries pointerType stands in for it.
+    class TestPointerEvent extends MouseEvent {
+      pointerType: string;
+      constructor(type: string, init: MouseEventInit & { pointerType?: string } = {}) {
+        super(type, init);
+        this.pointerType = init.pointerType ?? '';
+      }
+    }
+    Object.defineProperty(window, 'PointerEvent', { configurable: true, value: TestPointerEvent });
+    preferReducedMotion(true);
+    const region = renderWithToasts();
+    fireEvent.click(screen.getByRole('button', { name: 'Show saved' }));
+    const toast = currentToast(region);
+
+    fireEvent.pointerDown(toast, { pointerType: 'touch', clientX: 100 });
+    fireEvent.pointerMove(toast, { pointerType: 'touch', clientX: 130 });
+    fireEvent.pointerUp(toast, { pointerType: 'touch', clientX: 130 });
+    expect(region).toHaveTextContent('Saved');
+
+    fireEvent.pointerDown(toast, { pointerType: 'touch', clientX: 100 });
+    fireEvent.pointerMove(toast, { pointerType: 'touch', clientX: 220 });
+    fireEvent.pointerUp(toast, { pointerType: 'touch', clientX: 220 });
     expect(region).toBeEmptyDOMElement();
   });
 

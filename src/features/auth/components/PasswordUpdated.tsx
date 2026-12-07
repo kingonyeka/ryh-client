@@ -19,6 +19,7 @@ export function PasswordUpdated({ email }: { email: string }) {
 
   return (
     <AuthCard
+      // Plain text here: the screen's own Log in button (with its toast) is the way back.
       eyebrow={['Log in', 'Reset password']}
       separator="/"
       title="Password updated"

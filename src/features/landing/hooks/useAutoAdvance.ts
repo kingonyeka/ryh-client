@@ -1,36 +1,19 @@
 'use client';
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type FocusEvent,
-} from 'react';
+import { useCallback, useEffect, useRef, useState, type FocusEvent } from 'react';
 
-const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-
-function reducedMotionQuery() {
-  return window.matchMedia?.(REDUCED_MOTION_QUERY);
-}
-
-function subscribeToReducedMotion(onChange: () => void) {
-  const query = reducedMotionQuery();
-  query?.addEventListener?.('change', onChange);
-  return () => query?.removeEventListener?.('change', onChange);
-}
-
-const prefersReducedMotion = () => reducedMotionQuery()?.matches ?? false;
-// The server can't know, so it renders paused: nothing (a progress bar included) moves before
-// the timer can start in the browser.
-const prefersReducedMotionOnServer = () => true;
+import { usePrefersReducedMotion } from './usePrefersReducedMotion';
 
 type AutoAdvanceOptions = {
   /** Number of items; the index wraps from the last back to the first. */
   count: number;
   /** Time each item stays before the next one shows. */
   intervalMs: number;
+  /**
+   * Whether keyboard focus inside holds it (default true). The hero reviews keep moving while
+   * focused (user); they still hold on hover and have a pause button.
+   */
+  holdOnFocus?: boolean;
 };
 
 /**
@@ -38,20 +21,16 @@ type AutoAdvanceOptions = {
  * the controls WCAG 2.2.2 asks for: it holds while the pointer or keyboard focus is on it, the
  * visitor can pause it, and it never starts for people who prefer reduced motion.
  */
-export function useAutoAdvance({ count, intervalMs }: AutoAdvanceOptions) {
+export function useAutoAdvance({ count, intervalMs, holdOnFocus = true }: AutoAdvanceOptions) {
   const [index, setIndex] = useState(0);
   // null until the visitor presses play or pause: until then, reduced motion decides.
   const [isPlayingChoice, setIsPlayingChoice] = useState<boolean | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
-  const isReducedMotion = useSyncExternalStore(
-    subscribeToReducedMotion,
-    prefersReducedMotion,
-    prefersReducedMotionOnServer,
-  );
+  const isReducedMotion = usePrefersReducedMotion();
 
   const isPlaying = isPlayingChoice ?? !isReducedMotion;
-  const isRunning = isPlaying && !isHovered && !isFocused && count > 1;
+  const isRunning = isPlaying && !isHovered && !(holdOnFocus && isFocused) && count > 1;
 
   // Time left for the current item. A hold or pause keeps it, so the timer (and a progress bar
   // paused with it) carries on from where it stopped instead of starting again.

@@ -1,4 +1,4 @@
-import { PRODUCTS } from './content/products';
+import { fromEuroCents, PRODUCTS } from './content/products';
 import { countByCategory, filterProducts, paginate } from './filter-products';
 
 const names = (category: Parameters<typeof filterProducts>[1]['category'], query = '') =>
@@ -46,5 +46,12 @@ describe('paginate', () => {
     expect(paginate(items, 2, 2)).toEqual({ items: [3, 4], page: 2, pageCount: 3 });
     expect(paginate(items, 9, 2)).toEqual({ items: [5], page: 3, pageCount: 3 });
     expect(paginate(items, 0, 2)).toEqual({ items: [1, 2], page: 1, pageCount: 3 });
+  });
+});
+
+describe('fromEuroCents', () => {
+  it('converts the frame’s euro prices to US cents at the fixed rate', () => {
+    expect(fromEuroCents(18_031)).toBe(19_473);
+    expect(fromEuroCents(0)).toBe(0);
   });
 });

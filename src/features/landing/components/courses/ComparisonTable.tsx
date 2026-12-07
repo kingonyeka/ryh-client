@@ -32,7 +32,7 @@ function Cell({ value }: { value: ComparisonValue }) {
 export function ComparisonSection() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 lg:px-20 lg:py-24">
+      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:py-24 3xl:max-w-400">
         <SectionHeader
           eyebrow={COMPARISON.eyebrow}
           title={COMPARISON.title}

@@ -30,10 +30,10 @@ describe('SignupShell with a signup card', () => {
   });
 
   it('shows the step eyebrow with a separator that screen readers skip', () => {
-    const eyebrow = screen.getByText('Step 1 of 3', { exact: false });
+    const eyebrow = screen.getByText('Step 1 of 3').closest('p');
 
     expect(eyebrow).toHaveTextContent('Step 1 of 3 · Your details');
-    expect(eyebrow.querySelector('[aria-hidden="true"]')).toHaveTextContent('·');
+    expect(eyebrow?.querySelector('[aria-hidden="true"]')).toHaveTextContent('·');
   });
 
   it('links to log in and home', () => {

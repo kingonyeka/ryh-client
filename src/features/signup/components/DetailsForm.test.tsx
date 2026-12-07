@@ -36,7 +36,7 @@ function renderForm() {
 async function fillIn(user: UserEvent) {
   await user.type(screen.getByLabelText('Full name'), DETAILS.fullName);
   await user.type(screen.getByLabelText('Email address'), DETAILS.email);
-  await user.type(screen.getByLabelText('Mobile number'), DETAILS.phone);
+  await user.type(screen.getByLabelText('Mobile number (optional)'), DETAILS.phone);
 }
 
 function submit(user: UserEvent) {
@@ -61,13 +61,13 @@ describe('DetailsForm', () => {
       'placeholder',
       'name@example.com',
     );
-    expect(screen.getByLabelText('Mobile number')).toHaveAttribute(
+    expect(screen.getByLabelText('Mobile number (optional)')).toHaveAttribute(
       'placeholder',
       '+1 (555) 000-0000',
     );
   });
 
-  it('shows an error under each empty field and focuses the first one', async () => {
+  it('shows an error under each empty required field and focuses the first one', async () => {
     const user = userEvent.setup();
     renderForm();
 
@@ -77,7 +77,7 @@ describe('DetailsForm', () => {
     expect(nameInput).toHaveFocus();
     expect(nameInput).toHaveAccessibleDescription(/Enter your full name\./);
     expect(screen.getByLabelText('Email address')).toHaveAttribute('aria-invalid', 'true');
-    expect(screen.getByLabelText('Mobile number')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Mobile number (optional)')).not.toHaveAttribute('aria-invalid');
     expect(mockStartSignup).not.toHaveBeenCalled();
   });
 
@@ -103,6 +103,22 @@ describe('DetailsForm', () => {
     expect(mockStartSignup).toHaveBeenCalledWith(DETAILS, {
       idempotencyKey: expect.any(String),
     });
+    expect(mockPush).toHaveBeenCalledWith('/signup/verify');
+  });
+
+  it('signs up without a phone number', async () => {
+    const user = userEvent.setup();
+    mockStartSignup.mockResolvedValue({ ...REGISTRATION, phoneMasked: null });
+    renderForm();
+
+    await user.type(screen.getByLabelText('Full name'), DETAILS.fullName);
+    await user.type(screen.getByLabelText('Email address'), DETAILS.email);
+    await submit(user);
+
+    expect(mockStartSignup).toHaveBeenCalledWith(
+      { fullName: DETAILS.fullName, email: DETAILS.email, phone: '' },
+      { idempotencyKey: expect.any(String) },
+    );
     expect(mockPush).toHaveBeenCalledWith('/signup/verify');
   });
 
@@ -181,7 +197,7 @@ describe('DetailsForm', () => {
     await fillIn(user);
     await submit(user);
 
-    const phone = screen.getByLabelText('Mobile number');
+    const phone = screen.getByLabelText('Mobile number (optional)');
     expect(await screen.findByText('Enter your mobile number with the country code')).toBeVisible();
     expect(phone).toHaveAttribute('aria-invalid', 'true');
     expect(phone).toHaveFocus();
@@ -194,10 +210,10 @@ describe('DetailsForm', () => {
 
     await user.type(screen.getByLabelText('Full name'), DETAILS.fullName);
     await user.type(screen.getByLabelText('Email address'), DETAILS.email);
-    await user.type(screen.getByLabelText('Mobile number'), '555 014 2290');
+    await user.type(screen.getByLabelText('Mobile number (optional)'), '555 014 2290');
     await submit(user);
 
-    expect(screen.getByLabelText('Mobile number')).toHaveAccessibleDescription(
+    expect(screen.getByLabelText('Mobile number (optional)')).toHaveAccessibleDescription(
       /Start with \+ and your country code/,
     );
     expect(mockStartSignup).not.toHaveBeenCalled();
@@ -215,6 +231,6 @@ describe('DetailsForm', () => {
 
     expect(screen.getByLabelText('Full name')).toHaveValue(DETAILS.fullName);
     expect(screen.getByLabelText('Email address')).toHaveValue(DETAILS.email);
-    expect(screen.getByLabelText('Mobile number')).toHaveValue(DETAILS.phone);
+    expect(screen.getByLabelText('Mobile number (optional)')).toHaveValue(DETAILS.phone);
   });
 });

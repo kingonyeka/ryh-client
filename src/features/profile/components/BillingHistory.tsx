@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { DocumentIcon, ReportIcon } from '@/components/ui/icons';
 import { useAccount } from '@/hooks/useAccount';
@@ -42,7 +43,7 @@ export function BillingHistory() {
         <BillingBody>
           <div role="status" aria-label="Loading your billing history" className="space-y-4">
             {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-              <div key={index} className="h-10 rounded-md bg-surface motion-safe:animate-pulse" />
+              <Skeleton key={index} className="h-10" />
             ))}
           </div>
         </BillingBody>

@@ -16,8 +16,8 @@ import { BILLING_STATUS } from './BillingRow';
 import { ReceiptLines } from './ReceiptLines';
 
 // Intrinsic size of public/brand/reclaim-logo-dark.png.
-const LOGO_WIDTH = 478;
-const LOGO_HEIGHT = 120;
+const LOGO_WIDTH = 574;
+const LOGO_HEIGHT = 144;
 
 type ReceiptDialogProps = {
   /** The row whose receipt is open; null when closed. */

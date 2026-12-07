@@ -14,7 +14,7 @@ test('the landing page leads to sign-up', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Create your account' })).toBeVisible();
 });
 
-test('the six drivers can be explored from the list and the pager', async ({ page }) => {
+test('the six drivers can be explored from the list and the arrows', async ({ page }) => {
   await page.goto('/');
   const drivers = page.getByRole('region', { name: 'Six things that decide your weight.' });
 
@@ -22,8 +22,15 @@ test('the six drivers can be explored from the list and the pager', async ({ pag
   await expect(drivers.getByRole('heading', { level: 3, name: 'Sleep & stress' })).toBeVisible();
   await expect(drivers.getByText('Waking up tired')).toBeVisible();
 
-  await drivers.getByRole('button', { name: 'Show driver 5 of 6: Muscle & movement' }).click();
+  await drivers.getByRole('button', { name: 'Next driver' }).click();
   await expect(drivers.getByRole('heading', { level: 3, name: 'Muscle & movement' })).toBeVisible();
+  await expect(drivers.getByRole('tab', { name: /Muscle & movement/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+
+  await drivers.getByRole('button', { name: 'Previous driver' }).click();
+  await expect(drivers.getByRole('heading', { level: 3, name: 'Sleep & stress' })).toBeVisible();
 });
 
 test('the coaching teaser leads to the coaching page; stories all fit on desktop', async ({

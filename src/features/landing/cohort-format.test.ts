@@ -5,9 +5,11 @@ import {
   formatCohortPrice,
   formatCohortStartLong,
   formatInstalments,
-  formatPlacesTaken,
+  formatCapacity,
 } from './cohort-format';
-import { NEXT_COHORT } from './content/cohort';
+import { getNextCohort } from './content/cohort';
+
+const NEXT_COHORT = getNextCohort(new Date('2026-12-07T12:00:00Z'));
 
 describe('cohort formatting', () => {
   it('shows the start day the same way in every time zone', () => {
@@ -19,8 +21,8 @@ describe('cohort formatting', () => {
     expect(formatCohortPrice(NEXT_COHORT)).toBe('$1,497 or 3 × $549');
   });
 
-  it('shows how many places are taken', () => {
-    expect(formatPlacesTaken(NEXT_COHORT)).toBe('8 of 12 places taken');
+  it('shows how many places a cohort has', () => {
+    expect(formatCapacity(NEXT_COHORT)).toBe('12 places per cohort');
   });
 
   it('writes the start the way the coaching page does', () => {

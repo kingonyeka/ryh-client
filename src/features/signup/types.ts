@@ -4,7 +4,8 @@ import type { SignupDetails } from './schemas';
 export type RegistrationResponse = {
   registrationId: string;
   email: string;
-  phoneMasked: string;
+  /** null when the member signed up without a phone. */
+  phoneMasked: string | null;
   codeExpiresAt: string;
   /** When "Resend code" works again (ISO 8601, UTC). */
   resendAvailableAt: string;

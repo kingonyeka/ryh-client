@@ -19,7 +19,7 @@ const ICONS: Record<(typeof ABOUT_VALUES.cards)[number]['id'], ComponentType<Ico
 export function ValuesSection() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 lg:px-20 lg:py-24">
+      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:py-24 3xl:max-w-400">
         <SectionHeader
           eyebrow={ABOUT_VALUES.eyebrow}
           title={ABOUT_VALUES.title}
@@ -28,7 +28,7 @@ export function ValuesSection() {
         />
         <ul className="mt-10 grid gap-6 lg:grid-cols-3">
           {ABOUT_VALUES.cards.map((card) => (
-            <li key={card.id} className="rounded-2xl bg-surface p-8">
+            <li key={card.id} data-reveal className="rounded-2xl bg-surface p-8">
               <span className="flex size-14 items-center justify-center rounded-xl bg-background">
                 <InfoCardIcon icon={ICONS[card.id]} />
               </span>

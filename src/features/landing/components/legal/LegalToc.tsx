@@ -60,7 +60,7 @@ export function LegalToc({ sections }: { sections: readonly LegalSection[] }) {
     <>
       <nav
         aria-label={TITLE}
-        className="sticky top-6 hidden w-75 shrink-0 self-start rounded-lg border border-border bg-background px-5 pt-5 pb-4 lg:block"
+        className="sticky top-24 hidden w-75 shrink-0 self-start rounded-lg border border-border bg-background px-5 pt-5 pb-4 lg:block"
       >
         <p className="text-eyebrow text-muted uppercase">{TITLE}</p>
         <TocLinks sections={sections} activeId={activeId} />

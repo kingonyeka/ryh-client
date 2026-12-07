@@ -24,7 +24,7 @@ const ICONS: Record<(typeof COACHING_WEEK.cards)[number]['id'], ComponentType<Ic
 export function WeekSection() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto max-w-360 px-6 pt-16 md:px-10 lg:px-20 lg:pt-24 lg:pb-24">
+      <div className="mx-auto max-w-360 px-6 pt-16 md:px-10 lg:px-20 lg:pt-24 lg:pb-24 3xl:max-w-400">
         <SectionHeader
           eyebrow={COACHING_WEEK.eyebrow}
           title={COACHING_WEEK.title}

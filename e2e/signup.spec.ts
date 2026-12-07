@@ -30,6 +30,22 @@ async function enterCode(page: Page, code: string) {
   await page.getByRole('button', { name: 'Verify & continue' }).click();
 }
 
+test('the phone number is optional', async ({ page }) => {
+  const register = page.waitForRequest(
+    (request) => request.url().endsWith('/auth/register') && request.method() === 'POST',
+  );
+  await page.goto('/signup');
+  await page.getByLabel('Full name').fill(DETAILS.fullName);
+  await page.getByLabel('Email address').fill(DETAILS.email);
+  await page.getByRole('button', { name: 'Send my code' }).click();
+
+  await expect(page).toHaveURL('/signup/verify');
+  expect((await register).postDataJSON()).toEqual({
+    fullName: DETAILS.fullName,
+    email: DETAILS.email,
+  });
+});
+
 test('a new patient signs up and lands on home with a welcome message', async ({ page }) => {
   await submitDetails(page);
   await expect(page.getByText(DETAILS.email)).toBeVisible();

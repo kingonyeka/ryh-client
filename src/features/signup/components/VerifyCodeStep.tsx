@@ -35,7 +35,7 @@ const COPY: Record<Mode, { title: string; description: string }> = {
   },
   resent: {
     title: 'A new code is on its way',
-    description: 'We sent a new code by text and email to:',
+    description: 'We sent a new code to:',
   },
 };
 
@@ -130,6 +130,7 @@ export function VerifyCodeStep() {
   return (
     <AuthCard
       eyebrow={['Step 2 of 3', "Verify it's you"]}
+      progress={{ current: 2, total: 3 }}
       title={COPY[mode].title}
       description={COPY[mode].description}
     >

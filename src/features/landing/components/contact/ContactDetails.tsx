@@ -48,6 +48,7 @@ export function ContactDetails() {
           src={CONTACT_IMAGE}
           alt={CONTACT_HERO.imageAlt}
           fill
+          loading="eager"
           sizes="(min-width: 90rem) 38.5rem, (min-width: 64rem) 45vw, 100vw"
           className="object-cover object-[50%_30%]"
         />

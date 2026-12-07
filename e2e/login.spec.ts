@@ -143,10 +143,27 @@ test.describe('with the identity API', () => {
     await expect(page).toHaveURL('/home');
 
     // Each visit reloads the app, so the session comes back from the refresh cookie.
+    // The session check runs after the page loads, which can take a while on the dev server.
     for (const path of ['/login', '/signup', '/forgot-password']) {
       await page.goto(path);
-      await expect(page).toHaveURL('/home');
+      await expect(page).toHaveURL('/home', { timeout: 15_000 });
     }
+  });
+
+  test('a signed-in member can read the landing page and reach the dashboard from its header', async ({
+    page,
+  }) => {
+    await logIn(page, 'test@example.com', VALID_PASSWORD);
+    await expect(page).toHaveURL('/home');
+
+    await page.goto('/');
+    const dashboard = page.getByRole('banner').getByRole('link', { name: 'Dashboard' });
+    await expect(dashboard).toBeVisible({ timeout: 15_000 });
+    await expect(page).toHaveURL('/');
+    await expect(page.getByRole('banner').getByRole('link', { name: 'Sign in' })).toHaveCount(0);
+
+    await dashboard.click();
+    await expect(page).toHaveURL('/home');
   });
 
   test('the Google and Apple buttons are announced as coming soon', async ({ page }) => {

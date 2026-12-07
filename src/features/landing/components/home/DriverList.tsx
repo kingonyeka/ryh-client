@@ -16,8 +16,8 @@ type DriverListProps = {
 };
 
 /**
- * The six drivers as vertical tabs (desktop only; the pager takes over below 1200px). Arrow keys,
- * Home and End move between them and show each one straight away.
+ * The six drivers as tabs in a card: one column on phones and from 1200px, two on tablets. Arrow
+ * keys, Home and End move between them and show each one straight away.
  */
 export function DriverList({ drivers, activeIndex, onSelect }: DriverListProps) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -31,7 +31,9 @@ export function DriverList({ drivers, activeIndex, onSelect }: DriverListProps) 
   function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const moves: Record<string, number> = {
       ArrowDown: activeIndex + 1,
+      ArrowRight: activeIndex + 1,
       ArrowUp: activeIndex - 1,
+      ArrowLeft: activeIndex - 1,
       Home: 0,
       End: drivers.length - 1,
     };
@@ -44,11 +46,12 @@ export function DriverList({ drivers, activeIndex, onSelect }: DriverListProps) 
   return (
     <div
       ref={listRef}
+      data-reveal
       role="tablist"
       aria-label="The six drivers"
       aria-orientation="vertical"
       onKeyDown={handleKeyDown}
-      className="hidden w-80 shrink-0 flex-col lg:flex"
+      className="grid content-start gap-x-2 self-start rounded-2xl bg-background p-4 shadow-low md:grid-cols-2 lg:grid-cols-1 lg:self-stretch"
     >
       {drivers.map((driver, index) => {
         const isActive = index === activeIndex;
@@ -64,21 +67,24 @@ export function DriverList({ drivers, activeIndex, onSelect }: DriverListProps) 
             tabIndex={isActive ? 0 : -1}
             onClick={() => onSelect(index)}
             className={cn(
-              'flex items-center gap-4 rounded-lg border px-4 text-left text-body-md',
+              'flex h-13 items-center gap-3 rounded-xl border px-4 text-left text-body-md lg:h-21',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
               isActive
-                ? 'h-15 border-border bg-background font-semibold text-action-text'
-                : 'h-14 border-transparent text-muted hover:text-action-text',
+                ? 'border-orange-800/30 bg-orange-50 font-semibold text-umber-900'
+                : 'rounded-none border-transparent border-b-stone-200 text-umber-600 last:border-b-transparent hover:text-umber-900',
             )}
           >
-            {isActive && <span aria-hidden="true" className="h-7 w-1 rounded-full bg-primary" />}
+            {isActive && <span aria-hidden="true" className="h-6 w-1 rounded-full bg-orange-800" />}
             <span
-              className={cn('text-caption font-semibold', isActive ? 'text-primary' : 'text-muted')}
+              className={cn(
+                'font-mono text-caption',
+                isActive ? 'text-orange-800' : 'text-umber-600',
+              )}
             >
               {driverNumber(index)}
             </span>
             <span className="flex-1">{driver.title}</span>
-            {isActive && <ArrowRightIcon className="size-4 text-primary" />}
+            {isActive && <ArrowRightIcon className="size-4 text-orange-800" />}
           </button>
         );
       })}

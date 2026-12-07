@@ -12,7 +12,7 @@ const TITLE_ID = 'watch-free-title';
 export function WatchFree() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-surface">
-      <div className="mx-auto flex max-w-360 flex-col gap-10 px-6 py-16 md:px-10 lg:flex-row lg:items-center lg:px-20 lg:py-20">
+      <div className="mx-auto flex max-w-360 flex-col gap-10 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:items-center lg:px-20 lg:py-20 3xl:max-w-400">
         <div className="relative aspect-31/16 w-full shrink-0 overflow-hidden rounded-xl lg:w-155">
           <Image
             src={WATCH_FREE.image.src}

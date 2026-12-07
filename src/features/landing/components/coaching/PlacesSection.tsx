@@ -3,9 +3,9 @@ import Image from 'next/image';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { cn } from '@/lib/utils';
 
-import { formatCohortPrice, formatCohortStartLong } from '../../cohort-format';
+import { formatCapacity, formatCohortPrice, formatCohortStartLong } from '../../cohort-format';
 import { COACHING_PLACES, MODULES_SECTION_ID } from '../../content/coaching';
-import { NEXT_COHORT } from '../../content/cohort';
+import type { Cohort } from '../../types';
 
 import { CohortDots } from './CohortDots';
 
@@ -13,10 +13,10 @@ const TITLE_ID = 'places-title';
 const IMAGE = '/marketing/coaching/hero.jpg';
 
 /** "12 places. 12 weeks. One physician.": the photo with the cohort, the 4 steps and the price. */
-export function PlacesSection() {
+export function PlacesSection({ cohort }: { cohort: Cohort }) {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto flex max-w-360 flex-col gap-12 px-6 pb-16 md:px-10 lg:flex-row lg:items-center lg:gap-18 lg:px-20 lg:pt-20 lg:pb-20">
+      <div className="mx-auto flex max-w-360 flex-col gap-12 px-6 pb-16 md:px-10 lg:flex-row lg:items-center lg:gap-18 lg:px-20 lg:pt-20 lg:pb-20 3xl:max-w-400">
         <div className="relative aspect-29/36 w-full max-w-145 shrink-0 overflow-hidden rounded-lg">
           <Image
             src={IMAGE}
@@ -30,7 +30,7 @@ export function PlacesSection() {
               {COACHING_PLACES.cardTitle}
             </p>
             <p className="mt-2 text-caption text-action-text">{COACHING_PLACES.cardCaption}</p>
-            <CohortDots cohort={NEXT_COHORT} className="mt-2" />
+            <CohortDots cohort={cohort} className="mt-2" />
           </div>
         </div>
 
@@ -61,10 +61,9 @@ export function PlacesSection() {
           <div className="mt-10 flex flex-col gap-4 rounded-xl bg-surface p-6 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="text-caption font-medium text-primary">
-                Next cohort begins {formatCohortStartLong(NEXT_COHORT)} · {NEXT_COHORT.placesTaken}{' '}
-                of {NEXT_COHORT.capacity} taken
+                Next cohort begins {formatCohortStartLong(cohort)} · {formatCapacity(cohort)}
               </p>
-              <p className="mt-1 text-h2 text-action-text">{formatCohortPrice(NEXT_COHORT)}</p>
+              <p className="mt-1 text-h2 text-action-text">{formatCohortPrice(cohort)}</p>
             </div>
             <ButtonLink
               href={`#${MODULES_SECTION_ID}`}

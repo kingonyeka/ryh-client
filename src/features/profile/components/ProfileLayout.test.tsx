@@ -44,13 +44,13 @@ describe('ProfileLayout', () => {
     renderLayout();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Profile & settings' })).toBeVisible();
-    expect(screen.getByText('Loading your account…')).toHaveAttribute('role', 'status');
+    expect(screen.getByRole('status', { name: 'Loading your account' })).toBeInTheDocument();
     const tabs = ['Profile', 'Notifications', 'Security', 'Payments & receipts'];
     for (const name of tabs) expect(screen.getByRole('link', { name })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Security' })).toHaveAttribute('aria-current', 'page');
 
     expect(await screen.findByRole('heading', { name: 'Change password' })).toBeVisible();
-    expect(screen.queryByText('Loading your account…')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Loading your account' })).not.toBeInTheDocument();
   });
 
   it('sends signed-out visitors to log in without showing the page', async () => {
