@@ -6,10 +6,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { CloseIcon, MenuIcon } from '@/components/ui/icons';
-import { AUTH_LINKS } from '@/features/signup';
 import { cn } from '@/lib/utils';
 
 import { BOOK_CONSULTATION_LABEL, NAV_LINKS } from '../constants';
+import { HeaderAccountLink } from './HeaderAccountLink';
 
 const FOCUS_CLASSES =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -77,7 +77,7 @@ export function MobileMenu() {
         ref={panelRef}
         id={panelId}
         hidden={!isOpen}
-        className="absolute inset-x-0 top-full z-50 border-t border-border bg-surface px-6 pt-2 pb-6 shadow-raised md:px-10"
+        className="absolute inset-x-0 top-full z-50 border-t border-border bg-surface px-6 pt-2 pb-6 shadow-raised md:px-8"
       >
         <nav aria-label="Main">
           <ul>
@@ -104,16 +104,7 @@ export function MobileMenu() {
           </ul>
         </nav>
         <div className="mt-2 flex flex-col gap-3 border-t border-border pt-4">
-          <Link
-            href={AUTH_LINKS.login}
-            onClick={close}
-            className={cn(
-              'flex h-12 items-center border-l-2 border-transparent pl-3 text-body-md font-semibold text-foreground',
-              FOCUS_CLASSES,
-            )}
-          >
-            Sign in
-          </Link>
+          <HeaderAccountLink variant="menu" onNavigate={close} />
           <ComingSoonButton className="w-full text-label">
             {BOOK_CONSULTATION_LABEL}
           </ComingSoonButton>

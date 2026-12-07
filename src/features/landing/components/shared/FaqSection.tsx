@@ -11,7 +11,8 @@ const TITLE_ID = 'faq-title';
 const VARIANTS = {
   landing: {
     heading: '',
-    list: 'gap-3 lg:w-173',
+    width: 'lg:w-173',
+    list: 'gap-3',
     icon: 'chevron',
     classNames: {
       item: 'rounded-lg border border-transparent bg-background px-6 py-6 shadow-low',
@@ -22,7 +23,8 @@ const VARIANTS = {
   },
   coaching: {
     heading: 'lg:pt-12',
-    list: 'gap-4 lg:w-158',
+    width: 'lg:w-158',
+    list: 'gap-4',
     icon: 'plusMinus',
     classNames: {
       item: 'rounded-lg border border-border bg-background px-6 py-6',
@@ -50,20 +52,22 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
 
   return (
     <section aria-labelledby={TITLE_ID} className="bg-surface">
-      <div className="mx-auto flex max-w-360 flex-col gap-10 px-6 py-16 md:px-10 lg:flex-row lg:justify-between lg:gap-12 lg:px-20 lg:py-20">
+      <div className="mx-auto flex max-w-360 flex-col gap-10 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:justify-between lg:gap-12 lg:px-20 lg:py-24 3xl:max-w-400">
         <div className={cn('lg:max-w-150', style.heading)}>
           <h2 id={TITLE_ID} className="text-h1 text-foreground md:text-display">
             {FAQ_SECTION.title}
           </h2>
           <p className="mt-5 max-w-100 text-body-md text-foreground">{FAQ_SECTION.intro}</p>
         </div>
-        <Accordion
-          items={items}
-          defaultOpenIds={firstId ? [firstId] : []}
-          icon={style.icon}
-          className={cn('w-full lg:shrink-0', style.list)}
-          classNames={style.classNames}
-        />
+        <div data-reveal className={cn('w-full lg:shrink-0', style.width)}>
+          <Accordion
+            items={items}
+            defaultOpenIds={firstId ? [firstId] : []}
+            icon={style.icon}
+            className={cn('w-full', style.list)}
+            classNames={style.classNames}
+          />
+        </div>
       </div>
     </section>
   );

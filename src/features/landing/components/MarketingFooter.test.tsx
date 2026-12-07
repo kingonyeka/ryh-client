@@ -38,10 +38,8 @@ describe('MarketingFooter', () => {
     expect(socials.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
       'TikTok',
       'YouTube',
-      'Spotify',
       'Instagram',
       'Facebook',
-      'X',
     ]);
     expect(socials.queryByRole('link')).not.toBeInTheDocument();
   });

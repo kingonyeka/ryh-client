@@ -1,5 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+
+import { renderWithClient } from '@/test/render';
 
 import { MobileMenu } from './MobileMenu';
 
@@ -13,7 +15,7 @@ function menuButton() {
 
 async function openMenu() {
   const user = userEvent.setup();
-  render(
+  renderWithClient(
     <>
       <MobileMenu />
       <p>Page content</p>
@@ -29,7 +31,7 @@ describe('MobileMenu', () => {
   });
 
   it('starts closed, with the links hidden', () => {
-    render(<MobileMenu />);
+    renderWithClient(<MobileMenu />);
 
     expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('navigation')).toBeNull();
@@ -42,10 +44,11 @@ describe('MobileMenu', () => {
     expect(menuButton()).toHaveAttribute('aria-expanded', 'true');
     const nav = within(screen.getByRole('navigation', { name: 'Main' }));
     expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Home',
+      'About',
       'Coaching',
       'Courses',
       'Products',
-      'About',
       'Contact',
     ]);
     expect(nav.getByRole('link', { name: 'Courses' })).toHaveAttribute('aria-current', 'page');
@@ -95,7 +98,7 @@ describe('MobileMenu', () => {
 
   it('closes when the page changes', async () => {
     const user = userEvent.setup();
-    const { rerender } = render(<MobileMenu />);
+    const { rerender } = renderWithClient(<MobileMenu />);
     await user.click(menuButton());
 
     mockPathname = '/about';

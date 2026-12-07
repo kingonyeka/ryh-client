@@ -11,16 +11,16 @@ import {
   type IconProps,
 } from '@/components/ui/icons';
 
-import { formatCohortDate, formatCohortPrice, formatPlacesTaken } from '../../cohort-format';
+import { formatCapacity, formatCohortDate, formatCohortPrice } from '../../cohort-format';
 import { MARKETING_ROUTES } from '../../constants';
-import { NEXT_COHORT } from '../../content/cohort';
 import {
   COACHING_FEATURES,
-  COACHING_PHASES,
   COACHING_TEASER,
   type CoachingFeature,
 } from '../../content/coaching-teaser';
+import type { Cohort } from '../../types';
 import { SectionHeader } from '../shared/SectionHeader';
+import { CountUpText } from '../shared/CountUp';
 
 const TITLE_ID = 'coaching-teaser-title';
 const IMAGE = '/marketing/coaching-teaser.jpg';
@@ -35,73 +35,77 @@ const FEATURE_ICONS: Record<CoachingFeature, ComponentType<IconProps>> = {
   'Full-color Participant Workbook and a 90-day Reclaim Roadmap': TargetIcon,
 };
 
-/** A1 "A coaching, not a diet.": what the 12 weeks include, the next cohort and the 3 phases. */
-export function CoachingTeaser() {
+/** A1 "A coaching, not a diet." (redrawn): what the 12 weeks include, the price and the next cohort. */
+export function CoachingTeaser({ cohort }: { cohort: Cohort }) {
   return (
     <section aria-labelledby={TITLE_ID} className="relative isolate overflow-hidden bg-navy-900">
       <Image src={PATTERN} alt="" fill sizes="100vw" className="-z-10 object-cover brightness-35" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-navy-900/85" />
-      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 lg:px-20 lg:py-20">
-        <div className="flex flex-col gap-12 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-140">
-            <SectionHeader
-              eyebrow={COACHING_TEASER.eyebrow}
-              title={COACHING_TEASER.title}
-              intro={COACHING_TEASER.intro}
-              titleId={TITLE_ID}
-              tone="dark"
-            />
-            <ul className="mt-11 flex flex-col gap-7">
-              {COACHING_FEATURES.map((feature) => {
-                const Icon = FEATURE_ICONS[feature];
+      <div className="mx-auto grid max-w-360 gap-8 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-[minmax(0,1fr)_31rem] lg:px-20 lg:py-24 3xl:max-w-400">
+        <div className="flex flex-col">
+          <SectionHeader
+            eyebrow={COACHING_TEASER.eyebrow}
+            title={COACHING_TEASER.title}
+            intro={COACHING_TEASER.intro}
+            titleId={TITLE_ID}
+            tone="dark"
+            introClassName="max-w-none"
+          />
+          <ul className="mt-8 flex flex-col gap-4 lg:mt-12">
+            {COACHING_FEATURES.map((feature) => {
+              const Icon = FEATURE_ICONS[feature];
 
-                return (
-                  <li key={feature} className="flex items-center gap-3 text-body-md text-on-brand">
-                    <Icon className="size-6 text-primary" />
-                    {feature}
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <ButtonLink href={MARKETING_ROUTES.coaching} size="md" className="px-5 text-label">
-                {COACHING_TEASER.cta}
-              </ButtonLink>
-              <p className="text-body-md font-bold text-on-brand">
-                {formatCohortPrice(NEXT_COHORT)}
-              </p>
-            </div>
+              return (
+                <li
+                  key={feature}
+                  data-reveal
+                  className="flex min-h-14 items-center gap-3 rounded-lg bg-navy-900 px-5 py-4 text-body-md text-on-brand"
+                >
+                  <Icon className="size-6 shrink-0 text-primary" />
+                  <span>
+                    <CountUpText text={feature} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <div
+            data-reveal
+            className="mt-6 flex flex-col gap-4 rounded-xl border border-navy-500 bg-navy-900 p-5 md:flex-row md:items-center md:gap-6 md:p-6"
+          >
+            <ButtonLink href={MARKETING_ROUTES.coaching} className="h-14 px-12 text-label">
+              {COACHING_TEASER.cta}
+            </ButtonLink>
+            <p className="text-body-md font-bold text-on-brand">{formatCohortPrice(cohort)}</p>
           </div>
+        </div>
 
-          <div className="relative aspect-9/10 w-full shrink-0 overflow-hidden rounded-lg lg:w-120 xl:w-140">
+        {/* Photo, then the next cohort in its own card; side by side on tablets. */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-1 lg:grid-rows-[minmax(0,1fr)_auto]">
+          <div
+            data-reveal
+            className="relative aspect-31/26 overflow-hidden rounded-xl md:aspect-auto md:min-h-72 lg:min-h-0"
+          >
             <Image
               src={IMAGE}
               alt={COACHING_TEASER.imageAlt}
               fill
-              sizes="(min-width: 80rem) 35rem, (min-width: 75rem) 30rem, 100vw"
+              sizes="(min-width: 75rem) 31rem, (min-width: 48rem) 50vw, 100vw"
               className="object-cover"
             />
-            <div className="absolute inset-x-6 bottom-9 rounded-lg bg-background px-5 pt-5 pb-4 md:right-auto md:w-75">
-              <p className="text-eyebrow text-primary uppercase">{COACHING_TEASER.cohortEyebrow}</p>
-              <p className="mt-2 text-body-md font-semibold text-foreground">
-                Starts {formatCohortDate(NEXT_COHORT.startDate)}
-              </p>
-              <p className="mt-1 text-caption text-muted">
-                {COACHING_TEASER.cohortCaption} · {formatPlacesTaken(NEXT_COHORT)}
-              </p>
-            </div>
+          </div>
+          <div data-reveal className="flex flex-col rounded-xl bg-background p-6 md:p-8">
+            <p className="text-eyebrow text-orange-800 uppercase">
+              {COACHING_TEASER.cohortEyebrow}
+            </p>
+            <p className="mt-3 text-h2 text-navy-800 md:my-auto md:py-6">
+              Starts {formatCohortDate(cohort.startDate)}
+            </p>
+            <p className="mt-4 border-t border-border pt-4 text-caption text-muted md:mt-0">
+              {COACHING_TEASER.cohortCaption} · {formatCapacity(cohort)}
+            </p>
           </div>
         </div>
-
-        <ul className="mt-14 grid gap-6 md:grid-cols-3">
-          {COACHING_PHASES.map((phase) => (
-            <li key={phase.title} className="rounded-xl bg-brand p-7">
-              <p className="text-caption font-bold text-primary">{phase.weeks}</p>
-              <h3 className="mt-3 text-h1-mobile text-on-brand">{phase.title}</h3>
-              <p className="mt-3 text-body-compact text-on-brand-muted">{phase.description}</p>
-            </li>
-          ))}
-        </ul>
       </div>
     </section>
   );

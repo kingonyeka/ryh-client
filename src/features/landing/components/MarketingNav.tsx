@@ -13,7 +13,7 @@ export function MarketingNav() {
 
   return (
     <nav aria-label="Main">
-      <ul className="flex items-center gap-10">
+      <ul className="flex items-center gap-6 xl:gap-10">
         {NAV_LINKS.map(({ label, href }) => {
           const isCurrent = href === pathname;
 

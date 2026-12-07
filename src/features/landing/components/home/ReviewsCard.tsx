@@ -19,7 +19,7 @@ const TITLE = 'What members are saying';
  */
 export function ReviewsCard({ className }: { className?: string }) {
   const count = MEMBER_REVIEWS.length;
-  const carousel = useAutoAdvance({ count, intervalMs: REVIEW_INTERVAL_MS });
+  const carousel = useAutoAdvance({ count, intervalMs: REVIEW_INTERVAL_MS, holdOnFocus: false });
   const review = MEMBER_REVIEWS[carousel.index];
 
   /* istanbul ignore next -- the index always points at a review */
