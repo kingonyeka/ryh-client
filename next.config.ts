@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
+    // AVIF first (smaller), WebP for browsers without it.
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       // Profile photos (`avatarUrl` from the identity API).
       { protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' },

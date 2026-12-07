@@ -9,14 +9,16 @@ export type ToastProps = HTMLAttributes<HTMLDivElement> & {
   description?: string;
   /** A follow-up such as Undo: beside the text from `md`, below it on small screens (PF·01b). */
   action?: { label: string; onClick: () => void };
+  /** A thin bar along the bottom counting down the time left; it holds while `isPaused`. */
+  progress?: { durationMs: number; isPaused: boolean };
 };
 
 /** Success notification card. Use through `useToast()`, which handles placement and timing. */
-export function Toast({ title, description, action, className, ...props }: ToastProps) {
+export function Toast({ title, description, action, progress, className, ...props }: ToastProps) {
   return (
     <div
       className={cn(
-        'pointer-events-auto flex gap-4 rounded-lg bg-inverse px-5 py-4 shadow-raised',
+        'pointer-events-auto relative flex gap-4 overflow-hidden rounded-lg bg-inverse px-5 py-4 shadow-raised',
         action ? 'flex-col items-start md:flex-row md:items-center' : 'items-center',
         className,
       )}
@@ -37,6 +39,19 @@ export function Toast({ title, description, action, className, ...props }: Toast
         >
           {action.label}
         </button>
+      )}
+      {progress && (
+        // Decorative; hidden for reduced motion (the timer itself still runs).
+        <span
+          aria-hidden="true"
+          data-testid="toast-progress"
+          className="absolute inset-x-0 bottom-0 h-0.5 origin-left animate-progress bg-on-brand/40 motion-reduce:hidden"
+          style={{
+            animationDuration: `${progress.durationMs}ms`,
+            animationDirection: 'reverse',
+            animationPlayState: progress.isPaused ? 'paused' : 'running',
+          }}
+        />
       )}
     </div>
   );

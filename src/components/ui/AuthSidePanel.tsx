@@ -56,8 +56,8 @@ export function AuthSidePanel({
         {listLabel}
       </p>
       <div className="mt-5">{children}</div>
-      <p className="mt-auto max-w-48 pt-12 text-body-sm text-on-brand-muted short:pt-6">
-        HIPAA-protected. Your privacy always comes first.
+      <p className="mt-auto pt-12 text-body-sm text-on-brand-muted short:pt-6">
+        Your privacy always comes first.
       </p>
     </aside>
   );

@@ -3,10 +3,10 @@ import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
 
-// Intrinsic sizes of the 1× exports in public/brand (swap for an SVG when available).
+// Hi-res exports from references/logos (3× the tallest use); swap for a true vector SVG when the designer sends one.
 const LOGO_FILES = {
-  light: { src: '/brand/reclaim-logo.png', width: 184, height: 51 },
-  dark: { src: '/brand/reclaim-logo-dark.png', width: 478, height: 120 },
+  light: { src: '/brand/reclaim-logo.png', width: 574, height: 144 },
+  dark: { src: '/brand/reclaim-logo-dark.png', width: 574, height: 144 },
 } as const;
 
 export type LogoProps = {
@@ -30,7 +30,7 @@ export function Logo({ variant = 'light', className }: LogoProps) {
         alt="Reclaim Your Health"
         width={width}
         height={height}
-        priority
+        loading="eager"
         className={cn('h-12 w-auto', className)}
       />
     </Link>

@@ -61,9 +61,9 @@ describe('AuthFrame with side panel and card', () => {
   it('joins eyebrow parts with the chosen separator, hidden from screen readers', () => {
     renderFrame();
 
-    const eyebrow = screen.getByText('Reset password', { exact: false });
+    const eyebrow = screen.getByText('Reset password').closest('p');
     expect(eyebrow).toHaveTextContent('Log in / Reset password');
-    expect(eyebrow.querySelector('[aria-hidden="true"]')).toHaveTextContent('/');
+    expect(eyebrow?.querySelector('[aria-hidden="true"]')).toHaveTextContent('/');
   });
 
   it('names the side-panel list from its label and marks no row as current', () => {

@@ -1,12 +1,20 @@
+import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { AuthTopLink } from './AuthTopLink';
+
+/** A plain eyebrow part, or one that links back (e.g. "Log in" on the reset-password screens). */
+export type AuthCardEyebrowPart = string | { label: string; href: string };
+
 export type AuthCardProps = {
   /** Eyebrow parts, e.g. ['Step 1 of 3', 'Your details'] or ['Log in', 'Reset password']. */
-  eyebrow: readonly string[];
+  eyebrow: readonly AuthCardEyebrowPart[];
   /** Between eyebrow parts: sign-up uses a middle dot, log-in breadcrumbs a slash. */
   separator?: '·' | '/';
+  /** Sign-up's step bar under the eyebrow. The eyebrow already says "Step N of 3" in words. */
+  progress?: { current: number; total: number };
   title: string;
   description?: ReactNode;
   /** The tall first step starts 52px higher on desktop than the others, as drawn. */
@@ -14,31 +22,63 @@ export type AuthCardProps = {
   children?: ReactNode;
 };
 
-/** Eyebrow plus white card holding the page's one <h1>. */
+const partLabel = (part: AuthCardEyebrowPart) => (typeof part === 'string' ? part : part.label);
+
+/** Eyebrow (the current part emphasised), an optional step bar, and the card with the page's <h1>. */
 export function AuthCard({
   eyebrow,
   separator = '·',
+  progress,
   title,
   description,
   isTall,
   children,
 }: AuthCardProps) {
+  const lastIndex = eyebrow.length - 1;
+
   return (
     <>
-      <p
+      <div
+        className={cn('flex items-center justify-between gap-4', !isTall && 'lg:mt-13 short:mt-6')}
+      >
+        <p className="text-caption font-bold text-muted uppercase">
+          {eyebrow.map((part, index) => (
+            <Fragment key={partLabel(part)}>
+              {index > 0 && <span aria-hidden="true"> {separator} </span>}
+              {typeof part === 'string' ? (
+                <span className={cn(index === lastIndex && 'text-heading')}>{part}</span>
+              ) : (
+                <Link
+                  href={part.href}
+                  className="rounded-sm underline-offset-2 hover:text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                >
+                  {part.label}
+                </Link>
+              )}
+            </Fragment>
+          ))}
+        </p>
+        <AuthTopLink />
+      </div>
+      {progress && (
+        <div aria-hidden="true" data-testid="step-progress" className="mt-3 flex gap-2">
+          {Array.from({ length: progress.total }, (_, index) => (
+            <span
+              key={index}
+              className={cn(
+                'h-1 flex-1 rounded-full',
+                index < progress.current ? 'bg-primary' : 'bg-border',
+              )}
+            />
+          ))}
+        </div>
+      )}
+      <section
         className={cn(
-          'text-caption font-bold text-muted uppercase',
-          !isTall && 'lg:mt-13 short:mt-6',
+          'rounded-lg border border-border bg-background px-5 py-6 md:p-12 short:px-8 short:py-5',
+          progress ? 'mt-4 lg:mt-3' : 'mt-6 lg:mt-5',
         )}
       >
-        {eyebrow.map((part, index) => (
-          <Fragment key={part}>
-            {index > 0 && <span aria-hidden="true"> {separator} </span>}
-            {part}
-          </Fragment>
-        ))}
-      </p>
-      <section className="mt-6 rounded-lg border border-border bg-background px-5 py-6 md:p-12 lg:mt-5 short:px-8 short:py-5">
         <h1 className="text-h1-mobile font-bold text-heading md:text-h1">{title}</h1>
         {description && <div className="mt-4 text-base text-muted">{description}</div>}
         {children}

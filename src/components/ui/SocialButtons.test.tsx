@@ -35,4 +35,12 @@ describe('SocialButtons', () => {
 
     expect(handleSubmit).not.toHaveBeenCalled();
   });
+
+  it('shows the working Google button in place of the coming-soon one when given', () => {
+    render(<SocialButtons verb="Continue" google={<button type="button">Google</button>} />);
+
+    expect(screen.getByRole('button', { name: 'Google' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Continue with Google/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Continue with Apple/ })).toBeVisible();
+  });
 });

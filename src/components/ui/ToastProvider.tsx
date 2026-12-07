@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type PointerEvent,
   type ReactNode,
 } from 'react';
 
@@ -15,7 +16,13 @@ import { cn } from '@/lib/utils';
 
 import { Toast } from './Toast';
 
-export const TOAST_DURATION_MS = 6000;
+export const TOAST_DURATION_MS = 4000;
+/** More than this and the oldest toast makes way. */
+export const MAX_TOASTS = 3;
+/** A sideways swipe this far (px) dismisses a toast on touch screens. */
+const SWIPE_DISMISS_PX = 80;
+/** How far a swipe fades the toast out completely (px). */
+const SWIPE_FADE_PX = 240;
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -23,69 +30,78 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 export type ToastAction = { label: string; onClick: () => void };
 
 type ToastMessage = { title: string; description?: string; action?: ToastAction };
-type ActiveToast = ToastMessage & { id: number };
+type ActiveToast = ToastMessage & { id: number; isLeaving: boolean };
 
 type ToastContextValue = {
   show: (message: ToastMessage) => void;
+  /** Closes the newest toast. */
   dismiss: () => void;
 };
 
 const ToastContext = createContext<ToastContextValue | null>(null);
+
+// Touch and pen swipe; everything else (mouse, or a pointer that doesn't say) hovers.
+function isMouseLike(event: PointerEvent<HTMLElement>) {
+  return event.pointerType !== 'touch' && event.pointerType !== 'pen';
+}
 
 function prefersReducedMotion() {
   return window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
 }
 
 /**
- * Shows one toast at a time. Lives at the app root so a toast queued just before navigating
- * (e.g. "Welcome to Reclaim") still appears on the next page.
+ * Shows up to three toasts, newest on top. Lives at the app root so a toast queued just before
+ * navigating (e.g. "Welcome to Reclaim") still appears on the next page.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<ActiveToast | null>(null);
-  const [isPaused, setIsPaused] = useState(false);
-  // True while the exit animation plays; the toast is removed when it ends.
-  const [isLeaving, setIsLeaving] = useState(false);
+  const [toasts, setToasts] = useState<ActiveToast[]>([]);
   const nextId = useRef(0);
 
-  const show = useCallback((message: ToastMessage) => {
-    nextId.current += 1;
-    setIsPaused(false);
-    setIsLeaving(false);
-    setToast({ ...message, id: nextId.current });
+  const remove = useCallback((id: number) => {
+    setToasts((list) => list.filter((toast) => toast.id !== id));
   }, []);
 
-  const dismiss = useCallback(() => {
-    // With reduced motion there is no exit animation, so remove the toast straight away.
-    if (prefersReducedMotion()) {
-      setToast(null);
-      return;
-    }
-    setIsLeaving(true);
+  // Leaving toasts play their exit; with reduced motion there is none, so they go at once.
+  const close = useCallback((list: ActiveToast[], id: number) => {
+    if (prefersReducedMotion()) return list.filter((toast) => toast.id !== id);
+    return list.map((toast) => (toast.id === id ? { ...toast, isLeaving: true } : toast));
   }, []);
 
-  function handleAnimationEnd() {
-    if (!isLeaving) return;
-    setIsLeaving(false);
-    setToast(null);
-  }
+  const dismissToast = useCallback(
+    (id?: number) => {
+      setToasts((list) => {
+        const target = id ?? list.findLast((toast) => !toast.isLeaving)?.id;
+        return target === undefined ? list : close(list, target);
+      });
+    },
+    [close],
+  );
 
-  // Auto-dismiss, paused while the pointer is over the toast or it has focus.
-  useEffect(() => {
-    if (!toast || isPaused || isLeaving) return;
-    const timer = setTimeout(dismiss, TOAST_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, [toast, isPaused, isLeaving, dismiss]);
+  const show = useCallback(
+    (message: ToastMessage) => {
+      nextId.current += 1;
+      const id = nextId.current;
+      setToasts((list) => {
+        const showing = list.filter((toast) => !toast.isLeaving);
+        const next = [...list, { ...message, id, isLeaving: false }];
+        const oldest = showing[0];
+        return showing.length >= MAX_TOASTS && oldest ? close(next, oldest.id) : next;
+      });
+    },
+    [close],
+  );
 
+  const hasToast = toasts.some((toast) => !toast.isLeaving);
   useEffect(() => {
-    if (!toast || isLeaving) return;
+    if (!hasToast) return;
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') dismiss();
+      if (event.key === 'Escape') dismissToast();
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toast, isLeaving, dismiss]);
+  }, [hasToast, dismissToast]);
 
-  const value = useMemo(() => ({ show, dismiss }), [show, dismiss]);
+  const value = useMemo(() => ({ show, dismiss: () => dismissToast() }), [show, dismissToast]);
 
   return (
     <ToastContext value={value}>
@@ -93,35 +109,116 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {/* The live region is always present so screen readers announce toasts added to it. */}
       <div
         role="status"
-        className="pointer-events-none fixed inset-x-6 top-21 z-50 md:inset-x-auto md:right-8 md:w-96 lg:right-17"
+        className="pointer-events-none fixed inset-x-6 top-21 z-50 flex flex-col md:inset-x-auto md:right-8 md:w-96 lg:right-17"
       >
-        {toast && (
-          <Toast
-            key={toast.id}
-            title={toast.title}
-            description={toast.description}
-            action={
-              toast.action && {
-                label: toast.action.label,
-                onClick: () => {
-                  toast.action?.onClick();
-                  dismiss();
-                },
-              }
-            }
-            className={cn(
-              isLeaving ? 'animate-toast-out' : 'animate-toast-in',
-              'motion-reduce:animate-none',
-            )}
-            onAnimationEnd={handleAnimationEnd}
-            onPointerEnter={() => setIsPaused(true)}
-            onPointerLeave={() => setIsPaused(false)}
-            onFocus={() => setIsPaused(true)}
-            onBlur={() => setIsPaused(false)}
-          />
-        )}
+        {[...toasts].reverse().map((toast) => (
+          <ToastItem key={toast.id} toast={toast} onDismiss={dismissToast} onRemoved={remove} />
+        ))}
       </div>
     </ToastContext>
+  );
+}
+
+type ToastItemProps = {
+  toast: ActiveToast;
+  onDismiss: (id: number) => void;
+  onRemoved: (id: number) => void;
+};
+
+/**
+ * One toast: closes itself after TOAST_DURATION_MS, holding while hovered, focused or being
+ * swiped (the time left is kept, and the progress bar holds with it).
+ */
+function ToastItem({ toast, onDismiss, onRemoved }: ToastItemProps) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStart = useRef(0);
+  const remainingMs = useRef(TOAST_DURATION_MS);
+  const isPaused = isHovered || isFocused || isDragging;
+  const { id, isLeaving } = toast;
+
+  useEffect(() => {
+    if (isPaused || isLeaving) return;
+    const startedAt = Date.now();
+    const timer = setTimeout(() => onDismiss(id), remainingMs.current);
+    return () => {
+      clearTimeout(timer);
+      remainingMs.current = Math.max(0, remainingMs.current - (Date.now() - startedAt));
+    };
+  }, [id, isLeaving, isPaused, onDismiss]);
+
+  // Swipe sideways to dismiss: touch and pen only, so mouse users can still select text.
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (isMouseLike(event) || isLeaving) return;
+    dragStart.current = event.clientX;
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setDragX(0);
+    setIsDragging(true);
+  }
+
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (!isDragging) return;
+    setDragX(event.clientX - dragStart.current);
+  }
+
+  function handlePointerEnd() {
+    if (!isDragging) return;
+    setIsDragging(false);
+    if (Math.abs(dragX) >= SWIPE_DISMISS_PX) {
+      onDismiss(id);
+      return;
+    }
+    setDragX(0);
+  }
+
+  return (
+    // Collapses its own height as it leaves, so the toasts below slide up instead of jumping.
+    <div
+      className={cn(
+        'grid transition-[grid-template-rows,margin] duration-300 ease-out motion-reduce:transition-none',
+        isLeaving ? 'mb-0 grid-rows-[0fr]' : 'mb-3 grid-rows-[1fr]',
+      )}
+    >
+      <div className="min-h-0">
+        <Toast
+          title={toast.title}
+          description={toast.description}
+          action={
+            toast.action && {
+              label: toast.action.label,
+              onClick: () => {
+                toast.action?.onClick();
+                onDismiss(id);
+              },
+            }
+          }
+          progress={{ durationMs: TOAST_DURATION_MS, isPaused: isPaused || isLeaving }}
+          className={cn(
+            isLeaving ? 'animate-toast-out' : 'animate-toast-in',
+            'touch-pan-y motion-reduce:animate-none',
+            !isDragging && 'transition-[translate,opacity] duration-200',
+          )}
+          style={{
+            translate: dragX ? `${dragX}px 0` : undefined,
+            opacity: dragX ? Math.max(0, 1 - Math.abs(dragX) / SWIPE_FADE_PX) : undefined,
+          }}
+          onAnimationEnd={(event) => {
+            if (isLeaving && event.target === event.currentTarget) onRemoved(id);
+          }}
+          data-toast=""
+          onPointerEnter={(event) => isMouseLike(event) && setIsHovered(true)}
+          onPointerLeave={() => setIsHovered(false)}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerEnd}
+          onPointerCancel={handlePointerEnd}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+        />
+      </div>
+    </div>
   );
 }
 
