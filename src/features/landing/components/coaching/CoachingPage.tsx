@@ -1,6 +1,7 @@
 import type { Cohort } from '../../types';
 import { COACHING_FAQ } from '../../content/faq';
 import { FaqSection } from '../shared/FaqSection';
+import { ScrollReveal } from '../shared/ScrollReveal';
 
 import { CoachAndQuote } from './CoachAndQuote';
 import { CoachingHero } from './CoachingHero';
@@ -13,13 +14,15 @@ import { WeekSection } from './WeekSection';
 export function CoachingPage({ cohort }: { cohort: Cohort }) {
   return (
     <main className="flex-1">
-      <CoachingHero cohort={cohort} />
-      <FitCheck />
-      <PlacesSection cohort={cohort} />
-      <ModulesSection />
-      <WeekSection />
-      <CoachAndQuote />
-      <FaqSection entries={COACHING_FAQ} variant="coaching" />
+      <ScrollReveal>
+        <CoachingHero cohort={cohort} />
+        <FitCheck />
+        <PlacesSection cohort={cohort} />
+        <ModulesSection />
+        <WeekSection />
+        <CoachAndQuote />
+        <FaqSection entries={COACHING_FAQ} variant="coaching" />
+      </ScrollReveal>
     </main>
   );
 }

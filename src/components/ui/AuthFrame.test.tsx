@@ -50,6 +50,11 @@ describe('AuthFrame with side panel and card', () => {
       'href',
       '/signup',
     );
+    // Below 1200px the same switch sits under the card: the question, then the link.
+    const bottomLink = screen.getByRole('link', { name: 'Create an account' });
+    expect(bottomLink).toHaveAttribute('href', '/signup');
+    expect(bottomLink.parentElement).toHaveTextContent('New to Reclaim? Create an account');
+    expect(bottomLink.parentElement).toHaveClass('lg:hidden');
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
       'Reclaim Your Health · Member log in',
     );

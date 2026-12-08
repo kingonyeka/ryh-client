@@ -9,19 +9,22 @@ import { CoursesTeaser } from './CoursesTeaser';
 import { DriversSection } from './DriversSection';
 import { LandingHero } from './LandingHero';
 import { MemberStories } from './MemberStories';
+import { ScrollReveal } from '../shared/ScrollReveal';
 
-/** A1 landing page. Sections reveal on scroll through the marketing template. */
+/** A1 landing page; the sections after the hero reveal as they scroll in. */
 export function LandingPage({ cohort }: { cohort: Cohort }) {
   return (
     <main className="flex-1">
       <LandingHero />
-      <DriversSection />
-      <ConsultationsSection />
-      <CoachingTeaser cohort={cohort} />
-      <CoursesTeaser />
-      <MemberStories />
-      <FaqSection entries={LANDING_FAQ} />
-      <ClosingCta />
+      <ScrollReveal>
+        <DriversSection />
+        <ConsultationsSection />
+        <CoachingTeaser cohort={cohort} />
+        <CoursesTeaser />
+        <MemberStories />
+        <FaqSection entries={LANDING_FAQ} />
+        <ClosingCta />
+      </ScrollReveal>
     </main>
   );
 }

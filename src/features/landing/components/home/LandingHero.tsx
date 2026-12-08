@@ -27,7 +27,6 @@ export function LandingHero() {
   return (
     <section className="relative isolate overflow-hidden">
       <Image
-        placeholder="blur"
         src={heroImage}
         alt={HERO.imageAlt}
         fill

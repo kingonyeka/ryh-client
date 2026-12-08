@@ -14,7 +14,6 @@ export function ClosingCta() {
   return (
     <section aria-labelledby={TITLE_ID} className="relative isolate overflow-hidden">
       <Image
-        placeholder="blur"
         src={closingImage}
         alt={CLOSING_CTA.imageAlt}
         fill

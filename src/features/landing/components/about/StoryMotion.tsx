@@ -13,7 +13,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /**
  * About "My story" (user): the timeline line draws itself as you read, and the photo drifts gently
- * (parallax). Its blocks fade up through the marketing template's ScrollReveal. Without JavaScript,
+ * (parallax). Its blocks fade up through the page's ScrollReveal. Without JavaScript,
  * or for people who prefer reduced motion, everything simply shows. The look lives in globals.css,
  * keyed on data-motion / data-story-line / data-parallax.
  */

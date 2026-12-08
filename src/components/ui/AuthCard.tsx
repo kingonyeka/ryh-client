@@ -3,7 +3,7 @@ import { Fragment, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { AuthTopLink } from './AuthTopLink';
+import { AuthBottomLink, AuthTopLink } from './AuthTopLink';
 
 /** A plain eyebrow part, or one that links back (e.g. "Log in" on the reset-password screens). */
 export type AuthCardEyebrowPart = string | { label: string; href: string };
@@ -24,7 +24,10 @@ export type AuthCardProps = {
 
 const partLabel = (part: AuthCardEyebrowPart) => (typeof part === 'string' ? part : part.label);
 
-/** Eyebrow (the current part emphasised), an optional step bar, and the card with the page's <h1>. */
+/**
+ * Eyebrow (the current part emphasised), an optional step bar, the card with the page's <h1>, and
+ * the flow's switch link (beside the eyebrow from 1200px, under the card below that).
+ */
 export function AuthCard({
   eyebrow,
   separator = '·',
@@ -83,6 +86,7 @@ export function AuthCard({
         {description && <div className="mt-4 text-base text-muted">{description}</div>}
         {children}
       </section>
+      <AuthBottomLink />
     </>
   );
 }
