@@ -41,6 +41,8 @@ test('the drivers move on by themselves until one is picked; phones get no photo
   const drivers = page.getByRole('region', { name: 'Six things that decide your weight.' });
   await drivers.scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
+  // The timer starts once the section is seen on screen; its progress line runs from then.
+  await expect(drivers.getByTestId('driver-progress')).toHaveCSS('animation-play-state', 'running');
 
   await page.clock.runFor(6_000);
   await expect(drivers.getByRole('tab', { name: /Belly & visceral fat/ })).toHaveAttribute(
