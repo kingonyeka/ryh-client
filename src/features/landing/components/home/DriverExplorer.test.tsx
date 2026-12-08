@@ -18,7 +18,8 @@ describe('DriverExplorer', () => {
     expect(screen.getAllByRole('tab')).toHaveLength(6);
     expect(tab('Blood sugar & insulin')).toHaveAttribute('aria-selected', 'true');
     expect(panel()).toHaveAccessibleName(/Blood sugar & insulin/);
-    expect(screen.getByText('Driver 01 of 06')).toBeVisible();
+    // On the photo, and in the details card where phones (no photo) see it.
+    expect(screen.getAllByText('Driver 01 of 06')).toHaveLength(2);
     expect(screen.getByRole('img', { name: /checking her blood sugar/ })).toBeVisible();
     const content = within(panel());
     expect(content.getByRole('heading', { level: 3, name: 'Blood sugar & insulin' })).toBeVisible();
@@ -30,13 +31,83 @@ describe('DriverExplorer', () => {
     ).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('stays on the chosen driver: the redrawn design has no pager, so it never moves by itself', () => {
-    jest.useFakeTimers();
-    render(<DriverExplorer />);
+  describe('moving on by itself', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
 
-    act(() => jest.advanceTimersByTime(60_000));
-    expect(tab('Blood sugar & insulin')).toHaveAttribute('aria-selected', 'true');
-    jest.useRealTimers();
+    afterEach(() => {
+      jest.useRealTimers();
+      Reflect.deleteProperty(window, 'IntersectionObserver');
+      Reflect.deleteProperty(window, 'matchMedia');
+    });
+
+    function onScreen() {
+      Object.defineProperty(window, 'IntersectionObserver', {
+        configurable: true,
+        value: class {
+          constructor(
+            private readonly onChange: (entries: { isIntersecting: boolean }[]) => void,
+          ) {}
+          observe() {
+            this.onChange([{ isIntersecting: true }]);
+          }
+          disconnect() {}
+        },
+      });
+    }
+
+    it('shows the next driver every 6 seconds while on screen, with a filling line', () => {
+      onScreen();
+      render(<DriverExplorer />);
+
+      expect(screen.getByTestId('driver-progress')).toHaveStyle({
+        animationDuration: '6000ms',
+        animationPlayState: 'running',
+      });
+      act(() => jest.advanceTimersByTime(6000));
+      expect(tab('Belly & visceral fat')).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('button', { name: 'Pause drivers' })).toBeVisible();
+    });
+
+    it('waits while the section is off screen', () => {
+      render(<DriverExplorer />);
+
+      act(() => jest.advanceTimersByTime(60_000));
+      expect(tab('Blood sugar & insulin')).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('stops once the visitor picks a driver, until they press play', async () => {
+      onScreen();
+      const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+      render(<DriverExplorer />);
+
+      await user.click(tab('Sleep & stress'));
+      await user.unhover(tab('Sleep & stress'));
+      act(() => jest.advanceTimersByTime(60_000));
+      expect(tab('Sleep & stress')).toHaveAttribute('aria-selected', 'true');
+      expect(screen.queryByTestId('driver-progress')).toBeNull();
+
+      await user.click(screen.getByRole('button', { name: 'Play drivers' }));
+      // Hover and focus hold it: move away first.
+      await user.unhover(screen.getByRole('button', { name: 'Pause drivers' }));
+      act(() => screen.getByRole('button', { name: 'Pause drivers' }).blur());
+      act(() => jest.advanceTimersByTime(6000));
+      expect(tab('Muscle & movement')).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('never starts for people who prefer reduced motion', () => {
+      onScreen();
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (query: string) => ({ matches: true, media: query }),
+      });
+      render(<DriverExplorer />);
+
+      act(() => jest.advanceTimersByTime(60_000));
+      expect(tab('Blood sugar & insulin')).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('button', { name: 'Play drivers' })).toBeVisible();
+    });
   });
 
   it('shows the driver whose tab, arrow or related chip is chosen', async () => {

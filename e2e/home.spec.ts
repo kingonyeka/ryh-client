@@ -33,6 +33,34 @@ test('the six drivers can be explored from the list and the arrows', async ({ pa
   await expect(drivers.getByRole('heading', { level: 3, name: 'Sleep & stress' })).toBeVisible();
 });
 
+test('the drivers move on by themselves until one is picked; phones get no photo', async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto('/');
+  const drivers = page.getByRole('region', { name: 'Six things that decide your weight.' });
+  await drivers.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+
+  await page.clock.runFor(6_000);
+  await expect(drivers.getByRole('tab', { name: /Belly & visceral fat/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+
+  await drivers.getByRole('tab', { name: /Hunger & cravings/ }).click();
+  await expect(drivers.getByRole('button', { name: 'Play drivers' })).toBeVisible();
+  await page.clock.runFor(30_000);
+  await expect(drivers.getByRole('tab', { name: /Hunger & cravings/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+
+  await page.setViewportSize({ width: 393, height: 852 });
+  await expect(drivers.getByRole('img', { name: /./ })).toBeHidden();
+  await expect(drivers.getByRole('tabpanel').getByText('Driver 03 of 06')).toBeVisible();
+});
+
 test('the coaching teaser leads to the coaching page; stories all fit on desktop', async ({
   page,
 }) => {
@@ -57,8 +85,17 @@ test('the FAQ opens answers and the closing band leads to the program', async ({
 
   const question = page.getByRole('button', { name: 'Will this replace my medication?' });
   await expect(question).toHaveAttribute('aria-expanded', 'false');
+  const faq = page.getByRole('region', { name: "Questions? We've got answers." });
+  await faq.scrollIntoViewIfNeeded();
+  const heightBefore = (await faq.boundingBox())?.height;
   await question.click();
   await expect(page.getByText(/works alongside the care you already have/)).toBeVisible();
+  // One answer at a time, and the section keeps its height (user).
+  await expect(page.getByRole('button', { name: 'Is this a diagnosis?' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  );
+  await expect.poll(async () => (await faq.boundingBox())?.height).toBe(heightBefore);
 
   await page
     .getByRole('region', { name: 'Start with what your body is telling you.' })

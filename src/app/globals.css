@@ -204,6 +204,9 @@
   --animate-progress: progress linear forwards;
   /* Landing hero entrance: each part rises into place in turn (delays set where it's used). */
   --animate-rise: rise 800ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Drivers explorer: the new driver's details fade up and its photo fades in (user). */
+  --animate-swap: swap 360ms ease-out both;
+  --animate-fade: fade 480ms ease-out both;
 
   @keyframes toast-in {
     from {
@@ -216,6 +219,19 @@
     from {
       opacity: 0;
       translate: 0 1.5rem;
+    }
+  }
+
+  @keyframes swap {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
+    }
+  }
+
+  @keyframes fade {
+    from {
+      opacity: 0;
     }
   }
 
