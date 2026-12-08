@@ -89,4 +89,22 @@ describe('ScrollReveal', () => {
     await act(async () => undefined);
     expect(observed).toContain(screen.getByText('Later'));
   });
+
+  it('brings the #section in the address into view once the page is there', () => {
+    const original = Element.prototype.scrollIntoView;
+    const scrollIntoView = jest.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    window.history.pushState({}, '', '/#later-section');
+
+    render(
+      <ScrollReveal>
+        <section id="later-section">Later</section>
+      </ScrollReveal>,
+    );
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByText('Later'));
+    window.history.pushState({}, '', '/');
+    Element.prototype.scrollIntoView = original;
+  });
 });
