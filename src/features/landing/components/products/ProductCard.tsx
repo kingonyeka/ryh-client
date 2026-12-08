@@ -1,7 +1,5 @@
-import Image from 'next/image';
-
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ContentImage } from '@/components/ui/ContentImage';
 import { ArrowUpRightIcon } from '@/components/ui/icons';
 import { formatMoney } from '@/lib/format-money';
 
@@ -15,7 +13,7 @@ import type { Product } from '../../types';
 
 const BUTTON_CLASSES = 'h-10 w-full gap-1 border-subtle text-label';
 
-/** One Unicity product: photo, category, name, size, member and list price, and where to buy. */
+/** One Unicity product: photo, category, name, size, price, and its page on Unicity's store. */
 export function ProductCard({ product }: { product: Product }) {
   const category = PRODUCT_CATEGORIES.find((item) => item.id === product.category)?.label;
   const label = (
@@ -29,12 +27,15 @@ export function ProductCard({ product }: { product: Product }) {
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-background">
       <div className="relative h-50 shrink-0 bg-gray-50">
         <div className="absolute inset-0 m-auto h-33 w-52">
-          <Image
+          {/* Unicity's shots are on white: "multiply" melts the white into the card's grey. */}
+          <ContentImage
             src={product.image.src}
             alt={product.image.alt}
             fill
             sizes="13rem"
-            className="object-contain"
+            preview="skeleton"
+            skeletonClassName="rounded-md"
+            className="object-contain mix-blend-multiply"
           />
         </div>
         {product.badge && (
@@ -47,35 +48,23 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="text-eyebrow text-muted uppercase">{category}</p>
         <h3 className="mt-1 text-body-md font-medium text-foreground">{product.name}</h3>
         <p className="mt-2 text-caption text-muted">{product.size}</p>
-        <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
-          <span className="sr-only">{PRODUCTS_HERO.memberPrice}: </span>
-          <span className="text-h1-mobile text-foreground">
-            {formatMoney(product.priceCents, PRODUCT_CURRENCY)}
-          </span>
-          <span className="sr-only">, {PRODUCTS_HERO.listPrice}: </span>
-          <s className="text-caption text-subtle">
-            {formatMoney(product.listPriceCents, PRODUCT_CURRENCY)}
-          </s>
+        <p className="mt-4 text-h1-mobile text-foreground">
+          <span className="sr-only">{PRODUCTS_HERO.price}: </span>
+          {formatMoney(product.priceCents, PRODUCT_CURRENCY)}
         </p>
         <div className="mt-auto pt-3">
-          <p className="text-caption text-success-800">{PRODUCTS_HERO.memberNote}</p>
-          {product.href ? (
-            <ButtonLink
-              href={product.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="secondary"
-              size="md"
-              className={`mt-1 ${BUTTON_CLASSES}`}
-            >
-              {label}
-              <span className="sr-only"> (opens in a new tab)</span>
-            </ButtonLink>
-          ) : (
-            <ComingSoonButton variant="secondary" className={`mt-1 ${BUTTON_CLASSES}`}>
-              {label}
-            </ComingSoonButton>
-          )}
+          <p className="text-caption text-muted">{PRODUCTS_HERO.priceNote}</p>
+          <ButtonLink
+            href={product.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="secondary"
+            size="md"
+            className={`mt-1 ${BUTTON_CLASSES}`}
+          >
+            {label}
+            <span className="sr-only"> (opens in a new tab)</span>
+          </ButtonLink>
         </div>
       </div>
     </article>

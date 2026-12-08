@@ -1,3 +1,5 @@
+import type { StaticImageData } from 'next/image';
+
 export type MemberReview = {
   quote: string;
   name: string;
@@ -16,7 +18,7 @@ export type Driver = {
   signs: readonly [string, string, string];
   helps: readonly [string, string, string];
   relatedIds: readonly [DriverId, DriverId];
-  image: { src: string; alt: string };
+  image: { src: StaticImageData; alt: string };
 };
 
 export type Cohort = {
@@ -33,7 +35,7 @@ export type MemberStory = {
   quote: string;
   name: string;
   role: string;
-  image: { src: string; alt: string };
+  image: { src: StaticImageData; alt: string };
 };
 
 export type FaqEntry = { id: string; question: string; answer: string };
@@ -83,7 +85,7 @@ export type CourseCard = {
   badge: { label: string; isAccent?: boolean };
   /** Where the button goes; none = not built yet (coming soon). */
   action: { label: string; href?: string };
-  image: { src: string; alt: string };
+  image: { src: StaticImageData; alt: string };
 };
 
 export type ComparisonValue = { kind: 'check'; note?: string } | { kind: 'none' } | string;
@@ -98,12 +100,11 @@ export type Product = {
   category: ProductCategoryId;
   /** What one order contains, e.g. "30 stick packs". */
   size: string;
-  /** Member price through our link, in US cents. */
+  /** Unicity's one-time US price, in cents (tax and shipping extra). */
   priceCents: number;
-  /** Unicity's list price, struck through, in US cents. */
-  listPriceCents: number;
   badge?: 'top' | 'doctor';
-  image: { src: string; alt: string };
-  /** The Unicity product page. TODO(content): referral URLs; the button is "coming soon" until then. */
-  href?: string;
+  /** A cut-out on white, which the card blends into its grey. */
+  image: { src: StaticImageData; alt: string };
+  /** The product page on Unicity's US store, through Dr. Dieter's referral. */
+  href: string;
 };

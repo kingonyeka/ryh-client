@@ -13,9 +13,11 @@ describe('ProductsPage', () => {
         name: 'The supplements Dr. Dieter uses with patients',
       }),
     ).toBeVisible();
-    expect(screen.getByText(/buying through our link gives you the member price/)).toBeVisible();
     expect(
-      screen.getByRole('img', { name: 'Unicity Balance, Unimate, StrongHold and Cleanse packs' }),
+      screen.getByText(/You order directly from Unicity, through Dr. Dieter’s link./),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('img', { name: 'Unicity Feel Great, StrongHold and Cleanse packs' }),
     ).toBeVisible();
     expect(screen.getByRole('searchbox', { name: 'Search for product' })).toBeVisible();
   });
