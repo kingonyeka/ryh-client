@@ -29,12 +29,7 @@ export function PasswordUpdated({ email }: { email: string }) {
       <Alert tone="success" title="All done" className="mt-5">
         We emailed a confirmation to {maskEmail(email)}.
       </Alert>
-      <ButtonLink
-        href={LOGIN_ROUTES.login}
-        onClick={handleLogIn}
-        isFullWidth
-        className="mt-5 justify-start px-4 md:justify-center"
-      >
+      <ButtonLink href={LOGIN_ROUTES.login} onClick={handleLogIn} isFullWidth className="mt-5">
         Log in
       </ButtonLink>
     </AuthCard>

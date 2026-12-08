@@ -87,7 +87,7 @@ export function ForgotPasswordForm({
         isFullWidth
         isLoading={reset.isPending}
         loadingLabel="Sending…"
-        className="mt-5 justify-start px-4 md:justify-center"
+        className="mt-5"
       >
         {submitLabel}
       </Button>

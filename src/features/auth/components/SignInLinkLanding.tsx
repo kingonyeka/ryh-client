@@ -67,11 +67,7 @@ export function SignInLinkLanding({ token }: { token?: string }) {
     return (
       <SigningInCard>
         <LoginErrorAlert message={describeLoginError(verify.error)} />
-        <Button
-          isFullWidth
-          onClick={() => verify.refetch()}
-          className="mt-5 justify-start px-4 md:justify-center"
-        >
+        <Button isFullWidth onClick={() => verify.refetch()} className="mt-5">
           Try again
         </Button>
       </SigningInCard>

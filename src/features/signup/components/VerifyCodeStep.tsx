@@ -175,7 +175,6 @@ export function VerifyCodeStep() {
           disabled={!isComplete}
           isLoading={verify.isPending}
           loadingLabel="Verifying…"
-          className="justify-start px-4 md:justify-center"
         >
           Verify &amp; continue
         </Button>

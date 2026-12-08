@@ -60,11 +60,7 @@ export function ResetPassword({ token }: { token?: string }) {
     return (
       <ResetStatusCard>
         <LoginErrorAlert message={describeLoginError(check.error)} />
-        <Button
-          isFullWidth
-          onClick={() => check.refetch()}
-          className="mt-5 justify-start px-4 md:justify-center"
-        >
+        <Button isFullWidth onClick={() => check.refetch()} className="mt-5">
           Try again
         </Button>
       </ResetStatusCard>
