@@ -23,7 +23,7 @@ const TONES = {
     card: 'border-navy-900 bg-navy-900 shadow-raised',
     rule: 'border-on-brand/15',
     tile: 'bg-primary text-on-primary',
-    badge: 'bg-primary text-navy-950',
+    badge: 'bg-primary text-on-primary',
     strong: 'text-on-brand',
     soft: 'text-on-brand',
     check: 'text-orange-50',
@@ -79,8 +79,7 @@ export function ConsultationCard({ consultation }: { consultation: Consultation 
       </ul>
 
       <div className={cn('px-6 pt-6 pb-5', tone.footer)}>
-        {/* Navy text on the orange, as drawn (better contrast than white). */}
-        <ComingSoonButton className="h-14 w-full text-label text-navy-900">
+        <ComingSoonButton className="h-14 w-full text-label">
           {consultation.action}
         </ComingSoonButton>
         <p className={cn('mt-4 text-caption', tone.soft)}>{consultation.note}</p>

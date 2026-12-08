@@ -74,12 +74,11 @@ export function CoursesTeaser() {
                 })}
               </ul>
               <div className="mt-auto pt-8">
-                {/* Navy text on the orange, as drawn (better contrast than white). */}
                 <ButtonLink
                   href={MARKETING_ROUTES.courses}
                   size="md"
                   isFullWidth
-                  className="text-label text-navy-950"
+                  className="text-label"
                 >
                   {COURSES_TEASER.browse}
                 </ButtonLink>
