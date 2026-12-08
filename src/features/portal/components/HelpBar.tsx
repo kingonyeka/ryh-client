@@ -20,7 +20,7 @@ export function HelpBar() {
           Not sure where to start? Dr. Dieter&apos;s team answers questions within a day.
         </p>
       </div>
-      <ComingSoonButton className="w-full justify-start md:w-auto md:justify-center md:px-6">
+      <ComingSoonButton className="w-full md:w-auto md:px-6">
         Take the free assessment
       </ComingSoonButton>
     </section>
