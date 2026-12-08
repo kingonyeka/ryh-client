@@ -52,7 +52,6 @@ export function CoachingHero({ cohort }: { cohort: Cohort }) {
   return (
     <section className="relative isolate overflow-hidden">
       <Image
-        placeholder="blur"
         src={heroImage}
         alt={COACHING_HERO.imageAlt}
         fill

@@ -39,7 +39,6 @@ export function CoachingTeaser({ cohort }: { cohort: Cohort }) {
   return (
     <section aria-labelledby={TITLE_ID} className="relative isolate overflow-hidden bg-navy-900">
       <Image
-        placeholder="blur"
         src={patternImage}
         alt=""
         fill
