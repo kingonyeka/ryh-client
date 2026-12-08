@@ -3,7 +3,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
 import { useMotionAllowed } from '../../hooks/useMotionAllowed';
-import { useScrollReveal } from '../../hooks/useScrollReveal';
 
 // How far the photo drifts at most, either way, as the section scrolls past (px).
 const PARALLAX_RANGE_PX = 24;
@@ -13,15 +12,14 @@ const LINE_DRAW_POINT = 0.6;
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 /**
- * About "My story" (user): blocks fade up as they scroll into view, the timeline line draws
- * itself as you read, and the photo drifts gently (parallax). Without JavaScript, or for people
- * who prefer reduced motion, everything simply shows. The look lives in globals.css, keyed on
- * data-motion / data-reveal / data-shown / data-story-line / data-parallax.
+ * About "My story" (user): the timeline line draws itself as you read, and the photo drifts gently
+ * (parallax). Its blocks fade up through the marketing template's ScrollReveal. Without JavaScript,
+ * or for people who prefer reduced motion, everything simply shows. The look lives in globals.css,
+ * keyed on data-motion / data-story-line / data-parallax.
  */
 export function StoryMotion({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const isOn = useMotionAllowed();
-  useScrollReveal(ref, isOn);
 
   useEffect(() => {
     const root = ref.current;
@@ -56,7 +54,11 @@ export function StoryMotion({ children }: { children: ReactNode }) {
     update();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    // Opening a step moves the dots below it, so the line follows its panels as they slide.
+    const panels = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule);
+    root.querySelectorAll('[data-accordion-panel]').forEach((panel) => panels?.observe(panel));
     return () => {
+      panels?.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       if (frame) cancelAnimationFrame(frame);

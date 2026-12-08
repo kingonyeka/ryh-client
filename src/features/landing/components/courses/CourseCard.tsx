@@ -17,6 +17,7 @@ export function CourseCard({ course }: { course: Course }) {
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-background">
       <div className="relative h-50 shrink-0">
         <Image
+          placeholder="blur"
           src={course.image.src}
           alt={course.image.alt}
           fill

@@ -18,7 +18,7 @@ type FitListProps = {
 
 function FitList({ title, items, icon: Icon, className, iconClassName }: FitListProps) {
   return (
-    <div className={cn('rounded-lg p-9', className)}>
+    <div data-reveal className={cn('rounded-lg p-9', className)}>
       <h3 className="text-subheading text-action-text">{title}</h3>
       <ul className="mt-5 flex flex-col gap-4">
         {items.map((item) => (

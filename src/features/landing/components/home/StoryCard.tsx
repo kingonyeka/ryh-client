@@ -8,6 +8,7 @@ export function StoryCard({ story }: { story: MemberStory }) {
     <figure className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-background">
       <div className="relative h-60 shrink-0">
         <Image
+          placeholder="blur"
           src={story.image.src}
           alt={story.image.alt}
           fill

@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import type { ComponentType } from 'react';
 
+import teaserImage from '@/assets/marketing/coaching-teaser.jpg';
+import patternImage from '@/assets/marketing/coaching-pattern.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import {
   CalendarCheckIcon,
@@ -20,12 +22,9 @@ import {
 } from '../../content/coaching-teaser';
 import type { Cohort } from '../../types';
 import { SectionHeader } from '../shared/SectionHeader';
-import { CountUpText } from '../shared/CountUp';
 
 const TITLE_ID = 'coaching-teaser-title';
-const IMAGE = '/marketing/coaching-teaser.jpg';
 // Metallic streaks under a navy layer; only their highlights show through (A1, user).
-const PATTERN = '/marketing/coaching-pattern.jpg';
 
 const FEATURE_ICONS: Record<CoachingFeature, ComponentType<IconProps>> = {
   'Live group coaching with Dr. Dieter every week': UsersIcon,
@@ -39,7 +38,14 @@ const FEATURE_ICONS: Record<CoachingFeature, ComponentType<IconProps>> = {
 export function CoachingTeaser({ cohort }: { cohort: Cohort }) {
   return (
     <section aria-labelledby={TITLE_ID} className="relative isolate overflow-hidden bg-navy-900">
-      <Image src={PATTERN} alt="" fill sizes="100vw" className="-z-10 object-cover brightness-35" />
+      <Image
+        placeholder="blur"
+        src={patternImage}
+        alt=""
+        fill
+        sizes="100vw"
+        className="-z-10 object-cover brightness-35"
+      />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-navy-900/85" />
       <div className="mx-auto grid max-w-360 gap-8 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-[minmax(0,1fr)_31rem] lg:px-20 lg:py-24 3xl:max-w-400">
         <div className="flex flex-col">
@@ -62,9 +68,7 @@ export function CoachingTeaser({ cohort }: { cohort: Cohort }) {
                   className="flex min-h-14 items-center gap-3 rounded-lg bg-navy-900 px-5 py-4 text-body-md text-on-brand"
                 >
                   <Icon className="size-6 shrink-0 text-primary" />
-                  <span>
-                    <CountUpText text={feature} />
-                  </span>
+                  <span>{feature}</span>
                 </li>
               );
             })}
@@ -87,7 +91,8 @@ export function CoachingTeaser({ cohort }: { cohort: Cohort }) {
             className="relative aspect-31/26 overflow-hidden rounded-xl md:aspect-auto md:min-h-72 lg:min-h-0"
           >
             <Image
-              src={IMAGE}
+              placeholder="blur"
+              src={teaserImage}
               alt={COACHING_TEASER.imageAlt}
               fill
               sizes="(min-width: 75rem) 31rem, (min-width: 48rem) 50vw, 100vw"

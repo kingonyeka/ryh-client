@@ -22,10 +22,12 @@ export function FeaturedCourse() {
   return (
     <article
       aria-labelledby="featured-course-title"
+      data-reveal
       className="mt-12 grid overflow-hidden rounded-xl lg:mt-14 lg:grid-cols-2"
     >
       <div className="relative aspect-4/3 lg:aspect-auto">
         <Image
+          placeholder="blur"
           src={course.image.src}
           alt={course.image.alt}
           fill

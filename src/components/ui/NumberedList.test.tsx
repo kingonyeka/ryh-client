@@ -25,6 +25,19 @@ describe('NumberedList', () => {
     expect(rows[2]).toHaveTextContent('03Password');
   });
 
+  it('can highlight a row without calling it the current step', () => {
+    render(
+      <>
+        <p id="list">Inside</p>
+        <NumberedList items={ITEMS} activeIndex={0} isStepList={false} labelledBy="list" />
+      </>,
+    );
+
+    const [first] = screen.getAllByRole('listitem');
+    expect(first).toHaveClass('bg-brand-raised');
+    expect(first).not.toHaveAttribute('aria-current');
+  });
+
   it('is a plain numbered list without a current step', () => {
     render(
       <>

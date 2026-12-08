@@ -152,6 +152,7 @@ export function LoginForm() {
           label="Password"
           name="password"
           autoComplete="current-password"
+          placeholder="Password"
           // Drawn 56px tall on mobile (as on sign-up), 48px from 768px.
           inputClassName="h-14 md:h-12"
           value={values.password}
@@ -180,7 +181,7 @@ export function LoginForm() {
           isFullWidth
           isLoading={login.isPending}
           loadingLabel="Logging in…"
-          className="mt-7 justify-start px-4 md:justify-center short:mt-5"
+          className="mt-7 short:mt-5"
         >
           Log in
         </Button>

@@ -14,8 +14,14 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   images: {
-    // AVIF first (smaller), WebP for browsers without it.
-    formats: ['image/avif', 'image/webp'],
+    // WebP only: AVIF is a little smaller but many times slower to encode, and the host's small
+    // CPU encodes each size on its first request (user: pictures loaded slowly online).
+    formats: ['image/webp'],
+    // Next's widths without 3840: our largest sources are 2400px wide, so a 3840 copy only costs
+    // encoding time.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560],
+    // Optimised images are kept for 30 days (photos change with a new file name).
+    minimumCacheTTL: 2_592_000,
     remotePatterns: [
       // Profile photos (`avatarUrl` from the identity API).
       { protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' },

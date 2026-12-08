@@ -93,6 +93,7 @@ export function ContactForm() {
   return (
     <section
       aria-labelledby="contact-form-title"
+      data-reveal
       className="rounded-2xl border border-border bg-background px-6 py-8 md:px-10 md:pt-11 md:pb-9"
     >
       <h2 id="contact-form-title" className="text-h2 text-action-text">

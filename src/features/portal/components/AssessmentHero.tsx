@@ -5,8 +5,8 @@ import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 
 const TITLE_ID = 'assessment-title';
 
-// Full width with a left-aligned label on mobile (as elsewhere), drawn size from 768px.
-const CTA_CLASSES = 'w-full justify-start md:w-auto md:justify-center md:px-6';
+// Full width with a centred label on mobile (as elsewhere, user), drawn size from 768px.
+const CTA_CLASSES = 'w-full md:w-auto md:px-6';
 
 /** D·00 dark hero: the free metabolic assessment and its three steps. */
 export function AssessmentHero() {

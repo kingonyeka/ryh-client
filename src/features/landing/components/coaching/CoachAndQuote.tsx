@@ -1,20 +1,23 @@
 import Image from 'next/image';
 
+import coachImage from '@/assets/marketing/about/dr-dieter.jpg';
 import { StarRating } from '@/components/ui/StarRating';
 
 import { COACHING_COACH, COACHING_QUOTE } from '../../content/coaching';
-
-const COACH_IMAGE = '/marketing/about/dr-dieter.jpg';
 
 /** The coach beside a member's words. */
 export function CoachAndQuote() {
   return (
     <section aria-label="Your coach and a member's story" className="bg-background">
       <div className="mx-auto grid max-w-360 gap-6 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-2 lg:px-20 lg:pt-30 lg:pb-30 3xl:max-w-400">
-        <div className="flex flex-col gap-6 rounded-2xl border border-border p-7 md:flex-row md:items-center">
+        <div
+          data-reveal
+          className="flex flex-col gap-6 rounded-2xl border border-border p-7 md:flex-row md:items-center"
+        >
           <div className="relative aspect-5/6 w-full max-w-50 shrink-0 overflow-hidden rounded-xl">
             <Image
-              src={COACH_IMAGE}
+              placeholder="blur"
+              src={coachImage}
               alt={COACHING_COACH.imageAlt}
               fill
               sizes="12.5rem"
@@ -28,7 +31,7 @@ export function CoachAndQuote() {
           </div>
         </div>
 
-        <figure className="rounded-2xl bg-brand-deep p-7">
+        <figure data-reveal className="rounded-2xl bg-brand-deep p-7">
           <StarRating
             rating={COACHING_QUOTE.rating}
             isOutlined

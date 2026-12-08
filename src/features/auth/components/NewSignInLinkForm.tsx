@@ -95,7 +95,7 @@ export function NewSignInLinkForm() {
         isFullWidth
         isLoading={signInLink.isPending}
         loadingLabel="Sending…"
-        className="mt-5 justify-start px-4 md:justify-center"
+        className="mt-5"
       >
         Email me a new link
       </Button>

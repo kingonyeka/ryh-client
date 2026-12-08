@@ -1,25 +1,30 @@
 import Image from 'next/image';
 
+import placesImage from '@/assets/marketing/coaching/hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { cn } from '@/lib/utils';
 
 import { formatCapacity, formatCohortPrice, formatCohortStartLong } from '../../cohort-format';
 import { COACHING_PLACES, MODULES_SECTION_ID } from '../../content/coaching';
 import type { Cohort } from '../../types';
+import { CountUpText } from '../shared/CountUp';
 
 import { CohortDots } from './CohortDots';
 
 const TITLE_ID = 'places-title';
-const IMAGE = '/marketing/coaching/hero.jpg';
 
 /** "12 places. 12 weeks. One physician.": the photo with the cohort, the 4 steps and the price. */
 export function PlacesSection({ cohort }: { cohort: Cohort }) {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
       <div className="mx-auto flex max-w-360 flex-col gap-12 px-6 pb-16 md:px-10 lg:flex-row lg:items-center lg:gap-18 lg:px-20 lg:pt-20 lg:pb-20 3xl:max-w-400">
-        <div className="relative aspect-29/36 w-full max-w-145 shrink-0 overflow-hidden rounded-lg">
+        <div
+          data-reveal
+          className="relative aspect-29/36 w-full max-w-145 shrink-0 overflow-hidden rounded-lg"
+        >
           <Image
-            src={IMAGE}
+            placeholder="blur"
+            src={placesImage}
             alt={COACHING_PLACES.imageAlt}
             fill
             sizes="(min-width: 75rem) 36rem, 100vw"
@@ -34,9 +39,10 @@ export function PlacesSection({ cohort }: { cohort: Cohort }) {
           </div>
         </div>
 
-        <div className="flex-1">
+        <div data-reveal className="flex-1">
           <h2 id={TITLE_ID} className="text-h1 text-action-text md:text-display-d4">
-            {COACHING_PLACES.title}
+            {/* The page's headline numbers count up as they come into view (user). */}
+            <CountUpText text={COACHING_PLACES.title} />
           </h2>
           <p className="mt-8 max-w-140 text-body-md text-action-text">{COACHING_PLACES.intro}</p>
           <ol className="mt-10 divide-y divide-border">

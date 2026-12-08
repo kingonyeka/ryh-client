@@ -34,12 +34,7 @@ export function AccountReadyStep() {
       <p className="mt-5 text-base text-muted">
         Take the free 2-minute assessment, book a consultation with Dr. Dieter or start a course.
       </p>
-      <ButtonLink
-        href={DASHBOARD_ROUTE}
-        onClick={handleGoToDashboard}
-        isFullWidth
-        className="mt-5 justify-start px-4 md:justify-center"
-      >
+      <ButtonLink href={DASHBOARD_ROUTE} onClick={handleGoToDashboard} isFullWidth className="mt-5">
         Go to my dashboard
       </ButtonLink>
     </AuthCard>

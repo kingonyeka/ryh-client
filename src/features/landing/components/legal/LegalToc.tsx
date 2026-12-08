@@ -60,12 +60,16 @@ export function LegalToc({ sections }: { sections: readonly LegalSection[] }) {
     <>
       <nav
         aria-label={TITLE}
+        data-reveal
         className="sticky top-24 hidden w-75 shrink-0 self-start rounded-lg border border-border bg-background px-5 pt-5 pb-4 lg:block"
       >
         <p className="text-eyebrow text-muted uppercase">{TITLE}</p>
         <TocLinks sections={sections} activeId={activeId} />
       </nav>
-      <details className="rounded-lg border border-border bg-background px-5 py-4 lg:hidden">
+      <details
+        data-reveal
+        className="rounded-lg border border-border bg-background px-5 py-4 lg:hidden"
+      >
         <summary className="text-label text-action-text">{TITLE}</summary>
         <nav aria-label={TITLE} className="mt-2">
           <TocLinks sections={sections} activeId={activeId} />

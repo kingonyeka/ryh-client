@@ -8,12 +8,22 @@ export type NumberedListProps = {
   items: readonly NumberedListItem[];
   /** Highlights this row as the current step (earlier rows show as done); omit for a plain list. */
   activeIndex?: number;
+  /**
+   * Whether the rows are steps (default). Without steps, the highlighted row is only a visual
+   * accent: screen readers don't hear it as the current step (log-in panel, user).
+   */
+  isStepList?: boolean;
   /** id of the visible text that names the list. */
   labelledBy: string;
 };
 
 /** "01 Title / description" rows on the navy side panel. */
-export function NumberedList({ items, activeIndex, labelledBy }: NumberedListProps) {
+export function NumberedList({
+  items,
+  activeIndex,
+  labelledBy,
+  isStepList = true,
+}: NumberedListProps) {
   return (
     <ol aria-labelledby={labelledBy} className="-mx-4 flex flex-col gap-4">
       {items.map((item, index) => {
@@ -22,7 +32,7 @@ export function NumberedList({ items, activeIndex, labelledBy }: NumberedListPro
         return (
           <li
             key={item.number}
-            aria-current={isActive ? 'step' : undefined}
+            aria-current={isActive && isStepList ? 'step' : undefined}
             className={cn(
               'relative flex min-h-20 items-baseline rounded-lg px-4 py-3 short:min-h-16',
               isActive && 'bg-brand-raised',

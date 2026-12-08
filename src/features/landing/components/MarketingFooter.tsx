@@ -43,12 +43,12 @@ export function MarketingFooter() {
               })}
             </ul>
           </div>
-          {/* Four equal boxes (user): one column on phones, two on tablets, four from 1200px. */}
-          <nav aria-label="Footer" className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {/* Four equal boxes (user): two columns on phones and tablets, four from 1200px. */}
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
             {FOOTER_COLUMNS.map(({ heading, links }) => (
-              <div key={heading} className="rounded-lg bg-navy-975 p-5">
+              <div key={heading} className="min-w-0 rounded-lg bg-navy-975 p-4 md:p-5">
                 <h2 className="text-label text-on-brand">{heading}</h2>
-                <ul className="mt-5 flex flex-col gap-7 text-body-compact">
+                <ul className="mt-4 flex flex-col gap-4 text-body-compact md:mt-5 md:gap-7">
                   {links.map(({ label, href }) => (
                     <li key={label}>
                       <Link

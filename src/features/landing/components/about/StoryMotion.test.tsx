@@ -2,15 +2,9 @@ import { act, render, screen } from '@testing-library/react';
 
 import { StoryMotion } from './StoryMotion';
 
-type Callback = (entries: { isIntersecting: boolean; target: Element }[]) => void;
-
 let observed: Element[] = [];
-let callback: Callback = () => undefined;
 
 class FakeIntersectionObserver {
-  constructor(onChange: Callback) {
-    callback = onChange;
-  }
   observe(element: Element) {
     observed.push(element);
   }
@@ -68,7 +62,7 @@ describe('StoryMotion', () => {
     expect(observed).toHaveLength(0);
   });
 
-  it('reveals each block as it scrolls into view and tracks the timeline line', () => {
+  it('tracks the timeline line and drifts the photo (the template reveals the blocks)', () => {
     Object.defineProperty(window, 'IntersectionObserver', {
       configurable: true,
       value: FakeIntersectionObserver,
@@ -76,13 +70,8 @@ describe('StoryMotion', () => {
     renderStory();
 
     expect(container()).toHaveAttribute('data-motion', 'on');
-    expect(observed).toHaveLength(2);
+    expect(observed).toHaveLength(0);
     expect(container()?.style.getPropertyValue('--story-progress')).not.toBe('');
-
-    const [first, second] = observed;
-    act(() => callback([{ isIntersecting: true, target: first! }]));
-    expect(first).toHaveAttribute('data-shown');
-    expect(second).not.toHaveAttribute('data-shown');
 
     act(() => {
       window.dispatchEvent(new Event('scroll'));

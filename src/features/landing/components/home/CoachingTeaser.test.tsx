@@ -13,8 +13,8 @@ describe('CoachingTeaser', () => {
 
     const section = within(screen.getByRole('region', { name: 'A coaching, not a diet.' }));
     expect(section.getAllByRole('listitem').map((item) => item.textContent)).toContain(
-      // The number is shown once (counting up) and read once (for screen readers).
-      'Cohorts capped at 1212, so coaching stays useful',
+      // Plain text: only prominent numbers count up (user).
+      'Cohorts capped at 12, so coaching stays useful',
     );
     expect(section.getByRole('link', { name: 'Explore the coaching' })).toHaveAttribute(
       'href',

@@ -1,3 +1,10 @@
+import coachingHeroImage from '@/assets/marketing/coaching/hero.jpg';
+import coachingTeaserImage from '@/assets/marketing/coaching-teaser.jpg';
+import coursesCompleteCourseImage from '@/assets/marketing/courses/complete-course.jpg';
+import coursesFeaturedImage from '@/assets/marketing/courses/featured.jpg';
+import coursesMasterclassImage from '@/assets/marketing/courses/masterclass.jpg';
+import coursesWatchFreeImage from '@/assets/marketing/courses/watch-free.jpg';
+
 import { MARKETING_ROUTES } from '../constants';
 import type { ComparisonValue, CourseCard } from '../types';
 
@@ -24,7 +31,7 @@ export const FEATURED_COURSE = {
   badge: 'Free preview',
   playLabel: 'Play the free preview',
   image: {
-    src: '/marketing/courses/featured.jpg',
+    src: coursesFeaturedImage,
     alt: 'A couple cooking together in a tiled kitchen, chopping vegetables and laughing',
   },
 } as const;
@@ -40,7 +47,7 @@ export const COURSE_CARDS: readonly CourseCard[] = [
     badge: { label: 'Live coaching', isAccent: true },
     action: { label: 'See program', href: MARKETING_ROUTES.coaching },
     image: {
-      src: '/marketing/coaching/hero.jpg',
+      src: coachingHeroImage,
       alt: 'A smiling man with his arms around two friends, outdoors among trees',
     },
   },
@@ -54,7 +61,7 @@ export const COURSE_CARDS: readonly CourseCard[] = [
     badge: { label: 'Free preview' },
     action: { label: 'Preview' },
     image: {
-      src: '/marketing/courses/complete-course.jpg',
+      src: coursesCompleteCourseImage,
       alt: 'An older couple cooking vegetables together in their kitchen',
     },
   },
@@ -68,7 +75,7 @@ export const COURSE_CARDS: readonly CourseCard[] = [
     badge: { label: 'Free preview' },
     action: { label: 'Preview' },
     image: {
-      src: '/marketing/courses/masterclass.jpg',
+      src: coursesMasterclassImage,
       alt: 'Two friends in running jackets hugging and laughing on a park path',
     },
   },
@@ -82,7 +89,7 @@ export const COURSE_CARDS: readonly CourseCard[] = [
     badge: { label: '30 min' },
     action: { label: 'Book' },
     image: {
-      src: '/marketing/coaching-teaser.jpg',
+      src: coachingTeaserImage,
       alt: 'Three women sitting together outdoors after a workout, talking',
     },
   },
@@ -118,7 +125,7 @@ export const WATCH_FREE = {
   cta: 'Watch free video',
   playLabel: 'Play the free video',
   image: {
-    src: '/marketing/courses/watch-free.jpg',
+    src: coursesWatchFreeImage,
     alt: 'A smiling older woman with a backpack on a hike by a lake',
   },
 } as const;

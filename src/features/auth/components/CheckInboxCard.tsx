@@ -56,7 +56,7 @@ export function CheckInboxCard({
         isLoading={isResendPending}
         loadingLabel="Sending…"
         onClick={onResend}
-        className="mt-5 justify-start px-4 md:justify-center"
+        className="mt-5"
       >
         Resend link
       </Button>

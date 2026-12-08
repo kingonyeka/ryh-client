@@ -103,7 +103,7 @@ export function NewPasswordForm({
           disabled={!isValid}
           isLoading={isPending}
           loadingLabel="Updating…"
-          className="mt-5 justify-start px-4 md:justify-center"
+          className="mt-5"
         >
           Update password
         </Button>

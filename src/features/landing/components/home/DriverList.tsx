@@ -13,13 +13,15 @@ type DriverListProps = {
   drivers: readonly Driver[];
   activeIndex: number;
   onSelect: (index: number) => void;
+  /** While the explorer moves on by itself: a line on the open driver fills until the next. */
+  progress?: { durationMs: number; isPaused: boolean };
 };
 
 /**
  * The six drivers as tabs in a card: one column on phones and from 1200px, two on tablets. Arrow
  * keys, Home and End move between them and show each one straight away.
  */
-export function DriverList({ drivers, activeIndex, onSelect }: DriverListProps) {
+export function DriverList({ drivers, activeIndex, onSelect, progress }: DriverListProps) {
   const listRef = useRef<HTMLDivElement>(null);
 
   function selectAndFocus(index: number) {
@@ -67,7 +69,7 @@ export function DriverList({ drivers, activeIndex, onSelect }: DriverListProps) 
             tabIndex={isActive ? 0 : -1}
             onClick={() => onSelect(index)}
             className={cn(
-              'flex h-13 items-center gap-3 rounded-xl border px-4 text-left text-body-md lg:h-21',
+              'relative flex h-13 items-center gap-3 overflow-hidden rounded-xl border px-4 text-left text-body-md lg:h-21',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
               isActive
                 ? 'border-orange-800/30 bg-orange-50 font-semibold text-umber-900'
@@ -85,6 +87,17 @@ export function DriverList({ drivers, activeIndex, onSelect }: DriverListProps) 
             </span>
             <span className="flex-1">{driver.title}</span>
             {isActive && <ArrowRightIcon className="size-4 text-orange-800" />}
+            {isActive && progress && (
+              <span
+                aria-hidden="true"
+                data-testid="driver-progress"
+                className="absolute inset-x-0 bottom-0 h-0.5 origin-left animate-progress bg-orange-800/60 motion-reduce:hidden"
+                style={{
+                  animationDuration: `${progress.durationMs}ms`,
+                  animationPlayState: progress.isPaused ? 'paused' : 'running',
+                }}
+              />
+            )}
           </button>
         );
       })}

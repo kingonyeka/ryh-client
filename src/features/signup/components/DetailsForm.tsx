@@ -143,13 +143,7 @@ export function DetailsForm() {
       {startSignup.isError && !hasServerFieldErrors && (
         <SignupErrorAlert error={startSignup.error} />
       )}
-      <Button
-        type="submit"
-        isFullWidth
-        isLoading={startSignup.isPending}
-        loadingLabel="Sending…"
-        className="justify-start px-4 md:justify-center"
-      >
+      <Button type="submit" isFullWidth isLoading={startSignup.isPending} loadingLabel="Sending…">
         Send my code
       </Button>
       <p className="text-caption text-muted">

@@ -1,4 +1,4 @@
-import { fromEuroCents, PRODUCTS } from './content/products';
+import { PRODUCTS, unicityProductUrl } from './content/products';
 import { countByCategory, filterProducts, paginate } from './filter-products';
 
 const names = (category: Parameters<typeof filterProducts>[1]['category'], query = '') =>
@@ -6,8 +6,8 @@ const names = (category: Parameters<typeof filterProducts>[1]['category'], query
 
 describe('filterProducts', () => {
   it('keeps everything for All and an empty search', () => {
-    expect(names('all')).toHaveLength(16);
-    expect(names('all', '   ')).toHaveLength(16);
+    expect(names('all')).toHaveLength(14);
+    expect(names('all', '   ')).toHaveLength(14);
   });
 
   it('narrows to a category', () => {
@@ -15,8 +15,8 @@ describe('filterProducts', () => {
   });
 
   it('matches every word of the search in the name, ignoring case', () => {
-    expect(names('all', 'protein')).toEqual(['Everyday Protein', 'Lean Complete Protein']);
-    expect(names('all', 'LEAN protein')).toEqual(['Lean Complete Protein']);
+    expect(names('all', 'feel great')).toEqual(['Feel Great Balance+', 'Feel Great']);
+    expect(names('all', 'GREAT balance')).toEqual(['Feel Great Balance+']);
     expect(names('gut', 'protein')).toEqual([]);
   });
 });
@@ -24,10 +24,10 @@ describe('filterProducts', () => {
 describe('countByCategory', () => {
   it('counts each category as drawn', () => {
     expect(countByCategory(PRODUCTS)).toEqual({
-      all: 16,
+      all: 14,
       weight: 6,
-      protein: 3,
-      gut: 4,
+      protein: 2,
+      gut: 3,
       joints: 2,
       heart: 1,
     });
@@ -49,9 +49,13 @@ describe('paginate', () => {
   });
 });
 
-describe('fromEuroCents', () => {
-  it('converts the frame’s euro prices to US cents at the fixed rate', () => {
-    expect(fromEuroCents(18_031)).toBe(19_473);
-    expect(fromEuroCents(0)).toBe(0);
+describe('unicityProductUrl', () => {
+  it('links to a product on the US store through Dr. Dieter’s referral', () => {
+    expect(unicityProductUrl('stronghold')).toBe(
+      'https://shop.unicity.com/usa/en/product/stronghold?referralCode=260122501',
+    );
+    expect(unicityProductUrl('feel-great', '37662')).toBe(
+      'https://shop.unicity.com/usa/en/product/feel-great?sku=37662&referralCode=260122501',
+    );
   });
 });

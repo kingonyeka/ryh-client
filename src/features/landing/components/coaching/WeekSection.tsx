@@ -36,7 +36,7 @@ export function WeekSection() {
             const Icon = ICONS[card.id];
 
             return (
-              <li key={card.id} className="rounded-xl bg-surface p-7">
+              <li key={card.id} data-reveal className="rounded-xl bg-surface p-7">
                 <p className="text-eyebrow text-primary uppercase">{card.when}</p>
                 <span className="mt-3 flex size-12 items-center justify-center rounded-lg bg-background">
                   <Icon className="size-6 text-primary" />

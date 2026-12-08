@@ -1,4 +1,14 @@
+import driversBellyFatImage from '@/assets/marketing/drivers/belly-fat.jpg';
+import driversBloodSugarImage from '@/assets/marketing/drivers/blood-sugar.jpg';
+import driversHungerImage from '@/assets/marketing/drivers/hunger.jpg';
+import driversLifeStageImage from '@/assets/marketing/drivers/life-stage.jpg';
+import driversMuscleImage from '@/assets/marketing/drivers/muscle.jpg';
+import driversSleepImage from '@/assets/marketing/drivers/sleep.jpg';
+
 import type { Driver } from '../types';
+
+/** How long each driver shows before the explorer moves on by itself (user). */
+export const DRIVER_INTERVAL_MS = 6000;
 
 /** A1 "Why weight gets stuck" header. */
 export const DRIVERS_SECTION = {
@@ -30,7 +40,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['belly-fat', 'hunger'],
     image: {
-      src: '/marketing/drivers/blood-sugar.jpg',
+      src: driversBloodSugarImage,
       alt: 'A woman sitting on her bed checking her blood sugar with a finger-prick test',
     },
   },
@@ -52,7 +62,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['blood-sugar', 'life-stage'],
     image: {
-      src: '/marketing/drivers/belly-fat.jpg',
+      src: driversBellyFatImage,
       alt: 'Someone measuring their waist with a tape measure',
     },
   },
@@ -66,7 +76,7 @@ export const DRIVERS: readonly Driver[] = [
     helps: ['Protein and fibre at breakfast', 'Regular meal times', 'Fewer ultra-processed snacks'],
     relatedIds: ['blood-sugar', 'belly-fat'],
     image: {
-      src: '/marketing/drivers/hunger.jpg',
+      src: driversHungerImage,
       alt: 'A woman eating a snack in front of the open fridge at night',
     },
   },
@@ -84,7 +94,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['hunger', 'blood-sugar'],
     image: {
-      src: '/marketing/drivers/sleep.jpg',
+      src: driversSleepImage,
       alt: 'A woman asleep next to a glowing sunrise alarm clock',
     },
   },
@@ -106,7 +116,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['blood-sugar', 'belly-fat'],
     image: {
-      src: '/marketing/drivers/muscle.jpg',
+      src: driversMuscleImage,
       alt: 'An older woman sitting on a yoga mat at home, lifting light dumbbells',
     },
   },
@@ -128,7 +138,7 @@ export const DRIVERS: readonly Driver[] = [
     ],
     relatedIds: ['sleep', 'belly-fat'],
     image: {
-      src: '/marketing/drivers/life-stage.jpg',
+      src: driversLifeStageImage,
       alt: 'A smiling woman with short grey hair outdoors',
     },
   },

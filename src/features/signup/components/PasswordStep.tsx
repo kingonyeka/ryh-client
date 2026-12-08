@@ -115,7 +115,6 @@ export function PasswordStep() {
           disabled={!isValid}
           isLoading={completeSignup.isPending}
           loadingLabel="Creating…"
-          className="justify-start px-4 md:justify-center"
         >
           Create account &amp; continue
         </Button>
