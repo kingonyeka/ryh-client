@@ -1,5 +1,6 @@
 import Image from 'next/image';
 
+import closingImage from '@/assets/marketing/closing-band.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 
@@ -7,14 +8,14 @@ import { MARKETING_ROUTES } from '../../constants';
 import { CLOSING_CTA } from '../../content/closing-cta';
 
 const TITLE_ID = 'closing-cta-title';
-const IMAGE = '/marketing/closing-band.jpg';
 
 /** A1 closing band: photo under a navy gradient, the promise again, and the two ways in. */
 export function ClosingCta() {
   return (
     <section aria-labelledby={TITLE_ID} className="relative isolate overflow-hidden">
       <Image
-        src={IMAGE}
+        placeholder="blur"
+        src={closingImage}
         alt={CLOSING_CTA.imageAlt}
         fill
         sizes="100vw"

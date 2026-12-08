@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import type { ComponentType } from 'react';
 
+import heroImage from '@/assets/marketing/landing-hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { LockIcon, ShieldIcon, StarIcon, type IconProps } from '@/components/ui/icons';
@@ -8,20 +9,15 @@ import { SIGNUP_ROUTES } from '@/features/signup';
 
 import { HERO, TRUST_ITEMS, type TrustItem } from '../../content/home';
 
-import { ReviewsCard } from './ReviewsCard';
+import { entrance } from '../shared/hero-entrance';
 
-const HERO_IMAGE = '/marketing/landing-hero.jpg';
+import { ReviewsCard } from './ReviewsCard';
 
 const TRUST_ICONS: Record<TrustItem, ComponentType<IconProps>> = {
   'Dual board-certified MD': StarIcon,
   'Physician-reviewed': ShieldIcon,
   'Private & secure': LockIcon,
 };
-
-// The hero rises into place in sequence on load (user); "motion-safe" keeps it still for people who
-// prefer reduced motion.
-const ENTRANCE_STEP_MS = 120;
-const entrance = (step: number) => ({ animationDelay: `${step * ENTRANCE_STEP_MS}ms` });
 
 /**
  * A1 hero: photo under a navy gradient, the promise, the two ways in, trust points, and the
@@ -31,7 +27,8 @@ export function LandingHero() {
   return (
     <section className="relative isolate overflow-hidden">
       <Image
-        src={HERO_IMAGE}
+        placeholder="blur"
+        src={heroImage}
         alt={HERO.imageAlt}
         fill
         preload

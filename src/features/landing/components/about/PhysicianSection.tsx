@@ -1,11 +1,11 @@
 import Image from 'next/image';
 
+import doctorImage from '@/assets/marketing/about/dr-dieter.jpg';
 import { CheckCircleIcon } from '@/components/ui/icons';
 
 import { ABOUT_PHYSICIAN, PHYSICIAN_SECTION_ID } from '../../content/about';
 
 const TITLE_ID = 'physician-title';
-const IMAGE = '/marketing/about/dr-dieter.jpg';
 
 /** "Meet your physician" on navy: photo, who Dr. Dieter is, and three credentials. */
 export function PhysicianSection() {
@@ -17,7 +17,8 @@ export function PhysicianSection() {
           className="relative aspect-19/22 w-full max-w-95 shrink-0 overflow-hidden rounded-2xl"
         >
           <Image
-            src={IMAGE}
+            placeholder="blur"
+            src={doctorImage}
             alt={ABOUT_PHYSICIAN.imageAlt}
             fill
             sizes="(min-width: 48rem) 24rem, 100vw"

@@ -1,3 +1,7 @@
+import storiesKimImage from '@/assets/marketing/stories/kim.jpg';
+import storiesMarkusImage from '@/assets/marketing/stories/markus.jpg';
+import storiesMonicaImage from '@/assets/marketing/stories/monica.jpg';
+
 import type { MemberStory } from '../types';
 
 /** A1 "Member stories" section. */
@@ -16,7 +20,7 @@ export const MEMBER_STORIES: readonly MemberStory[] = [
     name: 'Kim · Nashville, Michigan',
     role: 'Program participant',
     image: {
-      src: '/marketing/stories/kim.jpg',
+      src: storiesKimImage,
       alt: 'Kim before and after the program, smiling in two selfies side by side',
     },
   },
@@ -25,7 +29,7 @@ export const MEMBER_STORIES: readonly MemberStory[] = [
     name: 'Monica',
     role: 'Program participant',
     image: {
-      src: '/marketing/stories/monica.jpg',
+      src: storiesMonicaImage,
       alt: 'Monica before and after the program, in a red dress and then a cream dress',
     },
   },
@@ -35,7 +39,7 @@ export const MEMBER_STORIES: readonly MemberStory[] = [
     name: 'Markus',
     role: 'Program participant',
     image: {
-      src: '/marketing/stories/markus.jpg',
+      src: storiesMarkusImage,
       alt: 'Markus before and after the program: outdoors in a checked shirt, then speaking at a lectern',
     },
   },

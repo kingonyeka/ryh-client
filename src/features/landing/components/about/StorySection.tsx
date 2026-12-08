@@ -1,12 +1,13 @@
 import Image from 'next/image';
 
+import storyImage from '@/assets/marketing/about/story.jpg';
+
 import { ABOUT_STORY, ABOUT_TIMELINE } from '../../content/about';
 
 import { StoryMotion } from './StoryMotion';
 import { Timeline } from './Timeline';
 
 const TITLE_ID = 'story-title';
-const STORY_IMAGE = '/marketing/about/story.jpg';
 
 function QuoteMark() {
   return (
@@ -38,7 +39,8 @@ export function StorySection() {
                 {/* The whole framed photo drifts: zooming it would crop the years printed on it. */}
                 <div data-parallax className="relative aspect-3/2 overflow-hidden rounded-xl">
                   <Image
-                    src={STORY_IMAGE}
+                    placeholder="blur"
+                    src={storyImage}
                     alt={ABOUT_STORY.imageAlt}
                     fill
                     sizes="(min-width: 75rem) 39rem, 100vw"
