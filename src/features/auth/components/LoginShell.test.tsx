@@ -27,6 +27,10 @@ describe('LoginShell', () => {
     expect(list).toHaveTextContent('Your next consultation');
     expect(list).toHaveTextContent('Reports and test results');
     expect(list).toHaveTextContent('Your plan and courses');
+    // The first item stands out like sign-up's current step, without being called a step.
+    const [first] = screen.getAllByRole('listitem');
+    expect(first).toHaveClass('bg-brand-raised');
+    expect(first).not.toHaveAttribute('aria-current');
   });
 
   it('links new members to sign-up', () => {

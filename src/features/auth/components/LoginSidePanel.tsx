@@ -17,7 +17,13 @@ export function LoginSidePanel() {
       listLabelId={LIST_LABEL_ID}
       listLabel="Waiting for you inside"
     >
-      <NumberedList items={LOGIN_PANEL_ITEMS} labelledBy={LIST_LABEL_ID} />
+      {/* The first item stands out like sign-up's current step (user); it isn't a step. */}
+      <NumberedList
+        items={LOGIN_PANEL_ITEMS}
+        activeIndex={0}
+        isStepList={false}
+        labelledBy={LIST_LABEL_ID}
+      />
     </AuthSidePanel>
   );
 }

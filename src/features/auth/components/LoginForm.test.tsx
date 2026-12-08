@@ -64,6 +64,7 @@ describe('LoginForm', () => {
     expect(passwordField()).toHaveAccessibleDescription('Enter your password.');
     expect(emailField()).toHaveFocus();
     expect(mockLogin).not.toHaveBeenCalled();
+    expect(passwordField()).toHaveAttribute('placeholder', 'Password');
   });
 
   it('explains an invalid email and focuses the password when only it is missing', async () => {
