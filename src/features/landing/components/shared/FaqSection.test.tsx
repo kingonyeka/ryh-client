@@ -31,6 +31,12 @@ describe('FaqSection', () => {
     await user.click(screen.getByRole('button', { name: 'Will this replace my medication?' }));
 
     expect(screen.getByText(/works alongside the care you already have/)).toBeVisible();
+    // One answer at a time (user): the first one has closed.
+    expect(screen.getByRole('button', { name: 'Is this a diagnosis?' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    expect(screen.queryByText(/educational metabolic-weight profile/)).not.toBeVisible();
   });
 
   it('copes with no questions', () => {

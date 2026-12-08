@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { AboutPage } from './AboutPage';
 
@@ -39,20 +40,30 @@ describe('AboutPage', () => {
     expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact');
   });
 
-  it('tells the story as a timeline that ends in the turning point', () => {
+  it('tells the story as a timeline whose steps open one at a time', async () => {
+    const user = userEvent.setup();
     render(<AboutPage />);
 
     const story = within(
       screen.getByRole('region', { name: "I understand because I've been there." }),
     );
-    const steps = story.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-    expect(steps).toEqual([
-      'The heaviest I had ever been.',
-      'I went to extremes. It looked like success.',
-      'I was lighter, but I was still stuck.',
-      'I stopped trying harder, and started understanding.',
+    const steps = story
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => within(heading).getByRole('button'));
+    expect(steps.map((step) => step.textContent)).toEqual([
+      '2019, The heaviest I had ever been.',
+      'The extreme months, I went to extremes. It looked like success.',
+      'April 2025, I was lighter, but I was still stuck.',
+      'June 2025, I stopped trying harder, and started understanding.',
     ]);
+    expect(steps[0]).toHaveAttribute('aria-expanded', 'true');
+    expect(story.getByText(/220 pounds/)).toBeVisible();
+    expect(story.queryByText('Prediabetes reversed')).not.toBeVisible();
+
+    await user.click(steps[3]!);
     expect(story.getByText('Prediabetes reversed')).toBeVisible();
+    expect(steps[0]).toHaveAttribute('aria-expanded', 'false');
+    expect(story.queryByText(/220 pounds/)).not.toBeVisible();
     expect(story.getByText('Personal photos · individual results vary')).toBeVisible();
     expect(story.getByRole('img', { name: /Dr. Dieter in 2019/ })).toBeVisible();
   });

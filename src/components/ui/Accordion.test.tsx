@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { Accordion } from './Accordion';
@@ -61,16 +61,86 @@ describe('Accordion', () => {
     expect(screen.getByText('Second answer')).toBeVisible();
   });
 
-  it('can show a plus that becomes a minus', async () => {
+  it('can show a plus that turns into a minus', async () => {
     const user = userEvent.setup();
     const { container } = render(
       <Accordion items={ITEMS} icon="plusMinus" classNames={{ icon: 'icon' }} />,
     );
-    const paths = () =>
-      [...container.querySelectorAll('svg.icon path')].map((p) => p.getAttribute('d'));
+    const plus = () => container.querySelector('svg.icon path[d="M12 5v14M5 12h14"]');
 
-    expect(paths()).toEqual(['M12 5v14M5 12h14', 'M12 5v14M5 12h14']);
+    expect(plus()?.parentElement).not.toHaveClass('opacity-0');
     await user.click(question('First question'));
-    expect(paths()).toEqual(['M5 12h14', 'M12 5v14M5 12h14']);
+    expect(plus()?.parentElement).toHaveClass('opacity-0');
+  });
+
+  it('keeps one answer open at a time in single mode, and closes the open one when chosen', async () => {
+    const user = userEvent.setup();
+    render(<Accordion items={ITEMS} mode="single" defaultOpenIds={['a', 'b']} />);
+
+    // Only the first of the default items opens.
+    expect(screen.getByText('First answer')).toBeVisible();
+    expect(screen.queryByText('Second answer')).not.toBeVisible();
+
+    await user.click(question('Second question'));
+    expect(screen.getByText('Second answer')).toBeVisible();
+    expect(screen.queryByText('First answer')).not.toBeVisible();
+    expect(screen.getByRole('region', { name: 'First question', hidden: true })).toHaveAttribute(
+      'inert',
+    );
+
+    await user.click(question('Second question'));
+    expect(screen.queryByText('Second answer')).not.toBeVisible();
+    expect(question('Second question')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  describe('with the height reserved', () => {
+    let resize: () => void = () => undefined;
+
+    beforeEach(() => {
+      Object.defineProperty(window, 'ResizeObserver', {
+        configurable: true,
+        value: class {
+          constructor(onResize: () => void) {
+            resize = onResize;
+          }
+          observe() {}
+          disconnect() {}
+        },
+      });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(window, 'ResizeObserver');
+    });
+
+    it('stays as tall as the closed questions plus the longest answer', () => {
+      const { container } = render(<Accordion items={ITEMS} mode="single" isHeightReserved />);
+      const list = container.firstElementChild as HTMLElement;
+      // Each item is a 60px question row; the answers are 40px and 120px tall; gaps are 12px.
+      const sizes = new Map<Element, { offsetHeight?: number; scrollHeight?: number }>();
+      list.querySelectorAll('[data-accordion-item]').forEach((item) => {
+        sizes.set(item, { offsetHeight: 60 });
+      });
+      const inners = list.querySelectorAll('[data-accordion-inner]');
+      sizes.set(inners[0]!, { scrollHeight: 40 });
+      sizes.set(inners[1]!, { scrollHeight: 120 });
+      for (const [element, size] of sizes) {
+        for (const [key, value] of Object.entries(size)) {
+          Object.defineProperty(element, key, { configurable: true, value });
+        }
+      }
+      list.style.rowGap = '12px';
+
+      act(() => resize());
+
+      expect(list).toHaveStyle({ minHeight: '252px' });
+    });
+
+    it('leaves the height alone where sizes cannot be watched', () => {
+      Reflect.deleteProperty(window, 'ResizeObserver');
+      const { container } = render(<Accordion items={ITEMS} isHeightReserved />);
+
+      expect(container.firstElementChild).not.toHaveAttribute('style');
+    });
   });
 });

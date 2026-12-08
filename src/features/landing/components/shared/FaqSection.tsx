@@ -53,15 +53,18 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-surface">
       <div className="mx-auto flex max-w-360 flex-col gap-10 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:justify-between lg:gap-12 lg:px-20 lg:py-24 3xl:max-w-400">
-        <div className={cn('lg:max-w-150', style.heading)}>
+        <div data-reveal className={cn('lg:max-w-150', style.heading)}>
           <h2 id={TITLE_ID} className="text-h1 text-foreground md:text-display">
             {FAQ_SECTION.title}
           </h2>
           <p className="mt-5 max-w-100 text-body-md text-foreground">{FAQ_SECTION.intro}</p>
         </div>
         <div data-reveal className={cn('w-full lg:shrink-0', style.width)}>
+          {/* One answer at a time, in a list that keeps the same height (user). */}
           <Accordion
             items={items}
+            mode="single"
+            isHeightReserved
             defaultOpenIds={firstId ? [firstId] : []}
             icon={style.icon}
             className={cn('w-full', style.list)}
