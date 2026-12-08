@@ -63,4 +63,30 @@ describe('ScrollReveal', () => {
     expect((first as HTMLElement).style.getPropertyValue('--reveal-delay')).toBe('90ms');
     expect(observed[2]).not.toHaveAttribute('data-shown');
   });
+
+  it('also watches blocks that appear later, such as filtered cards', async () => {
+    Object.defineProperty(window, 'IntersectionObserver', {
+      configurable: true,
+      value: FakeIntersectionObserver,
+    });
+    const { rerender } = render(
+      <ScrollReveal>
+        <p data-reveal>Always</p>
+      </ScrollReveal>,
+    );
+    expect(observed).toHaveLength(1);
+
+    rerender(
+      <ScrollReveal>
+        <p data-reveal>Always</p>
+        <ul>
+          <li data-reveal>Later</li>
+        </ul>
+      </ScrollReveal>,
+    );
+
+    // MutationObserver callbacks run as a microtask.
+    await act(async () => undefined);
+    expect(observed).toContain(screen.getByText('Later'));
+  });
 });

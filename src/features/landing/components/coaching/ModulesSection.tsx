@@ -21,7 +21,7 @@ export function ModulesSection() {
         />
         <ul className="mt-10 grid gap-6 lg:grid-cols-3">
           {COACHING_MODULES.phases.map((phase) => (
-            <li key={phase.title} className="rounded-2xl bg-brand px-7 pt-7 pb-5">
+            <li key={phase.title} data-reveal className="rounded-2xl bg-brand px-7 pt-7 pb-5">
               <p className="text-caption font-bold text-primary">{phase.weeks}</p>
               <h3 className="mt-3 text-h2 text-on-brand">{phase.title}</h3>
               <ol className="mt-3">

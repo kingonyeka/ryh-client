@@ -1,10 +1,11 @@
 import Image from 'next/image';
 
+import contactImage from '@/assets/marketing/courses/masterclass.jpg';
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from '@/components/ui/icons';
+import { cn } from '@/lib/utils';
 
 import { CONTACT_DETAILS, CONTACT_HERO } from '../../content/contact';
-
-const CONTACT_IMAGE = '/marketing/courses/masterclass.jpg';
+import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
 
 const ICONS = { email: MailIcon, phone: PhoneIcon, hours: ClockIcon, clinic: MapPinIcon } as const;
 
@@ -12,12 +13,25 @@ const ICONS = { email: MailIcon, phone: PhoneIcon, hours: ClockIcon, clinic: Map
 export function ContactDetails() {
   return (
     <div className="flex min-w-0 flex-col">
-      <p className="text-overline text-primary uppercase">{CONTACT_HERO.eyebrow}</p>
-      <h1 className="mt-7 text-display text-action-text md:text-display-lg md:leading-17.5">
+      <p style={entrance(0)} className={cn('text-overline text-primary uppercase', ENTRANCE_CLASS)}>
+        {CONTACT_HERO.eyebrow}
+      </p>
+      <h1
+        style={entrance(1)}
+        className={cn(
+          'mt-7 text-display text-action-text md:text-display-lg md:leading-17.5',
+          ENTRANCE_CLASS,
+        )}
+      >
         {CONTACT_HERO.title}
       </h1>
-      <p className="mt-7 max-w-152 text-body-md text-muted">{CONTACT_HERO.intro}</p>
-      <ul className="mt-7 flex flex-col gap-4">
+      <p
+        style={entrance(2)}
+        className={cn('mt-7 max-w-152 text-body-md text-muted', ENTRANCE_CLASS)}
+      >
+        {CONTACT_HERO.intro}
+      </p>
+      <ul style={entrance(3)} className={cn('mt-7 flex flex-col gap-4', ENTRANCE_CLASS)}>
         {CONTACT_DETAILS.map((detail) => {
           const Icon = ICONS[detail.id];
           const value =
@@ -43,9 +57,16 @@ export function ContactDetails() {
           );
         })}
       </ul>
-      <div className="relative mt-7 aspect-3/2 w-full overflow-hidden rounded-lg md:aspect-77/30">
+      <div
+        style={entrance(4)}
+        className={cn(
+          'relative mt-7 aspect-3/2 w-full overflow-hidden rounded-lg md:aspect-77/30',
+          ENTRANCE_CLASS,
+        )}
+      >
         <Image
-          src={CONTACT_IMAGE}
+          placeholder="blur"
+          src={contactImage}
           alt={CONTACT_HERO.imageAlt}
           fill
           loading="eager"

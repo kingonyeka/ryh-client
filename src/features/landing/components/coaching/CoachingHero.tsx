@@ -1,7 +1,9 @@
 import Image from 'next/image';
 
+import heroImage from '@/assets/marketing/coaching/hero.jpg';
 import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { formatMoney } from '@/lib/format-money';
+import { cn } from '@/lib/utils';
 
 import {
   formatCohortFullPrice,
@@ -12,14 +14,17 @@ import {
 } from '../../cohort-format';
 import { FIT_CONSULTATION_PRICE_CENTS, COACHING_HERO } from '../../content/coaching';
 import type { Cohort } from '../../types';
-
-const IMAGE = '/marketing/coaching/hero.jpg';
+import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
 
 function NextCohortCard({ cohort }: { cohort: Cohort }) {
   return (
     <aside
       aria-label="Next cohort"
-      className="w-full max-w-90 shrink-0 rounded-2xl bg-background px-7 pt-7 pb-6 shadow-raised lg:mt-15"
+      style={entrance(5)}
+      className={cn(
+        'w-full max-w-90 shrink-0 rounded-2xl bg-background px-7 pt-7 pb-6 shadow-raised lg:mt-15',
+        ENTRANCE_CLASS,
+      )}
     >
       <p className="text-eyebrow text-primary uppercase">{COACHING_HERO.cardEyebrow}</p>
       <p className="mt-3 text-body-md font-semibold text-foreground">
@@ -47,7 +52,8 @@ export function CoachingHero({ cohort }: { cohort: Cohort }) {
   return (
     <section className="relative isolate overflow-hidden">
       <Image
-        src={IMAGE}
+        placeholder="blur"
+        src={heroImage}
         alt={COACHING_HERO.imageAlt}
         fill
         preload
@@ -58,12 +64,25 @@ export function CoachingHero({ cohort }: { cohort: Cohort }) {
       <div className="absolute inset-0 -z-10 bg-navy-950/75 lg:bg-transparent lg:bg-linear-to-r lg:from-navy-950/92 lg:via-navy-950/50 lg:to-navy-950/15" />
       <div className="mx-auto flex max-w-360 flex-col gap-12 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:items-start lg:justify-between lg:px-20 lg:pt-30 lg:pb-40 3xl:max-w-400">
         <div className="max-w-160">
-          <p className="text-overline text-primary uppercase">{COACHING_HERO.eyebrow}</p>
-          <h1 className="mt-6 text-display text-on-brand md:text-display-xl">
+          <p
+            style={entrance(0)}
+            className={cn('text-overline text-primary uppercase', ENTRANCE_CLASS)}
+          >
+            {COACHING_HERO.eyebrow}
+          </p>
+          <h1
+            style={entrance(1)}
+            className={cn('mt-6 text-display text-on-brand md:text-display-xl', ENTRANCE_CLASS)}
+          >
             {COACHING_HERO.title}
           </h1>
-          <p className="mt-6 max-w-145 text-body-md text-navy-100">{COACHING_HERO.intro}</p>
-          <ul className="mt-5 flex flex-wrap gap-2">
+          <p
+            style={entrance(2)}
+            className={cn('mt-6 max-w-145 text-body-md text-navy-100', ENTRANCE_CLASS)}
+          >
+            {COACHING_HERO.intro}
+          </p>
+          <ul style={entrance(3)} className={cn('mt-5 flex flex-wrap gap-2', ENTRANCE_CLASS)}>
             {COACHING_HERO.tags.map((tag) => (
               <li
                 key={tag}
@@ -73,7 +92,7 @@ export function CoachingHero({ cohort }: { cohort: Cohort }) {
               </li>
             ))}
           </ul>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div style={entrance(4)} className={cn('mt-10 flex flex-wrap gap-3', ENTRANCE_CLASS)}>
             <ComingSoonButton className="h-14 text-label">
               Join the {formatCohortMonth(cohort)} cohort
             </ComingSoonButton>

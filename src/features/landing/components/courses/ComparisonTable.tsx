@@ -40,7 +40,7 @@ export function ComparisonSection() {
           titleId={TITLE_ID}
           className="max-w-188"
         />
-        <div className="relative mt-10 overflow-x-auto rounded-xl border border-border">
+        <div data-reveal className="relative mt-10 overflow-x-auto rounded-xl border border-border">
           <table className="w-full min-w-160 table-fixed text-left text-body-md">
             <thead className="bg-brand-deep text-on-brand">
               <tr className="h-14">
@@ -70,7 +70,7 @@ export function ComparisonSection() {
             </tbody>
           </table>
         </div>
-        <div className="mt-10 flex flex-wrap items-center gap-2">
+        <div data-reveal className="mt-10 flex flex-wrap items-center gap-2">
           <ComingSoonButton className="h-14 text-label">
             {COMPARISON.assessmentCta}
           </ComingSoonButton>

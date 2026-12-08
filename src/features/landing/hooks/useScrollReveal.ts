@@ -11,7 +11,8 @@ const MAX_STAGGER_STEPS = 4;
 
 /**
  * Marks every `[data-reveal]` inside `root` with `data-shown` the first time it scrolls into view;
- * blocks arriving together get a growing `--reveal-delay`. The look lives in globals.css.
+ * blocks arriving together get a growing `--reveal-delay`. Blocks added later (filtered product
+ * cards, a page streamed in after its loader) are watched too. The look lives in globals.css.
  */
 export function useScrollReveal(root: RefObject<HTMLElement | null>, isOn: boolean) {
   useEffect(() => {
@@ -35,7 +36,27 @@ export function useScrollReveal(root: RefObject<HTMLElement | null>, isOn: boole
       },
       { threshold: REVEAL_THRESHOLD },
     );
-    element.querySelectorAll('[data-reveal]').forEach((target) => observer.observe(target));
-    return () => observer.disconnect();
+    const watch = (scope: ParentNode) => {
+      scope.querySelectorAll('[data-reveal]:not([data-shown])').forEach((target) => {
+        observer.observe(target);
+      });
+    };
+    watch(element);
+
+    const mutations = new MutationObserver((records) => {
+      for (const record of records) {
+        record.addedNodes.forEach((node) => {
+          if (!(node instanceof Element)) return;
+          if (node.matches('[data-reveal]:not([data-shown])')) observer.observe(node);
+          watch(node);
+        });
+      }
+    });
+    mutations.observe(element, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
   }, [root, isOn]);
 }
