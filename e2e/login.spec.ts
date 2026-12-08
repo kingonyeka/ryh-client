@@ -22,6 +22,18 @@ test('sign-up links to log in, which checks the form and links back to sign-up',
   await expect(page).toHaveURL('/signup');
 });
 
+test('on phones the switch between log in and sign-up sits under the card', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/login');
+  await expect(page.getByRole('link', { name: 'New to Reclaim? Create an account' })).toBeHidden();
+
+  await page.getByRole('link', { name: 'Create an account', exact: true }).click();
+  await expect(page).toHaveURL('/signup');
+
+  await page.getByRole('link', { name: 'Log in', exact: true }).click();
+  await expect(page).toHaveURL('/login');
+});
+
 test.describe('with the identity API', () => {
   // The identity API is stood in for by mockIdentityApi (documented shapes and error codes).
   test.beforeEach(async ({ page }) => {
