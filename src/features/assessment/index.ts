@@ -2,6 +2,7 @@ export { AssessmentIntro } from './components/AssessmentIntro';
 export { DoneScreen } from './components/DoneScreen';
 export { QuestionScreen } from './components/QuestionScreen';
 export { QuestionSkeleton } from './components/QuestionSkeleton';
+export { ReviewScreen } from './components/ReviewScreen';
 export {
   BUILT_QUESTIONS,
   QUESTION_SLUGS,
