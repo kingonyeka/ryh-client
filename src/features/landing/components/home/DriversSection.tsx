@@ -5,7 +5,10 @@ import { DriverExplorer } from './DriverExplorer';
 
 const TITLE_ID = 'drivers-title';
 
-/** A1 "Why weight gets stuck": the section header and the six-driver explorer. */
+/**
+ * A1 "Why weight gets stuck": the section header and the six-driver explorer, in the official
+ * navy and orange palette (user).
+ */
 export function DriversSection() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-surface">
@@ -15,10 +18,8 @@ export function DriversSection() {
           title={DRIVERS_SECTION.title}
           intro={DRIVERS_SECTION.intro}
           titleId={TITLE_ID}
-          eyebrowClassName="text-orange-800"
-          titleClassName="text-umber-900"
-          introClassName="text-umber-600"
-          className="border-b border-stone-200 pb-6"
+          introClassName="text-navy-700"
+          className="border-b border-navy-100 pb-6"
         />
         <DriverExplorer />
       </div>

@@ -24,16 +24,14 @@ async function openTab(page: Page, path: string) {
   await expect(page.getByRole('heading', { level: 1, name: 'Profile & settings' })).toBeVisible();
 }
 
-test('a member renames themselves and sees the new name everywhere', async ({ page }) => {
+test('a member sees their details, with the name no longer editable', async ({ page }) => {
   await openTab(page, '/profile');
 
-  await page.getByLabel('First name').fill('Janet');
-  await page.getByRole('button', { name: 'Save changes' }).click();
-
-  await expect(page.getByText('Your details are saved')).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Your profile' })).toContainText('Janet Test');
-  await expect(page.getByRole('button', { name: 'Janet, account menu' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Save changes' })).toBeDisabled();
+  const details = page.getByRole('region', { name: 'Personal details' });
+  await expect(details.getByRole('group', { name: 'First name' })).toContainText('Jane');
+  await expect(details.getByRole('group', { name: 'Last name' })).toContainText('Test');
+  await expect(details.getByRole('textbox')).toHaveCount(0);
+  await expect(details.getByRole('button', { name: 'Save changes' })).toHaveCount(0);
 });
 
 test('a member crops and saves a new photo, then undoes it', async ({ page }) => {

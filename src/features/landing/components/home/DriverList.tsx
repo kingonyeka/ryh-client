@@ -72,26 +72,23 @@ export function DriverList({ drivers, activeIndex, onSelect, progress }: DriverL
               'relative flex h-13 items-center gap-3 overflow-hidden rounded-xl border px-4 text-left text-body-md lg:h-21',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
               isActive
-                ? 'border-orange-800/30 bg-orange-50 font-semibold text-umber-900'
-                : 'rounded-none border-transparent border-b-stone-200 text-umber-600 last:border-b-transparent hover:text-umber-900',
+                ? 'border-primary bg-orange-50 font-semibold text-foreground'
+                : 'rounded-none border-transparent border-b-navy-100 text-navy-700 last:border-b-transparent hover:text-foreground',
             )}
           >
-            {isActive && <span aria-hidden="true" className="h-6 w-1 rounded-full bg-orange-800" />}
+            {isActive && <span aria-hidden="true" className="h-6 w-1 rounded-full bg-primary" />}
             <span
-              className={cn(
-                'font-mono text-caption',
-                isActive ? 'text-orange-800' : 'text-umber-600',
-              )}
+              className={cn('font-mono text-caption', isActive ? 'text-primary' : 'text-navy-700')}
             >
               {driverNumber(index)}
             </span>
             <span className="flex-1">{driver.title}</span>
-            {isActive && <ArrowRightIcon className="size-4 text-orange-800" />}
+            {isActive && <ArrowRightIcon className="size-4 text-primary" />}
             {isActive && progress && (
               <span
                 aria-hidden="true"
                 data-testid="driver-progress"
-                className="absolute inset-x-0 bottom-0 h-0.5 origin-left animate-progress bg-orange-800/60 motion-reduce:hidden"
+                className="absolute inset-x-0 bottom-0 h-0.5 origin-left animate-progress bg-primary/60 motion-reduce:hidden"
                 style={{
                   animationDuration: `${progress.durationMs}ms`,
                   animationPlayState: progress.isPaused ? 'paused' : 'running',

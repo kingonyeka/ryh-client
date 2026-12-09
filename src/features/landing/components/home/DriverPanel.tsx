@@ -17,7 +17,7 @@ import { DRIVER_PANEL_ID, driverNumber, driverTabId } from './driver-ids';
 import { DriverPill } from './DriverPhoto';
 
 const ARROW_CLASSES =
-  'flex size-8 items-center justify-center rounded-full border border-stone-200 bg-background text-umber-900 hover:bg-sand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'flex size-8 items-center justify-center rounded-full border border-navy-100 bg-background text-foreground hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 type DriverPanelProps = {
   driver: Driver;
@@ -63,7 +63,7 @@ export function DriverPanel({
       className="flex flex-col rounded-2xl bg-background p-6 shadow-low outline-none"
     >
       <div className="flex items-center justify-between gap-4">
-        <p className="hidden text-overline text-orange-800 uppercase md:block">
+        <p className="hidden text-overline text-primary uppercase md:block">
           Driver {driverNumber(index)}
         </p>
         {/* Phones have no photo (user), so its pill sits here. */}
@@ -71,7 +71,7 @@ export function DriverPanel({
           driver={driver}
           index={index}
           total={total}
-          className="border border-stone-200 bg-sand-50 md:hidden"
+          className="border border-navy-100 bg-orange-50 md:hidden"
         />
         <div className="flex gap-2">
           <button
@@ -96,16 +96,16 @@ export function DriverPanel({
         </div>
       </div>
       <div key={driver.id} className="flex flex-1 flex-col motion-safe:animate-swap">
-        <h3 className="mt-3 text-h1-mobile text-umber-900 md:text-h1">{driver.title}</h3>
-        <p className="mt-3 text-body-md text-umber-600">{driver.description}</p>
+        <h3 className="mt-3 text-h1-mobile text-foreground md:text-h1">{driver.title}</h3>
+        <p className="mt-3 text-body-md text-navy-700">{driver.description}</p>
 
-        <div className="mt-6 rounded-xl border border-stone-200 bg-sand-50 p-4">
-          <h4 className="text-label text-umber-900">You might notice</h4>
+        <div className="mt-6 rounded-xl border border-navy-100 bg-orange-50 p-4">
+          <h4 className="text-label text-foreground">You might notice</h4>
           <ul className="mt-2 flex flex-wrap gap-2">
             {driver.signs.map((sign) => (
               <li
                 key={sign}
-                className="flex h-8 items-center rounded-full border border-orange-100 bg-orange-100 px-4 text-caption text-umber-600"
+                className="flex h-8 items-center rounded-full border border-orange-100 bg-orange-100 px-4 text-caption text-navy-800"
               >
                 {sign}
               </li>
@@ -113,19 +113,19 @@ export function DriverPanel({
           </ul>
         </div>
 
-        <div className="mt-4 rounded-xl border border-stone-200 bg-sage-50 p-4">
-          <h4 className="text-label text-umber-900">What helps</h4>
+        <div className="mt-4 rounded-xl border border-navy-100 bg-navy-50 p-4">
+          <h4 className="text-label text-foreground">What helps</h4>
           <ul className="mt-2 flex flex-col gap-2">
             {driver.helps.map((help) => (
-              <li key={help} className="flex items-center gap-3 text-body-compact text-umber-600">
-                <CheckCircleIcon className="size-5 text-orange-800" />
+              <li key={help} className="flex items-center gap-3 text-body-compact text-navy-700">
+                <CheckCircleIcon className="size-5 text-primary" />
                 {help}
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-stone-200 pt-4 text-caption text-umber-600">
+        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-navy-100 pt-4 text-caption text-navy-700">
           <ArrowsUpDownIcon className="size-4" />
           <span>Often travels with:</span>
           {related.map(({ driver: other, index: otherIndex }) => (
@@ -134,7 +134,7 @@ export function DriverPanel({
               type="button"
               onClick={() => onSelect(otherIndex)}
               aria-label={`Show ${other.title}`}
-              className="flex h-7 items-center rounded-md border border-stone-200 bg-background px-3 font-medium text-umber-900 hover:bg-sand-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="flex h-7 items-center rounded-md border border-navy-100 bg-background px-3 font-medium text-foreground hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               {other.shortName}
             </button>
@@ -142,13 +142,11 @@ export function DriverPanel({
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-8">
-          <ComingSoonButton className="gap-2 bg-orange-800 text-label enabled:hover:bg-orange-800 enabled:active:bg-orange-800">
+          <ComingSoonButton className="gap-2 text-label">
             {DRIVERS_SECTION.assessmentCta}
             <ArrowRightIcon className="size-4" />
           </ComingSoonButton>
-          <p className="text-caption font-medium text-umber-600">
-            {DRIVERS_SECTION.assessmentNote}
-          </p>
+          <p className="text-caption font-medium text-navy-700">{DRIVERS_SECTION.assessmentNote}</p>
         </div>
       </div>
     </div>

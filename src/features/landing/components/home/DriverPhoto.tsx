@@ -34,11 +34,11 @@ export function DriverPill({ driver, index, total, className }: DriverPillProps)
   return (
     <p
       className={cn(
-        'flex h-9 w-fit items-center gap-2 rounded-full bg-background px-4 text-caption font-medium text-umber-900',
+        'flex h-9 w-fit items-center gap-2 rounded-full bg-background px-4 text-caption font-medium text-foreground',
         className,
       )}
     >
-      <TagIcon className="size-4 text-orange-800" />
+      <TagIcon className="size-4 text-primary" />
       Driver {driverNumber(index)} of {driverNumber(total - 1)}
     </p>
   );

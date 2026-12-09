@@ -49,11 +49,6 @@
   --color-slate-200: #d9dced;
   --color-slate-100: #edf0f5;
   --color-gray-50: #fafafa; /* product image area (06), user */
-  --color-sand-50: #fbf5f0; /* drivers "You might notice" box, user */
-  --color-sage-50: #f1f5f1; /* drivers "What helps" box, user */
-  --color-stone-200: #dddad5; /* drivers dividers, user */
-  --color-umber-900: #1a1c1b; /* drivers headings (warm near-black), user */
-  --color-umber-600: #58423a; /* drivers body and list text (warm brown), user */
 
   /* Status: design system "Purpose before palette" plus the sign-up screens' values. */
   --color-info-50: #ebf2ff;

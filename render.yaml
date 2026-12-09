@@ -21,3 +21,6 @@ services:
         sync: false
       - key: NEXT_PUBLIC_API_URL
         sync: false
+      # Google sign-in's Web Client ID (public). Changing it needs a new build, not a restart.
+      - key: NEXT_PUBLIC_GOOGLE_CLIENT_ID
+        sync: false
