@@ -206,7 +206,7 @@ describe('QuestionScreen', () => {
       const user = userEvent.setup();
       renderWithClient(<QuestionScreen questionKey="tried_before" />);
 
-      expect(await screen.findByText('Question 3 of 6 · About 80 sec left')).toBeInTheDocument();
+      expect(await screen.findByText('Question 3 of 6 · About 75 sec left')).toBeInTheDocument();
       await user.click(screen.getByRole('checkbox', { name: 'Intermittent fasting' }));
       await user.click(continueButton());
 

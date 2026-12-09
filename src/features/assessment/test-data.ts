@@ -39,6 +39,46 @@ export const TEST_QUESTIONS: QuestionList = {
       allowPreferNotToSay: false,
     },
     {
+      key: 'body',
+      section: 'goals_body',
+      position: 2,
+      type: 'body',
+      prompt: 'How tall are you, and what do you weigh today?',
+      help: 'A rough number is fine. This stays private.',
+      options: null,
+      allowPreferNotToSay: false,
+      fields: {
+        heightCm: { min: 100, max: 250 },
+        weightKg: { min: 30, max: 350 },
+        dateOfBirth: { format: 'YYYY-MM-DD', minAge: 18 },
+        units: ['metric', 'imperial'],
+      },
+    },
+    {
+      key: 'high_blood_pressure',
+      section: 'history_health',
+      position: 4,
+      type: 'condition',
+      prompt: 'Do you have high blood pressure?',
+      help: "Diagnosed by a clinician, or you've been told your readings are high.",
+      options: [
+        { value: 'yes', label: 'Yes' },
+        { value: 'no', label: 'No' },
+      ],
+      allowPreferNotToSay: false,
+      fields: {
+        medication: {
+          prompt: 'Do you take medication for it?',
+          options: [
+            { value: 'yes_prescribed', label: 'Yes, prescribed' },
+            { value: 'no', label: 'No' },
+            { value: 'not_sure', label: 'Not sure' },
+          ],
+        },
+        medicationName: { prompt: 'Which one? (optional)', maxLength: 200 },
+      },
+    },
+    {
       key: 'tried_before',
       section: 'history_health',
       position: 3,

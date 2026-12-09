@@ -18,6 +18,8 @@ export const questionSchema = z.object({
   help: z.string().nullish(),
   options: z.array(optionSchema).nullish(),
   allowPreferNotToSay: z.boolean().optional(),
+  /** Extra inputs and their rules (body limits, the blood pressure follow-up). */
+  fields: z.unknown().optional(),
 });
 
 export const questionListSchema = z.object({

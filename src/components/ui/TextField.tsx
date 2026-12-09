@@ -12,6 +12,8 @@ export type TextFieldProps = Omit<ComponentProps<'input'>, 'children'> & {
   leadingIcon?: ReactNode;
   /** Interactive control inside the field, on the right (e.g. a show-password button). */
   trailingAction?: ReactNode;
+  /** A unit shown at the right edge of the field (e.g. "cm"); read out with the field. */
+  suffix?: string;
   labelClassName?: string;
   hintClassName?: string;
   errorClassName?: string;
@@ -24,6 +26,7 @@ export function TextField({
   error,
   leadingIcon,
   trailingAction,
+  suffix,
   id,
   className,
   labelClassName,
@@ -37,7 +40,9 @@ export function TextField({
   const inputId = id ?? generatedId;
   const hintId = hint ? `${inputId}-hint` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
-  const describedByIds = [describedBy, hintId, errorId].filter(Boolean).join(' ') || undefined;
+  const suffixId = suffix ? `${inputId}-suffix` : undefined;
+  const describedByIds =
+    [describedBy, suffixId, hintId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className={cn('flex flex-col', className)}>
@@ -66,12 +71,20 @@ export function TextField({
             'focus:border-border-focus focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
             'disabled:cursor-not-allowed disabled:bg-disabled disabled:text-on-disabled',
             leadingIcon && 'pl-12',
-            trailingAction && 'pr-12',
+            (trailingAction || suffix) && 'pr-12',
             error && 'border-error-field focus:border-error-field',
             inputClassName,
           )}
           {...props}
         />
+        {suffix && (
+          <span
+            id={suffixId}
+            className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-base text-muted"
+          >
+            {suffix}
+          </span>
+        )}
         {trailingAction && (
           <span className="absolute inset-y-0 right-1 flex items-center">{trailingAction}</span>
         )}

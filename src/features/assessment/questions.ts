@@ -13,13 +13,20 @@ export type QuestionKey = keyof typeof QUESTION_SLUGS;
 const QUESTION_ORDER = Object.keys(QUESTION_SLUGS) as QuestionKey[];
 
 /** Questions with a screen so far; the others arrive in later slices (plan.md). */
-export const BUILT_QUESTIONS = ['main_goal', 'tried_before'] as const satisfies QuestionKey[];
+export const BUILT_QUESTIONS = [
+  'main_goal',
+  'body',
+  'tried_before',
+  'high_blood_pressure',
+] as const satisfies QuestionKey[];
 export type BuiltQuestionKey = (typeof BUILT_QUESTIONS)[number];
 
 /** Browser tab titles. */
 export const QUESTION_TITLES: Record<BuiltQuestionKey, string> = {
   main_goal: 'Your main goal',
+  body: 'Your height and weight',
   tried_before: "What you've tried before",
+  high_blood_pressure: 'Blood pressure',
 };
 
 /** Questions with a "Skip" link; the rest offer "Skip to booking" there (P2·02, P2·04). */
@@ -64,22 +71,23 @@ export function isSkippable(key: QuestionKey) {
 }
 
 const SECONDS_PER_MINUTE = 60;
-const ROUND_TO_SECONDS = 5;
-// From here up the time reads in minutes ("Under 2 min left", P2·02).
-const MINUTES_FROM_SECONDS = 90;
+// The frames count down 15 seconds per question from the 2-minute estimate (P2·02–05).
+const SECONDS_PER_QUESTION = 15;
+const MIN_SECONDS_LEFT = 15;
+// Above 90 seconds it reads "Under 2 min left" (P2·02).
+const SECONDS_SHOWN_UP_TO = 90;
 
 /**
- * "Under 2 min left" / "About 80 sec left": the estimate shared evenly between the questions,
- * counting the one on screen.
+ * "Under 2 min left" / "About 90 sec left" / "About 1 min left": the estimate less 15 seconds
+ * for each question up to and including this one.
  */
-export function timeLeftLabel(position: number, total: number, estimatedSeconds: number) {
-  const remaining = (estimatedSeconds * (total - position + 1)) / total;
-  if (remaining >= MINUTES_FROM_SECONDS) {
+export function timeLeftLabel(position: number, estimatedSeconds: number) {
+  const remaining = Math.max(MIN_SECONDS_LEFT, estimatedSeconds - position * SECONDS_PER_QUESTION);
+  if (remaining > SECONDS_SHOWN_UP_TO) {
     return `Under ${Math.ceil(remaining / SECONDS_PER_MINUTE)} min left`;
   }
-  const seconds = Math.max(
-    ROUND_TO_SECONDS,
-    Math.round(remaining / ROUND_TO_SECONDS) * ROUND_TO_SECONDS,
-  );
-  return `About ${seconds} sec left`;
+  if (remaining % SECONDS_PER_MINUTE === 0) {
+    return `About ${remaining / SECONDS_PER_MINUTE} min left`;
+  }
+  return `About ${remaining} sec left`;
 }
