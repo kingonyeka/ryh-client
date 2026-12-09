@@ -85,7 +85,6 @@ export function useQuestionFlow({
       titleId,
       position: question.position,
       total: questionList.total,
-      estimatedSeconds: questionList.estimatedSeconds,
       sectionNumber: section ? sectionIndex + 1 : undefined,
       sectionTitle: section?.title,
       prompt: question.prompt,

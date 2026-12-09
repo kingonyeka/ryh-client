@@ -5,6 +5,9 @@ export const TEST_QUESTIONS: QuestionList = {
   sections: [
     { key: 'goals_body', title: 'Goals & body' },
     { key: 'history_health', title: 'History & health' },
+    { key: 'eating_habits', title: 'Eating habits' },
+    // Asked on the call, so it has no online questions.
+    { key: 'lifestyle', title: 'Lifestyle' },
   ],
   questions: [
     {
@@ -92,6 +95,37 @@ export const TEST_QUESTIONS: QuestionList = {
         { value: 'nothing_yet', label: 'Nothing yet' },
       ],
       allowPreferNotToSay: false,
+    },
+    {
+      key: 'late_eating',
+      section: 'eating_habits',
+      position: 5,
+      type: 'scale',
+      prompt: 'How often do you eat late at night?',
+      help: 'Think of anything more than a small snack after 9 pm.',
+      options: [
+        { value: '1', label: 'Never', description: 'Almost never after 9 pm' },
+        { value: '2', label: 'Rarely', description: 'About once a week' },
+        { value: '3', label: 'Sometimes', description: 'About 2 nights a week' },
+        { value: '4', label: 'Often', description: 'About 3–5 nights a week' },
+        { value: '5', label: 'Most nights', description: '6 or 7 nights a week' },
+      ],
+      allowPreferNotToSay: false,
+    },
+    {
+      key: 'emotional_eating',
+      section: 'eating_habits',
+      position: 6,
+      type: 'single',
+      prompt: 'Do you ever eat to cope with stress or emotions?',
+      help: 'Lots of people do. Answer however feels right.',
+      options: [
+        { value: 'rarely_never', label: 'Rarely or never' },
+        { value: 'sometimes', label: 'Sometimes' },
+        { value: 'often', label: 'Often' },
+        { value: 'most_days', label: 'Most days' },
+      ],
+      allowPreferNotToSay: true,
     },
   ],
   total: 6,

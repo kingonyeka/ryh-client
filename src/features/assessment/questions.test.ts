@@ -17,7 +17,8 @@ describe('question navigation', () => {
     expect(builtQuestionFromSlug('tried-before')).toBe('tried_before');
     expect(builtQuestionFromSlug('body')).toBe('body');
     expect(builtQuestionFromSlug('blood-pressure')).toBe('high_blood_pressure');
-    expect(builtQuestionFromSlug('late-eating')).toBeUndefined();
+    expect(builtQuestionFromSlug('late-eating')).toBe('late_eating');
+    expect(builtQuestionFromSlug('emotional-eating')).toBe('emotional_eating');
     expect(builtQuestionFromSlug('nope')).toBeUndefined();
   });
 
@@ -47,14 +48,14 @@ describe('timeLeftLabel', () => {
     [2, 'About 90 sec left'],
     [3, 'About 75 sec left'],
     [4, 'About 1 min left'],
-    [5, 'About 45 sec left'],
-    [6, 'About 30 sec left'],
+    [5, 'About 30 sec left'],
+    [6, 'Last one'],
   ])('question %i of 6 reads "%s", as the frames do', (position, label) => {
-    expect(timeLeftLabel(position, 120)).toBe(label);
+    expect(timeLeftLabel(position, 6)).toBe(label);
   });
 
-  it('never drops below 15 seconds', () => {
-    expect(timeLeftLabel(6, 30)).toBe('About 15 sec left');
+  it('falls back to the first label for a position it has no copy for', () => {
+    expect(timeLeftLabel(0, 6)).toBe('Under 2 min left');
   });
 });
 
