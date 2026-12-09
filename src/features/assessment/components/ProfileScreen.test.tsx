@@ -39,7 +39,7 @@ function setReducedMotion(matches: boolean) {
 }
 
 const profileHeading = () =>
-  screen.findByRole('heading', { level: 1, name: "Here's your Metabolic-Weight Profile" });
+  screen.findByRole('heading', { level: 1, name: /^Here's your Metabolic-Weight Profile/ });
 
 describe('ProfileScreen', () => {
   beforeEach(() => {
@@ -94,6 +94,7 @@ describe('ProfileScreen', () => {
     await profileHeading();
     expect(screen.getByText('Assessment complete · 12 of 12 answered')).toBeInTheDocument();
     expect(screen.queryByText('Dr. Dieter completes this on your call.')).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /^Your driver scores:/ })).toBeInTheDocument();
     expect(screen.getByText('Ready to change · 4 of 5')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Keep taking your medication as prescribed' }),
@@ -175,7 +176,7 @@ describe('ProfileScreen', () => {
       await act(async () => {
         await jest.advanceTimersByTimeAsync(STEP_MS * 2);
       });
-      expect(await profileHeading()).toBeInTheDocument();
+      expect(await profileHeading()).toHaveTextContent(/, Jane$/);
     });
 
     it('greets guests without a name and keeps working until the profile arrives', async () => {

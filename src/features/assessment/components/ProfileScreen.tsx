@@ -23,6 +23,7 @@ import { ASSESSMENT_HREF, REVIEW_HREF } from '../questions';
 import type { Profile } from '../schemas';
 
 import { Analysing } from './Analysing';
+import { DriverInsights } from './DriverInsights';
 import { ScreenMessage, START_AGAIN } from './AssessmentLoader';
 import { GoalReadiness } from './GoalReadiness';
 import { LockedDrivers } from './LockedDrivers';
@@ -30,13 +31,18 @@ import { ProfileBanners } from './ProfileBanners';
 import { ProfileHeader } from './ProfileHeader';
 import { ProfileSummary } from './ProfileSummary';
 
-function ProfileView({ profile }: { profile: Profile }) {
+function ProfileView({ profile, firstName }: { profile: Profile; firstName?: string }) {
   const isLocked = profile.drivers.some((driver) => driver.score === null);
 
   return (
     <div className="px-6 pt-8 pb-16 md:px-8 md:pt-12 lg:px-20">
       <div className="mx-auto max-w-320">
-        <ProfileHeader stage={profile.stage} answered={profile.answered} total={profile.total} />
+        <ProfileHeader
+          stage={profile.stage}
+          answered={profile.answered}
+          total={profile.total}
+          firstName={firstName}
+        />
         <section
           aria-label="Your score"
           className="mt-8 overflow-hidden rounded-lg border border-border bg-background"
@@ -47,8 +53,11 @@ function ProfileView({ profile }: { profile: Profile }) {
             level={profile.level}
             scale={profile.scale}
           />
-          {/* The radar and "What stands out" replace this once every driver is scored (slice 7). */}
-          {isLocked && <LockedDrivers />}
+          {isLocked ? (
+            <LockedDrivers />
+          ) : (
+            <DriverInsights drivers={profile.drivers} standsOut={profile.standsOut} />
+          )}
         </section>
         <div className="mt-8">
           <GoalReadiness primaryGoal={profile.primaryGoal} readiness={profile.readiness} />
@@ -131,5 +140,5 @@ export function ProfileScreen() {
     );
   }
 
-  return <ProfileView profile={profile.data} />;
+  return <ProfileView profile={profile.data} firstName={account.data?.firstName} />;
 }

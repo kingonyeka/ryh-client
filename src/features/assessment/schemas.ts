@@ -95,7 +95,7 @@ export const profileSchema = z.object({
   primaryGoal: z.object({ key: z.string(), label: z.string() }).nullable(),
   readiness: z.object({ score: z.number(), label: z.string() }).nullable(),
   banners: z.array(z.object({ key: z.string(), title: z.string(), text: z.string() })),
-  standsOut: z.unknown().optional(),
+  standsOut: z.object({ headline: z.string(), drivers: z.array(z.string()) }),
   recommendation: z.unknown().optional(),
 });
 

@@ -2,10 +2,13 @@ import { CheckIcon, ClockIcon } from '@/components/ui/icons';
 
 import type { Profile } from '../schemas';
 
-type ProfileHeaderProps = Pick<Profile, 'stage' | 'answered' | 'total'>;
+type ProfileHeaderProps = Pick<Profile, 'stage' | 'answered' | 'total'> & {
+  /** Signed-in members are named in the title (P2·10A "(1)"). */
+  firstName?: string;
+};
 
 /** P2·10: whether Dr. Dieter has reviewed it yet, then the title. */
-export function ProfileHeader({ stage, answered, total }: ProfileHeaderProps) {
+export function ProfileHeader({ stage, answered, total, firstName }: ProfileHeaderProps) {
   return (
     <header>
       {stage === 'complete' ? (
@@ -21,7 +24,7 @@ export function ProfileHeader({ stage, answered, total }: ProfileHeaderProps) {
         </p>
       )}
       <h1 className="mt-3 text-h2 text-heading md:text-tagline">
-        Here&apos;s your Metabolic-Weight Profile
+        Here&apos;s your Metabolic-Weight Profile{firstName ? `, ${firstName}` : ''}
       </h1>
       <p className="mt-2 text-body-md text-muted">
         What your answers show, and the best next step for you.

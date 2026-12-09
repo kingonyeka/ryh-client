@@ -191,6 +191,10 @@ export function makeProfile(overrides: Partial<Profile> = {}): Profile {
     primaryGoal: { key: 'lose_weight', label: 'Lose weight and keep it off' },
     readiness: null,
     banners: [],
+    standsOut: {
+      headline: 'Your weight is driven by belly fat, cravings and blood sugar.',
+      drivers: ['belly_waist'],
+    },
     ...overrides,
   };
 }
