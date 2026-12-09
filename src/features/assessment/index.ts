@@ -1,5 +1,6 @@
 export { AssessmentIntro } from './components/AssessmentIntro';
 export { DoneScreen } from './components/DoneScreen';
+export { ProfileScreen } from './components/ProfileScreen';
 export { QuestionScreen } from './components/QuestionScreen';
 export { QuestionSkeleton } from './components/QuestionSkeleton';
 export { ReviewScreen } from './components/ReviewScreen';

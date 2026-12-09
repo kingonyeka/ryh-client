@@ -3,6 +3,7 @@ import { api } from '@/lib/api-client';
 
 import {
   assessmentSchema,
+  profileSchema,
   questionListSchema,
   savedAnswerSchema,
   startedAssessmentSchema,
@@ -37,6 +38,25 @@ export async function saveAnswer(id: string, questionKey: string, value: unknown
     await api<unknown>(`${assessmentPath(id)}/answers/${encodeURIComponent(questionKey)}`, {
       method: 'PUT',
       body: { value },
+      headers: guestHeaders('assessmentToken'),
+    }),
+  );
+}
+
+/** The scored profile. `409 assessment_not_submitted` while it's still a draft. */
+export async function getProfile(id: string) {
+  return profileSchema.parse(
+    await api<unknown>(`${assessmentPath(id)}/profile`, {
+      headers: guestHeaders('assessmentToken'),
+    }),
+  );
+}
+
+/** Scores the answers and returns the profile. `400 nothing_answered` if everything was skipped. */
+export async function submitAssessment(id: string) {
+  return profileSchema.parse(
+    await api<unknown>(`${assessmentPath(id)}/submit`, {
+      method: 'POST',
       headers: guestHeaders('assessmentToken'),
     }),
   );

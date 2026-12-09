@@ -10,10 +10,19 @@ export type ProgressBarProps = {
   /** Read out instead of a bare percentage, e.g. "Question 3 of 6". */
   valueText?: string;
   className?: string;
+  /** Colours the filled part (default `bg-primary`). */
+  fillClassName?: string;
 };
 
 /** A thin bar filling left to right. */
-export function ProgressBar({ value, max, label, valueText, className }: ProgressBarProps) {
+export function ProgressBar({
+  value,
+  max,
+  label,
+  valueText,
+  className,
+  fillClassName = 'bg-primary',
+}: ProgressBarProps) {
   const percent = max > 0 ? Math.min(PERCENT, Math.max(0, (value / max) * PERCENT)) : 0;
 
   return (
@@ -27,7 +36,10 @@ export function ProgressBar({ value, max, label, valueText, className }: Progres
       className={cn('h-1.5 overflow-hidden rounded-full bg-slate-200', className)}
     >
       <div
-        className="h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-300"
+        className={cn(
+          'h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300',
+          fillClassName,
+        )}
         style={{ width: `${percent}%` }}
       />
     </div>

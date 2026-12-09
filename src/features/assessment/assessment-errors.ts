@@ -5,6 +5,8 @@ export const ASSESSMENT_ERROR = {
   notFound: 'assessment_not_found',
   completed: 'assessment_completed',
   validationFailed: 'validation_failed',
+  notSubmitted: 'assessment_not_submitted',
+  nothingAnswered: 'nothing_answered',
 } as const;
 
 export type AssessmentErrorKind = 'expired' | 'locked' | 'invalid' | 'other';

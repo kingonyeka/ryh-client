@@ -1,5 +1,5 @@
 // Test-only API responses shaped like references/api-reference.md → Health assessment.
-import type { Assessment, QuestionList, SavedAnswer } from './schemas';
+import type { Assessment, Profile, QuestionList, SavedAnswer } from './schemas';
 
 export const TEST_QUESTIONS: QuestionList = {
   sections: [
@@ -150,5 +150,47 @@ export function makeSavedAnswer(questionKey: string, value: unknown): SavedAnswe
     value,
     skipped: value === null,
     progress: { answered: 1, skipped: 0, total: 6, nextQuestion: 'body' },
+  };
+}
+
+const SCALE = [
+  { key: 'low', label: 'Low', min: 0, max: 7 },
+  { key: 'mild', label: 'Mild', min: 8, max: 12 },
+  { key: 'moderate', label: 'Moderate', min: 13, max: 20 },
+  { key: 'high', label: 'High', min: 21, max: 32 },
+] as const;
+
+/** A preliminary profile (online answers only), as P2·10A shows it. */
+export function makeProfile(overrides: Partial<Profile> = {}): Profile {
+  return {
+    stage: 'preliminary',
+    answered: 6,
+    total: 12,
+    score: 14,
+    maxScore: 32,
+    level: {
+      key: 'moderate',
+      label: 'Moderate',
+      title: 'Moderate metabolic-weight pattern',
+      summary:
+        'Several patterns often seen in metabolically driven weight gain are showing up together.',
+      min: 13,
+      max: 20,
+    },
+    scale: SCALE.map((band) => ({ ...band })),
+    drivers: [
+      { key: 'belly_waist', label: 'Belly & waist', description: '…', score: 4, level: 'high' },
+      {
+        key: 'energy_crashes',
+        label: 'Energy crashes',
+        description: '…',
+        score: null,
+        level: null,
+      },
+    ],
+    primaryGoal: { key: 'lose_weight', label: 'Lose weight and keep it off' },
+    readiness: null,
+    banners: [],
+    ...overrides,
   };
 }
