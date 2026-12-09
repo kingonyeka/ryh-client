@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 
-import { usePrefersReducedMotion } from './usePrefersReducedMotion';
+import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
 
 // Only browsers that can tell when things come into view get scroll motion; the server renders none.
 const subscribeToNothing = () => () => undefined;

@@ -1,8 +1,15 @@
 import { clearGuestSession, setGuestSession } from '@/features/checkout';
 import { api } from '@/lib/api-client';
 
-import { createAssessment, getAssessment, getQuestions, saveAnswer } from './api';
-import { TEST_QUESTIONS, makeAssessment, makeSavedAnswer } from './test-data';
+import {
+  createAssessment,
+  getAssessment,
+  getProfile,
+  getQuestions,
+  saveAnswer,
+  submitAssessment,
+} from './api';
+import { TEST_QUESTIONS, makeAssessment, makeProfile, makeSavedAnswer } from './test-data';
 
 jest.mock('@/lib/api-client', () => ({ api: jest.fn() }));
 
@@ -64,6 +71,26 @@ describe('assessment api', () => {
       method: 'PUT',
       body: { value: 'lose_weight' },
       headers: { 'X-Assessment-Token': 'guest-token' },
+    });
+  });
+
+  it('reads the profile, with the guest token', async () => {
+    setGuestSession({ assessmentToken: 'guest-token' });
+    mockApi.mockResolvedValue(makeProfile());
+
+    await expect(getProfile('asm-1')).resolves.toEqual(makeProfile());
+    expect(mockApi).toHaveBeenCalledWith('/assessments/asm-1/profile', {
+      headers: { 'X-Assessment-Token': 'guest-token' },
+    });
+  });
+
+  it('submits the answers with POST, getting the profile back', async () => {
+    mockApi.mockResolvedValue(makeProfile({ score: 25 }));
+
+    await expect(submitAssessment('asm-1')).resolves.toMatchObject({ score: 25 });
+    expect(mockApi).toHaveBeenCalledWith('/assessments/asm-1/submit', {
+      method: 'POST',
+      headers: {},
     });
   });
 });
