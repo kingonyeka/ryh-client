@@ -195,6 +195,29 @@ export function makeProfile(overrides: Partial<Profile> = {}): Profile {
       headline: 'Your weight is driven by belly fat, cravings and blood sugar.',
       drivers: ['belly_waist'],
     },
+    recommendation: {
+      primary: {
+        slug: 'fit-consultation',
+        kind: 'consultation',
+        title: 'Metabolic Reset Fit Consultation',
+        blurb: 'A 30-minute video call with Dr. Dieter.',
+        reasons: ['Your moderate pattern (14 of 32) has 3 drivers working together.'],
+      },
+      alternatives: [
+        {
+          slug: 'strategy-consultation',
+          kind: 'consultation',
+          title: 'Weight & Metabolic Strategy Consultation',
+          blurb: 'A 75-minute review.',
+        },
+        {
+          slug: 'complete-course',
+          kind: 'course',
+          title: 'Complete Course',
+          blurb: 'All 13 modules.',
+        },
+      ],
+    },
     ...overrides,
   };
 }

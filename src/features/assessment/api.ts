@@ -1,5 +1,5 @@
 import { guestHeaders } from '@/features/checkout';
-import { api } from '@/lib/api-client';
+import { api, apiBlob } from '@/lib/api-client';
 
 import {
   assessmentSchema,
@@ -60,4 +60,23 @@ export async function submitAssessment(id: string) {
       headers: guestHeaders('assessmentToken'),
     }),
   );
+}
+
+export type ProfileEmailRecipient = { email: string; fullName?: string };
+
+/**
+ * "Email me my profile" (PDF attached). Members always get it at their account email, so they
+ * send no recipient; guests say where. `202 { sentTo }`, `429 too_many_emails` after 3 an hour.
+ */
+export async function emailProfile(id: string, recipient?: ProfileEmailRecipient) {
+  return api<{ sentTo: string }>(`${assessmentPath(id)}/profile/email`, {
+    method: 'POST',
+    body: recipient ?? {},
+    headers: guestHeaders('assessmentToken'),
+  });
+}
+
+/** "Download PDF": the file and the name the API gave it. */
+export function downloadProfilePdf(id: string) {
+  return apiBlob(`${assessmentPath(id)}/profile/pdf`, { headers: guestHeaders('assessmentToken') });
 }

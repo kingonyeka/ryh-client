@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { priceOf, useProducts } from '@/features/checkout';
+import { useProgram } from '@/features/enrollment';
 import { useAccount } from '@/hooks/useAccount';
 import { getErrorCode } from '@/lib/api-client';
 
@@ -22,21 +24,36 @@ import { profileQueryKey } from '../query-keys';
 import { ASSESSMENT_HREF, REVIEW_HREF } from '../questions';
 import type { Profile } from '../schemas';
 
+import { AlreadySure } from './AlreadySure';
 import { Analysing } from './Analysing';
 import { DriverInsights } from './DriverInsights';
 import { ScreenMessage, START_AGAIN } from './AssessmentLoader';
 import { GoalReadiness } from './GoalReadiness';
 import { LockedDrivers } from './LockedDrivers';
+import { OtherWays } from './OtherWays';
+import { ProfileActions } from './ProfileActions';
 import { ProfileBanners } from './ProfileBanners';
 import { ProfileHeader } from './ProfileHeader';
 import { ProfileSummary } from './ProfileSummary';
+import { Recommendation } from './Recommendation';
 
-function ProfileView({ profile, firstName }: { profile: Profile; firstName?: string }) {
+type ProfileViewProps = {
+  profile: Profile;
+  assessmentId: string;
+  /** Signed-in members are named in the title and emailed without a dialog. */
+  firstName?: string;
+  isMember: boolean;
+};
+
+function ProfileView({ profile, assessmentId, firstName, isMember }: ProfileViewProps) {
   const isLocked = profile.drivers.some((driver) => driver.score === null);
+  const products = useProducts();
+  const program = useProgram();
+  const { primary, alternatives } = profile.recommendation;
 
   return (
     <div className="px-6 pt-8 pb-16 md:px-8 md:pt-12 lg:px-20">
-      <div className="mx-auto max-w-320">
+      <div className="mx-auto max-w-7xl">
         <ProfileHeader
           stage={profile.stage}
           answered={profile.answered}
@@ -67,6 +84,26 @@ function ProfileView({ profile, firstName }: { profile: Profile; firstName?: str
             <ProfileBanners banners={profile.banners} />
           </div>
         )}
+        <div className="mt-14">
+          <Recommendation
+            primary={primary}
+            price={priceOf(products.data, primary.slug)}
+            isPriceLoading={products.isPending}
+          />
+        </div>
+        <div className="mt-14">
+          <OtherWays
+            alternatives={alternatives}
+            primarySlug={primary.slug}
+            products={products.data}
+          />
+        </div>
+        <div className="mt-8">
+          <AlreadySure products={products.data} maxPeople={program.data?.maxPeople} />
+        </div>
+        <div className="mt-10">
+          <ProfileActions assessmentId={assessmentId} isMember={isMember} />
+        </div>
       </div>
     </div>
   );
@@ -140,5 +177,12 @@ export function ProfileScreen() {
     );
   }
 
-  return <ProfileView profile={profile.data} firstName={account.data?.firstName} />;
+  return (
+    <ProfileView
+      profile={profile.data}
+      assessmentId={session.assessmentId ?? ''}
+      firstName={account.data?.firstName}
+      isMember={Boolean(account.data)}
+    />
+  );
 }

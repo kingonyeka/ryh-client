@@ -22,6 +22,10 @@ jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
   getCurrentAccount: jest.fn(),
 }));
+jest.mock('@/features/checkout/api', () => ({ getProducts: jest.fn(() => Promise.resolve([])) }));
+jest.mock('@/features/enrollment/api', () => ({
+  getProgram: jest.fn(() => Promise.resolve({ title: 'Reset', maxPeople: 15 })),
+}));
 jest.mock('../api', () => ({
   getAssessment: jest.fn(),
   getProfile: jest.fn(),

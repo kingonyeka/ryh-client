@@ -64,7 +64,15 @@ export const savedAnswerSchema = answerSchema.extend({ progress: progressSchema 
 
 const levelKeySchema = z.enum(['low', 'mild', 'moderate', 'high']);
 
-/** GET /assessments/:id/profile (and the submit's answer). Slices 7–8 read the loose parts. */
+/** A product the profile recommends (slug = commerce product slug). */
+const offerSchema = z.object({
+  slug: z.string(),
+  kind: z.string(),
+  title: z.string(),
+  blurb: z.string(),
+});
+
+/** GET /assessments/:id/profile (and the submit's answer). */
 export const profileSchema = z.object({
   stage: z.enum(['preliminary', 'complete']),
   answered: z.number(),
@@ -96,7 +104,10 @@ export const profileSchema = z.object({
   readiness: z.object({ score: z.number(), label: z.string() }).nullable(),
   banners: z.array(z.object({ key: z.string(), title: z.string(), text: z.string() })),
   standsOut: z.object({ headline: z.string(), drivers: z.array(z.string()) }),
-  recommendation: z.unknown().optional(),
+  recommendation: z.object({
+    primary: offerSchema.extend({ reasons: z.array(z.string()) }),
+    alternatives: z.array(offerSchema),
+  }),
 });
 
 /** Q1 values; each has its own icon tile. */
@@ -120,3 +131,4 @@ export type SavedAnswer = z.infer<typeof savedAnswerSchema>;
 export type MainGoal = z.infer<typeof mainGoalSchema>;
 export type Profile = z.infer<typeof profileSchema>;
 export type LevelKey = z.infer<typeof levelKeySchema>;
+export type Offer = z.infer<typeof offerSchema>;

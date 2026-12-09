@@ -1,4 +1,11 @@
-import { api, ApiError, getErrorCode, RATE_LIMITED, refreshAccessToken } from './api-client';
+import {
+  api,
+  apiBlob,
+  ApiError,
+  getErrorCode,
+  RATE_LIMITED,
+  refreshAccessToken,
+} from './api-client';
 import { getAccessToken, setAccessToken } from './auth/token-store';
 
 const API = 'http://localhost:8000/v1';
@@ -221,5 +228,47 @@ describe('refreshAccessToken', () => {
 
     await expect(refreshAccessToken()).rejects.toThrow('Failed to fetch');
     expect(getAccessToken()).toBe('still-valid');
+  });
+});
+
+describe('apiBlob', () => {
+  function replyFile(status: number, body: unknown, headers: Record<string, string> = {}) {
+    mockFetch.mockResolvedValueOnce({
+      ok: status >= 200 && status < 300,
+      status,
+      headers: new Headers(headers),
+      blob: () => Promise.resolve(new Blob(['%PDF'], { type: 'application/pdf' })),
+      json: () => Promise.resolve(body),
+    });
+  }
+
+  it('returns the file and the name from Content-Disposition, with the token', async () => {
+    setAccessToken('access-1');
+    replyFile(200, undefined, {
+      'Content-Disposition': 'attachment; filename="reclaim-assessment-RYH-A-1.pdf"',
+    });
+
+    const file = await apiBlob('/assessments/a1/profile/pdf', { headers: { 'X-Extra': '1' } });
+
+    expect(file.filename).toBe('reclaim-assessment-RYH-A-1.pdf');
+    expect(file.blob.type).toBe('application/pdf');
+    const { headers } = call(0);
+    expect(headers.Accept).toBe('*/*');
+    expect(headers.Authorization).toBe('Bearer access-1');
+    expect(headers['X-Extra']).toBe('1');
+  });
+
+  it('has no name when the API gives none', async () => {
+    replyFile(200, undefined);
+
+    await expect(apiBlob('/file')).resolves.toMatchObject({ filename: undefined });
+  });
+
+  it('throws the API problem for an error', async () => {
+    replyFile(409, { code: 'assessment_not_submitted', title: 'Not submitted' });
+
+    const error: unknown = await apiBlob('/file').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(getErrorCode(error)).toBe('assessment_not_submitted');
   });
 });
