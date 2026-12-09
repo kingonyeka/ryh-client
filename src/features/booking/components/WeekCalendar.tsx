@@ -54,7 +54,8 @@ export function WeekCalendar({
           </button>
         </div>
       </div>
-      <ul className="mt-6 grid grid-cols-7 gap-1 md:gap-2">
+      {/* On the narrowest phones the tiles show only the count; the label reads it in full. */}
+      <ul className="@container mt-6 grid grid-cols-7 gap-1 md:gap-2">
         {availability.days.map((day) => {
           const isSelected = day.date === selectedDate;
           const dayOfMonth = Number(day.date.slice(-2));
@@ -84,7 +85,19 @@ export function WeekCalendar({
                     !day.closed && !isSelected && 'text-success-800',
                   )}
                 >
-                  {day.closed ? 'Closed' : `${day.open} open`}
+                  {day.closed ? (
+                    <>
+                      <span aria-hidden className="@2xs:hidden">
+                        –
+                      </span>
+                      <span className="hidden @2xs:inline">Closed</span>
+                    </>
+                  ) : (
+                    <>
+                      {day.open}
+                      <span className="hidden @2xs:inline"> open</span>
+                    </>
+                  )}
                 </span>
               </button>
             </li>

@@ -41,7 +41,8 @@ export function SlotGrid({ day, heldAt, pendingAt, lostAt, suggested, onPick }: 
                     aria-pressed={isHeld}
                     onClick={() => onPick(slot.startsAt)}
                     className={cn(
-                      'flex h-12 w-full items-center justify-center gap-2 rounded-md border text-body-md font-semibold',
+                      // Narrow slots put the Taken / Just booked tag under the time.
+                      'flex h-12 w-full flex-wrap content-center items-center justify-center gap-x-2 rounded-md border text-body-md font-semibold',
                       'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                       isHeld && 'border-primary bg-orange-50 text-heading',
                       isLost && 'border-dashed border-error-600 bg-error-50 text-error-800',
@@ -58,11 +59,11 @@ export function SlotGrid({ day, heldAt, pendingAt, lostAt, suggested, onPick }: 
                     ) : isSuggested ? (
                       <StarIcon className="size-4" />
                     ) : null}
-                    {slot.label}
+                    <span className="whitespace-nowrap">{slot.label}</span>
                     {isLost ? (
-                      <span className="text-caption">Just booked</span>
+                      <span className="text-caption whitespace-nowrap">Just booked</span>
                     ) : isTaken ? (
-                      <span className="text-caption">Taken</span>
+                      <span className="text-caption whitespace-nowrap">Taken</span>
                     ) : null}
                     {isHeld && <span className="sr-only">(held for you)</span>}
                   </button>
