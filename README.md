@@ -359,8 +359,11 @@ endpoint).
   on every response (HSTS, `nosniff`, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy
   allowing camera and microphone on our own origin only, for consultations).
 - **Docker:** multi-stage, non-root Node 22 Alpine image with a health check on `/api/health`.
-  Pass both `NEXT_PUBLIC_*` values as build args. `docker compose up --build` runs it on 3100.
-- **Hosting:** not chosen yet; the image is ready for any container host.
+  Pass the `NEXT_PUBLIC_*` values as build args (`NEXT_PUBLIC_GOOGLE_CLIENT_ID` is optional).
+  They're baked in at build time, so changing one needs a new build, not a restart.
+  `docker compose up --build` runs it on 3100.
+- **Hosting:** Render (`render.yaml`), live at `https://ryh-client.onrender.com`, against the
+  staging API. GitHub Actions deploys it after CI passes on `main`.
 - **No Content Security Policy yet:** add one once the payment, video and analytics scripts are
   known.
 
@@ -380,7 +383,7 @@ Search the code for the tag to find each spot.
 | `TODO(api)`       | Backend          | Programme name on `/account/me` for the profile summary card                                                                                                                                                                                                         |
 | `TODO(content)`   | Client           | Real contact, privacy and legal addresses and phone; social profile URLs (footer icons shown, not linked); Unicity prices re-checked when Unicity changes them (Joint Mobility is marked "Leaving Soon" on their store); photos for 3 reviewers and 2× driver photos |
 | `TODO(copy)`      | Client           | Draft FAQ answers (landing 2–4, coaching 2–5); Terms say cohorts "up to 15", everywhere else says 12; cookie wording in the privacy policy                                                                                                                           |
-| CORS              | Backend (Kong)   | Staging allows `localhost:3000`; `localhost:3100` has been requested                                                                                                                                                                                                 |
+| Google origins    | Backend          | `http://localhost:3100` and `https://ryh-client.onrender.com` in the Google console's "Authorized JavaScript origins" (staging CORS already allows both)                                                                                                             |
 | Not started       | Planning         | Assessment, booking + slot holds, checkout and payments (Stripe / Paystack), course player, messaging and notifications (Socket.IO), video consultations, CSP, hosting                                                                                               |
 
 ---
