@@ -63,17 +63,27 @@ test('the drivers move on by themselves until one is picked; phones get no photo
   await expect(drivers.getByRole('tabpanel').getByText('Driver 03 of 06')).toBeVisible();
 });
 
-test('the coaching teaser leads to the coaching page; stories all fit on desktop', async ({
-  page,
-}) => {
+test('the coaching teaser leads to the coaching page; the stories loop round', async ({ page }) => {
   await page.goto('/');
 
   const stories = page.getByRole('region', { name: 'Real people. Real lives.' });
   await expect(stories.getByRole('figure')).toHaveCount(3);
-  await expect(stories.getByRole('button', { name: 'Next stories' })).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  );
+  // The story card at the row's left edge.
+  const firstShown = () =>
+    stories.getByRole('list').evaluate((row) => {
+      const left = row.getBoundingClientRect().left;
+      const card = [...row.children].find(
+        (item) => Math.abs(item.getBoundingClientRect().left - left) < 2,
+      );
+      return card?.querySelector('figcaption p')?.textContent ?? '';
+    });
+  await expect.poll(firstShown).toContain('Kim');
+  // Backwards from the first story loops round to the last one.
+  await stories.getByRole('button', { name: 'Previous story' }).click();
+  await expect.poll(firstShown).toBe('Markus');
+  await stories.getByRole('button', { name: 'Next story' }).click();
+  await stories.getByRole('button', { name: 'Next story' }).click();
+  await expect.poll(firstShown).toBe('Monica');
 
   await page
     .getByRole('region', { name: 'A coaching, not a diet.' })
