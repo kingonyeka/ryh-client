@@ -3,19 +3,13 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import doctorImage from '@/assets/marketing/about/dr-dieter.jpg';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
-import { HistoryBackButton } from '@/components/ui/HistoryBackButton';
-import {
-  ArrowRightIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  DocumentIcon,
-  ShieldIcon,
-} from '@/components/ui/icons';
+import { CheckCircleIcon, ClockIcon, DocumentIcon, ShieldIcon } from '@/components/ui/icons';
 import { BOOK_HREF } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
 import { INTRO, INTRO_POINTS, type IntroPointId } from '../content';
+
+import { IntroActions } from './IntroActions';
 
 const TILE_CLASSES = 'flex size-12 shrink-0 items-center justify-center rounded-lg';
 
@@ -71,14 +65,7 @@ export function AssessmentIntro() {
           ))}
         </ul>
 
-        <div className="mt-3 flex flex-col items-start gap-3 border-t border-border pt-6 md:flex-row md:items-center md:justify-between">
-          <HistoryBackButton fallbackHref="/" size="md" className="px-8" />
-          {/* Creating the assessment is wired in slice 2 (references/assessment/plan.md). */}
-          <ComingSoonButton className="w-full px-8 md:w-auto">
-            {INTRO.start}
-            <ArrowRightIcon className="size-5" />
-          </ComingSoonButton>
-        </div>
+        <IntroActions />
       </section>
 
       <p className="mx-auto mt-10 flex max-w-180 items-center gap-2 text-body-sm text-muted md:mt-5 md:justify-center">

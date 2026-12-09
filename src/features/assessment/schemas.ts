@@ -1,0 +1,76 @@
+import { z } from 'zod';
+
+// Shapes from references/api-reference.md → Health assessment. Checked on arrival because the
+// screens are drawn straight from them.
+
+const optionSchema = z.object({
+  value: z.string(),
+  label: z.string(),
+  description: z.string().nullish(),
+});
+
+export const questionSchema = z.object({
+  key: z.string(),
+  section: z.string(),
+  position: z.number(),
+  type: z.string(),
+  prompt: z.string(),
+  help: z.string().nullish(),
+  options: z.array(optionSchema).nullish(),
+  allowPreferNotToSay: z.boolean().optional(),
+});
+
+export const questionListSchema = z.object({
+  sections: z.array(z.object({ key: z.string(), title: z.string() })),
+  questions: z.array(questionSchema),
+  total: z.number(),
+  estimatedSeconds: z.number(),
+});
+
+const progressSchema = z.object({
+  answered: z.number(),
+  skipped: z.number(),
+  total: z.number(),
+  nextQuestion: z.string().nullable(),
+});
+
+const answerSchema = z.object({
+  questionKey: z.string(),
+  value: z.unknown(),
+  skipped: z.boolean(),
+});
+
+export const assessmentSchema = z.object({
+  id: z.string(),
+  status: z.string(),
+  progress: progressSchema,
+  answers: z.array(answerSchema),
+});
+
+export const startedAssessmentSchema = z.object({
+  assessment: assessmentSchema,
+  /** Guests only: sent back as X-Assessment-Token. */
+  guestToken: z.string().optional(),
+});
+
+export const savedAnswerSchema = answerSchema.extend({ progress: progressSchema });
+
+/** Q1 values; each has its own icon tile. */
+export const MAIN_GOALS = [
+  'lose_weight',
+  'health_markers',
+  'more_energy',
+  'understand_metabolism',
+] as const;
+
+export const mainGoalSchema = z.enum(MAIN_GOALS);
+export const multiChoiceSchema = z.array(z.string());
+
+export type QuestionOption = z.infer<typeof optionSchema>;
+export type Question = z.infer<typeof questionSchema>;
+export type QuestionList = z.infer<typeof questionListSchema>;
+export type Assessment = z.infer<typeof assessmentSchema>;
+export type AssessmentAnswer = z.infer<typeof answerSchema>;
+export type StartedAssessment = z.infer<typeof startedAssessmentSchema>;
+export type SavedAnswer = z.infer<typeof savedAnswerSchema>;
+export type MainGoal = z.infer<typeof mainGoalSchema>;

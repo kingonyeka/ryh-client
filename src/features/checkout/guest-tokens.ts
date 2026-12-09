@@ -26,6 +26,25 @@ const GUEST_TOKEN_HEADERS = {
 
 export type GuestTokenKind = keyof typeof GUEST_TOKEN_HEADERS;
 
+const listeners = new Set<() => void>();
+
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
+/** Calls `listener` whenever this module changes the stored session (for useSyncExternalStore). */
+export function subscribeToGuestSession(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+/** The stored JSON as-is: a stable snapshot for useSyncExternalStore ('' when nothing is stored). */
+export function getGuestSessionSnapshot() {
+  return getStorage()?.getItem(STORAGE_KEY) ?? '';
+}
+
 function getStorage(): Storage | null {
   return typeof window === 'undefined' ? null : window.sessionStorage;
 }
@@ -54,10 +73,12 @@ export function setGuestSession(patch: GuestSession) {
   const next: Record<string, string | undefined> = { ...getGuestSession(), ...patch };
   const defined = Object.fromEntries(Object.entries(next).filter(([, value]) => value));
   storage.setItem(STORAGE_KEY, JSON.stringify(defined));
+  notify();
 }
 
 export function clearGuestSession() {
   getStorage()?.removeItem(STORAGE_KEY);
+  notify();
 }
 
 /** Request headers for `api()` with the guest tokens asked for that this tab holds. */

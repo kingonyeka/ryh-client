@@ -11,3 +11,4 @@ export {
   type GuestSession,
   type GuestTokenKind,
 } from './guest-tokens';
+export { useGuestSession, type GuestSessionState } from './useGuestSession';
