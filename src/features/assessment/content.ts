@@ -1,0 +1,28 @@
+export const INTRO = {
+  badge: 'Free · under 2 minutes',
+  title: "Before we start, here's what to expect",
+  lead: 'Six short questions, one at a time. Skip anything — or skip them all and book now.',
+  start: 'Start assessment',
+  skipPrompt: 'Rather not answer now?',
+  skipLink: 'Skip to booking',
+} as const;
+
+export type IntroPointId = 'questions' | 'privacy' | 'doctor';
+
+export const INTRO_POINTS: readonly { id: IntroPointId; title: string; description: string }[] = [
+  {
+    id: 'questions',
+    title: '6 quick questions',
+    description: 'Goals, history, habits and a few health basics.',
+  },
+  {
+    id: 'privacy',
+    title: 'Private & HIPAA-protected',
+    description: 'Only you and your care team can see your answers.',
+  },
+  {
+    id: 'doctor',
+    title: 'Dr. Dieter reads it first',
+    description: 'So your consultation starts with you, not paperwork.',
+  },
+];
