@@ -2,7 +2,7 @@
 
 import { useAccount } from '@/hooks/useAccount';
 
-import { PersonalDetailsForm } from './PersonalDetailsForm';
+import { PersonalDetails } from './PersonalDetails';
 import { ProfileSummaryCard } from './ProfileSummaryCard';
 
 /** P2·45 Profile tab. ProfileLayout only shows it once the account has loaded. */
@@ -13,7 +13,7 @@ export function ProfileOverview() {
   return (
     <div className="flex flex-col gap-6">
       <ProfileSummaryCard account={account} />
-      <PersonalDetailsForm account={account} />
+      <PersonalDetails account={account} />
     </div>
   );
 }

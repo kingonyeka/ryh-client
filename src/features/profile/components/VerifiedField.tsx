@@ -4,14 +4,16 @@ type VerifiedFieldProps = {
   label: string;
   /** Already masked; null when the member hasn't added one. */
   value: string | null;
-  isVerified: boolean;
+  /** Adds "Verified" after the value (email and mobile; names have no such check). */
+  isVerified?: boolean;
 };
 
 /**
- * A contact detail shown like a field but not editable here (changing it needs a verified code,
- * which isn't designed yet). Plain text rather than a read-only input, so it isn't tabbed to.
+ * A personal detail shown like a field but not editable here (names are fixed; changing a contact
+ * detail needs a verified code, which isn't designed yet). Plain text rather than a read-only
+ * input, so it isn't tabbed to.
  */
-export function VerifiedField({ label, value, isVerified }: VerifiedFieldProps) {
+export function VerifiedField({ label, value, isVerified = false }: VerifiedFieldProps) {
   const labelId = useId();
 
   return (
