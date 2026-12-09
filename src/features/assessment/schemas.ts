@@ -18,6 +18,8 @@ export const questionSchema = z.object({
   help: z.string().nullish(),
   options: z.array(optionSchema).nullish(),
   allowPreferNotToSay: z.boolean().optional(),
+  /** Extra inputs and their rules (body limits, the blood pressure follow-up). */
+  fields: z.unknown().optional(),
 });
 
 export const questionListSchema = z.object({
@@ -45,6 +47,11 @@ export const assessmentSchema = z.object({
   status: z.string(),
   progress: progressSchema,
   answers: z.array(answerSchema),
+  /** Worked out by the API from the answers (BMI and age from the body answer). */
+  derived: z
+    .object({ bmi: z.number().optional(), age: z.number().optional() })
+    .partial()
+    .optional(),
 });
 
 export const startedAssessmentSchema = z.object({

@@ -70,4 +70,12 @@ describe('TextField', () => {
     expect(input).toHaveAttribute('id', 'phone');
     expect(input).toHaveAccessibleDescription('Texts can take a minute.');
   });
+
+  it('shows a unit at the edge of the field and reads it with the field', () => {
+    render(<TextField label="Height" suffix="cm" hint="A rough number is fine." />);
+
+    const input = screen.getByLabelText('Height');
+    expect(screen.getByText('cm')).toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription('cm A rough number is fine.');
+  });
 });

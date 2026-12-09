@@ -20,7 +20,6 @@ export type QuestionFrameProps = {
   titleId: string;
   position: number;
   total: number;
-  estimatedSeconds: number;
   sectionNumber?: number;
   sectionTitle?: string;
   prompt: string;
@@ -44,7 +43,6 @@ export function QuestionFrame({
   titleId,
   position,
   total,
-  estimatedSeconds,
   sectionNumber,
   sectionTitle,
   prompt,
@@ -81,7 +79,7 @@ export function QuestionFrame({
       <div className="mx-auto max-w-180">
         <div className="flex items-center justify-between gap-4">
           <p className="text-body-compact font-bold text-heading">
-            {progressText} · {timeLeftLabel(position, total, estimatedSeconds)}
+            {progressText} · {timeLeftLabel(position, total)}
           </p>
           <SavedChip status={saveStatus} />
         </div>

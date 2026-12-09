@@ -15,7 +15,10 @@ describe('question navigation', () => {
   it('finds built questions by slug only', () => {
     expect(builtQuestionFromSlug('main-goal')).toBe('main_goal');
     expect(builtQuestionFromSlug('tried-before')).toBe('tried_before');
-    expect(builtQuestionFromSlug('body')).toBeUndefined();
+    expect(builtQuestionFromSlug('body')).toBe('body');
+    expect(builtQuestionFromSlug('blood-pressure')).toBe('high_blood_pressure');
+    expect(builtQuestionFromSlug('late-eating')).toBe('late_eating');
+    expect(builtQuestionFromSlug('emotional-eating')).toBe('emotional_eating');
     expect(builtQuestionFromSlug('nope')).toBeUndefined();
   });
 
@@ -42,16 +45,17 @@ describe('question navigation', () => {
 describe('timeLeftLabel', () => {
   it.each([
     [1, 'Under 2 min left'],
-    [2, 'Under 2 min left'],
-    [3, 'About 80 sec left'],
-    [5, 'About 40 sec left'],
-    [6, 'About 20 sec left'],
-  ])('question %i of 6 reads "%s"', (position, label) => {
-    expect(timeLeftLabel(position, 6, 120)).toBe(label);
+    [2, 'About 90 sec left'],
+    [3, 'About 75 sec left'],
+    [4, 'About 1 min left'],
+    [5, 'About 30 sec left'],
+    [6, 'Last one'],
+  ])('question %i of 6 reads "%s", as the frames do', (position, label) => {
+    expect(timeLeftLabel(position, 6)).toBe(label);
   });
 
-  it('never reads zero', () => {
-    expect(timeLeftLabel(6, 6, 6)).toBe('About 5 sec left');
+  it('falls back to the first label for a position it has no copy for', () => {
+    expect(timeLeftLabel(0, 6)).toBe('Under 2 min left');
   });
 });
 
