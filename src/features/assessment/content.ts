@@ -26,3 +26,16 @@ export const INTRO_POINTS: readonly { id: IntroPointId; title: string; descripti
     description: 'So your consultation starts with you, not paperwork.',
   },
 ];
+
+/** P2·08 "All 6 done". */
+export const DONE = {
+  title: (total: number) => `All ${total} done — nice work!`,
+  lead: 'That took under 2 minutes. Last step: check your answers, then pick a time.',
+  done: 'Done',
+  upNext: 'Up next · Last step',
+  upNextTitle: 'Review your answers & book',
+  upNextChip: (answered: number) =>
+    `${answered} ${answered === 1 ? 'answer' : 'answers'} · ~20 sec`,
+  review: 'Review answers',
+  skipReview: 'Skip review — go straight to booking',
+} as const;

@@ -12,12 +12,14 @@ export type QuestionKey = keyof typeof QUESTION_SLUGS;
 
 const QUESTION_ORDER = Object.keys(QUESTION_SLUGS) as QuestionKey[];
 
-/** Questions with a screen so far; the others arrive in later slices (plan.md). */
+/** Questions with a screen (all six since slice 4). */
 export const BUILT_QUESTIONS = [
   'main_goal',
   'body',
   'tried_before',
   'high_blood_pressure',
+  'late_eating',
+  'emotional_eating',
 ] as const satisfies QuestionKey[];
 export type BuiltQuestionKey = (typeof BUILT_QUESTIONS)[number];
 
@@ -27,6 +29,8 @@ export const QUESTION_TITLES: Record<BuiltQuestionKey, string> = {
   body: 'Your height and weight',
   tried_before: "What you've tried before",
   high_blood_pressure: 'Blood pressure',
+  late_eating: 'Late-night eating',
+  emotional_eating: 'Eating to cope',
 };
 
 /** Questions with a "Skip" link; the rest offer "Skip to booking" there (P2·02, P2·04). */
@@ -70,24 +74,21 @@ export function isSkippable(key: QuestionKey) {
   return SKIPPABLE.includes(key);
 }
 
-const SECONDS_PER_MINUTE = 60;
-// The frames count down 15 seconds per question from the 2-minute estimate (P2·02–05).
-const SECONDS_PER_QUESTION = 15;
-const MIN_SECONDS_LEFT = 15;
-// Above 90 seconds it reads "Under 2 min left" (P2·02).
-const SECONDS_SHOWN_UP_TO = 90;
+// The frames' own copy, question by question (P2·02–06); the last question reads "Last one"
+// (P2·07). User: use the drawn labels rather than a formula.
+const TIME_LEFT_LABELS = [
+  'Under 2 min left',
+  'About 90 sec left',
+  'About 75 sec left',
+  'About 1 min left',
+  'About 30 sec left',
+] as const;
+const LAST_ONE = 'Last one';
 
-/**
- * "Under 2 min left" / "About 90 sec left" / "About 1 min left": the estimate less 15 seconds
- * for each question up to and including this one.
- */
-export function timeLeftLabel(position: number, estimatedSeconds: number) {
-  const remaining = Math.max(MIN_SECONDS_LEFT, estimatedSeconds - position * SECONDS_PER_QUESTION);
-  if (remaining > SECONDS_SHOWN_UP_TO) {
-    return `Under ${Math.ceil(remaining / SECONDS_PER_MINUTE)} min left`;
-  }
-  if (remaining % SECONDS_PER_MINUTE === 0) {
-    return `About ${remaining / SECONDS_PER_MINUTE} min left`;
-  }
-  return `About ${remaining} sec left`;
+/** "Under 2 min left" … "Last one", by the question's position. */
+export function timeLeftLabel(position: number, total: number) {
+  if (position >= total) return LAST_ONE;
+  return TIME_LEFT_LABELS[position - 1] ?? TIME_LEFT_LABELS[0];
 }
+/** The profile (slice 6): it submits the answers if they haven't been, while "Analysing" shows. */
+export const PROFILE_HREF = '/assessment/profile';

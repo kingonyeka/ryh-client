@@ -246,7 +246,7 @@ describe('QuestionScreen', () => {
       mockGetQuestions.mockRejectedValueOnce(new TypeError('Failed to fetch'));
       renderWithClient(<QuestionScreen questionKey="main_goal" />);
 
-      expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load this question");
+      expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load this page");
       await user.click(screen.getByRole('button', { name: 'Try again' }));
 
       expect(await screen.findByRole('heading', { name: "What's your main goal?" })).toBeVisible();
