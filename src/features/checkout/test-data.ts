@@ -1,12 +1,27 @@
 // Test-only products shaped like GET /v1/products (references/api-reference.md → Payments).
 import type { Product } from './schemas';
 
-function oneOff(slug: string, kind: string, name: string, usd: number): Product {
-  return { id: `id-${slug}`, slug, kind, name, prices: [{ currency: 'USD', unitAmount: usd }] };
+function oneOff(
+  slug: string,
+  kind: string,
+  name: string,
+  usd: number,
+  creditFor?: string[],
+): Product {
+  return {
+    id: `id-${slug}`,
+    slug,
+    kind,
+    name,
+    ...(creditFor && { creditFor }),
+    prices: [{ currency: 'USD', unitAmount: usd }],
+  };
 }
 
 export const TEST_PRODUCTS: Product[] = [
-  oneOff('fit-consultation', 'consultation', 'Metabolic Reset Fit Consultation', 14900),
+  oneOff('fit-consultation', 'consultation', 'Metabolic Reset Fit Consultation', 14900, [
+    '12-week-reset',
+  ]),
   oneOff(
     'strategy-consultation',
     'consultation',

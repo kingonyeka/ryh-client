@@ -16,6 +16,8 @@ export const productSchema = z.object({
   slug: z.string(),
   kind: z.string(),
   name: z.string(),
+  /** What this product's fee counts toward later, e.g. the Fit Consultation → ['12-week-reset']. */
+  creditFor: z.array(z.string()).optional(),
   prices: z.array(priceSchema),
 });
 
