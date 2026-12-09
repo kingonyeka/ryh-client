@@ -39,3 +39,16 @@ export const DONE = {
   review: 'Review answers',
   skipReview: 'Skip review — go straight to booking',
 } as const;
+
+/** P2·09 "Review your answers". */
+export const REVIEW = {
+  title: 'Review your answers',
+  lead: 'Everything look right? Tap a section to check or edit it.',
+  answered: (answered: number, total: number) => `${answered} of ${total} answered`,
+  sectionAnswers: (count: number) => `${count} ${count === 1 ? 'answer' : 'answers'}`,
+  edit: 'Edit',
+  drDieter: 'Dr. Dieter reads this before your call',
+  submit: 'Submit answers',
+  // Not designed: shown instead of submitting when nothing has been answered.
+  nothingAnswered: 'Answer at least one question to see your profile.',
+} as const;

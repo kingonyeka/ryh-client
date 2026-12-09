@@ -42,6 +42,7 @@ export { MenuIcon } from './MenuIcon';
 export { MessageIcon } from './MessageIcon';
 export { MinusIcon } from './MinusIcon';
 export { PauseIcon } from './PauseIcon';
+export { PencilIcon } from './PencilIcon';
 export { PhoneIcon } from './PhoneIcon';
 export { PlayCircleIcon } from './PlayCircleIcon';
 export { PlayIcon } from './PlayIcon';
