@@ -18,13 +18,13 @@ import { useHoldSeconds } from '../hooks/useHoldSeconds';
 import { SLOT_TAKEN, suggestionsFrom, useHoldTime } from '../hooks/useHoldTime';
 import { useViewerTimeZone } from '../hooks/useViewerTimeZone';
 import { useAvailability, useBooking } from '../hooks/useBookingData';
+import { BOOKING_PARAM, BOOKING_ROUTES, TYPE_PARAM, bookingStepHref } from '../links';
 import { VISIT_TYPES, type SuggestedTime, type VisitType } from '../schemas';
 import { DEFAULT_TIME_ZONE, timeZoneOptions, todayIn } from '../time';
 
 import { HoldBanner, HoldExpiredBanner, SlotTakenBanner } from './HoldBanners';
 import { TimeCard } from './TimeCard';
 
-const BOOKING_PARAM = 'booking';
 const SLOT_ERRORS: Record<string, string> = {
   slot_too_soon: 'Times need to be at least 2 hours away.',
   slot_too_far: 'You can book up to 60 days ahead.',
@@ -40,7 +40,7 @@ export function PickTimeScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
-  const requestedType = searchParams.get('type');
+  const requestedType = searchParams.get(TYPE_PARAM);
   const visitType: VisitType = isVisitType(requestedType) ? requestedType : 'fit';
   const isFromProfile = searchParams.get(ORIGIN_PARAM) === PROFILE_ORIGIN;
 
@@ -100,7 +100,11 @@ export function PickTimeScreen() {
 
   const type = types.data?.find((t) => t.key === visitType);
   const holdError = hold.isError && getErrorCode(hold.error) !== SLOT_TAKEN ? hold.error : null;
-  const continueHref = `/book/details?booking=${held?.id ?? ''}${isFromProfile ? '&from=profile' : ''}`;
+  const continueHref = bookingStepHref(
+    BOOKING_ROUTES.details,
+    { [BOOKING_PARAM]: held?.id },
+    isFromProfile,
+  );
 
   return (
     <div className="px-6 pt-8 pb-16 md:px-8 md:pt-12">

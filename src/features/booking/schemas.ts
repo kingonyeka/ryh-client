@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { emailSchema } from '@/lib/email-schema';
+
 // Booking a consultation (references/api-reference.md → Booking a consultation).
 
 export const VISIT_TYPES = ['fit', 'strategy'] as const;
@@ -57,6 +59,16 @@ export const bookingSchema = z.object({
     phone: z.string().nullable(),
   }),
   detailsComplete: z.boolean(),
+  /** Once details are in and the time is still held: what payment sends to checkout. */
+  checkout: z
+    .object({
+      productSlug: z.string(),
+      metadata: z.record(z.string(), z.string()),
+      guest: z
+        .object({ fullName: z.string(), email: z.string(), phone: z.string().nullable() })
+        .nullable(),
+    })
+    .nullish(),
 });
 
 export const heldBookingSchema = z.object({
@@ -73,3 +85,35 @@ export type AvailabilityDay = z.infer<typeof daySchema>;
 export type Availability = z.infer<typeof availabilitySchema>;
 export type Booking = z.infer<typeof bookingSchema>;
 export type SuggestedTime = z.infer<typeof nextAvailableSchema>[number];
+
+// "Your details" rules, as the consultation API checks them (PUT /bookings/:id/details).
+const FULL_NAME_MIN_LENGTH = 2;
+const FULL_NAME_MAX_LENGTH = 120;
+// Spaces, brackets, dots and dashes are dropped before the E.164 check, as the API does.
+const PHONE_SEPARATORS = /[\s().-]/g;
+const E164 = /^\+[1-9]\d{7,14}$/;
+
+// `abort` stops at the first failed check so each field reports one clear message.
+export const bookingDetailsSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(1, { message: 'Enter your full name.', abort: true })
+    .min(FULL_NAME_MIN_LENGTH, { message: 'Enter at least 2 characters.', abort: true })
+    .max(FULL_NAME_MAX_LENGTH, 'Use 120 characters or fewer.'),
+  email: emailSchema,
+  phone: z
+    .string()
+    .trim()
+    .min(1, { message: 'Enter your mobile number.', abort: true })
+    .refine((value) => value.startsWith('+'), {
+      message: 'Start with + and your country code, e.g. +1 555 014 2290.',
+      abort: true,
+    })
+    .transform((value) => value.replace(PHONE_SEPARATORS, ''))
+    .refine((value) => E164.test(value), {
+      message: 'Enter a valid mobile number, including the country code.',
+    }),
+});
+
+export type BookingDetailsInput = z.input<typeof bookingDetailsSchema>;
