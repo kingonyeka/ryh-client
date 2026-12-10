@@ -1,5 +1,5 @@
 // Test-only products shaped like GET /v1/products (references/api-reference.md → Payments).
-import type { Product } from './schemas';
+import type { Order, Payment, Product, Quote } from './schemas';
 
 function oneOff(
   slug: string,
@@ -48,3 +48,68 @@ export const TEST_PRODUCTS: Product[] = [
     ],
   },
 ];
+
+/** A Fit Consultation quote in USD (Stripe). */
+export const TEST_QUOTE: Quote = {
+  currency: 'USD',
+  country: 'US',
+  provider: 'stripe',
+  checkoutMode: 'embedded',
+  items: [
+    {
+      productId: 'id-fit-consultation',
+      slug: 'fit-consultation',
+      name: 'Metabolic Reset Fit Consultation',
+      unitAmount: 14900,
+    },
+  ],
+  subtotal: 14900,
+  credit: null,
+  total: 14900,
+  dueToday: 14900,
+};
+
+/** The staging test page (or Paystack): open checkoutUrl. */
+export const REDIRECT_PAYMENT: Payment = {
+  id: 'pay-1',
+  provider: 'fake',
+  amount: 14900,
+  currency: 'USD',
+  mode: 'redirect',
+  checkoutUrl: 'https://api.example.com/v1/dev/checkout/PAY-1',
+  clientSecret: null,
+  publishableKey: null,
+};
+
+/** Stripe: mount its form with the client secret. */
+export const EMBEDDED_PAYMENT: Payment = {
+  ...REDIRECT_PAYMENT,
+  provider: 'stripe',
+  mode: 'embedded',
+  checkoutUrl: null,
+  clientSecret: 'cs_test_secret',
+  publishableKey: 'pk_test_key',
+};
+
+export const TEST_BOOKING_ID = '11111111-1111-4111-8111-111111111111';
+
+/** A consultation order; override `status`, `pendingPayment` and `payments` per state. */
+export function makeOrder(overrides: Partial<Order> = {}): Order {
+  return {
+    id: 'order-1',
+    reference: 'ORD-C7SC8NAZ',
+    status: 'pending_payment',
+    currency: 'USD',
+    total: 14900,
+    lines: [
+      {
+        name: 'Metabolic Reset Fit Consultation',
+        kind: 'consultation',
+        metadata: { bookingId: TEST_BOOKING_ID },
+      },
+    ],
+    pendingPayment: { id: 'pay-1', provider: 'stripe', mode: 'embedded' },
+    payments: [],
+    ...overrides,
+  };
+}

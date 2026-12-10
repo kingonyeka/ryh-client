@@ -25,3 +25,68 @@ export const productListSchema = z.object({ products: z.array(productSchema) });
 
 export type Product = z.infer<typeof productSchema>;
 export type ProductPrice = z.infer<typeof priceSchema>;
+
+// Checkout and orders (references/api-reference.md → Payments).
+
+/** GET /checkout/quote: what will be charged, in the buyer's currency. */
+export const quoteSchema = z.object({
+  currency: z.string(),
+  country: z.string(),
+  /** stripe, paystack (or fake on staging) */
+  provider: z.string(),
+  checkoutMode: z.string(),
+  items: z.array(
+    z.object({ productId: z.string(), slug: z.string(), name: z.string(), unitAmount: z.number() }),
+  ),
+  subtotal: z.number(),
+  credit: z.object({ available: z.number(), applied: z.number() }).nullish(),
+  total: z.number(),
+  dueToday: z.number(),
+});
+
+/** A payment to finish: mount Stripe's form (`embedded`) or open the provider's page. */
+export const paymentSchema = z.object({
+  id: z.string(),
+  provider: z.string(),
+  amount: z.number(),
+  currency: z.string(),
+  mode: z.enum(['embedded', 'redirect']),
+  checkoutUrl: z.string().nullish(),
+  clientSecret: z.string().nullish(),
+  publishableKey: z.string().nullish(),
+});
+
+export const orderSchema = z.object({
+  id: z.string(),
+  reference: z.string(),
+  /** pending_payment, active, overdue, paid, cancelled or refunded */
+  status: z.string(),
+  currency: z.string(),
+  total: z.number(),
+  lines: z.array(
+    z.object({
+      name: z.string(),
+      kind: z.string(),
+      /** What the selling service passed in, e.g. `bookingId`. */
+      metadata: z.record(z.string(), z.unknown()).nullish(),
+    }),
+  ),
+  /** An unfinished checkout (null once it failed or expired). */
+  pendingPayment: z.object({ id: z.string(), provider: z.string(), mode: z.string() }).nullish(),
+  /** Successful payments only. */
+  payments: z.array(z.object({ id: z.string(), amount: z.number() })),
+});
+
+/** POST /checkout → 201 */
+export const checkoutResponseSchema = z.object({
+  order: orderSchema,
+  payment: paymentSchema,
+  /** Guests only: sent back as X-Order-Token. */
+  guestToken: z.string().nullish(),
+});
+
+export const installmentPaymentSchema = z.object({ payment: paymentSchema });
+
+export type Quote = z.infer<typeof quoteSchema>;
+export type Payment = z.infer<typeof paymentSchema>;
+export type Order = z.infer<typeof orderSchema>;

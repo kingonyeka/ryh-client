@@ -89,3 +89,10 @@ export function makeBooking(overrides: Partial<Booking> = {}): Booking {
     ...overrides,
   };
 }
+
+/** What a held booking with its details in gives payment (`checkout`). */
+export const READY_CHECKOUT: NonNullable<Booking['checkout']> = {
+  productSlug: 'fit-consultation',
+  metadata: { bookingId: TEST_BOOKING_ID, visitType: 'fit' },
+  guest: { fullName: 'Jane Test', email: 'test@example.com', phone: '+15550142290' },
+};

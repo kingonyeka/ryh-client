@@ -1,0 +1,143 @@
+'use client';
+
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+
+import { Alert } from '@/components/ui/Alert';
+import { ClockIcon, LockIcon, ShieldIcon } from '@/components/ui/icons';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { formatPrice } from '@/features/checkout';
+
+import { usePaymentProgress, type PaymentPhase } from '../hooks/usePaymentProgress';
+import { BOOKING_PARAM, BOOKING_ROUTES, DECLINED_PARAM, ORDER_PARAM, TYPE_PARAM } from '../links';
+import { PaymentFrame } from './PaymentFrame';
+import { PaymentSteps, type StepState } from './PaymentSteps';
+import { PaymentSummary } from './PaymentSummary';
+
+/** Past this, say it's taking longer (still polling). */
+export const SLOW_AFTER_MS = 60_000;
+
+function stepStates(phase: PaymentPhase): [StepState, StepState, StepState] {
+  if (phase === 'reserving') return ['done', 'done', 'active'];
+  if (phase === 'confirmed') return ['done', 'done', 'done'];
+  return ['done', 'active', 'next'];
+}
+
+/** 13b: back from the provider (`/checkout/complete?order=`); confirms the payment, then the time. */
+export function PaymentProcessingScreen() {
+  const router = useRouter();
+  const orderId = useSearchParams().get(ORDER_PARAM) ?? undefined;
+  const { order, booking, bookingId, phase } = usePaymentProgress(orderId);
+  const [isSlow, setIsSlow] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), SLOW_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (!bookingId || !orderId) return;
+    if (phase === 'confirmed') {
+      router.replace(`${BOOKING_ROUTES.confirmed}?${BOOKING_PARAM}=${bookingId}`);
+    } else if (phase === 'declined') {
+      const params = new URLSearchParams({
+        [BOOKING_PARAM]: bookingId,
+        [ORDER_PARAM]: orderId,
+        [DECLINED_PARAM]: '1',
+      });
+      router.replace(`${BOOKING_ROUTES.payment}?${params.toString()}`);
+    }
+  }, [phase, bookingId, orderId, router]);
+
+  const [paidStep, paymentStep, reserveStep] = stepStates(phase);
+  const amount = order.data ? formatPrice(order.data.total, order.data.currency) : '';
+  const pickAgainHref = `${BOOKING_ROUTES.time}?${TYPE_PARAM}=${booking.data?.visitType.key ?? 'fit'}`;
+
+  return (
+    <PaymentFrame>
+      <div className="flex flex-col items-start gap-4 md:items-center md:text-center">
+        <span className="relative flex size-22 items-center justify-center">
+          <span className="absolute inset-0 rounded-full border-8 border-slate-200" />
+          <span className="absolute inset-0 animate-spin rounded-full border-8 border-transparent border-t-primary border-r-primary motion-reduce:animate-none" />
+          <LockIcon className="size-6 text-primary" />
+        </span>
+        <h1 className="text-h2 text-heading md:text-h1">Processing your payment</h1>
+        <p className="text-body-md text-muted md:max-w-100">
+          This usually takes a few seconds. Please don&apos;t close or refresh this page.
+        </p>
+      </div>
+
+      {phase === 'error' && (
+        <Alert tone="error" title="We couldn't find your payment">
+          If you paid, we&apos;ll email your confirmation.{' '}
+          <Link href="/contact" className="font-bold underline">
+            Contact us
+          </Link>{' '}
+          if it doesn&apos;t arrive.
+        </Alert>
+      )}
+      {phase === 'expired' && (
+        <Alert tone="warning" title="This payment wasn't finished">
+          Nothing was charged.{' '}
+          <Link href={pickAgainHref} className="font-bold underline">
+            Pick a time again
+          </Link>{' '}
+          to book.
+        </Alert>
+      )}
+      {phase === 'conflict' && (
+        <Alert tone="error" title="That time was taken while you paid">
+          We&apos;ll refund you in full, usually within 5 to 10 days.{' '}
+          <Link href={pickAgainHref} className="font-bold underline">
+            Pick another time
+          </Link>
+          .
+        </Alert>
+      )}
+      {isSlow && (phase === 'confirming' || phase === 'reserving') && (
+        <Alert tone="info" title="This is taking longer than usual">
+          You can close this page: we&apos;ll email you as soon as your booking is confirmed.
+        </Alert>
+      )}
+
+      {booking.data && order.data ? (
+        <PaymentSummary
+          booking={booking.data}
+          amount={order.data.total}
+          currency={order.data.currency}
+          tone="grey"
+        />
+      ) : (
+        phase !== 'error' && <Skeleton className="h-16" />
+      )}
+
+      <PaymentSteps
+        steps={[
+          { label: 'Payment details received', state: paidStep },
+          {
+            label: amount ? `Confirming your ${amount} payment` : 'Confirming your payment',
+            state: paymentStep,
+          },
+          { label: 'Reserving your time with Dr. Dieter', state: reserveStep },
+        ]}
+      />
+
+      {/* Not a button: nothing to press while the payment is confirmed (13b draws it outlined). */}
+      <p className="flex h-12 items-center justify-center rounded-md border border-navy-500 text-body-md font-bold text-heading">
+        Processing…
+      </p>
+
+      <div className="flex flex-col gap-3 text-caption text-muted md:flex-row md:justify-between">
+        <p className="flex items-center gap-2">
+          <ClockIcon className="size-4" />
+          Your time stays held while we confirm
+        </p>
+        <p className="flex items-center gap-2">
+          <ShieldIcon className="size-4 text-success-500" />
+          Processed securely · encrypted end to end
+        </p>
+      </div>
+    </PaymentFrame>
+  );
+}

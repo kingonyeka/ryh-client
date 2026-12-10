@@ -13,7 +13,19 @@ export {
 } from './guest-tokens';
 export { useGuestSession, type GuestSessionState } from './useGuestSession';
 export { claimGuestAssessment } from './claim';
-export { getProducts } from './api';
+export {
+  createCheckout,
+  getOrder,
+  getProducts,
+  getQuote,
+  payInstallment,
+  syncOrder,
+  type CheckoutRequest,
+} from './api';
+export { StripeCheckout } from './components/StripeCheckout';
+export { countryFromTimeZone } from './country';
+export { PaymentNotOpenableError, usePayment } from './hooks/usePayment';
+export { paymentErrorMessage } from './payment-errors';
 export { PRODUCTS_QUERY_KEY, useProducts } from './hooks/useProducts';
 export { DISPLAY_CURRENCY, formatPrice, priceOf } from './products';
-export type { Product, ProductPrice } from './schemas';
+export type { Order, Payment, Product, ProductPrice, Quote } from './schemas';

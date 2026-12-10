@@ -1,10 +1,9 @@
 import Link from 'next/link';
 
-import { CalendarIcon, ClockIcon } from '@/components/ui/icons';
-import { formatShortCountdown } from '@/hooks/useCountdown';
-import { cn } from '@/lib/utils';
+import { CalendarIcon } from '@/components/ui/icons';
 
 import type { Booking } from '../schemas';
+import { HoldChip } from './HoldChip';
 
 type BookingSummaryBarProps = {
   booking: Booking;
@@ -16,7 +15,6 @@ type BookingSummaryBarProps = {
 /** 12 (and later 13): the held consultation, its hold timer and a way back to change the time. */
 export function BookingSummaryBar({ booking, secondsLeft, changeHref }: BookingSummaryBarProps) {
   const { date, time, zone } = booking.local;
-  const isHeld = secondsLeft !== null;
 
   return (
     <section
@@ -32,15 +30,7 @@ export function BookingSummaryBar({ booking, secondsLeft, changeHref }: BookingS
         </p>
       </div>
       <div className="flex items-center justify-between gap-4 pl-12 md:pl-0">
-        <p
-          className={cn(
-            'inline-flex h-7 items-center gap-2 rounded-md px-2 text-caption font-semibold whitespace-nowrap',
-            isHeld ? 'bg-slate-200 text-heading' : 'bg-warning-50 text-warning-800',
-          )}
-        >
-          <ClockIcon className="size-4" />
-          {isHeld ? `Held · ${formatShortCountdown(secondsLeft)}` : 'Hold ended'}
-        </p>
+        <HoldChip secondsLeft={secondsLeft} label="Held ·" />
         <Link
           href={changeHref}
           className="rounded-md px-2 py-1 text-body font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"

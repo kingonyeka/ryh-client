@@ -33,13 +33,13 @@ export type OptionView = {
   };
 };
 
-const RESET_SLUG = '12-week-reset';
+export const RESET_SLUG = '12-week-reset';
 const COURSE_SLUG = 'complete-course';
 const MASTERCLASS_SLUG = 'metabolism-masterclass';
 const ONE_TIME = 'One-time';
 const SPLIT_PAYMENTS = 3;
 // The API keeps a Fit Consultation credit for 90 days (references/api-reference.md → credits).
-const CREDIT_DAYS = 90;
+export const CREDIT_DAYS = 90;
 
 export const BOOK_TIME_HREF = '/book/time';
 export const ENROLL_HREF = '/enroll/cohort';

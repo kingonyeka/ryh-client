@@ -1,0 +1,125 @@
+import { act, screen, waitFor } from '@testing-library/react';
+
+import { getOrder, syncOrder } from '@/features/checkout/api';
+import { makeOrder } from '@/features/checkout/test-data';
+import { renderWithClient } from '@/test/render';
+
+import { getBooking } from '../api';
+import { makeBooking, TEST_BOOKING_ID } from '../test-data';
+
+import { PaymentProcessingScreen, SLOW_AFTER_MS } from './PaymentProcessingScreen';
+
+const mockReplace = jest.fn();
+let mockSearch = 'order=order-1';
+
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: mockReplace }),
+  useSearchParams: () => new URLSearchParams(mockSearch),
+}));
+jest.mock('@/features/checkout/api', () => ({ getOrder: jest.fn(), syncOrder: jest.fn() }));
+jest.mock('../api', () => ({ getBooking: jest.fn() }));
+
+const PAID = makeOrder({
+  status: 'paid',
+  pendingPayment: null,
+  payments: [{ id: 'pay-1', amount: 14900 }],
+});
+const step = (name: RegExp) => screen.getByText(name).closest('li');
+
+describe('PaymentProcessingScreen', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    jest.useFakeTimers();
+    mockSearch = 'order=order-1';
+    jest.mocked(getBooking).mockResolvedValue(makeBooking());
+  });
+
+  afterEach(() => jest.useRealTimers());
+
+  it('confirms the payment, then the time, then shows the booking (13b → 14)', async () => {
+    jest.mocked(syncOrder).mockResolvedValue(makeOrder());
+    jest.mocked(getOrder).mockResolvedValue(PAID);
+    jest
+      .mocked(getBooking)
+      .mockResolvedValueOnce(makeBooking())
+      .mockResolvedValue(makeBooking({ status: 'confirmed', hold: null }));
+    renderWithClient(<PaymentProcessingScreen />);
+
+    expect(screen.getByRole('heading', { name: 'Processing your payment' })).toBeInTheDocument();
+    expect(await screen.findByText('Confirming your $149 payment')).toBeInTheDocument();
+    expect(step(/Confirming your/)).toHaveAttribute('aria-current', 'step');
+    expect(syncOrder).toHaveBeenCalledWith('order-1');
+
+    // Polls every 2 seconds: waitFor moves the fake clock on.
+    await waitFor(
+      () => expect(mockReplace).toHaveBeenCalledWith(`/book/confirmed?booking=${TEST_BOOKING_ID}`),
+      { timeout: 10_000 },
+    );
+    expect(getOrder).toHaveBeenCalledWith('order-1');
+  });
+
+  it('shows the time being reserved once the payment is in', async () => {
+    jest.mocked(syncOrder).mockResolvedValue(PAID);
+    renderWithClient(<PaymentProcessingScreen />);
+
+    await waitFor(() =>
+      expect(step(/Reserving your time/)).toHaveAttribute('aria-current', 'step'),
+    );
+    expect(screen.getByRole('region', { name: 'Your order' })).toHaveTextContent(
+      'Fit Consultation · $149',
+    );
+  });
+
+  it('goes back to the payment page when the bank declined (50)', async () => {
+    jest.mocked(syncOrder).mockResolvedValue(makeOrder({ pendingPayment: null }));
+    renderWithClient(<PaymentProcessingScreen />);
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith(
+        `/book/payment?booking=${TEST_BOOKING_ID}&order=order-1&declined=1`,
+      ),
+    );
+  });
+
+  it('says when the payment was never finished', async () => {
+    jest
+      .mocked(syncOrder)
+      .mockResolvedValue(makeOrder({ status: 'cancelled', pendingPayment: null }));
+    renderWithClient(<PaymentProcessingScreen />);
+
+    expect(await screen.findByText("This payment wasn't finished")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Pick a time again' })).toHaveAttribute(
+      'href',
+      '/book/time?type=fit',
+    );
+  });
+
+  it('explains a time taken while they paid', async () => {
+    jest.mocked(syncOrder).mockResolvedValue(PAID);
+    jest.mocked(getBooking).mockResolvedValue(makeBooking({ status: 'conflict', hold: null }));
+    renderWithClient(<PaymentProcessingScreen />);
+
+    expect(await screen.findByText('That time was taken while you paid')).toBeInTheDocument();
+    expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('says when the payment cannot be found', async () => {
+    jest.mocked(syncOrder).mockRejectedValue(new TypeError('Failed to fetch'));
+    renderWithClient(<PaymentProcessingScreen />);
+
+    expect(await screen.findByText("We couldn't find your payment")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact');
+  });
+
+  it('says when it is taking longer than usual, and keeps checking', async () => {
+    jest.mocked(syncOrder).mockResolvedValue(makeOrder());
+    jest.mocked(getOrder).mockResolvedValue(makeOrder());
+    renderWithClient(<PaymentProcessingScreen />);
+    await screen.findByText('Confirming your $149 payment');
+
+    act(() => jest.advanceTimersByTime(SLOW_AFTER_MS));
+
+    expect(await screen.findByText('This is taking longer than usual')).toBeInTheDocument();
+    expect(getOrder).toHaveBeenCalledWith('order-1');
+  });
+});

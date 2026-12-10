@@ -2,11 +2,16 @@ import { ORIGIN_PARAM, PROFILE_ORIGIN } from '@/features/checkout';
 
 export const BOOKING_PARAM = 'booking';
 export const TYPE_PARAM = 'type';
+/** The order behind a payment (after a decline, for Retry). */
+export const ORDER_PARAM = 'order';
+/** `?declined=1`: back from the provider after the bank said no (50). */
+export const DECLINED_PARAM = 'declined';
 
 export const BOOKING_ROUTES = {
   time: '/book/time',
   details: '/book/details',
   payment: '/book/payment',
+  confirmed: '/book/confirmed',
 } as const;
 
 /** A booking step's URL, keeping `?from=profile` so the stepper keeps its labels. */
