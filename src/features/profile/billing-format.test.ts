@@ -1,11 +1,4 @@
-import {
-  formatBillingDate,
-  formatChargedAt,
-  formatMethod,
-  formatMethodLong,
-} from './billing-format';
-
-const VISA = { brand: 'Visa', last4: '4242' };
+import { formatBillingDate, formatChargedAt } from './billing-format';
 
 describe('billing formatters', () => {
   it("dates a charge in the member's time zone", () => {
@@ -19,10 +12,5 @@ describe('billing formatters', () => {
       'Tue 1 Dec 2026, 9:41 AM ET',
     );
     expect(formatChargedAt('2026-12-01T14:41:00.000Z', null)).toMatch(/^\w{3} \d+ Dec 2026, /);
-  });
-
-  it('names the payment method short and long', () => {
-    expect(formatMethod(VISA)).toBe('Visa •4242');
-    expect(formatMethodLong(VISA)).toBe('Visa ending 4242');
   });
 });

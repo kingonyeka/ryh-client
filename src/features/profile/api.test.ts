@@ -1,10 +1,13 @@
-import { api } from '@/lib/api-client';
+import { api, apiBlob } from '@/lib/api-client';
 import { TEST_ACCOUNT } from '@/test/account';
 
 import {
   changePassword,
-  getBillingHistory,
+  downloadReceiptPdf,
+  emailReceipt,
   getNotificationPreferences,
+  getOrders,
+  getReceipt,
   removePhoto,
   resetNotificationPreferences,
   undoPhoto,
@@ -12,10 +15,10 @@ import {
   updateProfile,
   uploadPhoto,
 } from './api';
-import { BILLING_FIXTURES } from './fixtures/billing';
+import { TEST_ORDERS, TEST_RECEIPT } from './test-orders';
 import { TEST_PREFERENCES } from './test-preferences';
 
-jest.mock('@/lib/api-client', () => ({ api: jest.fn() }));
+jest.mock('@/lib/api-client', () => ({ api: jest.fn(), apiBlob: jest.fn() }));
 
 const mockApi = jest.mocked(api);
 
@@ -86,8 +89,27 @@ describe('profile api', () => {
     await expect(getNotificationPreferences()).rejects.toThrow();
   });
 
-  it('serves the billing history from fixtures until the commerce API exists', async () => {
-    await expect(getBillingHistory()).resolves.toBe(BILLING_FIXTURES);
-    expect(mockApi).not.toHaveBeenCalled();
+  it('loads the newest orders', async () => {
+    mockApi.mockResolvedValue({ orders: TEST_ORDERS, total: 4 });
+
+    await expect(getOrders()).resolves.toEqual({ orders: TEST_ORDERS, total: 4 });
+    expect(mockApi).toHaveBeenCalledWith('/orders?limit=50');
+  });
+
+  it('loads, downloads and emails a payment’s receipt', async () => {
+    mockApi
+      .mockResolvedValueOnce(TEST_RECEIPT)
+      .mockResolvedValueOnce({ sentTo: 'test@example.com' });
+    const file = { blob: new Blob(['%PDF']), filename: 'receipt.pdf' };
+    jest.mocked(apiBlob).mockResolvedValue(file);
+
+    await expect(getReceipt('order 1', 'pay-1')).resolves.toEqual(TEST_RECEIPT);
+    expect(mockApi).toHaveBeenCalledWith('/orders/order%201/payments/pay-1/receipt');
+    await expect(downloadReceiptPdf('order-1', 'pay-1')).resolves.toBe(file);
+    expect(apiBlob).toHaveBeenCalledWith('/orders/order-1/payments/pay-1/receipt?format=pdf');
+    await expect(emailReceipt('order-1', 'pay-1')).resolves.toEqual({ sentTo: 'test@example.com' });
+    expect(mockApi).toHaveBeenLastCalledWith('/orders/order-1/payments/pay-1/receipt/email', {
+      method: 'POST',
+    });
   });
 });

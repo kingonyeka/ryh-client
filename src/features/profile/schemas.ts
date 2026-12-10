@@ -20,3 +20,51 @@ export const notificationPreferencesSchema = z.object({
 export type ChannelSettings = z.infer<typeof channelSettingsSchema>;
 export type NotificationPreferences = z.infer<typeof notificationPreferencesSchema>;
 export type QuietHours = NotificationPreferences['quietHours'];
+
+// Payments & receipts (references/api-reference.md → Payments). Amounts are in the currency's
+// smallest unit (cents, kobo).
+
+const orderPaymentSchema = z.object({
+  id: z.string(),
+  /** null when the order was paid in full. */
+  installmentNumber: z.number().nullish(),
+  amount: z.number(),
+  receiptNumber: z.string().nullish(),
+  paidAt: z.string(),
+});
+
+const orderSchema = z.object({
+  id: z.string(),
+  reference: z.string(),
+  /** pending_payment, active, overdue, paid, cancelled or refunded. */
+  status: z.string(),
+  currency: z.string(),
+  installmentCount: z.number().nullish(),
+  lines: z.array(z.object({ name: z.string() })),
+  /** Successful payments only. */
+  payments: z.array(orderPaymentSchema),
+});
+
+/** GET /orders */
+export const ordersSchema = z.object({ orders: z.array(orderSchema), total: z.number() });
+
+/** GET /orders/:id/payments/:paymentId/receipt */
+export const receiptSchema = z.object({
+  receiptNumber: z.string(),
+  paidAt: z.string(),
+  orderReference: z.string(),
+  /** The email the receipt goes to. */
+  billedTo: z.string(),
+  currency: z.string(),
+  amount: z.number(),
+  refunded: z.number(),
+  /** "Paystack", "Stripe". */
+  paymentMethod: z.string(),
+  installment: z.object({ number: z.number(), count: z.number() }).nullish(),
+  lines: z.array(z.object({ name: z.string(), amount: z.number() })),
+});
+
+export const receiptEmailSchema = z.object({ sentTo: z.string() });
+
+export type Order = z.infer<typeof orderSchema>;
+export type Receipt = z.infer<typeof receiptSchema>;

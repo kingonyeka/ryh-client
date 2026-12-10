@@ -25,48 +25,22 @@ export type NotificationPreferencesUpdate = {
   quietHours?: Partial<QuietHours>;
 };
 
-// Billing (PY·01, PY·02). TODO(commerce): the commerce service doesn't exist yet; these are the
-// shapes the screens need, filled from fixtures until its endpoints are published.
-export type BillingStatus = 'included' | 'paid' | 'failed';
-
-export type PaymentMethod = {
-  /** "Visa", "HSA" */
-  brand: string;
-  last4: string;
-};
-
-export type ReceiptLine = {
-  title: string;
-  description?: string;
-  /** Negative for a credit. */
-  amountCents: number;
-};
-
-export type Receipt = {
-  number: string;
-  orderNumber: string;
-  /** "New York, NY 10001"; the name comes from the account. */
-  billedToLocation: string;
-  lines: ReceiptLine[];
-  subtotalCents: number;
-  taxCents: number;
-  totalCents: number;
-  isHsaEligible: boolean;
-  /** Failed payments only. */
-  declineReason?: string;
-};
+// Billing (PY·01): one row per successful payment, built from GET /orders.
+export type BillingStatus = 'paid' | 'refunded';
 
 export type BillingRecord = {
+  /** The payment's id (its receipt is under the order). */
   id: string;
-  /** When the charge was made (or tried), ISO 8601. */
-  chargedAt: string;
+  orderId: string;
+  /** ISO 8601. */
+  paidAt: string;
+  /** The order's items, e.g. "12-Week Metabolic Reset". */
   title: string;
+  /** "Payment 1 of 3", or the order reference when paid in full. */
   description: string;
-  /** null for items included in a program. */
-  method: PaymentMethod | null;
-  amountCents: number;
+  /** In the currency's smallest unit. */
+  amount: number;
   currency: string;
   status: BillingStatus;
-  /** Paid and failed charges have one; included items don't. */
-  receipt?: Receipt;
+  hasReceipt: boolean;
 };

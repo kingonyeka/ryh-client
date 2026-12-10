@@ -2,13 +2,12 @@ import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { formatMoney } from '@/lib/format-money';
 import { cn } from '@/lib/utils';
 
-import { formatBillingDate, formatMethod } from '../billing-format';
+import { formatBillingDate } from '../billing-format';
 import type { BillingRecord, BillingStatus } from '../types';
 
 export const BILLING_STATUS: Record<BillingStatus, { label: string; tone: BadgeTone }> = {
-  included: { label: 'Included', tone: 'subtle' },
   paid: { label: 'Paid', tone: 'success' },
-  failed: { label: 'Failed', tone: 'error' },
+  refunded: { label: 'Refunded', tone: 'subtle' },
 };
 
 // Column widths from PY·01 (the first includes the card's 24px inset). The table shows once the
@@ -33,51 +32,38 @@ type BillingRowProps = {
 /** One PY·01 row: a table row from 768px, a stacked card below. */
 export function BillingRow({ record, timeZone, onOpenReceipt }: BillingRowProps) {
   const status = BILLING_STATUS[record.status];
-  const isFailed = record.status === 'failed';
 
   return (
     <tr className="flex flex-col items-start gap-3 border-t border-border px-4 py-5 @3xl:table-row @3xl:p-0">
       <td className={cn(CELL_CLASSES, BILLING_COLUMNS.date, 'text-body text-muted')}>
-        {formatBillingDate(record.chargedAt, timeZone)}
+        {formatBillingDate(record.paidAt, timeZone)}
       </td>
       <td className={cn(CELL_CLASSES, BILLING_COLUMNS.item)}>
         <p className="text-label font-semibold text-heading">{record.title}</p>
         <p className="text-caption text-muted">{record.description}</p>
       </td>
       <td className={cn(CELL_CLASSES, BILLING_COLUMNS.method, 'text-body text-foreground')}>
-        {record.method ? (
-          formatMethod(record.method)
-        ) : (
-          <>
-            <span aria-hidden="true">—</span>
-            <span className="sr-only">No payment method</span>
-          </>
-        )}
+        {/* The orders API doesn't give the card (user, 2026-12-10: keep the column). */}
+        <span aria-hidden="true">—</span>
+        <span className="sr-only">Not shown</span>
       </td>
-      <td
-        className={cn(
-          CELL_CLASSES,
-          BILLING_COLUMNS.amount,
-          'text-body font-bold',
-          isFailed ? 'text-muted' : 'text-heading',
-        )}
-      >
-        {formatMoney(record.amountCents, record.currency)}
+      <td className={cn(CELL_CLASSES, BILLING_COLUMNS.amount, 'text-body font-bold text-heading')}>
+        {formatMoney(record.amount, record.currency)}
       </td>
       <td className={cn(CELL_CLASSES, BILLING_COLUMNS.status)}>
         <Badge tone={status.tone}>{status.label}</Badge>
       </td>
       <td className={cn(CELL_CLASSES, BILLING_COLUMNS.action)}>
-        {record.receipt && (
+        {record.hasReceipt && (
           <button
             type="button"
             onClick={() => onOpenReceipt(record)}
             className="rounded-sm text-body font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            {isFailed ? 'Details' : 'Receipt'}
+            Receipt
             <span className="sr-only">
               {' '}
-              for {record.title}, {formatBillingDate(record.chargedAt, timeZone)}
+              for {record.title}, {formatBillingDate(record.paidAt, timeZone)}
             </span>
           </button>
         )}

@@ -71,7 +71,7 @@ is missing or invalid). Both are public and inlined at build time, so set them b
 | Google / Apple sign-in                                             | Google **built** (Google's own button + `POST /auth/google`), live once `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple "coming soon" |
 | Session handling                                                   | **Built**: access token in memory, refresh token in an httpOnly cookie, silent refresh                                             |
 | Portal home                                                        | **Built** for a new member with nothing booked (D·00); real dashboard to come                                                      |
-| Profile & settings (4 pages)                                       | **Built**, wired to the account API; billing history uses fixtures until commerce exists                                           |
+| Profile & settings (4 pages)                                       | **Built**, wired to the account API; billing history and receipts on the orders API (commerce)                                     |
 | Contact form                                                       | **Built** with validation and idempotency; the endpoint doesn't exist yet, so it says so                                           |
 | Assessment, booking, checkout, courses, messaging, video           | Not started                                                                                                                        |
 | Real-time (Socket.IO), payments UI (Stripe/Paystack), CSP, hosting | Not started                                                                                                                        |
@@ -148,7 +148,7 @@ service's link format (`?token=…`).
 | `/profile`               | Profile & settings    | `PATCH /account/profile`; photo: `PUT /account/photo` (multipart), `DELETE /account/photo`, `POST /account/photo/undo` |
 | `/profile/security`      | Security              | `POST /account/password`                                                                                               |
 | `/profile/notifications` | Notification settings | `GET`, `PUT` (save / undo), `DELETE` (reset to default) `/account/notification-preferences`                            |
-| `/profile/payments`      | Payments & receipts   | None yet: fixtures in `src/features/profile/fixtures/billing.ts` (TODO(commerce))                                      |
+| `/profile/payments`      | Payments & receipts   | `GET /orders`, `GET …/payments/:id/receipt` (+ `?format=pdf`), `POST …/receipt/email`                                  |
 
 Log out (portal header menu) calls `POST /auth/logout` and clears the in-memory token.
 
@@ -223,7 +223,6 @@ These screens are built against a typed stand-in and switch over by changing one
 
 | Needed endpoint                                                  | Where it plugs in                                                                               |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Billing history (commerce)                                       | `getBillingHistory()` in `src/features/profile/api.ts` (returns fixtures in the needed shape)   |
 | Catalogue: cohorts, course and consultation prices               | `src/features/landing/content/{cohort,courses,coaching}.ts`, `src/features/portal/constants.ts` |
 | `POST /auth/google`, Apple (`503 provider_not_configured` today) | `SocialButtons` (`src/components/ui/SocialButtons.tsx`)                                         |
 | Programme name on `/account/me`                                  | `ProfileSummaryCard`                                                                            |
@@ -374,7 +373,6 @@ Search the code for the tag to find each spot.
 
 | Tag / item        | Waiting on       | What                                                                                                                                                                                                                     |
 | ----------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `TODO(commerce)`  | Backend          | Billing history endpoint for `/profile/payments`                                                                                                                                                                         |
 | `TODO(catalogue)` | Backend          | Cohorts, course and consultation prices (currently constants)                                                                                                                                                            |
 | `TODO(auth)`      | Backend / client | Google Client ID for `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (and test users while Google is in test mode); Apple (API returns 503 until configured)                                                                              |
 | `TODO(api)` phone | Backend          | `POST /auth/register` must accept a missing phone (it's optional on the form)                                                                                                                                            |

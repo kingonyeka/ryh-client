@@ -1,10 +1,13 @@
-import { api } from '@/lib/api-client';
+import { api, apiBlob } from '@/lib/api-client';
 import type { Account } from '@/lib/auth';
 
-import { BILLING_FIXTURES } from './fixtures/billing';
-import { notificationPreferencesSchema } from './schemas';
+import {
+  notificationPreferencesSchema,
+  ordersSchema,
+  receiptEmailSchema,
+  receiptSchema,
+} from './schemas';
 import type {
-  BillingRecord,
   NotificationPreferencesUpdate,
   PasswordChange,
   PasswordChangeResult,
@@ -68,11 +71,30 @@ export function resetNotificationPreferences() {
   return notificationPreferences(api<unknown>(NOTIFICATION_PREFERENCES_PATH, { method: 'DELETE' }));
 }
 
-/**
- * PY·01 billing history, newest first.
- * TODO(commerce): fetch it with api() once the commerce service publishes its billing endpoint;
- * until then the screen shows fixtures in the shape it will need (`BillingRecord`).
- */
-export async function getBillingHistory(): Promise<BillingRecord[]> {
-  return BILLING_FIXTURES;
+// The newest orders are enough for the billing history; the API returns at most 50 a page.
+const ORDERS_PAGE_SIZE = 50;
+
+/** PY·01: the member's orders, newest first, with their successful payments. */
+export async function getOrders() {
+  return ordersSchema.parse(await api<unknown>(`/orders?limit=${ORDERS_PAGE_SIZE}`));
+}
+
+const receiptPath = (orderId: string, paymentId: string) =>
+  `/orders/${encodeURIComponent(orderId)}/payments/${encodeURIComponent(paymentId)}/receipt`;
+
+/** PY·02: one payment's receipt. */
+export async function getReceipt(orderId: string, paymentId: string) {
+  return receiptSchema.parse(await api<unknown>(receiptPath(orderId, paymentId)));
+}
+
+/** "Download PDF": fetched with the token (a plain link can't send it). */
+export function downloadReceiptPdf(orderId: string, paymentId: string) {
+  return apiBlob(`${receiptPath(orderId, paymentId)}?format=pdf`);
+}
+
+/** "Email receipt": sent to the order's email (the only address it can go to). */
+export async function emailReceipt(orderId: string, paymentId: string) {
+  return receiptEmailSchema.parse(
+    await api<unknown>(`${receiptPath(orderId, paymentId)}/email`, { method: 'POST' }),
+  );
 }
