@@ -63,18 +63,18 @@ is missing or invalid). Both are public and inlined at build time, so set them b
 
 ## 2. Status at a glance
 
-| Area                                                               | Status                                                                                                                             |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Marketing site (9 pages)                                           | **Built** to the Figma frames at 1440 and 393, responsive 320–2880+. Content is typed constants                                    |
-| Sign-up (3 steps + done)                                           | **Built**, wired to the identity API                                                                                               |
-| Log in (password, sign-in link), forgot / reset password           | **Built**, wired to the identity API                                                                                               |
-| Google / Apple sign-in                                             | Google **built** (Google's own button + `POST /auth/google`), live once `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple "coming soon" |
-| Session handling                                                   | **Built**: access token in memory, refresh token in an httpOnly cookie, silent refresh                                             |
-| Portal home                                                        | **Built** for a new member with nothing booked (D·00); real dashboard to come                                                      |
-| Profile & settings (4 pages)                                       | **Built**, wired to the account API; billing history and receipts on the orders API (commerce)                                     |
-| Contact form                                                       | **Built** with validation and idempotency; the endpoint doesn't exist yet, so it says so                                           |
-| Assessment, booking, checkout, courses, messaging, video           | Not started                                                                                                                        |
-| Real-time (Socket.IO), payments UI (Stripe/Paystack), CSP, hosting | Not started                                                                                                                        |
+| Area                                                           | Status                                                                                                                                                                                                                               |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Marketing site (9 pages)                                       | **Built** to the Figma frames at 1440 and 393, responsive 320–2880+. Content is typed constants                                                                                                                                      |
+| Sign-up (3 steps + done)                                       | **Built**, wired to the identity API                                                                                                                                                                                                 |
+| Log in (password, sign-in link), forgot / reset password       | **Built**, wired to the identity API                                                                                                                                                                                                 |
+| Google / Apple sign-in                                         | Google **built** (Google's own button + `POST /auth/google`), live once `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple "coming soon"                                                                                                   |
+| Session handling                                               | **Built**: access token in memory, refresh token in an httpOnly cookie, silent refresh                                                                                                                                               |
+| Portal home                                                    | **Built** for a new member with nothing booked (D·00); real dashboard to come                                                                                                                                                        |
+| Profile & settings (4 pages)                                   | **Built**, wired to the account API; billing history and receipts on the orders API (commerce)                                                                                                                                       |
+| Contact form                                                   | **Built**, sends to `POST /contact` (signed-in members send their token)                                                                                                                                                             |
+| Assessment, profile, booking and checkout                      | **Built** on the API: questions, profile, choose, pick a time (holds), details, pay (Stripe embedded / Paystack redirect), processing, declined, confirmation. Booking sign-in link, 12-week program enrolment, entry points to come |
+| Courses, messaging, video, real-time (Socket.IO), CSP, hosting | Not started                                                                                                                                                                                                                          |
 
 ---
 
@@ -335,7 +335,7 @@ decisions and open questions for the designer, per flow. Ask for a copy if you n
 | On every PR and `main` | GitHub Actions: format check → lint → typecheck → coverage → build → Playwright → Docker build |
 | Weekly                 | Dependabot dependency PRs                                                                      |
 
-**Current numbers:** 170 Jest suites / 1016 tests, 98.7% statement and 95.2% branch coverage;
+**Current numbers:** 178 Jest suites / 1057 tests, 98.7% statement and 95.1% branch coverage;
 16 Playwright specs / 69 tests passing (the design-system preview is skipped in CI).
 
 - **Unit and component tests** sit next to the file (`X.test.tsx`), use React Testing Library
@@ -376,7 +376,7 @@ Search the code for the tag to find each spot.
 | `TODO(content)`   | Client           | Real contact, privacy and legal addresses and phone; social profile URLs (footer icons shown, not linked); Unicity prices and products re-checked when Unicity changes them; photos for 3 reviewers and 2× driver photos |
 | `TODO(copy)`      | Client           | Draft FAQ answers (landing 2–4, coaching 2–5); cookie wording in the privacy policy                                                                                                                                      |
 | Google origins    | Backend          | `http://localhost:3100` and `https://ryh-client.onrender.com` in the Google console's "Authorized JavaScript origins" (staging CORS already allows both)                                                                 |
-| Not started       | Planning         | Assessment, booking + slot holds, checkout and payments (Stripe / Paystack), course player, messaging and notifications (Socket.IO), video consultations, CSP, hosting                                                   |
+| Not started       | Planning         | Course player, messaging and notifications (Socket.IO), video consultations, CSP (Stripe needs js.stripe.com), hosting                                                                                                   |
 
 ---
 
