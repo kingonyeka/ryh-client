@@ -25,7 +25,7 @@ const LOGIN_ATTEMPTS = 3;
 const LINK_RESEND_WAIT_MS = 45_000;
 const LINK_LIFETIME_MS = 15 * 60_000;
 
-const CORS_HEADERS = {
+export const CORS_HEADERS = {
   'access-control-allow-origin': APP_ORIGIN,
   'access-control-allow-credentials': 'true',
   'access-control-allow-headers':

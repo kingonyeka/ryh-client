@@ -74,8 +74,12 @@ export function ContactForm() {
     send.mutate(
       { request: result.data, idempotencyKey },
       {
-        onSuccess: ({ reference }) => setSent({ request: result.data, reference }),
-        onError: (error) => showErrors(getFieldErrors(error)),
+        onSuccess: ({ reference, email }) => setSent({ request: result.data, reference, email }),
+        onError: (error) => {
+          // The API calls the request type "topic".
+          const { topic, ...messages } = getFieldErrors(error);
+          showErrors({ ...messages, requestType: topic });
+        },
       },
     );
   }

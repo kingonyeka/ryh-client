@@ -4,7 +4,7 @@ import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { ApiError } from '@/lib/api-client';
 import { renderWithClient } from '@/test/render';
 
-import { ContactUnavailableError, sendContactRequest } from '../../api';
+import { sendContactRequest } from '../../api';
 import { ContactForm } from './ContactForm';
 
 jest.mock('../../api', () => ({
@@ -13,6 +13,12 @@ jest.mock('../../api', () => ({
 }));
 
 const mockSend = jest.mocked(sendContactRequest);
+const SENT = {
+  reference: 'RYH-7KQ2MX',
+  topic: 'program',
+  receivedAt: '2026-12-10T10:15:00.000Z',
+  email: 'test@example.com',
+};
 // The hook waits a real second before asking again after a 409.
 const RETRY_TEST_TIMEOUT_MS = 10_000;
 
@@ -69,6 +75,7 @@ describe('ContactForm', () => {
     expect(field.email()).toHaveAttribute('aria-invalid', 'true');
     expect(field.phone()).not.toHaveAttribute('aria-invalid');
     expect(screen.getByText('Choose a request type.')).toBeVisible();
+    expect(screen.getByText('Tell us a little about your request.')).toBeVisible();
     expect(
       screen.getByText('Tick the box so we can contact you about this request.'),
     ).toBeVisible();
@@ -91,16 +98,30 @@ describe('ContactForm', () => {
     ).toBeVisible();
   });
 
-  it('says how else to reach us while the website cannot send messages', async () => {
+  it('asks for a message of at least 10 characters', async () => {
     const user = userEvent.setup();
-    mockSend.mockRejectedValue(new ContactUnavailableError());
+    renderWithClient(<ContactForm />);
+
+    await fillForm(user);
+    await user.clear(field.message());
+    await enter(user, field.message(), 'Hi there');
+    await user.click(submitButton());
+
+    expect(field.message()).toHaveFocus();
+    expect(screen.getByText('Use at least 10 characters.')).toBeVisible();
+    expect(mockSend).not.toHaveBeenCalled();
+  });
+
+  it('says when sending failed, and keeps the request key for a plain retry', async () => {
+    const user = userEvent.setup();
+    mockSend.mockRejectedValue(new TypeError('Failed to fetch'));
     renderWithClient(<ContactForm />);
 
     await fillForm(user);
     await user.click(submitButton());
 
     const alert = await screen.findByRole('alert');
-    expect(within(alert).getByText('We can’t send messages from the website yet')).toBeVisible();
+    expect(within(alert).getByText('We couldn’t send your request')).toBeVisible();
     expect(alert).toHaveTextContent('hello@reclaim.example');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(submitButton()).toBeEnabled();
@@ -116,7 +137,7 @@ describe('ContactForm', () => {
 
   it('sends the request once and confirms it with the reference', async () => {
     const user = userEvent.setup();
-    mockSend.mockResolvedValue({ reference: 'RC-20481' });
+    mockSend.mockResolvedValue(SENT);
     renderWithClient(<ContactForm />);
 
     await fillForm(user);
@@ -128,7 +149,7 @@ describe('ContactForm', () => {
         fullName: 'Jane Test',
         email: 'test@example.com',
         phone: '(214) 555-0187',
-        requestType: 'coaching',
+        requestType: 'program',
         message: 'Does the January cohort fit night shifts?',
         consent: true,
       },
@@ -137,7 +158,7 @@ describe('ContactForm', () => {
     const dialog = within(await screen.findByRole('dialog', { name: 'Message sent' }));
     expect(dialog.getByText(/^Thank you, Jane\./)).toBeVisible();
     [
-      ['Reference', 'RC-20481'],
+      ['Reference', 'RYH-7KQ2MX'],
       ['Request type', '12-week coaching'],
       ['We’ll reply to', 'test@example.com'],
       ['Or call', '(214) 555-0187'],
@@ -149,7 +170,7 @@ describe('ContactForm', () => {
 
   it('leaves out the phone row when no phone was given', async () => {
     const user = userEvent.setup();
-    mockSend.mockResolvedValue({ reference: 'RC-20481' });
+    mockSend.mockResolvedValue(SENT);
     renderWithClient(<ContactForm />);
 
     await fillForm(user, { phone: '' });
@@ -161,7 +182,7 @@ describe('ContactForm', () => {
 
   it('starts a fresh request after Done', async () => {
     const user = userEvent.setup();
-    mockSend.mockResolvedValue({ reference: 'RC-20481' });
+    mockSend.mockResolvedValue(SENT);
     renderWithClient(<ContactForm />);
 
     await fillForm(user);
@@ -184,7 +205,7 @@ describe('ContactForm', () => {
       const user = userEvent.setup();
       mockSend
         .mockRejectedValueOnce(new ApiError(409, { code: 'idempotency_in_progress' }))
-        .mockResolvedValueOnce({ reference: 'RC-20481' });
+        .mockResolvedValueOnce(SENT);
       renderWithClient(<ContactForm />);
 
       await fillForm(user);
@@ -215,6 +236,23 @@ describe('ContactForm', () => {
     expect(await screen.findByText('This email address cannot receive mail.')).toBeVisible();
     expect(field.email()).toHaveFocus();
     expect(screen.getByRole('alert')).toHaveTextContent('Some details need another look');
+  });
+
+  it('puts the API’s topic message under Request type', async () => {
+    const user = userEvent.setup();
+    mockSend.mockRejectedValue(
+      new ApiError(400, {
+        code: 'validation_failed',
+        errors: [{ field: 'topic', message: 'Choose one of the topics.' }],
+      }),
+    );
+    renderWithClient(<ContactForm />);
+
+    await fillForm(user);
+    await user.click(submitButton());
+
+    expect(await screen.findByText('Choose one of the topics.')).toBeVisible();
+    expect(field.requestType()).toHaveFocus();
   });
 
   it('links to the privacy notice', () => {

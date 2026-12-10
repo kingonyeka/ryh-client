@@ -1,6 +1,5 @@
 import { getErrorCode, getFieldErrors, RATE_LIMITED } from '@/lib/api-client';
 
-import { ContactUnavailableError } from './api';
 import { CONTACT_EMAIL, CONTACT_PHONE } from './content/contact';
 
 export type ContactErrorMessage = { title: string; body: string };
@@ -9,12 +8,6 @@ const FALLBACK = `You can also email ${CONTACT_EMAIL} or call ${CONTACT_PHONE}.`
 
 /** Friendly words for a failed send. Never the raw error. */
 export function contactErrorMessage(error: unknown): ContactErrorMessage {
-  if (error instanceof ContactUnavailableError) {
-    return {
-      title: 'We can’t send messages from the website yet',
-      body: `Please email ${CONTACT_EMAIL} or call ${CONTACT_PHONE}. We reply within one working day.`,
-    };
-  }
   if (Object.keys(getFieldErrors(error)).length > 0) {
     return { title: 'Some details need another look', body: 'Check the highlighted fields.' };
   }

@@ -20,34 +20,38 @@ export const CONTACT_DETAILS = [
   { id: 'clinic', label: 'Clinic', value: 'Fort Worth, Texas · consultations are online' },
 ] as const;
 
+// The contact API's topics, in the frame's order; "My account" and "General question" are new.
 export const REQUEST_TYPES = [
   { value: 'consultation', label: 'Consultation' },
-  { value: 'coaching', label: '12-week coaching' },
+  { value: 'program', label: '12-week coaching' },
   { value: 'courses', label: 'Courses' },
   { value: 'billing', label: 'Billing' },
   { value: 'technical', label: 'Technical help' },
+  { value: 'account', label: 'My account' },
+  { value: 'general', label: 'General question' },
   { value: 'other', label: 'Other' },
 ] as const;
 
 export type RequestType = (typeof REQUEST_TYPES)[number]['value'];
 
+export const MESSAGE_MIN_LENGTH = 10;
 export const MESSAGE_MAX_LENGTH = 500;
 
 export const CONTACT_FORM = {
   title: 'Send us a request',
-  // Phone is optional (user, 2026-12-04): the frame says "All fields except additional info".
-  note: 'All fields except phone and additional info are required.',
+  // Phone is optional (user, 2026-12-04); the message is required by the API (user, 2026-12-10).
+  note: 'All fields except phone are required.',
   fullName: { label: 'Full name', hint: 'As you’d like us to address you.' },
   email: { label: 'Email', hint: 'We reply here first.' },
   phone: { label: 'Phone', hint: 'Only if a call is easier.' },
   requestType: {
     label: 'Request type',
     placeholder: 'Choose a request type',
-    hint: 'Consultation, coaching, courses, billing, technical help or other.',
+    hint: 'Pick the closest match so the right person answers.',
   },
   message: {
     label: 'Additional info / description',
-    hint: `Optional · up to ${MESSAGE_MAX_LENGTH} characters`,
+    hint: `${MESSAGE_MIN_LENGTH} to ${MESSAGE_MAX_LENGTH} characters`,
   },
   consent: 'I agree that Reclaim can contact me about this request.',
   submit: 'Send request',
