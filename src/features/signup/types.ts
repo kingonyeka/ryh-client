@@ -48,6 +48,8 @@ export type SignupState = Partial<
     registrationId: string;
     registrationToken: string;
     firstName: string;
+    /** `?next=` from step 1: where the last step continues to. */
+    next: string;
     /** From the register answer: where the code was sent. */
     sentTo: CodeChannel[];
   }

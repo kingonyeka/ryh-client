@@ -14,8 +14,10 @@ import { SocialButtons } from '@/components/ui/SocialButtons';
 import { TextField } from '@/components/ui/TextField';
 import { env } from '@/env';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useNextPath } from '@/hooks/useNextPath';
 import { getFieldErrors } from '@/lib/api-client';
 import type { SessionResponse } from '@/lib/auth';
+import { withNext } from '@/lib/next-path';
 import { cn } from '@/lib/utils';
 
 import { HOME_ROUTE, LOGIN_ROUTES, SIGNUP_ROUTE } from '../constants';
@@ -44,6 +46,7 @@ const LINK_CLASSES =
  */
 export function LoginForm() {
   const router = useRouter();
+  const next = useNextPath();
   const toast = useToast();
   const { update } = useLoginState();
   const { login, signInLink, error: requestError, clearErrors } = useLoginRequests();
@@ -78,7 +81,7 @@ export function LoginForm() {
 
   function handleLoggedIn(session: SessionResponse) {
     toast.show(welcomeBackToast(session.user));
-    router.push(HOME_ROUTE);
+    router.push(next ?? HOME_ROUTE);
   }
 
   function handleLinkSent(response: SignInLinkResponse) {
@@ -187,7 +190,7 @@ export function LoginForm() {
         </Button>
         {loginError?.canCreateAccount && (
           <ButtonLink
-            href={SIGNUP_ROUTE}
+            href={withNext(SIGNUP_ROUTE, next)}
             variant="secondary"
             isFullWidth
             className="mt-5 text-label"

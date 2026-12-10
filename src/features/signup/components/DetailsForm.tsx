@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/Button';
 import { MailIcon, PhoneIcon } from '@/components/ui/icons';
 import { TextField } from '@/components/ui/TextField';
+import { useNextPath } from '@/hooks/useNextPath';
 
 import { AUTH_LINKS, SIGNUP_ROUTES } from '../constants';
 import { useSignup } from '../hooks/useSignup';
@@ -38,6 +39,7 @@ const LEGAL_LINK_CLASSES =
 
 export function DetailsForm() {
   const router = useRouter();
+  const next = useNextPath();
   const { state, update } = useSignup();
   const startSignup = useStartSignup();
   const [values, setValues] = useState<SignupDetails>({
@@ -81,7 +83,14 @@ export function DetailsForm() {
       {
         onSuccess: ({ registrationId, email, sentTo }) => {
           // A new registration replaces any earlier one, including a verified code.
-          update({ ...result.data, email, registrationId, sentTo, registrationToken: undefined });
+          update({
+            ...result.data,
+            email,
+            registrationId,
+            sentTo,
+            next: next ?? undefined,
+            registrationToken: undefined,
+          });
           router.push(SIGNUP_ROUTES.verify);
         },
         onError: (error) => {

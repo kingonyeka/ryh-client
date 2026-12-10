@@ -34,8 +34,14 @@ export function AccountReadyStep() {
       <p className="mt-5 text-base text-muted">
         Take the free 2-minute assessment, book a consultation with Dr. Dieter or start a course.
       </p>
-      <ButtonLink href={DASHBOARD_ROUTE} onClick={handleGoToDashboard} isFullWidth className="mt-5">
-        Go to my dashboard
+      {/* Sent here from a page that needs an account (`?next=`): carry on there. */}
+      <ButtonLink
+        href={state.next ?? DASHBOARD_ROUTE}
+        onClick={handleGoToDashboard}
+        isFullWidth
+        className="mt-5"
+      >
+        {state.next ? 'Continue' : 'Go to my dashboard'}
       </ButtonLink>
     </AuthCard>
   );
