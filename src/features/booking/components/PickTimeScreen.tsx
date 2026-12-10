@@ -14,7 +14,7 @@ import { getErrorCode } from '@/lib/api-client';
 
 import { releaseHold } from '../api';
 import { useConsultationTypes } from '../hooks/useConsultationTypes';
-import { useHoldSeconds } from '../hooks/useHoldSeconds';
+import { useHoldSeconds } from '@/hooks/useHoldSeconds';
 import { SLOT_TAKEN, suggestionsFrom, useHoldTime } from '../hooks/useHoldTime';
 import { useViewerTimeZone } from '../hooks/useViewerTimeZone';
 import { useAvailability, useBooking } from '../hooks/useBookingData';

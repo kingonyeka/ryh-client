@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 import { getOrder, syncOrder, type Order } from '@/features/checkout';
+import { getCoachingMe } from '@/features/enrollment';
 
 import { getBooking } from '../api';
 import { bookingQueryKey } from './useBookingData';
@@ -35,9 +36,19 @@ export function bookingIdOf(order: Order) {
   return undefined;
 }
 
+/** The 12-week program's place a program order pays for (its line's hold and cohort). */
+export function programPlaceOf(order: Order) {
+  for (const line of order.lines) {
+    const holdId = line.metadata?.coachingHoldId;
+    const cohortId = line.metadata?.cohortId;
+    if (typeof holdId === 'string' && typeof cohortId === 'string') return { holdId, cohortId };
+  }
+  return undefined;
+}
+
 /**
  * 13b: asks the provider once (`sync`), then polls the order until it's paid, then the booking
- * until it's confirmed.
+ * until it's confirmed (or, for the program, `coaching/me` until the place shows).
  */
 export function usePaymentProgress(orderId: string | undefined) {
   const hasSynced = useRef(false);
@@ -58,6 +69,18 @@ export function usePaymentProgress(orderId: string | undefined) {
 
   const outcome = order.data ? orderOutcome(order.data) : undefined;
   const bookingId = order.data ? bookingIdOf(order.data) : undefined;
+  const place = order.data ? programPlaceOf(order.data) : undefined;
+  const isPaid = outcome === 'paid';
+  const me = useQuery({
+    queryKey: ['coaching', 'me'],
+    queryFn: getCoachingMe,
+    enabled: Boolean(place) && isPaid,
+    retry: false,
+    refetchInterval: (query) =>
+      query.state.data?.enrolments.some((e) => e.cohort.id === place?.cohortId)
+        ? false
+        : POLL_INTERVAL_MS,
+  });
   const booking = useQuery({
     queryKey: bookingQueryKey(bookingId ?? ''),
     queryFn: () => getBooking(bookingId ?? ''),
@@ -72,10 +95,13 @@ export function usePaymentProgress(orderId: string | undefined) {
   let phase: PaymentPhase = 'confirming';
   if (order.isError) phase = 'error';
   else if (outcome === 'declined' || outcome === 'expired') phase = outcome;
-  else if (outcome === 'paid') {
+  else if (isPaid && place) {
+    const isIn = me.data?.enrolments.some((e) => e.cohort.id === place.cohortId);
+    phase = isIn ? 'confirmed' : 'reserving';
+  } else if (isPaid) {
     const status = booking.data?.status;
     phase = status === 'confirmed' ? 'confirmed' : status === 'conflict' ? 'conflict' : 'reserving';
   }
 
-  return { order, booking, bookingId, phase };
+  return { order, booking, bookingId, place, phase };
 }

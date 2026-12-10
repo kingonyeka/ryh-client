@@ -8,12 +8,14 @@ import { useEffect } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { getOrder } from '@/features/checkout';
 
-import { bookingIdOf, orderOutcome } from '../hooks/usePaymentProgress';
-import { BOOKING_PARAM, BOOKING_ROUTES, DECLINED_PARAM, ORDER_PARAM } from '../links';
+import { orderOutcome } from '../hooks/usePaymentProgress';
+import { BOOKING_ROUTES, ORDER_PARAM } from '../links';
+import { pageAfterPayment } from '../payment-routes';
 
 /**
  * `/checkout/cancelled?order=`: back from the provider without paying. A declined card goes to 50
- * (the payment page with Retry); backing out goes to the payment page as it was.
+ * (the payment page with Retry); backing out goes to the payment page as it was. Bookings and
+ * the program each have their own payment page.
  */
 export function PaymentCancelledScreen() {
   const router = useRouter();
@@ -24,19 +26,15 @@ export function PaymentCancelledScreen() {
     enabled: Boolean(orderId),
     retry: false,
   });
-  const bookingId = order.data ? bookingIdOf(order.data) : undefined;
+  const next = order.data
+    ? pageAfterPayment(order.data, orderOutcome(order.data) === 'declined' ? 'declined' : 'back')
+    : null;
 
   useEffect(() => {
-    if (!order.data || !bookingId || !orderId) return;
-    const params = new URLSearchParams({ [BOOKING_PARAM]: bookingId });
-    if (orderOutcome(order.data) === 'declined') {
-      params.set(ORDER_PARAM, orderId);
-      params.set(DECLINED_PARAM, '1');
-    }
-    router.replace(`${BOOKING_ROUTES.payment}?${params.toString()}`);
-  }, [order.data, bookingId, orderId, router]);
+    if (next) router.replace(next);
+  }, [next, router]);
 
-  const isLost = !orderId || order.isError || (order.data && !bookingId);
+  const isLost = !orderId || order.isError || (order.data && !next);
   return (
     <div className="px-6 pt-6 pb-16 md:px-8 md:pt-16">
       <div className="mx-auto max-w-160">

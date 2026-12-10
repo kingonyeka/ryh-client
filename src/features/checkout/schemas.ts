@@ -42,6 +42,9 @@ export const quoteSchema = z.object({
   credit: z.object({ available: z.number(), applied: z.number() }).nullish(),
   total: z.number(),
   dueToday: z.number(),
+  installments: z.number().nullish(),
+  /** Each payment of an installment plan: the first (minus credits), then the rest. */
+  schedule: z.array(z.object({ number: z.number(), amount: z.number() })).nullish(),
 });
 
 /** A payment to finish: mount Stripe's form (`embedded`) or open the provider's page. */
@@ -63,6 +66,10 @@ export const orderSchema = z.object({
   status: z.string(),
   currency: z.string(),
   total: z.number(),
+  /** What has gone through so far (the first payment of a plan). */
+  amountPaid: z.number().nullish(),
+  /** 3 for a plan of 3 payments; null or 1 when paid in full. */
+  installmentCount: z.number().nullish(),
   lines: z.array(
     z.object({
       name: z.string(),

@@ -19,7 +19,7 @@ import {
 } from '@/features/checkout';
 
 import { useBooking } from '../hooks/useBookingData';
-import { useHoldSeconds } from '../hooks/useHoldSeconds';
+import { useHoldSeconds } from '@/hooks/useHoldSeconds';
 import { usePaymentQuote } from '../hooks/usePaymentQuote';
 import {
   BOOKING_PARAM,

@@ -18,14 +18,25 @@ export async function getProducts() {
   return products;
 }
 
-/** The price to show before paying, in the currency `country` pays in. */
-export async function getQuote({ productId, country }: { productId: string; country: string }) {
+/** The price to show before paying, in the currency `country` pays in (and for a plan). */
+export async function getQuote({
+  productId,
+  country,
+  installments,
+}: {
+  productId: string;
+  country: string;
+  installments?: number;
+}) {
   const query = new URLSearchParams({ productId, country });
+  if (installments) query.set('installments', String(installments));
   return quoteSchema.parse(await api<unknown>(`/checkout/quote?${query.toString()}`));
 }
 
 export type CheckoutRequest = {
   country: string;
+  /** 1 (default) = pay in full; 3 = three monthly payments. */
+  installments?: number;
   items: { productId: string; metadata?: Record<string, string> }[];
   /** Guests only: who's paying. */
   guest?: { fullName: string; email: string; phone: string | null } | null;

@@ -1,0 +1,49 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+
+import { countryFromTimeZone, getQuote, useProducts } from '@/features/checkout';
+import { useAccount } from '@/hooks/useAccount';
+
+import { getCoachingMe, getCohorts } from '../api';
+import { PROGRAM_SLUG } from '../content';
+
+export const COHORTS_QUERY_KEY = ['coaching', 'cohorts'] as const;
+export const COACHING_ME_QUERY_KEY = ['coaching', 'me'] as const;
+
+export function useCohorts(isEnabled = true) {
+  return useQuery({ queryKey: COHORTS_QUERY_KEY, queryFn: getCohorts, enabled: isEnabled });
+}
+
+export function useCoachingMe(
+  options: { isEnabled?: boolean; refetchInterval?: number | false } = {},
+) {
+  return useQuery({
+    queryKey: COACHING_ME_QUERY_KEY,
+    queryFn: getCoachingMe,
+    enabled: options.isEnabled ?? true,
+    refetchInterval: options.refetchInterval ?? false,
+  });
+}
+
+/**
+ * The program's product and its price for a plan (1 = in full, 3 = monthly), in the currency the
+ * member pays in: their address's country, else a guess from their time zone.
+ */
+export function useProgramQuote(installments: number) {
+  const account = useAccount();
+  const products = useProducts();
+  const product = products.data?.find((item) => item.slug === PROGRAM_SLUG);
+  const country =
+    account.data?.address?.country ?? countryFromTimeZone(account.data?.timeZone ?? null);
+  const quote = useQuery({
+    queryKey: ['checkout-quote', product?.id, country, installments],
+    queryFn: () => {
+      // istanbul ignore next -- `enabled` waits for the product.
+      if (!product) throw new Error('No product to quote.');
+      return getQuote({ productId: product.id, country, installments });
+    },
+    enabled: Boolean(product) && Boolean(account.data),
+  });
+  return { product, country, quote };
+}

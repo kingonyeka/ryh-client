@@ -14,9 +14,11 @@ import {
   PaymentSteps,
   type StepState,
 } from '@/features/checkout';
+import { ENROLL_ROUTES } from '@/features/enrollment';
 
 import { usePaymentProgress, type PaymentPhase } from '../hooks/usePaymentProgress';
-import { BOOKING_PARAM, BOOKING_ROUTES, DECLINED_PARAM, ORDER_PARAM, TYPE_PARAM } from '../links';
+import { BOOKING_ROUTES, ORDER_PARAM, TYPE_PARAM } from '../links';
+import { pageAfterPayment } from '../payment-routes';
 
 /** Past this, say it's taking longer (still polling). */
 export const SLOW_AFTER_MS = 60_000;
@@ -31,7 +33,7 @@ function stepStates(phase: PaymentPhase): [StepState, StepState, StepState] {
 export function PaymentProcessingScreen() {
   const router = useRouter();
   const orderId = useSearchParams().get(ORDER_PARAM) ?? undefined;
-  const { order, booking, bookingId, phase } = usePaymentProgress(orderId);
+  const { order, booking, place, phase } = usePaymentProgress(orderId);
   const [isSlow, setIsSlow] = useState(false);
 
   useEffect(() => {
@@ -40,22 +42,21 @@ export function PaymentProcessingScreen() {
   }, []);
 
   useEffect(() => {
-    if (!bookingId || !orderId) return;
-    if (phase === 'confirmed') {
-      router.replace(`${BOOKING_ROUTES.confirmed}?${BOOKING_PARAM}=${bookingId}`);
-    } else if (phase === 'declined') {
-      const params = new URLSearchParams({
-        [BOOKING_PARAM]: bookingId,
-        [ORDER_PARAM]: orderId,
-        [DECLINED_PARAM]: '1',
-      });
-      router.replace(`${BOOKING_ROUTES.payment}?${params.toString()}`);
-    }
-  }, [phase, bookingId, orderId, router]);
+    if (!order.data) return;
+    const next =
+      phase === 'confirmed'
+        ? pageAfterPayment(order.data, 'paid')
+        : phase === 'declined'
+          ? pageAfterPayment(order.data, 'declined')
+          : null;
+    if (next) router.replace(next);
+  }, [phase, order.data, router]);
 
   const [paidStep, paymentStep, reserveStep] = stepStates(phase);
   const amount = order.data ? formatPrice(order.data.total, order.data.currency) : '';
-  const pickAgainHref = `${BOOKING_ROUTES.time}?${TYPE_PARAM}=${booking.data?.visitType.key ?? 'fit'}`;
+  const pickAgainHref = place
+    ? ENROLL_ROUTES.cohort
+    : `${BOOKING_ROUTES.time}?${TYPE_PARAM}=${booking.data?.visitType.key ?? 'fit'}`;
 
   return (
     <PaymentFrame>
@@ -104,7 +105,14 @@ export function PaymentProcessingScreen() {
         </Alert>
       )}
 
-      {booking.data && order.data ? (
+      {order.data && place ? (
+        <OrderSummary
+          title={`${order.data.lines[0]?.name ?? '12-Week Metabolic Reset'} · ${amount}`}
+          subtitle="Live group coaching with Dr. Dieter"
+          currency={order.data.currency}
+          tone="grey"
+        />
+      ) : booking.data && order.data ? (
         <OrderSummary
           title={`${booking.data.visitType.shortName} · ${amount}`}
           subtitle={`${booking.data.local.date} · ${booking.data.local.time} ${booking.data.local.zone} · ${booking.data.visitType.minutes} min · Dr. Dieter`}
@@ -122,7 +130,12 @@ export function PaymentProcessingScreen() {
             label: amount ? `Confirming your ${amount} payment` : 'Confirming your payment',
             state: paymentStep,
           },
-          { label: 'Reserving your time with Dr. Dieter', state: reserveStep },
+          {
+            label: place
+              ? 'Reserving your place in the cohort'
+              : 'Reserving your time with Dr. Dieter',
+            state: reserveStep,
+          },
         ]}
       />
 
@@ -134,7 +147,7 @@ export function PaymentProcessingScreen() {
       <div className="flex flex-col gap-3 text-caption text-muted md:flex-row md:justify-between">
         <p className="flex items-center gap-2">
           <ClockIcon className="size-4" />
-          Your time stays held while we confirm
+          Your {place ? 'place' : 'time'} stays held while we confirm
         </p>
         <p className="flex items-center gap-2">
           <ShieldIcon className="size-4 text-success-500" />

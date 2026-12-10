@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 
 import { getOrder, syncOrder } from '@/features/checkout/api';
+import { getCoachingMe } from '@/features/enrollment/api';
 import { makeOrder } from '@/features/checkout/test-data';
 import { renderWithClient } from '@/test/render';
 
@@ -18,6 +19,10 @@ jest.mock('next/navigation', () => ({
 }));
 jest.mock('@/features/checkout/api', () => ({ getOrder: jest.fn(), syncOrder: jest.fn() }));
 jest.mock('../api', () => ({ getBooking: jest.fn() }));
+jest.mock('@/features/enrollment/api', () => ({
+  ...jest.requireActual('@/features/enrollment/api'),
+  getCoachingMe: jest.fn(),
+}));
 
 const PAID = makeOrder({
   status: 'paid',
@@ -121,5 +126,67 @@ describe('PaymentProcessingScreen', () => {
 
     expect(await screen.findByText('This is taking longer than usual')).toBeInTheDocument();
     expect(getOrder).toHaveBeenCalledWith('order-1');
+  });
+  describe('the 12-week program', () => {
+    const PROGRAM_PAID = makeOrder({
+      status: 'paid',
+      total: 149_700,
+      pendingPayment: null,
+      payments: [{ id: 'pay-1', amount: 149_700 }],
+      lines: [
+        {
+          name: '12-Week Metabolic Reset',
+          kind: 'program',
+          metadata: { coachingHoldId: 'hold-1', cohortId: 'co1' },
+        },
+      ],
+    });
+    const ENROLLED = {
+      enrolments: [
+        {
+          id: 'e1',
+          status: 'active',
+          cohort: { id: 'co1', name: 'January 2027', startsOn: '2027-01-11' },
+        },
+      ],
+      hold: null,
+      onWaitlist: false,
+    };
+
+    it('waits for the place, then shows "You\'re in" (S6)', async () => {
+      jest.mocked(syncOrder).mockResolvedValue(PROGRAM_PAID);
+      jest
+        .mocked(getCoachingMe)
+        .mockResolvedValueOnce({ ...ENROLLED, enrolments: [] })
+        .mockResolvedValue(ENROLLED);
+      renderWithClient(<PaymentProcessingScreen />);
+
+      await waitFor(() =>
+        expect(step(/Reserving your place in the cohort/)).toHaveAttribute('aria-current', 'step'),
+      );
+      expect(screen.getByRole('region', { name: 'Your order' })).toHaveTextContent(
+        '12-Week Metabolic Reset · $1,497',
+      );
+      expect(getBooking).not.toHaveBeenCalled();
+      await waitFor(
+        () => expect(mockReplace).toHaveBeenCalledWith('/enroll/confirmed?order=order-1'),
+        {
+          timeout: 10_000,
+        },
+      );
+    });
+
+    it('goes back to the program payment page when declined', async () => {
+      jest
+        .mocked(syncOrder)
+        .mockResolvedValue({ ...PROGRAM_PAID, status: 'pending_payment', payments: [] });
+      renderWithClient(<PaymentProcessingScreen />);
+
+      await waitFor(() =>
+        expect(mockReplace).toHaveBeenCalledWith(
+          '/enroll/payment?hold=hold-1&plan=1&order=order-1&declined=1',
+        ),
+      );
+    });
   });
 });

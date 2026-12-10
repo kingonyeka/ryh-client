@@ -10,7 +10,7 @@ import { ORIGIN_PARAM, PROFILE_ORIGIN } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
 
 import { useBooking } from '../hooks/useBookingData';
-import { useHoldSeconds } from '../hooks/useHoldSeconds';
+import { useHoldSeconds } from '@/hooks/useHoldSeconds';
 import { BOOKING_PARAM, BOOKING_ROUTES, LEGAL_LINKS, TYPE_PARAM, bookingStepHref } from '../links';
 
 import { BookingSummaryBar } from './BookingSummaryBar';
