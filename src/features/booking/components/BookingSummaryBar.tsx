@@ -2,8 +2,9 @@ import Link from 'next/link';
 
 import { CalendarIcon } from '@/components/ui/icons';
 
+import { HoldChip } from '@/features/checkout';
+
 import type { Booking } from '../schemas';
-import { HoldChip } from './HoldChip';
 
 type BookingSummaryBarProps = {
   booking: Booking;

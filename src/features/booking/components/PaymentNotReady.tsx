@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { PaymentFrame } from '@/features/checkout';
 
 import { BOOKING_ROUTES } from '../links';
-import { PaymentFrame } from './PaymentFrame';
 
 type PaymentNotReadyProps =
   { reason: 'no-booking' } | { reason: 'loading' } | { reason: 'error'; onRetry: () => void };

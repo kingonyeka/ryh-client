@@ -3,37 +3,37 @@
 import { useId, useState } from 'react';
 
 import { CalendarIcon, ChevronDownIcon } from '@/components/ui/icons';
-import { formatPrice, type Quote } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
-import type { Booking } from '../schemas';
+import { formatPrice } from '../products';
 
-type PaymentSummaryProps = {
-  booking: Booking;
-  /** What's paid now, in the smallest unit of `currency`. */
-  amount: number;
+export type OrderLine = { label: string; amount: number };
+
+type OrderSummaryProps = {
+  /** "Fit Consultation · $149" */
+  title: string;
+  /** "Mon, Nov 23 · 9:00 AM ET · 30 min" */
+  subtitle: string;
   currency: string;
-  /** 13 and 50: the price lines under "Details". */
-  quote?: Quote;
-  /** Peach on 13; grey after a decline (50) and while processing (13b). */
+  /** Peach on the payment page; grey after a decline and while processing. */
   tone?: 'peach' | 'grey';
+  /** The price lines under "Details" (none: no Details button). */
+  details?: { lines: OrderLine[]; credit: number; dueToday: number; footnote?: string };
   className?: string;
 };
 
-/** 13 / 50 / 13b: what's being paid for; with a quote, the price lines under "Details". */
-export function PaymentSummary({
-  booking,
-  amount,
+/** 13 / 50 / 13b / S4: what's being paid for; with details, the price lines under "Details". */
+export function OrderSummary({
+  title,
+  subtitle,
   currency,
-  quote,
   tone = 'peach',
+  details,
   className,
-}: PaymentSummaryProps) {
+}: OrderSummaryProps) {
   const detailsId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const price = (value: number) => formatPrice(value, currency);
-  const { date, time, zone } = booking.local;
-  const credit = quote?.credit?.applied ?? 0;
 
   return (
     <section
@@ -49,15 +49,10 @@ export function PaymentSummary({
           <CalendarIcon className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-body-compact font-bold text-heading">
-            {booking.visitType.shortName} · {price(amount)}
-          </p>
-          <p className="text-caption text-muted">
-            {date} · {time} {zone} · {booking.visitType.minutes} min
-            {!quote && ' · Dr. Dieter'}
-          </p>
+          <p className="text-body-compact font-bold text-heading">{title}</p>
+          <p className="text-caption text-muted">{subtitle}</p>
         </div>
-        {quote && (
+        {details && (
           <button
             type="button"
             aria-expanded={isOpen}
@@ -72,29 +67,27 @@ export function PaymentSummary({
           </button>
         )}
       </div>
-      {quote && isOpen && (
+      {details && isOpen && (
         <div id={detailsId} className="mt-3 border-t border-border pt-3 text-body-compact">
           <dl>
-            {quote.items.map((item) => (
-              <div key={item.productId} className="flex justify-between gap-4 py-1">
-                <dt className="text-foreground">{item.name}</dt>
-                <dd className="font-medium text-heading">{price(item.unitAmount)}</dd>
+            {details.lines.map((line) => (
+              <div key={line.label} className="flex justify-between gap-4 py-1">
+                <dt className="text-foreground">{line.label}</dt>
+                <dd className="font-medium text-heading">{price(line.amount)}</dd>
               </div>
             ))}
-            {credit > 0 && (
+            {details.credit > 0 && (
               <div className="flex justify-between gap-4 py-1">
                 <dt className="text-foreground">Credit</dt>
-                <dd className="font-medium text-success-strong">{price(-credit)}</dd>
+                <dd className="font-medium text-success-strong">{price(-details.credit)}</dd>
               </div>
             )}
             <div className="flex justify-between gap-4 py-1">
               <dt className="font-bold text-heading">Due today</dt>
-              <dd className="font-bold text-heading">{price(amount)}</dd>
+              <dd className="font-bold text-heading">{price(details.dueToday)}</dd>
             </div>
           </dl>
-          <p className="pt-1 text-caption text-muted">
-            Video call with Dr. Dieter · {booking.visitType.minutes} min · {booking.local.zone}
-          </p>
+          {details.footnote && <p className="pt-1 text-caption text-muted">{details.footnote}</p>}
         </div>
       )}
     </section>

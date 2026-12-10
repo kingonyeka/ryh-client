@@ -7,13 +7,16 @@ import { useEffect, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { ClockIcon, LockIcon, ShieldIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { formatPrice } from '@/features/checkout';
+import {
+  formatPrice,
+  OrderSummary,
+  PaymentFrame,
+  PaymentSteps,
+  type StepState,
+} from '@/features/checkout';
 
 import { usePaymentProgress, type PaymentPhase } from '../hooks/usePaymentProgress';
 import { BOOKING_PARAM, BOOKING_ROUTES, DECLINED_PARAM, ORDER_PARAM, TYPE_PARAM } from '../links';
-import { PaymentFrame } from './PaymentFrame';
-import { PaymentSteps, type StepState } from './PaymentSteps';
-import { PaymentSummary } from './PaymentSummary';
 
 /** Past this, say it's taking longer (still polling). */
 export const SLOW_AFTER_MS = 60_000;
@@ -102,9 +105,9 @@ export function PaymentProcessingScreen() {
       )}
 
       {booking.data && order.data ? (
-        <PaymentSummary
-          booking={booking.data}
-          amount={order.data.total}
+        <OrderSummary
+          title={`${booking.data.visitType.shortName} · ${amount}`}
+          subtitle={`${booking.data.local.date} · ${booking.data.local.time} ${booking.data.local.zone} · ${booking.data.visitType.minutes} min · Dr. Dieter`}
           currency={order.data.currency}
           tone="grey"
         />
