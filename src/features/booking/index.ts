@@ -4,3 +4,4 @@ export { PickTimeScreen } from './components/PickTimeScreen';
 export { PaymentCancelledScreen } from './components/PaymentCancelledScreen';
 export { PaymentProcessingScreen } from './components/PaymentProcessingScreen';
 export { PaymentScreen } from './components/PaymentScreen';
+export { BookedScreen } from './components/BookedScreen';

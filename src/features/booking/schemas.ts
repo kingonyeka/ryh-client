@@ -51,6 +51,10 @@ export const availabilitySchema = z.object({
 
 export const bookingSchema = z.object({
   id: z.string(),
+  /** "BK-CXAL7X" */
+  reference: z.string().nullish(),
+  /** Once paid: the order behind it. */
+  orderId: z.string().nullish(),
   status: z.string(),
   visitType: z.object({ key: z.string(), shortName: z.string(), minutes: z.number() }),
   startsAt: z.string(),

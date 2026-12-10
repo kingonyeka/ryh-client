@@ -1,0 +1,142 @@
+'use client';
+
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+
+import { Alert } from '@/components/ui/Alert';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { ArrowRightIcon, CheckCircleIcon, MailIcon, PartyPopperIcon } from '@/components/ui/icons';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { formatPrice } from '@/features/checkout';
+import { useAccount } from '@/hooks/useAccount';
+
+import { useConfirmedBooking } from '../hooks/useConfirmedBooking';
+import { BOOKING_PARAM } from '../links';
+import { maskEmail } from '../mask-email';
+import { BookingSummaryAccordion } from './BookingSummaryAccordion';
+import { Confetti } from './Confetti';
+
+export const MAIL_LINKS = {
+  gmail: 'https://mail.google.com',
+  outlook: 'https://outlook.live.com/mail',
+} as const;
+const DASHBOARD_HREF = '/home';
+const CONTACT_HREF = '/contact';
+
+/** 14: paid and booked. Guests get a sign-in link by email; members go to their dashboard. */
+export function BookedScreen() {
+  const bookingId = useSearchParams().get(BOOKING_PARAM) ?? undefined;
+  const { booking, order } = useConfirmedBooking(bookingId);
+  const account = useAccount();
+  const isMember = Boolean(account.data);
+
+  function renderContent() {
+    if (!bookingId || booking.isError) {
+      return (
+        <Alert tone="info" title="Your booking is confirmed by email" className="text-left">
+          We email your booking details as soon as it&apos;s confirmed. Can&apos;t find them?{' '}
+          <Link href={CONTACT_HREF} className="font-bold underline">
+            Contact us
+          </Link>
+          .
+        </Alert>
+      );
+    }
+    if (booking.isPending || account.isPending) {
+      return (
+        <div role="status" aria-label="Loading your booking" className="flex flex-col gap-5">
+          <Skeleton className="h-10 w-48 md:mx-auto" />
+          <Skeleton className="h-24" />
+          <Skeleton className="h-20" />
+        </div>
+      );
+    }
+
+    const data = booking.data;
+    const paid = order.data ? formatPrice(order.data.total, order.data.currency) : undefined;
+    const email = data.details.email ?? account.data?.email;
+    return (
+      <>
+        <span className="flex size-18 items-center justify-center rounded-full bg-navy-100 text-navy-900 md:mx-auto">
+          <PartyPopperIcon className="size-9" />
+        </span>
+        {paid && (
+          <p className="inline-flex items-center gap-2 self-start rounded-md bg-success-50 px-3 py-1 text-body-compact font-semibold text-success-800 md:self-center">
+            <CheckCircleIcon className="size-4" />
+            Payment received · {paid}
+          </p>
+        )}
+        <h1 className="text-h2 text-heading md:text-tagline">
+          You&apos;re booked.
+          {!isMember && (
+            <>
+              <br />
+              Check your email.
+            </>
+          )}
+        </h1>
+        {email && (
+          <div className="flex flex-col gap-3 md:items-center">
+            <p className="text-body-lg text-foreground">
+              {isMember ? "We've emailed your confirmation to" : 'We sent a secure sign-in link to'}
+            </p>
+            <p className="inline-flex items-center gap-3 self-start rounded-md bg-slate-100 px-5 py-3 text-body-md font-bold text-heading md:self-center">
+              <MailIcon className="size-5" />
+              {maskEmail(email)}
+            </p>
+          </div>
+        )}
+        {isMember ? (
+          <ButtonLink href={DASHBOARD_HREF} size="md" className="px-8 md:self-center">
+            Go to my dashboard
+            <ArrowRightIcon className="size-5" />
+          </ButtonLink>
+        ) : (
+          <>
+            <div className="flex flex-col gap-3 md:flex-row md:justify-center">
+              <ButtonLink
+                href={MAIL_LINKS.gmail}
+                target="_blank"
+                rel="noopener noreferrer"
+                size="md"
+                className="px-8"
+              >
+                Open Gmail
+                <ArrowRightIcon className="size-5" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </ButtonLink>
+              <ButtonLink
+                href={MAIL_LINKS.outlook}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="secondary"
+                size="md"
+                className="px-8"
+              >
+                Open Outlook
+                <span className="sr-only"> (opens in a new tab)</span>
+              </ButtonLink>
+            </div>
+            <p className="text-body-compact text-muted">
+              Didn&apos;t get it? Check your spam folder, or{' '}
+              <Link href={CONTACT_HREF} className="font-bold text-heading underline">
+                contact us
+              </Link>
+              .
+            </p>
+          </>
+        )}
+        <BookingSummaryAccordion booking={data} paid={paid} />
+      </>
+    );
+  }
+
+  return (
+    <div className="relative px-6 pt-6 pb-16 md:px-8 md:pt-16">
+      <Confetti />
+      <div className="relative mx-auto flex max-w-160 flex-col gap-5 rounded-lg border border-border bg-background p-4 md:items-stretch md:p-12 md:text-center">
+        {renderContent()}
+      </div>
+    </div>
+  );
+}
