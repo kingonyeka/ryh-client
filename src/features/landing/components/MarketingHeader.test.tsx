@@ -32,12 +32,13 @@ describe('MarketingHeader', () => {
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 
-  it('announces Book a Consultation as coming soon', () => {
+  it('links Book a Consultation to booking', () => {
     renderWithClient(<MarketingHeader />);
 
-    expect(
-      screen.getByRole('button', { name: 'Book a Consultation (coming soon)' }),
-    ).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getAllByRole('link', { name: 'Book a Consultation' })[0]).toHaveAttribute(
+      'href',
+      '/book',
+    );
   });
 
   it('marks only the current page', () => {

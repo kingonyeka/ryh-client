@@ -2,7 +2,7 @@ import { useId, type ComponentType } from 'react';
 
 import type { IconProps } from '@/components/ui/icons';
 
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 
 type ProductCardProps = {
   icon: ComponentType<IconProps>;
@@ -13,6 +13,7 @@ type ProductCardProps = {
   /** "From $149 · 30 or 75 min" */
   priceLine: string;
   actionLabel: string;
+  actionHref: string;
 };
 
 /** D·00 Consultations / Courses card for a member who has nothing of that kind yet. */
@@ -23,6 +24,7 @@ export function ProductCard({
   emptyBody,
   priceLine,
   actionLabel,
+  actionHref,
 }: ProductCardProps) {
   const titleId = useId();
 
@@ -48,9 +50,9 @@ export function ProductCard({
       </div>
       <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <p className="text-body-sm text-muted">{priceLine}</p>
-        <ComingSoonButton variant="secondary" className="md:px-6">
+        <ButtonLink href={actionHref} variant="secondary" size="md" className="md:px-6">
           {actionLabel}
-        </ComingSoonButton>
+        </ButtonLink>
       </div>
     </section>
   );

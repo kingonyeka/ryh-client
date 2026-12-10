@@ -1,6 +1,7 @@
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { MessageIcon } from '@/components/ui/icons';
 
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { PORTAL_ACTIONS } from '../constants';
 
 /** D·00 bottom bar: a nudge towards the assessment for members who aren't sure. */
 export function HelpBar() {
@@ -20,9 +21,9 @@ export function HelpBar() {
           Not sure where to start? Dr. Dieter&apos;s team answers questions within a day.
         </p>
       </div>
-      <ComingSoonButton className="w-full md:w-auto md:px-6">
+      <ButtonLink href={PORTAL_ACTIONS.assessment} size="md" className="w-full md:w-auto md:px-6">
         Take the free assessment
-      </ComingSoonButton>
+      </ButtonLink>
     </section>
   );
 }

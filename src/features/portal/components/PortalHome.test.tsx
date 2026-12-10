@@ -99,23 +99,21 @@ describe('PortalHome', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('marks every call to action as coming soon, and nothing happens on click', async () => {
-    const user = userEvent.setup();
+  it('links every call to action to its flow', async () => {
     mockGetCurrentAccount.mockResolvedValue(TEST_ACCOUNT);
     renderWithClient(<PortalHome />);
     await screen.findByRole('heading', { name: 'Welcome, Jane' });
 
-    const actions = [
-      ...screen.getAllByRole('button', { name: 'Take the free assessment (coming soon)' }),
-      screen.getByRole('button', { name: 'Book a consultation (coming soon)' }),
-      screen.getByRole('button', { name: 'Browse courses (coming soon)' }),
-    ];
-    expect(actions).toHaveLength(4);
-    for (const action of actions) {
-      expect(action).toHaveAttribute('aria-disabled', 'true');
-      await user.click(action);
-    }
-    expect(mockPush).not.toHaveBeenCalled();
-    expect(mockReplace).not.toHaveBeenCalled();
+    const assessment = screen.getAllByRole('link', { name: 'Take the free assessment' });
+    expect(assessment).toHaveLength(2);
+    assessment.forEach((link) => expect(link).toHaveAttribute('href', '/assessment'));
+    expect(screen.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
+      'href',
+      '/book',
+    );
+    expect(screen.getByRole('link', { name: 'Browse courses' })).toHaveAttribute(
+      'href',
+      '/courses',
+    );
   });
 });

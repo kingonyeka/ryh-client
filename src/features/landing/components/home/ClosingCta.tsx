@@ -2,9 +2,8 @@ import Image from 'next/image';
 
 import closingImage from '@/assets/marketing/closing-band.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 
-import { MARKETING_ROUTES } from '../../constants';
+import { CTA_ROUTES, MARKETING_ROUTES } from '../../constants';
 import { CLOSING_CTA } from '../../content/closing-cta';
 
 const TITLE_ID = 'closing-cta-title';
@@ -30,9 +29,9 @@ export function ClosingCta() {
           {CLOSING_CTA.title}
         </h2>
         <div className="mt-12 flex flex-wrap justify-center gap-3">
-          <ComingSoonButton className="h-14 text-label">
+          <ButtonLink href={CTA_ROUTES.assessment} size="md" className="h-14 text-label">
             {CLOSING_CTA.assessmentCta}
-          </ComingSoonButton>
+          </ButtonLink>
           <ButtonLink
             href={MARKETING_ROUTES.coaching}
             variant="secondary"

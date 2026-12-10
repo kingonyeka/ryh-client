@@ -3,9 +3,9 @@ import Image from 'next/image';
 import doctorImage from '@/assets/marketing/about/dr-dieter.jpg';
 import groupImage from '@/assets/marketing/about/group.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { cn } from '@/lib/utils';
 
+import { CTA_ROUTES } from '../../constants';
 import { ABOUT_HERO, PHYSICIAN_SECTION_ID } from '../../content/about';
 import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
 
@@ -34,7 +34,9 @@ export function AboutHero() {
             {ABOUT_HERO.intro}
           </p>
           <div style={entrance(3)} className={cn('mt-10 flex flex-wrap gap-3', ENTRANCE_CLASS)}>
-            <ComingSoonButton className="text-label">{ABOUT_HERO.assessmentCta}</ComingSoonButton>
+            <ButtonLink href={CTA_ROUTES.assessment} size="md" className="text-label">
+              {ABOUT_HERO.assessmentCta}
+            </ButtonLink>
             <ButtonLink
               href={`#${PHYSICIAN_SECTION_ID}`}
               variant="secondary"

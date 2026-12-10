@@ -9,7 +9,7 @@ type MarketingPage = {
   h1: string | RegExp;
   /** The header link marked as the current page; none on home and the legal pages. */
   navItem?: string;
-  /** A "coming soon" action in the page itself, besides the header's assessment button. */
+  /** A "coming soon" action in the page itself (the course player isn't built yet). */
   comingSoon?: string;
 };
 
@@ -21,7 +21,6 @@ const PAGES: readonly MarketingPage[] = [
     title: SITE,
     h1: 'Feel lighter. Live fuller.',
     navItem: 'Home',
-    comingSoon: 'Book 30-min call',
   },
   {
     path: '/about',
@@ -34,7 +33,6 @@ const PAGES: readonly MarketingPage[] = [
     title: `The 12-Week Metabolic Reset | ${SITE}`,
     h1: 'The 12-Week Metabolic Reset',
     navItem: 'Coaching',
-    comingSoon: 'Join the January cohort',
   },
   {
     path: '/courses',
@@ -257,12 +255,22 @@ test('on phones the menu reaches every page and closes with Esc', async ({ page 
   await expect(page).toHaveURL('/login');
 });
 
-test('actions that are not built yet say so and stay on the page', async ({ page }) => {
+test('every page books a consultation from the header', async ({ page }) => {
   test.slow();
   for (const item of PAGES) {
     await page.goto(item.path);
-    const names = ['Book a Consultation', ...(item.comingSoon ? [item.comingSoon] : [])];
-    for (const name of names) {
+    await expect(
+      page.getByRole('link', { name: 'Book a Consultation' }).first(),
+      item.path,
+    ).toHaveAttribute('href', '/book');
+  }
+});
+
+test('actions that are not built yet say so and stay on the page', async ({ page }) => {
+  for (const item of PAGES) {
+    if (!item.comingSoon) continue;
+    await page.goto(item.path);
+    for (const name of [item.comingSoon]) {
       const button = page.getByRole('button', { name: `${name} (coming soon)` }).first();
       await expect(button, `${item.path}: ${name}`).toHaveAttribute('aria-disabled', 'true');
       // Playwright won't click an aria-disabled button, so use it the way a keyboard user would.

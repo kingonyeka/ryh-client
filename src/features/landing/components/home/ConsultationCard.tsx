@@ -1,8 +1,9 @@
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ChartSquareIcon, CheckCircleIcon, ClockIcon } from '@/components/ui/icons';
 import { formatMoney } from '@/lib/format-money';
 import { cn } from '@/lib/utils';
 
+import { bookConsultationHref } from '../../constants';
 import { CONSULTATIONS_SECTION, type Consultation } from '../../content/consultations';
 
 // The Fit Consultation is drawn light (the place to start); the Strategy Session navy. Each card
@@ -79,9 +80,13 @@ export function ConsultationCard({ consultation }: { consultation: Consultation 
       </ul>
 
       <div className={cn('px-6 pt-6 pb-5', tone.footer)}>
-        <ComingSoonButton className="h-14 w-full text-label">
+        <ButtonLink
+          href={bookConsultationHref(consultation.id)}
+          size="md"
+          className="h-14 w-full text-label"
+        >
           {consultation.action}
-        </ComingSoonButton>
+        </ButtonLink>
         <p className={cn('mt-4 text-caption', tone.soft)}>{consultation.note}</p>
       </div>
     </article>

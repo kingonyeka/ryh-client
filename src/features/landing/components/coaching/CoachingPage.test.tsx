@@ -9,7 +9,7 @@ import { getNextCohort } from '../../content/cohort';
 const COHORT = getNextCohort(new Date('2026-12-07T12:00:00Z'));
 
 describe('CoachingPage', () => {
-  it('opens with the program, its tags and the ways to join (all coming soon)', () => {
+  it('opens with the program, its tags and the ways to join', () => {
     render(<CoachingPage cohort={COHORT} />);
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
@@ -19,12 +19,12 @@ describe('CoachingPage', () => {
     ['12 weeks', 'Weekly live coaching', '15 per cohort', 'Course included'].forEach((tag) =>
       expect(screen.getByText(tag)).toBeVisible(),
     );
-    ['Join the January cohort', 'Book a Fit Consultation · $149', 'Reserve my place'].forEach(
-      (name) =>
-        expect(screen.getByRole('button', { name: `${name} (coming soon)` })).toHaveAttribute(
-          'aria-disabled',
-          'true',
-        ),
+    [
+      ['Join the January cohort', '/enroll/cohort'],
+      ['Book a Fit Consultation · $149', '/book/time?type=fit'],
+      ['Reserve my place', '/enroll/cohort'],
+    ].forEach(([name = '', href]) =>
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href),
     );
   });
 

@@ -1,7 +1,7 @@
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { cn } from '@/lib/utils';
 
-import { ASSESSMENT_STEPS } from '../constants';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ASSESSMENT_STEPS, PORTAL_ACTIONS } from '../constants';
 
 const TITLE_ID = 'assessment-title';
 
@@ -27,9 +27,9 @@ export function AssessmentHero() {
           Answer 12 quick questions about your weight, energy and eating. You&apos;ll see your
           metabolic profile and whether a consultation or a course suits you best.
         </p>
-        <ComingSoonButton className={cn('mt-3', CTA_CLASSES)}>
+        <ButtonLink href={PORTAL_ACTIONS.assessment} size="md" className={cn('mt-3', CTA_CLASSES)}>
           Take the free assessment
-        </ComingSoonButton>
+        </ButtonLink>
       </div>
       <ol aria-label="How the assessment works" className="flex flex-col gap-3 lg:w-105">
         {ASSESSMENT_STEPS.map((step) => (

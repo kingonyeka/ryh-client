@@ -19,7 +19,7 @@ describe('ConsultationsSection', () => {
     ).toEqual(['30-min Metabolic Fit Consultation', '75-min Metabolic Strategy Session']);
   });
 
-  it('gives each one its price, what is included and a booking button that is coming soon', () => {
+  it('gives each one its price, what is included and a link to its times', () => {
     render(<ConsultationsSection />);
 
     const fit = card('30-min Metabolic Fit Consultation');
@@ -29,9 +29,9 @@ describe('ConsultationsSection', () => {
       fit.getByText('$149 credited if you join the 12-week program within 7 days'),
     ).toBeVisible();
     expect(fit.getAllByRole('listitem')).toHaveLength(4);
-    expect(fit.getByRole('button', { name: 'Book 30-min call (coming soon)' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
+    expect(fit.getByRole('link', { name: 'Book 30-min call' })).toHaveAttribute(
+      'href',
+      '/book/time?type=fit',
     );
     expect(fit.getByText('Most people start here')).toBeVisible();
 
@@ -39,8 +39,9 @@ describe('ConsultationsSection', () => {
     expect(strategy.getByText('In depth')).toBeVisible();
     expect(strategy.getByText('$397')).toBeVisible();
     expect(strategy.getByText('Lab and medication review')).toBeVisible();
-    expect(
-      strategy.getByRole('button', { name: 'Book 75-min session (coming soon)' }),
-    ).toHaveAttribute('aria-disabled', 'true');
+    expect(strategy.getByRole('link', { name: 'Book 75-min session' })).toHaveAttribute(
+      'href',
+      '/book/time?type=strategy',
+    );
   });
 });

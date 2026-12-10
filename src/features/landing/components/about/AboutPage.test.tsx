@@ -34,9 +34,9 @@ describe('AboutPage', () => {
       'id',
       'physician',
     );
-    expect(
-      screen.getAllByRole('button', { name: 'Take the free assessment (coming soon)' }),
-    ).toHaveLength(2);
+    const assessment = screen.getAllByRole('link', { name: 'Take the free assessment' });
+    expect(assessment).toHaveLength(2);
+    assessment.forEach((link) => expect(link).toHaveAttribute('href', '/assessment'));
     expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact');
   });
 
