@@ -1,11 +1,15 @@
 import type { SignupDetails } from './schemas';
 
+export type CodeChannel = 'email' | 'sms';
+
 /** POST /auth/register and POST /auth/register/resend */
 export type RegistrationResponse = {
   registrationId: string;
   email: string;
   /** null when the member signed up without a phone. */
   phoneMasked: string | null;
+  /** Where the code went: ["email"], or ["email", "sms"] with a phone. */
+  sentTo?: CodeChannel[];
   codeExpiresAt: string;
   /** When "Resend code" works again (ISO 8601, UTC). */
   resendAvailableAt: string;
@@ -44,5 +48,7 @@ export type SignupState = Partial<
     registrationId: string;
     registrationToken: string;
     firstName: string;
+    /** From the register answer: where the code was sent. */
+    sentTo: CodeChannel[];
   }
 >;

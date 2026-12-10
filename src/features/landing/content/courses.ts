@@ -108,7 +108,7 @@ export const COMPARISON = {
     },
     { label: 'Learn at your own pace', values: [{ kind: 'check' }, { kind: 'check' }] },
     { label: 'Live group coaching with Dr. Dieter', values: [{ kind: 'none' }, 'Every week'] },
-    { label: 'Small cohort of 12', values: [{ kind: 'none' }, { kind: 'check' }] },
+    { label: 'Small cohort of 15', values: [{ kind: 'none' }, { kind: 'check' }] },
     { label: 'Weekly experiments & check-ins', values: [{ kind: 'none' }, { kind: 'check' }] },
     { label: 'Workbook', values: ['Companion workbook', 'Full-color Participant Workbook'] },
     { label: 'Price', values: ['From $97', '$1,497 or 3 × $549'] },

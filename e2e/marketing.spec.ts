@@ -286,9 +286,3 @@ test('no page scrolls sideways on a 320px phone', async ({ page }) => {
     expect(overflow, path).toBe(0);
   }
 });
-
-// TODO(contact): un-skip once the contact endpoint exists; mock it like e2e/support/.
-test.skip('a sent contact request shows "Message sent"', async () => {
-  // Fill the form, send it, expect the "Message sent" dialog with the reference the API returns,
-  // then Done resets the form and Back to home goes to /.
-});

@@ -22,7 +22,7 @@ describe('cohort formatting', () => {
   });
 
   it('shows how many places a cohort has', () => {
-    expect(formatCapacity(NEXT_COHORT)).toBe('12 places per cohort');
+    expect(formatCapacity(NEXT_COHORT)).toBe('15 places per cohort');
   });
 
   it('writes the start the way the coaching page does', () => {

@@ -28,11 +28,11 @@ describe('profile api', () => {
   it('saves profile changes with PATCH /account/profile', async () => {
     mockApi.mockResolvedValue(TEST_ACCOUNT);
 
-    await expect(updateProfile({ firstName: 'Janet' })).resolves.toEqual(TEST_ACCOUNT);
+    await expect(updateProfile({ timeZone: 'Africa/Lagos' })).resolves.toEqual(TEST_ACCOUNT);
 
     expect(mockApi).toHaveBeenCalledWith('/account/profile', {
       method: 'PATCH',
-      body: { firstName: 'Janet' },
+      body: { timeZone: 'Africa/Lagos' },
     });
   });
 

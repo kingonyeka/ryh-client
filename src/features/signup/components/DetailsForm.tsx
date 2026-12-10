@@ -79,9 +79,9 @@ export function DetailsForm() {
     startSignup.mutate(
       { details: result.data, idempotencyKey },
       {
-        onSuccess: ({ registrationId, email }) => {
+        onSuccess: ({ registrationId, email, sentTo }) => {
           // A new registration replaces any earlier one, including a verified code.
-          update({ ...result.data, email, registrationId, registrationToken: undefined });
+          update({ ...result.data, email, registrationId, sentTo, registrationToken: undefined });
           router.push(SIGNUP_ROUTES.verify);
         },
         onError: (error) => {

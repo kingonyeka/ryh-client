@@ -7,8 +7,8 @@ export const COACHING_HERO = {
   eyebrow: 'Coaching program',
   title: 'The 12-Week Metabolic Reset',
   intro:
-    'Weekly live group coaching with Dr. Dieter, a cohort capped at 12, and a 13-module curriculum built to help you understand and reset your metabolism.',
-  tags: ['12 weeks', 'Weekly live coaching', '12 per cohort', 'Course included'],
+    'Weekly live group coaching with Dr. Dieter, a cohort capped at 15, and a 13-module curriculum built to help you understand and reset your metabolism.',
+  tags: ['12 weeks', 'Weekly live coaching', '15 per cohort', 'Course included'],
   consultationCta: 'Book a Fit Consultation',
   imageAlt:
     'A smiling man in a sleeveless top with his arms around two women, outdoors among trees',
@@ -39,7 +39,7 @@ export const COACHING_FIT = {
 } as const;
 
 export const COACHING_PLACES = {
-  title: '12 places. 12 weeks. One physician.',
+  title: '15 places. 12 weeks. One physician.',
   intro:
     'A physician-guided coaching for adults who are tired of fighting stubborn weight without understanding what may be keeping it stuck.',
   steps: [
@@ -62,7 +62,7 @@ export const COACHING_PLACES = {
     },
   ],
   cardTitle: 'Weekly live group coaching',
-  cardCaption: 'with Dr. Dieter and a cohort of 12',
+  cardCaption: 'with Dr. Dieter and a cohort of 15',
   programCta: 'See the 12-week program',
   imageAlt: 'A smiling man with his arms around two friends, outdoors among trees',
 } as const;

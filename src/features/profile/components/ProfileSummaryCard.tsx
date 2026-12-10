@@ -29,9 +29,9 @@ export function ProfileSummaryCard({ account }: { account: Account }) {
       />
       <div className="min-w-0">
         <p className="text-h1-mobile font-bold text-heading">{account.fullName}</p>
-        {/* TODO(api): add the programme name ("· Metabolic Reset Fit Consultation") once /me has it. */}
         <p className="text-body text-muted">
           Patient since {formatMemberSince(account.createdAt, account.timeZone)}
+          {account.programme && <> · {account.programme.name}</>}
         </p>
       </div>
       <ChangePhoto account={account} />

@@ -24,10 +24,16 @@ import { ResendCode } from './ResendCode';
 import { SignupErrorAlert } from './SignupErrorAlert';
 
 type Mode = 'entering' | 'invalid' | 'resent';
+type CopyKey = Mode | 'enteringTexted';
 
 // SU·02 (entering), SU·03 (invalid) and SU·04 (resent) share this screen.
-const COPY: Record<Mode, { title: string; description: string }> = {
+const COPY: Record<CopyKey, { title: string; description: string }> = {
   entering: { title: 'Enter your code', description: 'We sent a 6-digit code to your email' },
+  // "entering" when the code also went by text (sentTo includes "sms").
+  enteringTexted: {
+    title: 'Enter your code',
+    description: 'We sent a 6-digit code to your email and phone',
+  },
   invalid: {
     title: "Let's try that again",
     description:
@@ -67,6 +73,9 @@ export function VerifyCodeStep() {
   const [mode, setMode] = useState<Mode>('entering');
   const [hasCodeError, setHasCodeError] = useState(false);
 
+  // The API says where the code went; without its answer, a phone means it was texted too.
+  const isTexted = state.sentTo ? state.sentTo.includes('sms') : Boolean(state.phone);
+  const copyKey: CopyKey = mode === 'entering' && isTexted ? 'enteringTexted' : mode;
   const code = digits.join('');
   const isComplete = codeSchema.safeParse(code).success;
   const isWrongCode = verify.isError && isErrorCode(verify.error, SIGNUP_ERROR.codeInvalid);
@@ -131,8 +140,8 @@ export function VerifyCodeStep() {
     <AuthCard
       eyebrow={['Step 2 of 3', "Verify it's you"]}
       progress={{ current: 2, total: 3 }}
-      title={COPY[mode].title}
-      description={COPY[mode].description}
+      title={COPY[copyKey].title}
+      description={COPY[copyKey].description}
     >
       <p className="mt-4 text-body-lg font-bold break-all text-heading">{state.email}</p>
       {isWrongCode && (
@@ -190,7 +199,7 @@ export function VerifyCodeStep() {
           Wrong email or number? Go back and edit
         </Link>
         <p className="text-caption text-muted">
-          Texts can take a minute. Check your spam folder for the email.
+          {isTexted && 'Texts can take a minute. '}Check your spam folder for the email.
         </p>
       </div>
     </AuthCard>

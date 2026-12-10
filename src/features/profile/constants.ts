@@ -56,7 +56,7 @@ export const NOTIFICATION_TOPICS = [
     description: 'Daily to-dos you added to your plan',
   },
   {
-    key: 'careTeamMessages',
+    key: 'consultationTeamMessages',
     title: 'Messages from your care team',
     description: "Replies from Dr. Dieter's team",
   },

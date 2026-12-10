@@ -45,7 +45,8 @@ export function useHoldTime({ visitType, timeZone, bookingId, onHeld }: HoldTime
       const { booking, guestToken } = await holdBooking({
         visitType,
         startsAt,
-        timeZone: timeZone ?? '',
+        // Unknown zone: left out, and the API uses New York.
+        ...(timeZone && { timeZone }),
         ...(assessmentId && { assessmentId }),
       });
       // Guests only; members are known by their access token.

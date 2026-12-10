@@ -16,6 +16,8 @@ export interface ProblemDetails {
   /** Stable machine-readable reason. Branch on this, never on `title` or `detail`. */
   code?: string;
   requestId?: string;
+  /** Ties the error to the server logs; quote it to support. */
+  traceId?: string;
   errors?: FieldProblem[];
   attemptsRemaining?: number;
   retryAfterSeconds?: number;

@@ -39,11 +39,12 @@ const SEED: SignupState = {
 };
 
 let latestState: SignupState = {};
+let seed: SignupState = SEED;
 
 // Puts step 1's data in context, like arriving from /signup, then shows the step.
 function ArrivedFromDetails() {
   const { state, update } = useSignup();
-  useEffect(() => update(SEED), [update]);
+  useEffect(() => update(seed), [update]);
   useEffect(() => {
     latestState = state;
   }, [state]);
@@ -69,6 +70,27 @@ async function enterCode(user: UserEvent, code: string) {
 }
 
 describe('VerifyCodeStep', () => {
+  afterEach(() => {
+    seed = SEED;
+  });
+
+  it('says the code went by email and text when the API sent both', async () => {
+    seed = { ...SEED, sentTo: ['email', 'sms'] };
+    await renderStep();
+
+    expect(screen.getByText('We sent a 6-digit code to your email and phone')).toBeVisible();
+    expect(screen.getByText(/^Texts can take a minute\./)).toBeVisible();
+  });
+
+  it('says email only, and leaves out texts, when there was no phone', async () => {
+    seed = { ...SEED, phone: '', sentTo: ['email'] };
+    await renderStep();
+
+    expect(screen.getByText('We sent a 6-digit code to your email')).toBeVisible();
+    expect(screen.getByText('Check your spam folder for the email.')).toBeVisible();
+    expect(screen.queryByText(/Texts can take a minute/)).not.toBeInTheDocument();
+  });
+
   beforeEach(() => {
     mockPush.mockReset();
     mockRedirect.mockClear();

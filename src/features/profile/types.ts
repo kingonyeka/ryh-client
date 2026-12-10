@@ -1,9 +1,15 @@
+import type { Address, EmergencyContact } from '@/lib/auth';
+
 import type { ChannelSettings, QuietHours } from './schemas';
 
-/** PATCH /account/profile: only the fields that changed. */
+/**
+ * PATCH /account/profile: only the fields that changed; null clears a section. Names can't be
+ * changed (the API answers `400 name_not_editable`).
+ */
 export type ProfilePatch = {
-  firstName?: string;
-  lastName?: string;
+  timeZone?: string;
+  address?: (Omit<Address, 'line2'> & { line2?: string | null }) | null;
+  emergencyContact?: EmergencyContact | null;
 };
 
 /** POST /account/password. Accounts without a password (Google or Apple) leave out the current one. */

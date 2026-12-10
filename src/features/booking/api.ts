@@ -32,7 +32,8 @@ export async function getAvailability(visitType: VisitType, from: string, timeZo
 export type HoldRequest = {
   visitType: VisitType;
   startsAt: string;
-  timeZone: string;
+  /** IANA zone for the labels; left out when unknown (the API then uses New York). */
+  timeZone?: string;
   /** The assessment this booking follows, so Dr. Dieter reads it first. */
   assessmentId?: string;
 };

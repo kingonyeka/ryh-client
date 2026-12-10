@@ -12,6 +12,7 @@ export {
   type GuestTokenKind,
 } from './guest-tokens';
 export { useGuestSession, type GuestSessionState } from './useGuestSession';
+export { claimGuestAssessment } from './claim';
 export { getProducts } from './api';
 export { PRODUCTS_QUERY_KEY, useProducts } from './hooks/useProducts';
 export { DISPLAY_CURRENCY, formatPrice, priceOf } from './products';
