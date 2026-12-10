@@ -15,7 +15,7 @@ const BUTTON_CLASSES = 'h-10 w-full gap-1 border-subtle text-label';
 
 /** One Unicity product: photo, category, name, size, price, and its page on Unicity's store. */
 export function ProductCard({ product }: { product: Product }) {
-  const category = PRODUCT_CATEGORIES.find((item) => item.id === product.category)?.label;
+  const category = PRODUCT_CATEGORIES.find((item) => item.id === product.categories[0])?.label;
   const label = (
     <>
       Get <span className="sr-only">{product.name} </span>on Unicity
@@ -53,7 +53,13 @@ export function ProductCard({ product }: { product: Product }) {
           {formatMoney(product.priceCents, PRODUCT_CURRENCY)}
         </p>
         <div className="mt-auto pt-3">
-          <p className="text-caption text-muted">{PRODUCTS_HERO.priceNote}</p>
+          <p className="text-caption text-muted">
+            {product.priceNote === 'member'
+              ? PRODUCTS_HERO.memberPriceNote
+              : product.priceNote === 'unavailable'
+                ? PRODUCTS_HERO.unavailableNote
+                : PRODUCTS_HERO.priceNote}
+          </p>
           <ButtonLink
             href={product.href}
             target="_blank"

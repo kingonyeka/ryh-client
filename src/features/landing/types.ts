@@ -90,18 +90,32 @@ export type CourseCard = {
 
 export type ComparisonValue = { kind: 'check'; note?: string } | { kind: 'none' } | string;
 
-export type ProductCategoryId = 'weight' | 'protein' | 'gut' | 'joints' | 'heart';
+/** Unicity's own store categories (their slugs). */
+export type ProductCategoryId =
+  | 'best-sellers'
+  | 'new'
+  | 'feel-great'
+  | 'health-and-fitness'
+  | 'take-control'
+  | 'packs'
+  | 'accessories';
 
 export type ProductCategory = { id: ProductCategoryId; label: string };
 
 export type Product = {
   id: string;
   name: string;
-  category: ProductCategoryId;
+  /** As on Unicity; a product can be in several. The first is shown on the card. */
+  categories: readonly ProductCategoryId[];
   /** What one order contains, e.g. "30 stick packs". */
   size: string;
   /** Unicity's one-time US price, in cents (tax and shipping extra). */
   priceCents: number;
+  /**
+   * `member`: Unicity sells it only at its member price. `unavailable`: out of stock on Unicity.
+   * Otherwise the usual "Unicity price" note.
+   */
+  priceNote?: 'member' | 'unavailable';
   badge?: 'top' | 'doctor';
   /** A cut-out on white, which the card blends into its grey. */
   image: { src: StaticImageData; alt: string };

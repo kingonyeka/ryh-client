@@ -14,19 +14,37 @@ function chip(name: string) {
 }
 
 describe('ProductCatalogue', () => {
-  it('shows all fourteen products with each category’s count, and no pager', () => {
+  it('shows the first sixteen of all products, with Unicity’s categories and their counts', () => {
     render(<ProductCatalogue />);
 
-    expect(productNames()).toHaveLength(14);
-    expect(chip('All 14')).toHaveAttribute('aria-pressed', 'true');
+    expect(productNames()).toHaveLength(16);
+    expect(chip('All 34')).toHaveAttribute('aria-pressed', 'true');
     [
-      'Weight & blood sugar 6',
-      'Protein & strength 2',
-      'Gut health 3',
-      'Joints & bones 2',
-      'Heart & omega-3 1',
+      'Bestsellers 10',
+      'New 1',
+      'Feel Great 11',
+      'Health & Fitness 13',
+      'Take Control 1',
+      'Bundle Packs 4',
+      'Accessories 6',
     ].forEach((name) => expect(chip(name)).toHaveAttribute('aria-pressed', 'false'));
-    expect(screen.queryByRole('navigation', { name: 'Product pages' })).not.toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Product pages' })).toBeInTheDocument();
+  });
+
+  it('marks member-only and out-of-stock products', async () => {
+    const user = userEvent.setup();
+    render(<ProductCatalogue />);
+    await user.click(chip('Accessories 6'));
+
+    const card = (name: string) =>
+      within(screen.getByRole('heading', { name }).closest('article')!);
+    expect(
+      card('Unicity Shopper Bag').getByText('Unicity member price · plus tax and shipping'),
+    ).toBeVisible();
+    expect(
+      card('Balance Micro Hydro Flask®').getByText('Out of stock on Unicity right now'),
+    ).toBeVisible();
+    expect(card('BlenderBottle®').getByText('Unicity price · plus tax and shipping')).toBeVisible();
   });
 
   it('describes each product with its Unicity price and its own page on the store', () => {
@@ -36,7 +54,7 @@ describe('ProductCatalogue', () => {
       screen.getByRole('heading', { name: 'Feel Great Balance+' }).closest('article')!,
     );
     expect(card.getByText('Top Pick')).toBeVisible();
-    expect(card.getByText('Weight & blood sugar')).toBeVisible();
+    expect(card.getByText('Feel Great')).toBeVisible();
     expect(card.getByText('30-day supply · 2 Balance, 1 Unimate')).toBeVisible();
     expect(card.getByText('$235.00')).toBeVisible();
     expect(card.queryByRole('deletion')).toBeNull();
@@ -55,34 +73,43 @@ describe('ProductCatalogue', () => {
     const user = userEvent.setup();
     render(<ProductCatalogue />);
 
-    await user.click(chip('Protein & strength 2'));
-    expect(chip('Protein & strength 2')).toHaveAttribute('aria-pressed', 'true');
-    expect(chip('All 14')).toHaveAttribute('aria-pressed', 'false');
-    expect(productNames()).toEqual(['StrongHold', 'Everyday Protein']);
+    await user.click(chip('Bundle Packs 4'));
+    expect(chip('Bundle Packs 4')).toHaveAttribute('aria-pressed', 'true');
+    expect(chip('All 34')).toHaveAttribute('aria-pressed', 'false');
+    expect(productNames()).toEqual([
+      '3X',
+      'Unimate + StrongHold Pack',
+      'Balance + StrongHold Pack',
+      'U Workout',
+    ]);
 
-    await user.type(screen.getByRole('searchbox', { name: 'Search for product' }), 'every');
-    expect(productNames()).toEqual(['Everyday Protein']);
+    await user.type(screen.getByRole('searchbox', { name: 'Search for product' }), 'balance');
+    expect(productNames()).toEqual(['Balance + StrongHold Pack']);
   });
 
   it('says when nothing matches and clears the search and category', async () => {
     const user = userEvent.setup();
     render(<ProductCatalogue />);
 
-    await user.click(chip('Heart & omega-3 1'));
+    await user.click(chip('Take Control 1'));
     await user.type(screen.getByRole('searchbox', { name: 'Search for product' }), 'fiber');
 
     expect(screen.getByRole('status')).toHaveTextContent('No products match “fiber”.');
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(screen.getByRole('searchbox', { name: 'Search for product' })).toHaveValue('');
-    expect(chip('All 14')).toHaveAttribute('aria-pressed', 'true');
-    expect(productNames()).toHaveLength(14);
+    expect(chip('All 34')).toHaveAttribute('aria-pressed', 'true');
+    expect(productNames()).toHaveLength(16);
   });
 
   it('says so when a category has nothing in it', async () => {
     const user = userEvent.setup();
-    render(<ProductCatalogue products={PRODUCTS.filter((item) => item.category === 'weight')} />);
+    render(
+      <ProductCatalogue
+        products={PRODUCTS.filter((item) => item.categories.includes('accessories'))}
+      />,
+    );
 
-    await user.click(chip('Gut health 0'));
+    await user.click(chip('New 0'));
     expect(screen.getByRole('status')).toHaveTextContent(/^No products match\.$/);
   });
 
@@ -102,7 +129,7 @@ describe('ProductCatalogue', () => {
     expect(productNames()).toEqual(['Product 17', 'Product 18', 'Product 19', 'Product 20']);
 
     // A new filter starts again from the first page.
-    await user.click(chip('Weight & blood sugar 20'));
+    await user.click(chip('Feel Great 20'));
     expect(productNames()).toHaveLength(16);
     expect(screen.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
   });
