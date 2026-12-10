@@ -37,8 +37,11 @@ type PayCardProps = {
   provider?: string;
   payment: ReturnType<typeof usePayment>;
   canPay: boolean;
-  /** Back: a link, or a button when leaving must let something go first (S4's place). */
-  back: { href: string } | { onClick: () => void };
+  /**
+   * Back: a link, or a button when leaving must let something go first (S4's place). None for a
+   * call the care team booked: there's no earlier step.
+   */
+  back?: { href: string } | { onClick: () => void };
 };
 
 /** 13, 50 and S4: the payment card. Pay opens Stripe's form here, or the provider's page. */
@@ -102,7 +105,9 @@ export function PayCard({
       )}
 
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        {'href' in back ? (
+        {!back ? (
+          <span />
+        ) : 'href' in back ? (
           <Link href={back.href} className={BACK_CLASSES}>
             <ArrowLeftIcon className="size-5" />
             Back

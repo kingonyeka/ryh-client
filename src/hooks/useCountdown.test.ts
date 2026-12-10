@@ -91,6 +91,10 @@ describe('formatShortCountdown', () => {
     [45, '0:45'],
     [5, '0:05'],
     [75, '1:15'],
+    [3599, '59:59'],
+    // Over an hour (a 24-hour payment link): hours, then minutes and seconds.
+    [3600, '1:00:00'],
+    [86_352, '23:59:12'],
   ])('shows %i seconds as %s', (seconds, expected) => {
     expect(formatShortCountdown(seconds)).toBe(expected);
   });

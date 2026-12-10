@@ -33,11 +33,25 @@ import { CREDIT_DAYS, RESET_SLUG } from '../options';
 import { PaymentNotReady } from './PaymentNotReady';
 
 const FIRST_INSTALLMENT = 1;
+const CONTACT_HREF = '/contact';
+
+type PaymentScreenProps = {
+  /** The booking to pay for; otherwise `?booking=`. */
+  bookingId?: string;
+  /**
+   * A call the care team booked and sent a payment link for (`/consultations/:id/pay`): no Back
+   * to the details, and a link that expires rather than a time to pick again.
+   */
+  isStaffBooked?: boolean;
+};
 
 /** 13 Pay securely, and 50 Payment declined (`?declined=1&order=`). */
-export function PaymentScreen() {
+export function PaymentScreen({
+  bookingId: bookingIdProp,
+  isStaffBooked = false,
+}: PaymentScreenProps) {
   const searchParams = useSearchParams();
-  const bookingId = searchParams.get(BOOKING_PARAM) ?? undefined;
+  const bookingId = bookingIdProp ?? searchParams.get(BOOKING_PARAM) ?? undefined;
   const orderId = searchParams.get(ORDER_PARAM) ?? undefined;
   const isDeclined = Boolean(orderId) && searchParams.get(DECLINED_PARAM) === '1';
   const isFromProfile = searchParams.get(ORIGIN_PARAM) === PROFILE_ORIGIN;
@@ -91,7 +105,9 @@ export function PaymentScreen() {
       subtitle={
         isDeclined
           ? "Your time is still held. Let's try again."
-          : `${data.visitType.shortName} with Dr. Dieter`
+          : isStaffBooked
+            ? `Your care team booked this ${data.visitType.shortName} with Dr. Dieter for you`
+            : `${data.visitType.shortName} with Dr. Dieter`
       }
       hold={{ label: 'Time held', secondsLeft: isHeld ? (secondsLeft ?? null) : null }}
       isDeclined={isDeclined}
@@ -129,7 +145,15 @@ export function PaymentScreen() {
         )
       }
       notices={
-        !isHeld ? (
+        !isHeld && isStaffBooked ? (
+          <Alert tone="warning" title="This payment link has expired">
+            The time is no longer held for you. Please{' '}
+            <Link href={CONTACT_HREF} className="font-bold underline">
+              contact your care team
+            </Link>{' '}
+            for a new link. You weren&apos;t charged.
+          </Alert>
+        ) : !isHeld ? (
           <Alert tone="warning" title="Your hold ended">
             We held this time for 10 minutes.{' '}
             <Link href={timeHref} className="font-bold underline">
@@ -160,7 +184,7 @@ export function PaymentScreen() {
       provider={quote.data?.provider}
       payment={payment}
       canPay={isHeld && Boolean(checkout) && Boolean(quote.data)}
-      back={{ href: detailsHref }}
+      back={isStaffBooked ? undefined : { href: detailsHref }}
     />
   );
 }
