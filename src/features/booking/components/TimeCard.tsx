@@ -1,6 +1,7 @@
 'use client';
 
 import type { UseQueryResult } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
@@ -69,6 +70,24 @@ export function TimeCard({
             <Skeleton key={index} className="h-12" />
           ))}
         </div>
+      </div>
+    );
+  }
+
+  if (data.acceptingBookings === false || data.bookable === false) {
+    // Not designed: bookings switched off (all of them, or this consultation type).
+    return (
+      <div role="status" className="rounded-md bg-slate-100 px-5 py-4">
+        <p className="text-body-md font-bold text-heading">
+          We&apos;re not taking bookings right now
+        </p>
+        <p className="mt-1 text-body-compact text-muted">
+          Please check back soon, or{' '}
+          <Link href="/contact" className="font-bold text-heading underline">
+            contact us
+          </Link>
+          .
+        </p>
       </div>
     );
   }

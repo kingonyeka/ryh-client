@@ -29,6 +29,8 @@ const SLOT_ERRORS: Record<string, string> = {
   slot_too_soon: 'Times need to be at least 2 hours away.',
   slot_too_far: 'You can book up to 60 days ahead.',
   slot_unavailable: "Dr. Dieter isn't working then.",
+  visit_type_unavailable: "This consultation can't be booked right now.",
+  bookings_paused: 'Bookings are paused right now. Please try again later.',
 };
 
 function isVisitType(value: string | null): value is VisitType {

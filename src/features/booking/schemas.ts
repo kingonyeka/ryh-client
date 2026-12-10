@@ -42,6 +42,10 @@ export const availabilitySchema = z.object({
   from: z.string(),
   to: z.string(),
   nextAvailable: z.string().nullable(),
+  /** false: Dr. Dieter isn't taking bookings (every day is empty). */
+  acceptingBookings: z.boolean().optional(),
+  /** false: this consultation type is switched off. */
+  bookable: z.boolean().optional(),
   days: z.array(daySchema),
 });
 

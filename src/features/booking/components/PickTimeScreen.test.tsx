@@ -175,6 +175,31 @@ describe('PickTimeScreen', () => {
     expect(screen.getByRole('button', { name: /Continue/ })).toBeDisabled();
   });
 
+  it('says when bookings are paused, instead of showing the week', async () => {
+    jest.mocked(getAvailability).mockResolvedValue({
+      ...TEST_AVAILABILITY,
+      acceptingBookings: false,
+      nextAvailable: null,
+    });
+    renderWithClient(<PickTimeScreen />);
+
+    expect(await screen.findByText("We're not taking bookings right now")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'contact us' })).toHaveAttribute('href', '/contact');
+    expect(screen.queryByRole('heading', { name: /November/ })).not.toBeInTheDocument();
+  });
+
+  it('explains a consultation type that has been switched off', async () => {
+    const user = userEvent.setup();
+    mockHold.mockRejectedValue(new ApiError(400, { code: 'visit_type_unavailable' }));
+    await renderPicker();
+
+    await user.click(time(/^9:00 AM/));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "This consultation can't be booked right now.",
+    );
+  });
+
   it('lets the time go on Back, and returns to where they came from', async () => {
     const user = userEvent.setup();
     mockSearch = `type=fit&booking=${TEST_BOOKING_ID}&from=profile`;
