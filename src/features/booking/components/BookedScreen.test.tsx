@@ -56,7 +56,7 @@ describe('BookedScreen', () => {
     );
     expect(await screen.findByText('Payment received · $149')).toBeInTheDocument();
     expect(screen.getByText('We sent a secure sign-in link to')).toBeInTheDocument();
-    expect(screen.getByText('t•••••@example.com')).toBeInTheDocument();
+    expect(screen.getByText('t•••@example.com')).toBeInTheDocument();
     expect(screen.queryByText('test@example.com')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Open Gmail/ })).toHaveAttribute(
       'href',

@@ -2,6 +2,10 @@ import { api } from '@/lib/api-client';
 import type { SessionResponse } from '@/lib/auth';
 
 import type {
+  BookingLinkChallenge,
+  BookingLinkConfirmRequest,
+  BookingLinkSession,
+  CodeChannel,
   GoogleSessionResponse,
   GoogleSignInRequest,
   LoginRequest,
@@ -80,6 +84,35 @@ export function resetPassword(request: ResetPasswordRequest) {
   return api<{ passwordUpdated: boolean }>('/auth/password/reset', {
     method: 'POST',
     body: request,
+    auth: false,
+  });
+}
+
+// The "You're booked" email link. Public: the token, then the challenge, prove who it is.
+
+/** Opens the link: sends a code (texted, or emailed with no mobile). `410 link_expired`. */
+export function startBookingLink(token: string) {
+  return api<BookingLinkChallenge>('/auth/booking-link', {
+    method: 'POST',
+    body: { token },
+    auth: false,
+  });
+}
+
+/** A new code, to the same channel or the one asked for ("Send to email instead"). */
+export function resendBookingLinkCode(challengeId: string, channel?: CodeChannel) {
+  return api<BookingLinkChallenge>('/auth/booking-link/resend', {
+    method: 'POST',
+    body: { challengeId, ...(channel && { channel }) },
+    auth: false,
+  });
+}
+
+/** The code (and a password, if they set one): signed in, kept for 30 days. */
+export function confirmBookingLink(request: BookingLinkConfirmRequest) {
+  return api<BookingLinkSession>('/auth/booking-link/confirm', {
+    method: 'POST',
+    body: { ...request, rememberMe: true },
     auth: false,
   });
 }

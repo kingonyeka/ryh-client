@@ -12,7 +12,7 @@ import { useAccount } from '@/hooks/useAccount';
 
 import { useConfirmedBooking } from '../hooks/useConfirmedBooking';
 import { BOOKING_PARAM } from '../links';
-import { maskEmail } from '../mask-email';
+import { maskEmail } from '@/lib/mask-email';
 import { BookingSummaryAccordion } from './BookingSummaryAccordion';
 import { Confetti } from './Confetti';
 

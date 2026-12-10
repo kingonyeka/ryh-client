@@ -4,7 +4,7 @@ import { LockIcon } from '@/components/ui/icons';
 import type { Account } from '@/lib/auth';
 import { maskEmail } from '@/lib/mask-email';
 
-import { maskPhone } from '../mask-phone';
+import { maskPhone } from '@/lib/mask-phone';
 import { VerifiedField } from './VerifiedField';
 
 /**
