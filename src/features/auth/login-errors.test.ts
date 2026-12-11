@@ -58,10 +58,10 @@ describe('describeLoginError', () => {
     expect(locked()).toBe('Try again in a few minutes, or reset your password.');
   });
 
-  it('points Google/Apple-only and disabled accounts to their next step', () => {
+  it('points Google-only and disabled accounts to their next step', () => {
     expect(
       describeLoginError(apiError(401, 'password_not_set', { detail: 'No password yet' })).body,
-    ).toContain('Continue with one of those');
+    ).toContain('Continue with Google');
     expect(
       describeLoginError(apiError(403, 'account_disabled', { detail: 'Account disabled' })).body,
     ).toBe('Please contact support for help with your account.');

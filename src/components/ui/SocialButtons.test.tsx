@@ -5,19 +5,21 @@ import { SocialButtons } from './SocialButtons';
 
 describe('SocialButtons', () => {
   it.each(['Sign up', 'Continue'] as const)(
-    'offers Google and Apple with "%s", announced as coming soon',
+    'offers Google with "%s", announced as coming soon until it is set up',
     (verb) => {
       render(<SocialButtons verb={verb} />);
 
-      for (const provider of ['Google', 'Apple']) {
-        const button = screen.getByRole('button', {
-          name: `${verb} with ${provider} (coming soon)`,
-        });
-        expect(button).toBeVisible();
-        expect(button).toHaveAttribute('aria-disabled', 'true');
-      }
+      const button = screen.getByRole('button', { name: `${verb} with Google (coming soon)` });
+      expect(button).toBeVisible();
+      expect(button).toHaveAttribute('aria-disabled', 'true');
     },
   );
+
+  it('hides Apple until the API supports it', () => {
+    render(<SocialButtons verb="Continue" />);
+
+    expect(screen.queryByRole('button', { name: /Apple/ })).not.toBeInTheDocument();
+  });
 
   it('does nothing when pressed and stays reachable by keyboard', async () => {
     const user = userEvent.setup();
@@ -31,7 +33,6 @@ describe('SocialButtons', () => {
     await user.tab();
     expect(screen.getByRole('button', { name: /Continue with Google/ })).toHaveFocus();
     await user.keyboard('{Enter}');
-    await user.click(screen.getByRole('button', { name: /Continue with Apple/ }));
 
     expect(handleSubmit).not.toHaveBeenCalled();
   });
@@ -41,6 +42,5 @@ describe('SocialButtons', () => {
 
     expect(screen.getByRole('button', { name: 'Google' })).toBeVisible();
     expect(screen.queryByRole('button', { name: /Continue with Google/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Continue with Apple/ })).toBeVisible();
   });
 });

@@ -2,7 +2,6 @@ import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import { ComingSoonButton } from './ComingSoonButton';
-import { AppleIcon } from './icons';
 
 const GOOGLE_MARK_SIZE = 18;
 
@@ -14,11 +13,11 @@ export type SocialButtonsProps = {
 };
 
 // Google works once its Client ID is set (the auth feature passes its button in `google`).
-// TODO(auth): Apple once the API switches it on (it answers 503 provider_not_configured until
-// then). Until then it is drawn as designed but announced as coming soon and does nothing.
+// TODO(auth): add "Continue with Apple" (AppleIcon is ready) once the API switches Apple on. It
+// answers 503 provider_not_configured until then, so the button is hidden (user, 2026-12-11).
 export function SocialButtons({ verb, google }: SocialButtonsProps) {
   return (
-    <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 short:mt-4">
+    <div className="mt-5 grid grid-cols-1 gap-4 short:mt-4">
       {google ?? (
         <ComingSoonButton
           variant="secondary"
@@ -36,9 +35,6 @@ export function SocialButtons({ verb, google }: SocialButtonsProps) {
           {verb} with Google
         </ComingSoonButton>
       )}
-      <ComingSoonButton variant="secondary" className="gap-2" leadingIcon={<AppleIcon />}>
-        {verb} with Apple
-      </ComingSoonButton>
     </div>
   );
 }
