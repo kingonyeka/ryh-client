@@ -8,8 +8,8 @@ jest.mock('@/hooks/useAccount', () => ({ useAccount: jest.fn() }));
 
 const mockUseAccount = jest.mocked(useAccount);
 
-function accountState(data: unknown) {
-  mockUseAccount.mockReturnValue({ data } as ReturnType<typeof useAccount>);
+function accountState(data: unknown, isPending = false) {
+  mockUseAccount.mockReturnValue({ data, isPending } as ReturnType<typeof useAccount>);
 }
 
 describe('HeaderAccountLink', () => {
@@ -25,5 +25,13 @@ describe('HeaderAccountLink', () => {
     render(<HeaderAccountLink variant="menu" />);
 
     expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/home');
+  });
+
+  it('shimmers in the button’s place until it knows who is here', () => {
+    accountState(undefined, true);
+    render(<HeaderAccountLink />);
+
+    expect(screen.getByRole('status', { name: 'Loading your account' })).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ShieldIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { getErrorCode } from '@/lib/api-client';
 import type { SessionUser } from '@/lib/auth';
 
@@ -14,7 +14,7 @@ import { BOOKING_LINK_ERROR } from '../booking-link-errors';
 import { useBookingLink } from '../hooks/useBookingLink';
 import type { BookingLinkChallenge } from '../types';
 import { BookingLinkCard } from './BookingLinkCard';
-import { BookingLinkCodeForm } from './BookingLinkCodeForm';
+import { BookingLinkCodeForm, CODE_LENGTH } from './BookingLinkCodeForm';
 import { BookingLinkDone } from './BookingLinkDone';
 import { BookingLinkExpired } from './BookingLinkExpired';
 
@@ -70,11 +70,16 @@ export function BookingLinkScreen() {
         </Alert>
       )}
       {!challenge && !link.isError && (
-        <div role="status" aria-label="Sending your code" className="mt-7 flex flex-col gap-4">
-          <Skeleton className="h-12 w-72" />
-          <Skeleton className="h-20" />
-          <Skeleton className="h-14" />
-        </div>
+        <SkeletonGroup label="Sending your code" className="mt-7">
+          <Skeleton className="h-5 w-40 rounded-sm" />
+          <div className="mt-2 flex gap-3">
+            {Array.from({ length: CODE_LENGTH }, (_, index) => (
+              <Skeleton key={index} className="h-14 flex-1" />
+            ))}
+          </div>
+          <Skeleton className="mt-3 h-4 w-48 rounded-sm" />
+          <Skeleton className="mt-7 h-12 w-full" />
+        </SkeletonGroup>
       )}
       {challenge && (
         <BookingLinkCodeForm

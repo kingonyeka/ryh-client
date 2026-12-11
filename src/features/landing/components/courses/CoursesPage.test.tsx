@@ -64,6 +64,27 @@ describe('CoursesPage', () => {
     expect(grid().getAllByRole('heading', { level: 3 })).toHaveLength(4);
   });
 
+  it('moves the results up under the search while searching, then puts the hero back', async () => {
+    const user = userEvent.setup();
+    render(<CoursesPage />);
+    const featured = () => screen.queryByRole('article', { name: 'The Complete Metabolic Course' });
+
+    const search = screen.getByRole('searchbox', { name: 'Search courses' });
+    await user.type(search, 'reset');
+
+    expect(featured()).not.toBeInTheDocument();
+    expect(screen.queryByText(/Short, doctor-made courses/)).toBeNull();
+    // Still the page's one h1 for screen readers, only hidden from view.
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Learn at your own pace.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 match for “reset”');
+    expect(search).toHaveFocus();
+
+    await user.clear(search);
+    expect(featured()).toBeInTheDocument();
+  });
+
   it('compares course and coaching in a table that says what is included', () => {
     render(<CoursesPage />);
 

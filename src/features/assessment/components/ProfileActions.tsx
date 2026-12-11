@@ -16,10 +16,12 @@ type ProfileActionsProps = {
   assessmentId: string;
   /** Members get it at their account email straight away; guests say where. */
   isMember: boolean;
+  /** Email and PDF are only for people who have paid (user, 2026-12-11); otherwise hidden. */
+  canGetFile: boolean;
 };
 
-/** P2·10 foot: back to the answers, the disclaimer, email and PDF. */
-export function ProfileActions({ assessmentId, isMember }: ProfileActionsProps) {
+/** P2·10 foot: back to the answers, the disclaimer, and (once they've paid) email and PDF. */
+export function ProfileActions({ assessmentId, isMember, canGetFile }: ProfileActionsProps) {
   const toast = useToast();
   const email = useEmailProfile(assessmentId);
   const pdf = useDownloadProfilePdf(assessmentId);
@@ -59,31 +61,35 @@ export function ProfileActions({ assessmentId, isMember }: ProfileActionsProps) 
       <p className="text-caption text-muted md:flex-1 md:text-center">
         An educational profile, not a diagnosis. Dr. Dieter confirms what&apos;s right for you.
       </p>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-2">
-        <Button
-          variant="tertiary"
-          size="md"
-          isLoading={email.isPending}
-          loadingLabel="Sending your profile…"
-          onClick={handleEmail}
-        >
-          Email me my profile
-        </Button>
-        <Button
-          variant="secondary"
-          size="md"
-          isLoading={pdf.isPending}
-          loadingLabel="Downloading your profile…"
-          onClick={handleDownload}
-        >
-          Download PDF
-        </Button>
-      </div>
-      <EmailProfileDialog
-        assessmentId={assessmentId}
-        isOpen={isDialogOpen}
-        onClose={() => setIsDialogOpen(false)}
-      />
+      {canGetFile && (
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-2">
+          <Button
+            variant="tertiary"
+            size="md"
+            isLoading={email.isPending}
+            loadingLabel="Sending your profile…"
+            onClick={handleEmail}
+          >
+            Email me my profile
+          </Button>
+          <Button
+            variant="secondary"
+            size="md"
+            isLoading={pdf.isPending}
+            loadingLabel="Downloading your profile…"
+            onClick={handleDownload}
+          >
+            Download PDF
+          </Button>
+        </div>
+      )}
+      {canGetFile && (
+        <EmailProfileDialog
+          assessmentId={assessmentId}
+          isOpen={isDialogOpen}
+          onClose={() => setIsDialogOpen(false)}
+        />
+      )}
     </div>
   );
 }

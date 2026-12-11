@@ -79,11 +79,11 @@ describe('Button', () => {
   it('renders a leading icon next to the label', () => {
     render(
       <Button variant="secondary" size="md" isFullWidth leadingIcon={<span data-testid="icon" />}>
-        Sign up with Apple
+        Sign up with Google
       </Button>,
     );
 
-    expect(screen.getByRole('button', { name: 'Sign up with Apple' })).toContainElement(
+    expect(screen.getByRole('button', { name: 'Sign up with Google' })).toContainElement(
       screen.getByTestId('icon'),
     );
   });

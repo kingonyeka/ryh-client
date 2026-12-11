@@ -26,18 +26,20 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-background">
       <div className="relative h-50 shrink-0 bg-gray-50">
-        <div className="absolute inset-0 m-auto h-33 w-52">
-          {/* Unicity's shots are on white: "multiply" melts the white into the card's grey. */}
-          <ContentImage
-            src={product.image.src}
-            alt={product.image.alt}
-            fill
-            sizes="13rem"
-            preview="skeleton"
-            skeletonClassName="rounded-md"
-            className="object-contain mix-blend-multiply"
-          />
-        </div>
+        {/*
+          The photo area is the image's parent, so the loading shimmer covers all of it (user).
+          The photo itself keeps its drawn 13rem × 8.25rem box, centred: `!` beats the inline
+          size next/image gives a `fill` image. Unicity's shots are on white: "multiply" melts
+          the white into the card's grey.
+        */}
+        <ContentImage
+          src={product.image.src}
+          alt={product.image.alt}
+          fill
+          sizes="13rem"
+          preview="skeleton"
+          className="m-auto h-33! w-52! object-contain mix-blend-multiply"
+        />
         {product.badge && (
           <span className="absolute top-3 left-3 flex h-6 items-center rounded-sm bg-primary px-2 text-caption font-semibold text-on-primary">
             {PRODUCT_BADGES[product.badge]}

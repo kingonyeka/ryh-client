@@ -1,6 +1,7 @@
 'use client';
 
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { AUTH_LINKS } from '@/features/signup';
 import { useAccount } from '@/hooks/useAccount';
 import { cn } from '@/lib/utils';
@@ -18,8 +19,21 @@ type HeaderAccountLinkProps = {
  * to the landing page, so this is how members get back to their portal.
  */
 export function HeaderAccountLink({ variant = 'bar', onNavigate }: HeaderAccountLinkProps) {
-  const { data: account } = useAccount();
+  const { data: account, isPending } = useAccount();
   const isLoggedIn = Boolean(account);
+
+  // Until we know who's here, the button shimmers rather than flipping from "Sign in" (user).
+  if (isPending) {
+    return (
+      <span
+        role="status"
+        aria-label="Loading your account"
+        className={cn(variant === 'menu' && 'w-full')}
+      >
+        <Skeleton className={cn('h-12', variant === 'menu' ? 'w-full' : 'w-28')} />
+      </span>
+    );
+  }
 
   return (
     <ButtonLink

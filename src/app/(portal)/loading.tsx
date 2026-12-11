@@ -1,5 +1,5 @@
-import { PageLoader } from '@/components/ui/PageLoader';
+import { PortalPageSkeleton } from '@/features/portal';
 
 export default function Loading() {
-  return <PageLoader />;
+  return <PortalPageSkeleton />;
 }

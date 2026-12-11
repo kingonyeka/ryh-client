@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 
 import type { Availability } from '../schemas';
 import {
@@ -23,6 +23,7 @@ import { SlotGrid } from './SlotGrid';
 import { WeekCalendar } from './WeekCalendar';
 
 const SKELETON_SLOTS = 8;
+const DAYS_IN_WEEK = 7;
 
 type TimeCardProps = {
   availability: UseQueryResult<Availability>;
@@ -62,15 +63,30 @@ export function TimeCard({
 
   if (!data || !today) {
     return (
-      <div role="status" aria-label="Loading times" className="flex flex-col gap-6">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-21" />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {Array.from({ length: SKELETON_SLOTS }, (_, index) => (
-            <Skeleton key={index} className="h-12" />
-          ))}
+      <SkeletonGroup label="Loading times" className="flex flex-col gap-6">
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <Skeleton className="h-6 w-48" />
+            <div className="flex gap-2">
+              <Skeleton className="size-10" />
+              <Skeleton className="size-10" />
+            </div>
+          </div>
+          <div className="mt-6 grid grid-cols-7 gap-1 md:gap-2">
+            {Array.from({ length: DAYS_IN_WEEK }, (_, index) => (
+              <Skeleton key={index} className="h-16 md:h-20" />
+            ))}
+          </div>
         </div>
-      </div>
+        <div>
+          <Skeleton className="h-5 w-24 rounded-sm" />
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            {Array.from({ length: SKELETON_SLOTS }, (_, index) => (
+              <Skeleton key={index} className="h-12" />
+            ))}
+          </div>
+        </div>
+      </SkeletonGroup>
     );
   }
 

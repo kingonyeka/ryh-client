@@ -201,6 +201,25 @@ describe('PaymentScreen', () => {
     expect(await screen.findByRole('region', { name: 'Your order' })).toBeInTheDocument();
   });
 
+  it('offers to try again when the products fail to load, instead of loading forever', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getProducts).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    renderWithClient(<PaymentScreen />);
+
+    expect(await screen.findByText("We couldn't load the price")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('region', { name: 'Your order' })).toBeInTheDocument();
+  });
+
+  it('says when the consultation has no product to pay for online', async () => {
+    jest.mocked(getProducts).mockResolvedValue([]);
+    renderWithClient(<PaymentScreen />);
+
+    expect(await screen.findByText("This can't be paid for online right now")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'contact us' })).toHaveAttribute('href', '/contact');
+  });
+
   it('loads, fails and retries the booking', async () => {
     const user = userEvent.setup();
     jest.mocked(getBooking).mockRejectedValueOnce(new TypeError('Failed to fetch'));

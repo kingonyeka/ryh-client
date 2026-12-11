@@ -5,7 +5,10 @@ import { SocialButtons } from '@/components/ui/SocialButtons';
 
 import { SignupShell } from './SignupShell';
 
-jest.mock('next/navigation', () => ({ useSelectedLayoutSegment: () => null }));
+jest.mock('next/navigation', () => ({
+  useSelectedLayoutSegment: () => null,
+  usePathname: () => '/signup',
+}));
 
 describe('SignupShell with a signup card', () => {
   beforeEach(() => {
@@ -14,7 +17,7 @@ describe('SignupShell with a signup card', () => {
         <AuthCard
           eyebrow={['Step 1 of 3', 'Your details']}
           title="Create your account"
-          description="Sign up with Google or Apple, or use your email and mobile number."
+          description="Sign up with Google, or use your email and mobile number."
         >
           <SocialButtons verb="Sign up" />
         </AuthCard>
@@ -47,8 +50,8 @@ describe('SignupShell with a signup card', () => {
     );
   });
 
-  it('shows the Google and Apple sign-up buttons, not live yet', () => {
+  it('shows the Google sign-up button, not live yet, and no Apple button', () => {
     expect(screen.getByRole('button', { name: 'Sign up with Google (coming soon)' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Sign up with Apple (coming soon)' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Apple/ })).not.toBeInTheDocument();
   });
 });

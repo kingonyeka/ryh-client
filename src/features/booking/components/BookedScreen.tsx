@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ArrowRightIcon, CheckCircleIcon, MailIcon, PartyPopperIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { formatPrice } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
 
@@ -44,11 +44,15 @@ export function BookedScreen() {
     }
     if (booking.isPending || account.isPending) {
       return (
-        <div role="status" aria-label="Loading your booking" className="flex flex-col gap-5">
-          <Skeleton className="h-10 w-48 md:mx-auto" />
-          <Skeleton className="h-24" />
-          <Skeleton className="h-20" />
-        </div>
+        <SkeletonGroup label="Loading your booking" className="flex flex-col gap-5">
+          <Skeleton className="size-18 rounded-full md:mx-auto" />
+          <Skeleton className="h-8 w-40 md:mx-auto" />
+          <Skeleton className="h-10 w-4/5 md:mx-auto md:h-12" />
+          <Skeleton className="h-5 w-full rounded-sm md:mx-auto md:w-3/4" />
+          <Skeleton className="h-12 w-64 max-w-full md:mx-auto" />
+          <Skeleton className="h-12 w-48 md:mx-auto" />
+          <Skeleton className="h-16 w-full" />
+        </SkeletonGroup>
       );
     }
 

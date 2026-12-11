@@ -10,7 +10,7 @@ import { Skeleton } from './Skeleton';
 type ContentImageProps = Omit<ImageProps, 'placeholder'> & {
   /**
    * What shows while it loads: a blurred preview (photos imported from `src/assets`, whose blur
-   * Next.js makes at build time) or a pulsing skeleton (cut-outs, where a blur looks muddy).
+   * Next.js makes at build time) or the shimmering skeleton (cut-outs, where a blur looks muddy).
    * Defaults to the blur when the image has one.
    */
   preview?: 'blur' | 'skeleton';

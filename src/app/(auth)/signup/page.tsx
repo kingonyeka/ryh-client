@@ -16,7 +16,7 @@ export default function SignupDetailsPage() {
       eyebrow={['Step 1 of 3', 'Your details']}
       progress={{ current: 1, total: 3 }}
       title="Create your account"
-      description="Sign up with Google or Apple, or use your email."
+      description="Sign up with Google, or use your email."
       isTall
     >
       <RedirectIfSignedIn />

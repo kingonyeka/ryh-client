@@ -77,7 +77,8 @@ export function describeLoginError(error: unknown): LoginErrorMessage {
     case LOGIN_ERROR.passwordNotSet:
       return {
         title: detail,
-        body: 'This account uses Google or Apple. Continue with one of those, or email yourself a sign-in link.',
+        // Apple is hidden until the API supports it, so only Google is offered here.
+        body: 'This account signs in with Google. Continue with Google, or email yourself a sign-in link.',
       };
     case LOGIN_ERROR.resendTooSoon:
       return {

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { SpinnerIcon } from './icons';
 
 const BASE_CLASSES =
-  'relative inline-flex items-center justify-center gap-3 rounded-md text-body font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'relative inline-flex items-center justify-center gap-3 rounded-md text-body font-bold press focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 // Design system "Actions": one primary action per task; secondary for parallel options such as
 // Back or Cancel; tertiary for contextual actions without a filled surface.

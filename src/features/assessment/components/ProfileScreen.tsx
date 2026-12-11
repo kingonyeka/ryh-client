@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { priceOf, useProducts } from '@/features/checkout';
 import { useProgram } from '@/features/enrollment';
+import { useHasPaid } from '@/features/profile';
 import { useAccount } from '@/hooks/useAccount';
 import { getErrorCode } from '@/lib/api-client';
 
@@ -50,6 +51,7 @@ function ProfileView({ profile, assessmentId, firstName, isMember }: ProfileView
   const products = useProducts();
   const program = useProgram();
   const { primary, alternatives } = profile.recommendation;
+  const paid = useHasPaid();
 
   return (
     <div className="px-6 pt-8 pb-16 md:px-8 md:pt-12 lg:px-20">
@@ -102,7 +104,11 @@ function ProfileView({ profile, assessmentId, firstName, isMember }: ProfileView
           <AlreadySure products={products.data} maxPeople={program.data?.maxPeople} />
         </div>
         <div className="mt-10">
-          <ProfileActions assessmentId={assessmentId} isMember={isMember} />
+          <ProfileActions
+            assessmentId={assessmentId}
+            isMember={isMember}
+            canGetFile={!paid.isPending && paid.hasPaid}
+          />
         </div>
       </div>
     </div>

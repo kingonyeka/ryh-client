@@ -63,7 +63,10 @@ export function Recommendation({ primary, price, isPriceLoading }: Recommendatio
         <div className="flex flex-col gap-8 rounded-lg bg-navy-800 p-7">
           <div>
             {isPriceLoading ? (
-              <Skeleton className="h-14 w-32 bg-navy-700" />
+              <div role="status" aria-label="Loading the price">
+                <Skeleton tone="brand" className="h-14 w-32" />
+                <Skeleton tone="brand" className="mt-2 h-4 w-28 rounded-sm" />
+              </div>
             ) : (
               price && (
                 <>

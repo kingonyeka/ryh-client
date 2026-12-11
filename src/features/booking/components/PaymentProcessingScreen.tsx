@@ -6,10 +6,10 @@ import { useEffect, useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { ClockIcon, LockIcon, ShieldIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/Skeleton';
 import {
   formatPrice,
   OrderSummary,
+  OrderSummarySkeleton,
   PaymentFrame,
   PaymentSteps,
   type StepState,
@@ -120,7 +120,7 @@ export function PaymentProcessingScreen() {
           tone="grey"
         />
       ) : (
-        phase !== 'error' && <Skeleton className="h-16" />
+        phase !== 'error' && <OrderSummarySkeleton />
       )}
 
       <PaymentSteps

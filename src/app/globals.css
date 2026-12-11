@@ -202,6 +202,16 @@
   /* Drivers explorer: the new driver's details fade up and its photo fades in (user). */
   --animate-swap: swap 360ms ease-out both;
   --animate-fade: fade 480ms ease-out both;
+  /*
+   * Loading standard (user, 2026-12-11: "style A · sweep"): a light band runs across each
+   * skeleton block. 1.4s of travel, then a short rest before the next pass.
+   */
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+  /* Skeletons appear only after 150ms, so pages that load quickly never flash them. */
+  --animate-skeleton-in: fade 200ms ease-out 150ms both;
+  /* Every page fades and rises in (PageEntrance, in each layout). "backwards" leaves no transform
+     behind afterwards, so fixed and sticky children aren't affected once it's done. */
+  --animate-page-in: page-in 300ms ease-out backwards;
 
   @keyframes toast-in {
     from {
@@ -227,6 +237,23 @@
   @keyframes fade {
     from {
       opacity: 0;
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    78%,
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      translate: 0 0.5rem;
     }
   }
 
@@ -293,6 +320,18 @@
   --theme-disabled: var(--color-slate-100);
   --theme-on-disabled: var(--color-slate-700);
 
+  /* Loading skeletons: blocks on cards, blocks on the page background, and the sweeping band. */
+  --theme-skeleton: var(--color-navy-100);
+  --theme-skeleton-strong: var(--color-slate-200);
+  --theme-skeleton-highlight: var(--color-navy-50);
+  /* On navy panels (e.g. the recommendation card), whatever the theme. */
+  --theme-skeleton-brand: var(--color-navy-700);
+  --theme-skeleton-brand-highlight: color-mix(
+    in oklab,
+    var(--color-navy-500) 60%,
+    var(--color-navy-700)
+  );
+
   /* Status: -subtle = background, -strong = title and text on it */
   --theme-info-subtle: var(--color-info-50);
   --theme-info-strong: var(--color-info-700);
@@ -343,6 +382,16 @@
   --theme-disabled: var(--color-navy-800);
   --theme-on-disabled: var(--color-navy-300);
 
+  --theme-skeleton: var(--color-navy-800);
+  --theme-skeleton-strong: var(--color-navy-800);
+  --theme-skeleton-highlight: var(--color-navy-700);
+  --theme-skeleton-brand: var(--color-navy-700);
+  --theme-skeleton-brand-highlight: color-mix(
+    in oklab,
+    var(--color-navy-500) 60%,
+    var(--color-navy-700)
+  );
+
   /* Status tints: the light-mode text colour mixed into the card colour, with light text. */
   --theme-info-subtle: color-mix(in oklab, var(--color-info-700) 35%, var(--color-navy-900));
   --theme-info-strong: var(--color-info-50);
@@ -391,6 +440,11 @@
   --color-action-pressed: var(--theme-action-pressed);
   --color-disabled: var(--theme-disabled);
   --color-on-disabled: var(--theme-on-disabled);
+  --color-skeleton: var(--theme-skeleton);
+  --color-skeleton-strong: var(--theme-skeleton-strong);
+  --color-skeleton-highlight: var(--theme-skeleton-highlight);
+  --color-skeleton-brand: var(--theme-skeleton-brand);
+  --color-skeleton-brand-highlight: var(--theme-skeleton-brand-highlight);
   --color-info-subtle: var(--theme-info-subtle);
   --color-info-strong: var(--theme-info-strong);
   --color-success-subtle: var(--theme-success-subtle);
@@ -437,6 +491,55 @@
 
 [data-motion='on'] [data-parallax] {
   translate: 0 var(--story-shift, 0);
+}
+
+/*
+ * The loading sweep (Skeleton). The band's colour comes from --shimmer-highlight, which each
+ * skeleton tone sets; with reduced motion the block simply stays still.
+ */
+@utility shimmer {
+  /* The block needs a position (Skeleton adds `relative` unless it's placed absolutely). */
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 20%,
+      var(--shimmer-highlight, var(--color-skeleton-highlight)) 50%,
+      transparent 80%
+    );
+    animation: var(--animate-shimmer);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+/*
+ * Pressed feedback (user, 2026-12-11): clickable controls shrink slightly and darken while held,
+ * then spring back. Colours ease always; the shrink is skipped with reduced motion.
+ */
+@utility press {
+  transition-property: color, background-color, border-color, scale;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+
+  &:active:not(:disabled, [aria-disabled='true']) {
+    scale: 0.97;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled, [aria-disabled='true']) {
+      scale: none;
+    }
+  }
 }
 
 /* Swipeable rows (member stories) scroll without a visible scrollbar; arrows and swipe move them. */

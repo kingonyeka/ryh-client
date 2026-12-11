@@ -5,15 +5,17 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
-import { Skeleton } from '@/components/ui/Skeleton';
 import {
   createCheckout,
   formatPrice,
   OrderSummary,
+  OrderSummarySkeleton,
   PayCard,
+  payInstallment,
+  PaymentCardSkeleton,
   PaymentFrame,
   PaymentNotOpenableError,
-  payInstallment,
+  PriceProblem,
   usePayment,
 } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
@@ -44,7 +46,7 @@ export function ProgramPaymentScreen() {
   const isMember = Boolean(account.data);
   const me = useCoachingMe({ isEnabled: isMember });
   const cohorts = useCohorts(isMember);
-  const { product, country, quote } = useProgramQuote(plan);
+  const { products, product, country, quote } = useProgramQuote(plan);
   const hold = me.data?.hold?.holdId === holdId ? me.data?.hold : null;
   const { secondsLeft, isExpired } = useHoldSeconds(hold?.expiresAt);
   const isHeld = Boolean(hold) && !isExpired;
@@ -94,11 +96,7 @@ export function ProgramPaymentScreen() {
   if (me.isPending || !isMember) {
     return (
       <PaymentFrame>
-        <div role="status" aria-label="Loading your payment" className="flex flex-col gap-5">
-          <Skeleton className="h-12 w-60" />
-          <Skeleton className="h-16" />
-          <Skeleton className="h-12" />
-        </div>
+        <PaymentCardSkeleton />
       </PaymentFrame>
     );
   }
@@ -142,12 +140,14 @@ export function ProgramPaymentScreen() {
                   : undefined,
             }}
           />
+        ) : products.isError ? (
+          <PriceProblem reason="error" onRetry={() => void products.refetch()} />
+        ) : products.isSuccess && !product && !isDeclined ? (
+          <PriceProblem reason="unavailable" />
         ) : quote.isError ? (
-          <Alert tone="error" title="We couldn't load the price">
-            Please check your connection and try again.
-          </Alert>
+          <PriceProblem reason="error" onRetry={() => void quote.refetch()} />
         ) : (
-          <Skeleton className="h-16" />
+          <OrderSummarySkeleton />
         )
       }
       notices={

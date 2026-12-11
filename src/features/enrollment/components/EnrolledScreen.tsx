@@ -8,15 +8,19 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CheckCircleIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { formatPrice, getOrder, PaymentFrame } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
+import { cn } from '@/lib/utils';
 
 import { getCalendarLinks } from '../api';
 import { DASHBOARD_HREF } from '../content';
 import { formatStartDate } from '../format';
 import { useCohorts } from '../hooks/useEnrollment';
 import { NextSteps } from './NextSteps';
+
+// The summary rows (program, start, sessions, paid) while the order loads.
+const ENROLLED_ROWS = ['w-40', 'w-32', 'w-44', 'w-36'] as const;
 
 const CALENDARS = [
   { label: 'Google Calendar', key: 'googleUrl' },
@@ -58,11 +62,25 @@ export function EnrolledScreen() {
   if (order.isPending || account.isPending) {
     return (
       <PaymentFrame>
-        <div role="status" aria-label="Loading your place" className="flex flex-col gap-5">
-          <Skeleton className="size-16" />
-          <Skeleton className="h-12 w-72" />
-          <Skeleton className="h-32" />
-        </div>
+        <SkeletonGroup label="Loading your place" className="flex flex-col gap-6">
+          <Skeleton className="size-16 rounded-lg" />
+          <div>
+            <Skeleton className="h-8 w-56 md:h-10" />
+            <Skeleton className="mt-3 h-5 w-4/5 rounded-sm" />
+          </div>
+          <div className="flex flex-col gap-4 rounded-md bg-slate-100 px-5 py-5">
+            {ENROLLED_ROWS.map((width) => (
+              <div key={width} className="flex justify-between gap-4">
+                <Skeleton className="h-4 w-24 rounded-sm bg-background" />
+                <Skeleton className={cn('h-4 rounded-sm bg-background', width)} />
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col gap-3 md:flex-row">
+            <Skeleton className="h-12 md:flex-1" />
+            <Skeleton className="h-12 md:flex-1" />
+          </div>
+        </SkeletonGroup>
       </PaymentFrame>
     );
   }

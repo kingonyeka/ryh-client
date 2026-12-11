@@ -1,3 +1,4 @@
+export { AuthPageSkeleton } from './components/AuthPageSkeleton';
 export { ForgotPasswordForm } from './components/ForgotPasswordForm';
 export { LinkSentStep } from './components/LinkSentStep';
 export { LoginForm } from './components/LoginForm';

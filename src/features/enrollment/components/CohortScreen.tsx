@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ArrowLeftIcon, CheckCircleIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useAccount } from '@/hooks/useAccount';
 
 import { holdPlace } from '../api';
@@ -26,6 +26,9 @@ import { CohortChoice, isPickable } from './CohortChoice';
 import { PLANS, PlanChoice, savingOf, type Plan } from './PlanChoice';
 import { ProgramSelection } from './ProgramSelection';
 import { WaitlistCard } from './WaitlistCard';
+
+// Start dates shown while the list loads (usually two or three are open).
+const COHORT_SKELETONS = 2;
 
 /** S3 `/enroll/cohort`: pick a start date and how to pay, then hold the place. Members only. */
 export function CohortScreen() {
@@ -64,10 +67,21 @@ export function CohortScreen() {
   function renderDates() {
     if (cohorts.isPending || !isMember) {
       return (
-        <div role="status" aria-label="Loading start dates" className="flex flex-col gap-3">
-          <Skeleton className="h-20" />
-          <Skeleton className="h-20" />
-        </div>
+        <SkeletonGroup label="Loading start dates" className="flex flex-col gap-3">
+          {Array.from({ length: COHORT_SKELETONS }, (_, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-4 rounded-lg border border-border bg-background p-5"
+            >
+              <Skeleton className="size-6 shrink-0 rounded-full" />
+              <div className="flex-1">
+                <Skeleton className="h-5 w-48 max-w-full rounded-sm" />
+                <Skeleton className="mt-2 h-4 w-64 max-w-full rounded-sm" />
+              </div>
+              <Skeleton className="hidden h-6 w-24 rounded-full sm:block" />
+            </div>
+          ))}
+        </SkeletonGroup>
       );
     }
     if (cohorts.isError) {

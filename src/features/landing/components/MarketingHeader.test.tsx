@@ -22,14 +22,15 @@ describe('MarketingHeader', () => {
     mockPathname = '/';
   });
 
-  it('links home, to every public page and to sign in', () => {
+  it('links home, to every public page and to sign in', async () => {
     renderWithClient(<MarketingHeader />);
 
     expect(screen.getByRole('banner')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Reclaim Your Health' })).toHaveAttribute('href', '/');
     const links = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual(NAV);
-    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+    // The account check answers first (signed out here); until then the button shimmers.
+    expect(await screen.findByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
   });
 
   it('links Book a Consultation to booking', () => {

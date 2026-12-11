@@ -8,8 +8,9 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { CloseIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { getErrorCode } from '@/lib/api-client';
+import { cn } from '@/lib/utils';
 
 import { useReceipt } from '../hooks/useReceipt';
 import type { BillingRecord } from '../types';
@@ -21,6 +22,8 @@ const LOGO_WIDTH = 574;
 const LOGO_HEIGHT = 144;
 // The API's answers for a receipt that can't be shown: not on this order, or never paid.
 const UNAVAILABLE_CODES = new Set(['payment_not_found', 'order_not_found', 'no_receipt']);
+// The receipt's line items while it loads: label widths vary like real item names.
+const RECEIPT_SKELETON_LINES = ['w-40', 'w-32', 'w-24'] as const;
 
 type ReceiptDialogProps = {
   /** The row whose receipt is open; null when closed. */
@@ -94,11 +97,19 @@ function ReceiptContent({ record, headingId, onClose, ...props }: ReceiptContent
         <h2 id={headingId} className="sr-only">
           Receipt
         </h2>
-        <div role="status" aria-label="Loading your receipt" className="mt-10 space-y-4">
+        <SkeletonGroup label="Loading your receipt" className="mt-10">
           <Skeleton className="h-10 w-40" />
-          <Skeleton className="h-24" />
-          <Skeleton className="h-32" />
-        </div>
+          <Skeleton className="mt-3 h-4 w-56 rounded-sm" />
+          <div className="mt-8 flex flex-col gap-3 rounded-lg border border-border p-4">
+            {RECEIPT_SKELETON_LINES.map((width) => (
+              <div key={width} className="flex justify-between gap-6">
+                <Skeleton className={cn('h-4 rounded-sm', width)} />
+                <Skeleton className="h-4 w-16 rounded-sm" />
+              </div>
+            ))}
+          </div>
+          <Skeleton className="mt-6 h-24" />
+        </SkeletonGroup>
       </>
     );
   }

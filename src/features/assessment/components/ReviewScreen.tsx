@@ -7,7 +7,7 @@ import doctorImage from '@/assets/marketing/about/dr-dieter.jpg';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ArrowLeftIcon, ArrowRightIcon, CheckCircleIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useAccordion } from '@/hooks/useAccordion';
 
 import { REVIEW } from '../content';
@@ -22,19 +22,42 @@ const SECTION_COUNT = 3;
 const PAGE_CLASSES = 'mx-auto max-w-200 pt-8 pb-12 md:pt-10';
 const GUTTER_CLASSES = 'px-6 md:px-8';
 
+// Rows in each section card while the answers load.
+const ROWS_PER_SECTION = 2;
+
 function ReviewSkeleton() {
   return (
-    <div role="status" aria-label="Loading your answers" className={GUTTER_CLASSES}>
+    <SkeletonGroup label="Loading your answers" className={GUTTER_CLASSES}>
       <div className={PAGE_CLASSES}>
-        <Skeleton className="h-12 w-3/4 bg-slate-200" />
-        <Skeleton className="mt-3 h-6 w-2/3 bg-slate-200" />
+        <Skeleton tone="page" className="h-10 w-3/4 md:h-12" />
+        <Skeleton tone="page" className="mt-3 h-6 w-2/3 rounded-sm" />
+        <Skeleton tone="page" className="mt-5 h-8 w-44" />
         <div className="mt-5 flex flex-col gap-3">
           {Array.from({ length: SECTION_COUNT }, (_, index) => (
-            <Skeleton key={index} className="h-18 bg-background" />
+            <div
+              key={index}
+              className="rounded-lg border border-border bg-background px-4 py-4 md:px-6"
+            >
+              <div className="flex items-center justify-between gap-4">
+                <Skeleton className="h-6 w-40" />
+                <Skeleton className="size-6 rounded-full" />
+              </div>
+              {index === 0 &&
+                Array.from({ length: ROWS_PER_SECTION }, (_, row) => (
+                  <div
+                    key={row}
+                    className="mt-3 flex items-center gap-4 border-t border-border pt-3"
+                  >
+                    <Skeleton className="h-4 w-32 rounded-sm" />
+                    <Skeleton className="h-4 flex-1 rounded-sm" />
+                    <Skeleton className="h-4 w-12 rounded-sm" />
+                  </div>
+                ))}
+            </div>
           ))}
         </div>
       </div>
-    </div>
+    </SkeletonGroup>
   );
 }
 

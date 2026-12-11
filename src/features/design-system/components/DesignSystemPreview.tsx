@@ -1,6 +1,7 @@
 import { ButtonMatrix } from './ButtonMatrix';
 import { FeedbackSection } from './FeedbackSection';
 import { FieldStates } from './FieldStates';
+import { LoadingSection } from './LoadingSection';
 import { PaletteSection } from './PaletteSection';
 import { ShapeSection } from './ShapeSection';
 import { ThemeSection } from './ThemeSection';
@@ -26,6 +27,7 @@ export function DesignSystemPreview() {
       <ButtonMatrix />
       <FieldStates />
       <FeedbackSection />
+      <LoadingSection />
     </main>
   );
 }

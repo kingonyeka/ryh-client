@@ -17,6 +17,7 @@ describe('DesignSystemPreview', () => {
       'Actions',
       'Forms',
       'Feedback',
+      'Loading and motion',
     ]) {
       expect(screen.getByRole('region', { name })).toBeInTheDocument();
     }

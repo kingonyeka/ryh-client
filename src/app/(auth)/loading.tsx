@@ -1,5 +1,5 @@
-import { PageLoader } from '@/components/ui/PageLoader';
+import { AuthPageSkeleton } from '@/features/auth';
 
 export default function Loading() {
-  return <PageLoader />;
+  return <AuthPageSkeleton />;
 }

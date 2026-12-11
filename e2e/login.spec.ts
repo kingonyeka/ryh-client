@@ -178,12 +178,11 @@ test.describe('with the identity API', () => {
     await expect(page).toHaveURL('/home');
   });
 
-  test('the Google and Apple buttons are announced as coming soon', async ({ page }) => {
-    for (const provider of ['Google', 'Apple']) {
-      await expect(
-        page.getByRole('button', { name: `Continue with ${provider} (coming soon)` }),
-      ).toHaveAttribute('aria-disabled', 'true');
-    }
+  test('Google is announced as coming soon and Apple is hidden', async ({ page }) => {
+    await expect(
+      page.getByRole('button', { name: 'Continue with Google (coming soon)' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    await expect(page.getByRole('button', { name: /Continue with Apple/ })).toHaveCount(0);
   });
 
   test('a member asks for a sign-in link and can go back to use their password', async ({

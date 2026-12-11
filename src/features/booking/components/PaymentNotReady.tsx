@@ -2,8 +2,7 @@ import Link from 'next/link';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { PaymentFrame } from '@/features/checkout';
+import { PaymentCardSkeleton, PaymentFrame } from '@/features/checkout';
 
 import { BOOKING_ROUTES } from '../links';
 
@@ -22,13 +21,7 @@ export function PaymentNotReady(props: PaymentNotReadyProps) {
           to book a consultation.
         </Alert>
       )}
-      {props.reason === 'loading' && (
-        <div role="status" aria-label="Loading your payment" className="flex flex-col gap-5">
-          <Skeleton className="h-12 w-60" />
-          <Skeleton className="h-16" />
-          <Skeleton className="h-12" />
-        </div>
-      )}
+      {props.reason === 'loading' && <PaymentCardSkeleton />}
       {props.reason === 'error' && (
         <Alert tone="error" title="We couldn't load your booking">
           <p>Please check your connection and try again.</p>
