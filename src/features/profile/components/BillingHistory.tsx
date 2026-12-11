@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { DocumentIcon, ReportIcon } from '@/components/ui/icons';
 import { useAccount } from '@/hooks/useAccount';
@@ -41,11 +41,26 @@ export function BillingHistory() {
     if (history.isPending) {
       return (
         <BillingBody>
-          <div role="status" aria-label="Loading your billing history" className="space-y-4">
+          <SkeletonGroup
+            label="Loading your billing history"
+            className="@container -mx-4 -my-6 md:-mx-6"
+          >
             {Array.from({ length: SKELETON_ROWS }, (_, index) => (
-              <Skeleton key={index} className="h-10" />
+              <div
+                key={index}
+                className="flex flex-col gap-3 border-t border-border px-4 py-5 first:border-t-0 md:px-6 @3xl:flex-row @3xl:items-center @3xl:gap-6"
+              >
+                <Skeleton className="h-4 w-24 rounded-sm" />
+                <div className="flex-1">
+                  <Skeleton className="h-4 w-44 rounded-sm" />
+                  <Skeleton className="mt-2 h-3 w-60 max-w-full rounded-sm" />
+                </div>
+                <Skeleton className="h-4 w-20 rounded-sm" />
+                <Skeleton className="h-4 w-16 rounded-sm" />
+                <Skeleton className="h-10 w-28" />
+              </div>
             ))}
-          </div>
+          </SkeletonGroup>
         </BillingBody>
       );
     }

@@ -10,7 +10,7 @@ const PHOTO = {
 };
 
 describe('ContentImage', () => {
-  it('shows a pulsing skeleton until the image has loaded, then the image', async () => {
+  it('shows a shimmering skeleton over its area until the image has loaded', async () => {
     const onLoad = jest.fn();
     const { container } = render(
       <div className="relative">
@@ -22,7 +22,9 @@ describe('ContentImage', () => {
     expect(image).toHaveAttribute('data-loading');
     expect(image).toHaveClass('opacity-0');
     expect(container.querySelector('[aria-hidden="true"]')).toHaveClass(
-      'motion-safe:animate-pulse',
+      'shimmer',
+      'absolute',
+      'inset-0',
     );
 
     fireEvent.load(image);

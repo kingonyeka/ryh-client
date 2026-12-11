@@ -5,15 +5,15 @@ import { useSearchParams } from 'next/navigation';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { Skeleton } from '@/components/ui/Skeleton';
 import {
   createCheckout,
   formatPrice,
   OrderSummary,
+  OrderSummarySkeleton,
   ORIGIN_PARAM,
-  PaymentNotOpenableError,
   PayCard,
   payInstallment,
+  PaymentNotOpenableError,
   PROFILE_ORIGIN,
   usePayment,
 } from '@/features/checkout';
@@ -141,7 +141,7 @@ export function PaymentScreen({
             }}
           />
         ) : (
-          <Skeleton className="h-16" />
+          <OrderSummarySkeleton />
         )
       }
       notices={

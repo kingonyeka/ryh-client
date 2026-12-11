@@ -2,6 +2,7 @@
 
 import { BellIcon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
+import { Skeleton } from '@/components/ui/Skeleton';
 import { useAccount } from '@/hooks/useAccount';
 
 import { PortalTabs } from './PortalTabs';
@@ -31,8 +32,14 @@ export function PortalHeader() {
         {account.data ? (
           <UserMenu account={account.data} />
         ) : (
-          // Holds the menu's place while the account loads, so the bar doesn't shift.
-          <span aria-hidden="true" className="size-8 rounded-full border border-on-brand/20" />
+          // The menu's shape shimmers while the account loads, so the bar doesn't shift.
+          <span
+            aria-hidden="true"
+            className="flex items-center gap-2 lg:h-11 lg:rounded-lg lg:border lg:border-on-brand/20 lg:bg-on-brand/5 lg:pr-4 lg:pl-3"
+          >
+            <Skeleton tone="brand" className="size-8 rounded-full" />
+            <Skeleton tone="brand" className="hidden h-4 w-16 rounded-sm lg:block" />
+          </span>
         )}
       </div>
     </header>

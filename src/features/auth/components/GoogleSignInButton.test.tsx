@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 
 import { renderWithClient } from '@/test/render';
 
@@ -9,7 +9,14 @@ import { GoogleSignInButton } from './GoogleSignInButton';
 const mockPush = jest.fn();
 
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: mockPush }) }));
-jest.mock('next/script', () => ({ __esModule: true, default: () => null }));
+let mockScriptProps: { onError?: () => void } = {};
+jest.mock('next/script', () => ({
+  __esModule: true,
+  default: (props: { onError?: () => void }) => {
+    mockScriptProps = props;
+    return null;
+  },
+}));
 jest.mock('../api', () => ({ signInWithGoogle: jest.fn() }));
 
 const mockSignIn = jest.mocked(signInWithGoogle);
@@ -93,5 +100,30 @@ describe('GoogleSignInButton', () => {
     await act(async () => googleCallback()({ credential: 'google-id-token' }));
 
     expect(await screen.findByText('Google sign-in isn’t available yet')).toBeVisible();
+  });
+
+  it('shimmers in the button’s place until Google has drawn it', async () => {
+    renderButton.mockImplementation((slot: HTMLElement) => {
+      slot.append(document.createElement('iframe'));
+    });
+    const { container } = renderButtonFor();
+
+    expect(screen.getByRole('status', { name: 'Loading Google sign-in' })).toBeInTheDocument();
+
+    await act(async () => {});
+    const frame = container.querySelector('iframe');
+    if (!frame) throw new Error('Google’s frame was not added');
+    fireEvent.load(frame);
+
+    expect(screen.queryByRole('status', { name: 'Loading Google sign-in' })).toBeNull();
+  });
+
+  it('suggests email when Google’s script can’t load', () => {
+    renderButtonFor();
+
+    act(() => mockScriptProps.onError?.());
+
+    expect(screen.getByText('Google sign-in isn’t available right now')).toBeVisible();
+    expect(screen.getByText('Please use your email instead.')).toBeVisible();
   });
 });

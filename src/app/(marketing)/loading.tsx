@@ -1,5 +1,5 @@
-import { PageLoader } from '@/components/ui/PageLoader';
+import { MarketingPageSkeleton } from '@/features/landing';
 
 export default function Loading() {
-  return <PageLoader />;
+  return <MarketingPageSkeleton />;
 }

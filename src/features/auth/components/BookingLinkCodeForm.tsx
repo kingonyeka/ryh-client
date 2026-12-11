@@ -21,7 +21,7 @@ import { useConfirmBookingLink, useResendBookingLinkCode } from '../hooks/useBoo
 import type { BookingLinkChallenge, CodeChannel } from '../types';
 import { BookingLinkPassword } from './BookingLinkPassword';
 
-const CODE_LENGTH = 6;
+export const CODE_LENGTH = 6;
 const EMPTY_CODE: readonly string[] = Array.from({ length: CODE_LENGTH }, () => '');
 // The API's wait between codes (30 seconds) when it doesn't say.
 const RESEND_COOLDOWN_SECONDS = 30;

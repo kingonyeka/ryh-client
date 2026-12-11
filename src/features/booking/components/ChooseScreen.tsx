@@ -7,7 +7,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ArrowLeftIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { OPTION_PARAM, useProducts } from '@/features/checkout';
 import { useProgram } from '@/features/enrollment';
 import { useAccount } from '@/hooks/useAccount';
@@ -133,11 +133,27 @@ export function ChooseScreen() {
                 </Button>
               </Alert>
             ) : isLoading ? (
-              <div role="status" aria-label="Loading the options" className="flex flex-col gap-3">
+              <SkeletonGroup label="Loading the options" className="flex flex-col gap-3">
+                <Skeleton tone="page" className="h-4 w-56 rounded-sm" />
                 {Array.from({ length: SKELETON_CARDS }, (_, index) => (
-                  <Skeleton key={index} className="h-36 bg-background" />
+                  <div
+                    key={index}
+                    className="flex gap-4 rounded-lg border border-border bg-background p-5 md:gap-5 md:p-6"
+                  >
+                    <Skeleton className="size-6 shrink-0 rounded-full md:mt-3" />
+                    <Skeleton className="hidden size-12 shrink-0 sm:block" />
+                    <div className="flex-1">
+                      <Skeleton className="h-6 w-1/2" />
+                      <div className="mt-2 flex gap-2">
+                        <Skeleton className="h-6 w-20 rounded-full" />
+                        <Skeleton className="h-6 w-24 rounded-full" />
+                      </div>
+                      <Skeleton className="mt-3 h-4 w-full rounded-sm" />
+                      <Skeleton className="mt-2 h-4 w-3/5 rounded-sm" />
+                    </div>
+                  </div>
                 ))}
-              </div>
+              </SkeletonGroup>
             ) : (
               <div className="flex flex-col gap-8">
                 {GROUPS.map((group) => {

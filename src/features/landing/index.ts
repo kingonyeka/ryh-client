@@ -6,6 +6,7 @@ export { LandingPage } from './components/home/LandingPage';
 export { LegalPage } from './components/legal/LegalPage';
 export { MarketingFooter } from './components/MarketingFooter';
 export { MarketingHeader } from './components/MarketingHeader';
+export { MarketingPageSkeleton } from './components/MarketingPageSkeleton';
 export { ProductsPage } from './components/products/ProductsPage';
 export { MARKETING_ROUTES } from './constants';
 export { ABOUT_HERO } from './content/about';

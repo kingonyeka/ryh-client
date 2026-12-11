@@ -10,7 +10,7 @@ import {
   CheckCircleIcon,
   CheckIcon,
 } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 
 import { DONE } from '../content';
 import { PROFILE_HREF, questionHref, REVIEW_HREF } from '../questions';
@@ -21,18 +21,34 @@ const SECTION_COUNT = 3;
 
 function DoneSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="px-6 pt-6 pb-12 md:px-8 md:pt-18">
+    <SkeletonGroup label="Loading" className="px-6 pt-6 pb-12 md:px-8 md:pt-18">
       <div className="mx-auto max-w-180 rounded-lg border border-border bg-background px-4 py-6 md:p-12">
         <Skeleton className="size-24 rounded-full md:mx-auto" />
-        <Skeleton className="mt-11 h-12 md:mx-auto md:w-3/4" />
-        <Skeleton className="mt-3 h-14 md:mx-auto md:w-2/3" />
+        <Skeleton className="mt-8 h-8 w-4/5 md:mx-auto md:mt-11 md:h-12 md:w-3/4" />
+        <Skeleton className="mt-3 h-5 w-full rounded-sm md:mx-auto md:w-2/3" />
+        <Skeleton className="mt-2 h-5 w-3/5 rounded-sm md:mx-auto md:w-1/2" />
         <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-2">
           {Array.from({ length: SECTION_COUNT }, (_, index) => (
-            <Skeleton key={index} className="h-16" />
+            <div key={index}>
+              <Skeleton className="h-1.5 rounded-full" />
+              <Skeleton className="mt-2 h-3 w-20 rounded-sm" />
+              <Skeleton className="mt-2 h-5 w-32 rounded-sm" />
+            </div>
           ))}
         </div>
+        <div className="mt-8 flex items-center gap-5 rounded-lg bg-slate-100 p-4 md:p-6">
+          <Skeleton className="size-14 shrink-0 bg-background" />
+          <div className="flex-1">
+            <Skeleton className="h-3 w-20 rounded-sm bg-background" />
+            <Skeleton className="mt-2 h-5 w-3/5 rounded-sm bg-background" />
+          </div>
+        </div>
+        <div className="mt-8 flex flex-wrap gap-3 border-t border-border pt-6 md:justify-between">
+          <Skeleton className="h-12 w-32" />
+          <Skeleton className="h-12 flex-1 md:w-48 md:flex-none" />
+        </div>
       </div>
-    </div>
+    </SkeletonGroup>
   );
 }
 

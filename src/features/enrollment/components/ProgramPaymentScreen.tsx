@@ -5,15 +5,16 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
-import { Skeleton } from '@/components/ui/Skeleton';
 import {
   createCheckout,
   formatPrice,
   OrderSummary,
+  OrderSummarySkeleton,
   PayCard,
+  payInstallment,
+  PaymentCardSkeleton,
   PaymentFrame,
   PaymentNotOpenableError,
-  payInstallment,
   usePayment,
 } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
@@ -94,11 +95,7 @@ export function ProgramPaymentScreen() {
   if (me.isPending || !isMember) {
     return (
       <PaymentFrame>
-        <div role="status" aria-label="Loading your payment" className="flex flex-col gap-5">
-          <Skeleton className="h-12 w-60" />
-          <Skeleton className="h-16" />
-          <Skeleton className="h-12" />
-        </div>
+        <PaymentCardSkeleton />
       </PaymentFrame>
     );
   }
@@ -147,7 +144,7 @@ export function ProgramPaymentScreen() {
             Please check your connection and try again.
           </Alert>
         ) : (
-          <Skeleton className="h-16" />
+          <OrderSummarySkeleton />
         )
       }
       notices={

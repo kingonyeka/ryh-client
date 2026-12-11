@@ -26,6 +26,7 @@ export { HoldChip } from './components/HoldChip';
 export { OrderSummary, type OrderLine } from './components/OrderSummary';
 export { PayCard } from './components/PayCard';
 export { PaymentFrame } from './components/PaymentFrame';
+export { OrderSummarySkeleton, PaymentCardSkeleton } from './components/PaymentSkeletons';
 export { PaymentSteps, type StepState } from './components/PaymentSteps';
 export { StripeCheckout } from './components/StripeCheckout';
 export { countryFromTimeZone } from './country';
