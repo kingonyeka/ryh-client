@@ -45,5 +45,5 @@ export function useProgramQuote(installments: number) {
     },
     enabled: Boolean(product) && Boolean(account.data),
   });
-  return { product, country, quote };
+  return { products, product, country, quote };
 }

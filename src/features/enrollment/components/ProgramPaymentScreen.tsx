@@ -15,6 +15,7 @@ import {
   PaymentCardSkeleton,
   PaymentFrame,
   PaymentNotOpenableError,
+  PriceProblem,
   usePayment,
 } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
@@ -45,7 +46,7 @@ export function ProgramPaymentScreen() {
   const isMember = Boolean(account.data);
   const me = useCoachingMe({ isEnabled: isMember });
   const cohorts = useCohorts(isMember);
-  const { product, country, quote } = useProgramQuote(plan);
+  const { products, product, country, quote } = useProgramQuote(plan);
   const hold = me.data?.hold?.holdId === holdId ? me.data?.hold : null;
   const { secondsLeft, isExpired } = useHoldSeconds(hold?.expiresAt);
   const isHeld = Boolean(hold) && !isExpired;
@@ -139,10 +140,12 @@ export function ProgramPaymentScreen() {
                   : undefined,
             }}
           />
+        ) : products.isError ? (
+          <PriceProblem reason="error" onRetry={() => void products.refetch()} />
+        ) : products.isSuccess && !product && !isDeclined ? (
+          <PriceProblem reason="unavailable" />
         ) : quote.isError ? (
-          <Alert tone="error" title="We couldn't load the price">
-            Please check your connection and try again.
-          </Alert>
+          <PriceProblem reason="error" onRetry={() => void quote.refetch()} />
         ) : (
           <OrderSummarySkeleton />
         )

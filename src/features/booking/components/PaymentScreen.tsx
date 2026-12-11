@@ -14,6 +14,7 @@ import {
   PayCard,
   payInstallment,
   PaymentNotOpenableError,
+  PriceProblem,
   PROFILE_ORIGIN,
   usePayment,
 } from '@/features/checkout';
@@ -60,7 +61,7 @@ export function PaymentScreen({
   const held = booking.data?.status === 'held' ? booking.data : undefined;
   const { secondsLeft, isExpired } = useHoldSeconds(held?.hold?.expiresAt);
   const isHeld = Boolean(held) && !isExpired;
-  const { product, country, quote } = usePaymentQuote(booking.data);
+  const { products, product, country, quote } = usePaymentQuote(booking.data);
   const checkout = booking.data?.checkout;
 
   const payment = usePayment(async (idempotencyKey) => {
@@ -112,7 +113,11 @@ export function PaymentScreen({
       hold={{ label: 'Time held', secondsLeft: isHeld ? (secondsLeft ?? null) : null }}
       isDeclined={isDeclined}
       summary={
-        quote.isError ? (
+        products.isError ? (
+          <PriceProblem reason="error" onRetry={() => void products.refetch()} />
+        ) : products.isSuccess && checkout && !product && !isDeclined ? (
+          <PriceProblem reason="unavailable" />
+        ) : quote.isError ? (
           <Alert tone="error" title="We couldn't load the price">
             <p>Please check your connection and try again.</p>
             <Button

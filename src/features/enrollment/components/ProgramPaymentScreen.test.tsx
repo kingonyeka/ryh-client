@@ -106,6 +106,24 @@ describe('ProgramPaymentScreen', () => {
     await waitFor(() => expect(openExternalPage).toHaveBeenCalled());
   });
 
+  it('offers to try again when the products fail to load', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getProducts).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    renderWithClient(<ProgramPaymentScreen />);
+
+    expect(await screen.findByText("We couldn't load the price")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('region', { name: 'Your order' })).toBeInTheDocument();
+  });
+
+  it('says when the program has no product to pay for online', async () => {
+    jest.mocked(getProducts).mockResolvedValue([]);
+    renderWithClient(<ProgramPaymentScreen />);
+
+    expect(await screen.findByText("This can't be paid for online right now")).toBeInTheDocument();
+  });
+
   it('lets the place go on Back', async () => {
     const user = userEvent.setup();
     jest.mocked(releasePlace).mockResolvedValue(undefined);

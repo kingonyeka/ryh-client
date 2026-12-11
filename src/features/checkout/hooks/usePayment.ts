@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { ApiError } from '@/lib/api-client';
 import { openExternalPage } from '@/lib/navigate';
@@ -31,6 +31,16 @@ export function usePayment(start: (idempotencyKey: string) => Promise<Payment>) 
   const [idempotencyKey] = useState(() => crypto.randomUUID());
   const [embedded, setEmbedded] = useState<EmbeddedPayment | null>(null);
   const [isLeaving, setIsLeaving] = useState(false);
+
+  // Coming back with the browser's Back button can restore this page exactly as it was left
+  // (the back-forward cache), button still spinning. Then it's ready to try again.
+  useEffect(() => {
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) setIsLeaving(false);
+    }
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
   const mutation = useMutation({
     mutationFn: async () => {
       const payment = await start(idempotencyKey);
