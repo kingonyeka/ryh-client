@@ -5,7 +5,10 @@ import { AuthCard } from '@/components/ui/AuthCard';
 
 import { LoginShell } from './LoginShell';
 
-jest.mock('next/navigation', () => ({ useSelectedLayoutSegments: jest.fn() }));
+jest.mock('next/navigation', () => ({
+  useSelectedLayoutSegments: jest.fn(),
+  usePathname: () => '/login',
+}));
 
 const mockSegments = jest.mocked(useSelectedLayoutSegments);
 

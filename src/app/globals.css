@@ -209,7 +209,7 @@
   --animate-shimmer: shimmer 1.8s ease-in-out infinite;
   /* Skeletons appear only after 150ms, so pages that load quickly never flash them. */
   --animate-skeleton-in: fade 200ms ease-out 150ms both;
-  /* Every page fades and rises in on navigation (template.tsx). "backwards" leaves no transform
+  /* Every page fades and rises in (PageEntrance, in each layout). "backwards" leaves no transform
      behind afterwards, so fixed and sticky children aren't affected once it's done. */
   --animate-page-in: page-in 300ms ease-out backwards;
 

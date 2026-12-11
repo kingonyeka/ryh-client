@@ -5,7 +5,10 @@ import { SocialButtons } from '@/components/ui/SocialButtons';
 
 import { SignupShell } from './SignupShell';
 
-jest.mock('next/navigation', () => ({ useSelectedLayoutSegment: () => null }));
+jest.mock('next/navigation', () => ({
+  useSelectedLayoutSegment: () => null,
+  usePathname: () => '/signup',
+}));
 
 describe('SignupShell with a signup card', () => {
   beforeEach(() => {

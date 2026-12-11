@@ -13,11 +13,11 @@ export function ChipButton({ isSelected, className, ...props }: ChipButtonProps)
       type="button"
       aria-pressed={isSelected}
       className={cn(
-        'inline-flex h-11 shrink-0 items-center rounded-md border px-4 text-body-compact font-medium whitespace-nowrap transition-colors',
+        'inline-flex h-11 shrink-0 press items-center rounded-md border px-4 text-body-compact font-medium whitespace-nowrap',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
         isSelected
           ? 'border-navy-900 bg-navy-900 text-on-brand'
-          : 'border-border bg-background text-action-text hover:bg-action-hover',
+          : 'border-border bg-background text-action-text hover:bg-action-hover active:bg-action-pressed',
         className,
       )}
       {...props}

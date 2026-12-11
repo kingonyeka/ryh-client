@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from 'react';
 
 import { AuthTopLinkProvider } from './AuthTopLink';
 import { Logo } from './Logo';
+import { PageEntrance } from './PageEntrance';
 
 export type AuthFrameProps = {
   /** Desktop brand panel (see AuthSidePanel); hidden below 1200px. */
@@ -32,7 +33,9 @@ export function AuthFrame({ sidePanel, topLink, footer, children }: AuthFramePro
       <div className="flex flex-1 flex-col px-6 pt-6 pb-10 md:px-8 md:pt-12 lg:overflow-y-auto lg:px-12 lg:pb-6 short:pt-6 short:pb-4">
         {/* Keeps the card where it was drawn, below the space the link row used to take. */}
         <main className="mx-auto flex w-full max-w-140 flex-1 flex-col lg:mt-13 short:mt-9">
-          <AuthTopLinkProvider value={topLink}>{children}</AuthTopLinkProvider>
+          <AuthTopLinkProvider value={topLink}>
+            <PageEntrance className="flex flex-1 flex-col">{children}</PageEntrance>
+          </AuthTopLinkProvider>
         </main>
         <footer className="mx-auto mt-10 hidden w-full max-w-140 text-eyebrow font-bold text-muted uppercase lg:block short:mt-4">
           {footer.map((part, index) => (

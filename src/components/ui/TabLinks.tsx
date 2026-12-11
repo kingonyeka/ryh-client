@@ -39,7 +39,7 @@ export function TabLinks({ label, items, className }: TabLinksProps) {
                 href={href}
                 aria-current={isCurrent ? 'page' : undefined}
                 className={cn(
-                  'flex h-15 items-center gap-2 border-b-2 px-4 text-body md:-mb-px md:h-12',
+                  'flex h-15 press items-center gap-2 border-b-2 px-4 text-body md:-mb-px md:h-12',
                   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus',
                   isCurrent
                     ? 'border-primary font-semibold text-foreground'

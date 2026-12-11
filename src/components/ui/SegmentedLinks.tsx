@@ -26,11 +26,11 @@ export function SegmentedLinks({ label, items, currentHref, className }: Segment
                 href={href}
                 aria-current={isCurrent ? 'page' : undefined}
                 className={cn(
-                  'flex h-11 items-center rounded-md px-5 text-label font-medium whitespace-nowrap',
+                  'flex h-11 press items-center rounded-md px-5 text-label font-medium whitespace-nowrap',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                   isCurrent
                     ? 'bg-brand-deep text-on-brand'
-                    : 'text-action-text hover:bg-action-hover',
+                    : 'text-action-text hover:bg-action-hover active:bg-action-pressed',
                 )}
               >
                 {itemLabel}

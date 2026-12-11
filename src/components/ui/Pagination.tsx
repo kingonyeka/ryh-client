@@ -27,11 +27,11 @@ export function Pagination({ page, pageCount, onPageChange, label, className }: 
                 aria-label={`Page ${number}`}
                 onClick={() => onPageChange(number)}
                 className={cn(
-                  'flex size-11 items-center justify-center rounded-md text-body-sm font-semibold transition-colors',
+                  'flex size-11 press items-center justify-center rounded-md text-body-sm font-semibold',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                   isCurrent
                     ? 'bg-navy-900 text-on-brand'
-                    : 'text-action-text hover:bg-action-hover',
+                    : 'text-action-text hover:bg-action-hover active:bg-action-pressed',
                 )}
               >
                 {number}
