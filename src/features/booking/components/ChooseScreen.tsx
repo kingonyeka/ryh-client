@@ -185,7 +185,7 @@ export function ChooseScreen() {
             )}
           </div>
 
-          <aside className="flex flex-col gap-10 lg:sticky lg:top-6 lg:self-start">
+          <aside className="flex flex-col gap-10 lg:sticky lg:top-24 lg:self-start">
             {selected && <SelectionSidebar option={selected} continueHref={href} />}
             <NotSure />
           </aside>

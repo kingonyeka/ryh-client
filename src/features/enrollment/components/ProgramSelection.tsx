@@ -41,7 +41,7 @@ export function ProgramSelection({
   return (
     <aside
       aria-label="Your selection"
-      className="rounded-lg border border-border bg-background p-6 lg:sticky lg:top-6"
+      className="rounded-lg border border-border bg-background p-6 lg:sticky lg:top-24"
     >
       <p className="text-eyebrow tracking-wide text-muted uppercase">Your selection</p>
       <h2 className="mt-2 text-h3 text-heading">{title}</h2>
