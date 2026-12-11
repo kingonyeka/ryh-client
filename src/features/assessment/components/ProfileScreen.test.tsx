@@ -2,6 +2,8 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { clearGuestSession, setGuestSession } from '@/features/checkout';
+import { getOrders } from '@/features/profile/api';
+import { TEST_ORDERS } from '@/features/profile/test-orders';
 import { ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
@@ -26,6 +28,7 @@ jest.mock('@/features/checkout/api', () => ({ getProducts: jest.fn(() => Promise
 jest.mock('@/features/enrollment/api', () => ({
   getProgram: jest.fn(() => Promise.resolve({ title: 'Reset', maxPeople: 15 })),
 }));
+jest.mock('@/features/profile/api', () => ({ getOrders: jest.fn() }));
 jest.mock('../api', () => ({
   getAssessment: jest.fn(),
   getProfile: jest.fn(),
@@ -103,6 +106,43 @@ describe('ProfileScreen', () => {
     expect(
       screen.getByRole('heading', { name: 'Keep taking your medication as prescribed' }),
     ).toBeInTheDocument();
+  });
+
+  describe('email and PDF', () => {
+    const pdfButton = () => screen.queryByRole('button', { name: 'Download PDF' });
+    const emailButton = () => screen.queryByRole('button', { name: 'Email me my profile' });
+
+    it('are hidden from guests, who have not paid', async () => {
+      renderWithClient(<ProfileScreen />);
+
+      expect(await profileHeading()).toBeInTheDocument();
+      expect(pdfButton()).not.toBeInTheDocument();
+      expect(emailButton()).not.toBeInTheDocument();
+      expect(getOrders).not.toHaveBeenCalled();
+    });
+
+    it('are hidden from members with nothing paid (only refunded or unpaid orders)', async () => {
+      jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
+      const unpaid = TEST_ORDERS.filter((order) =>
+        ['refunded', 'pending_payment'].includes(order.status),
+      );
+      jest.mocked(getOrders).mockResolvedValue({ orders: unpaid, total: unpaid.length });
+      renderWithClient(<ProfileScreen />);
+
+      expect(await profileHeading()).toBeInTheDocument();
+      await waitFor(() => expect(getOrders).toHaveBeenCalled());
+      expect(pdfButton()).not.toBeInTheDocument();
+      expect(emailButton()).not.toBeInTheDocument();
+    });
+
+    it('are offered to members who have paid for something', async () => {
+      jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
+      jest.mocked(getOrders).mockResolvedValue({ orders: TEST_ORDERS, total: TEST_ORDERS.length });
+      renderWithClient(<ProfileScreen />);
+
+      expect(await screen.findByRole('button', { name: 'Download PDF' })).toBeVisible();
+      expect(emailButton()).toBeVisible();
+    });
   });
 
   it('submits a draft assessment, then shows its profile', async () => {

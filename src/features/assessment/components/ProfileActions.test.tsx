@@ -21,7 +21,7 @@ describe('ProfileActions', () => {
   });
 
   it('goes back to the answers and says what the profile is', () => {
-    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} />);
+    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} canGetFile />);
 
     expect(screen.getByRole('link', { name: 'Back to my answers' })).toHaveAttribute(
       'href',
@@ -30,9 +30,17 @@ describe('ProfileActions', () => {
     expect(screen.getByText(/not a diagnosis/)).toBeInTheDocument();
   });
 
+  it('hides email and PDF from people who have not paid', () => {
+    renderWithClient(<ProfileActions assessmentId="asm-1" isMember canGetFile={false} />);
+
+    expect(screen.getByRole('link', { name: 'Back to my answers' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Email me my profile' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Download PDF' })).not.toBeInTheDocument();
+  });
+
   it('emails a member straight away', async () => {
     const user = userEvent.setup();
-    renderWithClient(<ProfileActions assessmentId="asm-1" isMember />);
+    renderWithClient(<ProfileActions assessmentId="asm-1" isMember canGetFile />);
 
     await user.click(screen.getByRole('button', { name: 'Email me my profile' }));
 
@@ -44,7 +52,7 @@ describe('ProfileActions', () => {
   it('tells a member when sending failed', async () => {
     const user = userEvent.setup();
     mockEmail.mockRejectedValue(new TypeError('Failed to fetch'));
-    renderWithClient(<ProfileActions assessmentId="asm-1" isMember />);
+    renderWithClient(<ProfileActions assessmentId="asm-1" isMember canGetFile />);
 
     await user.click(screen.getByRole('button', { name: 'Email me my profile' }));
 
@@ -53,7 +61,7 @@ describe('ProfileActions', () => {
 
   it('asks a guest where to send it, checks the address, then sends', async () => {
     const user = userEvent.setup();
-    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} />);
+    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} canGetFile />);
 
     await user.click(screen.getByRole('button', { name: 'Email me my profile' }));
     const dialog = screen.getByRole('dialog', { name: 'Email me my profile' });
@@ -81,7 +89,7 @@ describe('ProfileActions', () => {
     mockEmail.mockRejectedValue(
       new ApiError(429, { code: 'too_many_emails', retryAfterSeconds: 600 }),
     );
-    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} />);
+    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} canGetFile />);
 
     await user.click(screen.getByRole('button', { name: 'Email me my profile' }));
     const dialog = screen.getByRole('dialog');
@@ -107,7 +115,7 @@ describe('ProfileActions', () => {
       blob: new Blob(['%PDF']),
       filename: 'reclaim-assessment-RYH-A-1.pdf',
     });
-    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} />);
+    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} canGetFile />);
 
     await user.click(screen.getByRole('button', { name: 'Download PDF' }));
 
@@ -125,7 +133,7 @@ describe('ProfileActions', () => {
     const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     mockPdf.mockResolvedValueOnce({ blob: new Blob(['%PDF']) });
     mockPdf.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} />);
+    renderWithClient(<ProfileActions assessmentId="asm-1" isMember={false} canGetFile />);
 
     await user.click(screen.getByRole('button', { name: 'Download PDF' }));
     await waitFor(() => expect(click).toHaveBeenCalled());
