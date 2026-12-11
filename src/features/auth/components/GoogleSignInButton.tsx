@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { useToast } from '@/components/ui/ToastProvider';
+import { useNextPath } from '@/hooks/useNextPath';
 
 import { HOME_ROUTE } from '../constants';
 import { describeGoogleError, isGoogleSwitchedOff } from '../google-errors';
@@ -30,6 +31,7 @@ type GoogleSignInButtonProps = {
  */
 export function GoogleSignInButton({ clientId, verb }: GoogleSignInButtonProps) {
   const router = useRouter();
+  const next = useNextPath();
   const toast = useToast();
   const signIn = useGoogleSignIn();
   const slotRef = useRef<HTMLDivElement>(null);
@@ -47,9 +49,9 @@ export function GoogleSignInButton({ clientId, verb }: GoogleSignInButtonProps) 
             }
           : welcomeBackToast(session.user),
       );
-      router.push(HOME_ROUTE);
+      router.push(next ?? HOME_ROUTE);
     },
-    [router, toast],
+    [next, router, toast],
   );
 
   const { mutate } = signIn;

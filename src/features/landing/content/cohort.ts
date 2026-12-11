@@ -9,7 +9,7 @@ const MONDAY = 1;
 const DAYS_IN_WEEK = 7;
 
 const COHORT_TERMS = {
-  capacity: 12,
+  capacity: 15,
   priceCents: 149_700,
   instalments: 3,
   instalmentCents: 54_900,

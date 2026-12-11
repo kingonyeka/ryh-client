@@ -1,6 +1,6 @@
 import type { Ref } from 'react';
 
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -10,6 +10,7 @@ import {
   PlayIcon,
 } from '@/components/ui/icons';
 
+import { CTA_ROUTES } from '../../constants';
 import { DRIVERS_SECTION } from '../../content/drivers';
 import type { Driver } from '../../types';
 
@@ -142,10 +143,10 @@ export function DriverPanel({
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-8">
-          <ComingSoonButton className="gap-2 text-label">
+          <ButtonLink href={CTA_ROUTES.assessment} size="md" className="gap-2 text-label">
             {DRIVERS_SECTION.assessmentCta}
             <ArrowRightIcon className="size-4" />
-          </ComingSoonButton>
+          </ButtonLink>
           <p className="text-caption font-medium text-navy-700">{DRIVERS_SECTION.assessmentNote}</p>
         </div>
       </div>

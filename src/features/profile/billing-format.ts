@@ -1,5 +1,4 @@
 import { zoneName } from './quiet-hours';
-import type { PaymentMethod } from './types';
 
 const LOCALE = 'en-GB';
 const TIME_LOCALE = 'en-US';
@@ -28,14 +27,4 @@ export function formatChargedAt(iso: string, timeZone: string | null) {
   }).format(date);
   const zoneLabel = zoneName(timeZone);
   return `${weekday} ${formatBillingDate(iso, timeZone)}, ${time}${zoneLabel ? ` ${zoneLabel}` : ''}`;
-}
-
-/** "Visa •4242" in the table. */
-export function formatMethod({ brand, last4 }: PaymentMethod) {
-  return `${brand} •${last4}`;
-}
-
-/** "Visa ending 4242" on the receipt. */
-export function formatMethodLong({ brand, last4 }: PaymentMethod) {
-  return `${brand} ending ${last4}`;
 }

@@ -1,0 +1,176 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { getProducts, getQuote } from '@/features/checkout/api';
+import { TEST_PRODUCTS, TEST_QUOTE } from '@/features/checkout/test-data';
+import { ApiError } from '@/lib/api-client';
+import { getCurrentAccount } from '@/lib/auth';
+import { TEST_ACCOUNT } from '@/test/account';
+import { renderWithClient } from '@/test/render';
+
+import { getCoachingMe, getCohorts, getProgram, holdPlace, joinWaitlist } from '../api';
+import { makeCohort, makeMe, TEST_COHORTS, TEST_HOLD } from '../test-data';
+import { CohortScreen } from './CohortScreen';
+
+const mockPush = jest.fn();
+const mockReplace = jest.fn();
+
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mockPush, replace: mockReplace }),
+}));
+jest.mock('@/lib/auth', () => ({
+  ...jest.requireActual('@/lib/auth'),
+  getCurrentAccount: jest.fn(),
+}));
+jest.mock('@/features/checkout/api', () => ({ getProducts: jest.fn(), getQuote: jest.fn() }));
+jest.mock('../api', () => ({
+  getProgram: jest.fn(),
+  getCohorts: jest.fn(),
+  getCoachingMe: jest.fn(),
+  holdPlace: jest.fn(),
+  joinWaitlist: jest.fn(),
+}));
+
+/** The program's quote for a plan: 1 × $1,497, or 3 × $549 ($1,647). */
+function quoteFor({ installments }: { installments?: number }) {
+  const isMonthly = installments === 3;
+  const subtotal = isMonthly ? 164_700 : 149_700;
+  return Promise.resolve({
+    ...TEST_QUOTE,
+    items: [
+      {
+        productId: 'id-12-week-reset',
+        slug: '12-week-reset',
+        name: '12-Week Metabolic Reset',
+        unitAmount: 149_700,
+      },
+    ],
+    subtotal,
+    total: subtotal,
+    dueToday: isMonthly ? 54_900 : 149_700,
+    schedule: isMonthly
+      ? [
+          { number: 1, amount: 54_900 },
+          { number: 2, amount: 54_900 },
+          { number: 3, amount: 54_900 },
+        ]
+      : null,
+  });
+}
+
+const sidebar = () => screen.getByRole('complementary', { name: 'Your selection' });
+
+async function renderCohorts() {
+  renderWithClient(<CohortScreen />);
+  await screen.findByRole('radio', { name: /Mon, Jan 11, 2027/ });
+  await within(sidebar()).findByText('$1,497');
+}
+
+describe('CohortScreen', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
+    jest.mocked(getProgram).mockResolvedValue({
+      title: '12-Week Metabolic Reset',
+      maxPeople: 15,
+      nextCohort: null,
+      nextSignupsOpenAt: '2027-03-01T14:00:00.000Z',
+    });
+    jest.mocked(getCohorts).mockResolvedValue(TEST_COHORTS);
+    jest.mocked(getCoachingMe).mockResolvedValue(makeMe({ hold: null }));
+    jest.mocked(getProducts).mockResolvedValue(TEST_PRODUCTS);
+    jest.mocked(getQuote).mockImplementation(quoteFor);
+    jest.mocked(holdPlace).mockResolvedValue(TEST_HOLD);
+  });
+
+  it('shows the start dates with their places, the plans and the total', async () => {
+    await renderCohorts();
+
+    expect(screen.getByRole('heading', { name: 'Join the 12-Week Metabolic Reset' })).toBeVisible();
+    expect(screen.getByRole('radio', { name: /Mon, Jan 11, 2027/ })).toBeChecked();
+    expect(screen.getByText('4 of 15 places left')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Mon, Mar 8, 2027.*Full/ })).toBeDisabled();
+    expect(screen.getByText('Save $150')).toBeInTheDocument();
+    expect(screen.getByText('$549 / month')).toBeInTheDocument();
+    expect(sidebar()).toHaveTextContent('CohortStarts Mon, Jan 11');
+    expect(sidebar()).toHaveTextContent('Saving-$150');
+    expect(screen.getByRole('link', { name: /Back to options/ })).toHaveAttribute(
+      'href',
+      '/book?option=reset',
+    );
+    expect(getQuote).toHaveBeenCalledWith({
+      productId: 'id-12-week-reset',
+      country: 'US',
+      installments: 3,
+    });
+  });
+
+  it('holds the chosen date and plan, then goes to payment', async () => {
+    const user = userEvent.setup();
+    await renderCohorts();
+
+    await user.click(screen.getByRole('radio', { name: /Mon, Feb 8, 2027/ }));
+    await user.click(screen.getByRole('radio', { name: /3 monthly payments/ }));
+    expect(within(sidebar()).getByText('$549')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(holdPlace).toHaveBeenCalledWith('co2', expect.anything());
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith('/enroll/payment?hold=hold-1&plan=3'),
+    );
+  });
+
+  it('says why a place could not be held', async () => {
+    const user = userEvent.setup();
+    jest.mocked(holdPlace).mockRejectedValue(new ApiError(409, { code: 'cohort_full' }));
+    await renderCohorts();
+
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'That start date just filled up. Please pick another one.',
+    );
+  });
+
+  it('offers the waitlist when no start date is open', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getCohorts).mockResolvedValue([makeCohort({ signupsOpen: false })]);
+    jest.mocked(joinWaitlist).mockResolvedValue({ onWaitlist: true, position: 3 });
+    renderWithClient(<CohortScreen />);
+
+    expect(await screen.findByText('No start dates are open right now')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Join the waitlist' }));
+
+    expect(await screen.findByText("You're on the waitlist")).toBeInTheDocument();
+    expect(screen.getByText(/You're number 3/)).toBeInTheDocument();
+  });
+
+  it('says so when they are already on the waitlist', async () => {
+    jest.mocked(getCohorts).mockResolvedValue([]);
+    jest.mocked(getCoachingMe).mockResolvedValue(makeMe({ hold: null, onWaitlist: true }));
+    renderWithClient(<CohortScreen />);
+
+    expect(await screen.findByText("You're on the waitlist")).toBeInTheDocument();
+  });
+
+  it('lets people try again when the dates fail to load', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getCohorts).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    renderWithClient(<CohortScreen />);
+
+    expect(await screen.findByText("We couldn't load the start dates")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('radio', { name: /Mon, Jan 11, 2027/ })).toBeInTheDocument();
+  });
+
+  it('sends signed-out people to sign up first, then back here', async () => {
+    jest.mocked(getCurrentAccount).mockResolvedValue(null);
+    renderWithClient(<CohortScreen />);
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith('/signup?next=%2Fenroll%2Fcohort'),
+    );
+    expect(getCohorts).not.toHaveBeenCalled();
+  });
+});

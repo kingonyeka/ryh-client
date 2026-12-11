@@ -73,7 +73,7 @@ describe('CoursesPage', () => {
       'Self-paced course',
       '12-week coaching',
     ]);
-    const coachingRow = within(table.getByRole('row', { name: /Small cohort of 12/ }));
+    const coachingRow = within(table.getByRole('row', { name: /Small cohort of 15/ }));
     expect(coachingRow.getAllByRole('cell').map((cell) => cell.textContent)).toEqual([
       '—Not included',
       'Included',

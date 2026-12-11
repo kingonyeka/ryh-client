@@ -13,7 +13,7 @@ import { CohortDots } from './CohortDots';
 
 const TITLE_ID = 'places-title';
 
-/** "12 places. 12 weeks. One physician.": the photo with the cohort, the 4 steps and the price. */
+/** "15 places. 12 weeks. One physician.": the photo with the cohort, the 4 steps and the price. */
 export function PlacesSection({ cohort }: { cohort: Cohort }) {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">

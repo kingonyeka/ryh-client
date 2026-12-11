@@ -1,8 +1,8 @@
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ArrowRightIcon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
 
-import { BOOK_CONSULTATION_LABEL } from '../constants';
+import { CTA_ROUTES, BOOK_CONSULTATION_LABEL } from '../constants';
 
 import { HeaderAccountLink } from './HeaderAccountLink';
 import { MarketingNav } from './MarketingNav';
@@ -23,10 +23,14 @@ export function MarketingHeader() {
         </div>
         <div className="hidden items-center gap-3 lg:flex">
           <HeaderAccountLink />
-          <ComingSoonButton className="gap-2 px-6 text-label whitespace-nowrap">
+          <ButtonLink
+            href={CTA_ROUTES.book}
+            size="md"
+            className="gap-2 px-6 text-label whitespace-nowrap"
+          >
             {BOOK_CONSULTATION_LABEL}
             <ArrowRightIcon />
-          </ComingSoonButton>
+          </ButtonLink>
         </div>
         <MobileMenu />
       </div>

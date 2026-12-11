@@ -9,22 +9,22 @@ import { getNextCohort } from '../../content/cohort';
 const COHORT = getNextCohort(new Date('2026-12-07T12:00:00Z'));
 
 describe('CoachingPage', () => {
-  it('opens with the program, its tags and the ways to join (all coming soon)', () => {
+  it('opens with the program, its tags and the ways to join', () => {
     render(<CoachingPage cohort={COHORT} />);
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
       screen.getByRole('heading', { level: 1, name: 'The 12-Week Metabolic Reset' }),
     ).toBeVisible();
-    ['12 weeks', 'Weekly live coaching', '12 per cohort', 'Course included'].forEach((tag) =>
+    ['12 weeks', 'Weekly live coaching', '15 per cohort', 'Course included'].forEach((tag) =>
       expect(screen.getByText(tag)).toBeVisible(),
     );
-    ['Join the January cohort', 'Book a Fit Consultation · $149', 'Reserve my place'].forEach(
-      (name) =>
-        expect(screen.getByRole('button', { name: `${name} (coming soon)` })).toHaveAttribute(
-          'aria-disabled',
-          'true',
-        ),
+    [
+      ['Join the January cohort', '/enroll/cohort'],
+      ['Book a Fit Consultation · $149', '/book/time?type=fit'],
+      ['Reserve my place', '/enroll/cohort'],
+    ].forEach(([name = '', href]) =>
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href),
     );
   });
 
@@ -35,8 +35,8 @@ describe('CoachingPage', () => {
     expect(card.getByText('Begins Monday, January 11')).toBeVisible();
     expect(card.getByText('$1,497')).toBeVisible();
     expect(card.getByText('or 3 monthly payments of $549')).toBeVisible();
-    expect(card.getByText('12 places per cohort')).toBeVisible();
-    expect(screen.getByRole('img', { name: '12 places per cohort' })).toBeVisible();
+    expect(card.getByText('15 places per cohort')).toBeVisible();
+    expect(screen.getByRole('img', { name: '15 places per cohort' })).toBeVisible();
   });
 
   it('says who it is for and who should look elsewhere', () => {
@@ -58,7 +58,7 @@ describe('CoachingPage', () => {
     render(<CoachingPage cohort={COHORT} />);
 
     const places = within(
-      screen.getByRole('region', { name: '12 places. 12 weeks. One physician.' }),
+      screen.getByRole('region', { name: '15 places. 12 weeks. One physician.' }),
     );
     expect(places.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Understand',
@@ -68,7 +68,7 @@ describe('CoachingPage', () => {
     ]);
     expect(places.getByText('$1,497 or 3 × $549')).toBeVisible();
     expect(
-      places.getByText(/Next cohort begins Monday, January 11 · 12 places per cohort/),
+      places.getByText(/Next cohort begins Monday, January 11 · 15 places per cohort/),
     ).toBeVisible();
     expect(places.getByRole('link', { name: 'See the 12-week program' })).toHaveAttribute(
       'href',

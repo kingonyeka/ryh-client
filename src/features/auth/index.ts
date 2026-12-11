@@ -10,3 +10,4 @@ export { ResetPassword } from './components/ResetPassword';
 export { SignInLinkLanding } from './components/SignInLinkLanding';
 export { LOG_IN_CRUMB, LOGIN_ROUTES } from './constants';
 export { useRequestPasswordReset } from './hooks/useRequestPasswordReset';
+export { BookingLinkScreen } from './components/BookingLinkScreen';

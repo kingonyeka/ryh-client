@@ -1,9 +1,12 @@
 import {
   checkResetLink,
+  confirmBookingLink,
   login,
   requestPasswordReset,
   requestSignInLink,
+  resendBookingLinkCode,
   resetPassword,
+  startBookingLink,
   verifySignInLink,
 } from './api';
 import { SESSION } from './test-data';
@@ -121,5 +124,42 @@ describe('log-in api', () => {
     expect(init.method).toBe('POST');
     expect(JSON.parse(String(init.body))).toEqual({ token: 'link-token' });
     expect(init.headers.Authorization).toBeUndefined();
+  });
+});
+
+describe('booking sign-in link api', () => {
+  function respond(body: unknown) {
+    mockFetch.mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve(body) });
+  }
+  function lastRequest() {
+    const [url, init] = mockFetch.mock.lastCall as [string, RequestInit];
+    return { url, body: JSON.parse(String(init.body)) as unknown };
+  }
+
+  it('opens the link, resends the code and confirms it, remembering the device', async () => {
+    const challenge = { challengeId: 'c1', channel: 'sms' };
+    respond(challenge);
+    await expect(startBookingLink('tok_1')).resolves.toEqual(challenge);
+    expect(lastRequest()).toEqual({
+      url: expect.stringMatching(/\/auth\/booking-link$/),
+      body: { token: 'tok_1' },
+    });
+
+    respond(challenge);
+    await resendBookingLinkCode('c1');
+    expect(lastRequest().body).toEqual({ challengeId: 'c1' });
+    respond(challenge);
+    await resendBookingLinkCode('c1', 'email');
+    expect(lastRequest()).toEqual({
+      url: expect.stringMatching(/\/auth\/booking-link\/resend$/),
+      body: { challengeId: 'c1', channel: 'email' },
+    });
+
+    respond({ ...SESSION, passwordSet: false });
+    await confirmBookingLink({ challengeId: 'c1', code: '123456' });
+    expect(lastRequest()).toEqual({
+      url: expect.stringMatching(/\/auth\/booking-link\/confirm$/),
+      body: { challengeId: 'c1', code: '123456', rememberMe: true },
+    });
   });
 });

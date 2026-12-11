@@ -1,10 +1,19 @@
 import { clearGuestSession, setGuestSession } from '@/features/checkout';
-import { api } from '@/lib/api-client';
+import { api, apiBlob } from '@/lib/api-client';
 
-import { createAssessment, getAssessment, getQuestions, saveAnswer } from './api';
-import { TEST_QUESTIONS, makeAssessment, makeSavedAnswer } from './test-data';
+import {
+  createAssessment,
+  downloadProfilePdf,
+  emailProfile,
+  getAssessment,
+  getProfile,
+  getQuestions,
+  saveAnswer,
+  submitAssessment,
+} from './api';
+import { TEST_QUESTIONS, makeAssessment, makeProfile, makeSavedAnswer } from './test-data';
 
-jest.mock('@/lib/api-client', () => ({ api: jest.fn() }));
+jest.mock('@/lib/api-client', () => ({ api: jest.fn(), apiBlob: jest.fn() }));
 
 const mockApi = jest.mocked(api);
 
@@ -65,5 +74,51 @@ describe('assessment api', () => {
       body: { value: 'lose_weight' },
       headers: { 'X-Assessment-Token': 'guest-token' },
     });
+  });
+
+  it('reads the profile, with the guest token', async () => {
+    setGuestSession({ assessmentToken: 'guest-token' });
+    mockApi.mockResolvedValue(makeProfile());
+
+    await expect(getProfile('asm-1')).resolves.toEqual(makeProfile());
+    expect(mockApi).toHaveBeenCalledWith('/assessments/asm-1/profile', {
+      headers: { 'X-Assessment-Token': 'guest-token' },
+    });
+  });
+
+  it('submits the answers with POST, getting the profile back', async () => {
+    mockApi.mockResolvedValue(makeProfile({ score: 25 }));
+
+    await expect(submitAssessment('asm-1')).resolves.toMatchObject({ score: 25 });
+    expect(mockApi).toHaveBeenCalledWith('/assessments/asm-1/submit', {
+      method: 'POST',
+      headers: {},
+    });
+  });
+
+  it('emails the profile: guests say where, members send nothing', async () => {
+    setGuestSession({ assessmentToken: 'guest-token' });
+    mockApi.mockResolvedValue({ sentTo: 'test@example.com' });
+
+    await emailProfile('asm-1', { email: 'test@example.com' });
+    expect(mockApi).toHaveBeenLastCalledWith('/assessments/asm-1/profile/email', {
+      method: 'POST',
+      body: { email: 'test@example.com' },
+      headers: { 'X-Assessment-Token': 'guest-token' },
+    });
+
+    await emailProfile('asm-1');
+    expect(mockApi).toHaveBeenLastCalledWith(
+      '/assessments/asm-1/profile/email',
+      expect.objectContaining({ body: {} }),
+    );
+  });
+
+  it('downloads the PDF as a file', async () => {
+    const file = { blob: new Blob(['%PDF']), filename: 'profile.pdf' };
+    jest.mocked(apiBlob).mockResolvedValue(file);
+
+    await expect(downloadProfilePdf('asm-1')).resolves.toBe(file);
+    expect(apiBlob).toHaveBeenCalledWith('/assessments/asm-1/profile/pdf', { headers: {} });
   });
 });

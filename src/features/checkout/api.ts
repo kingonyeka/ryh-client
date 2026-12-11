@@ -1,0 +1,90 @@
+import { api } from '@/lib/api-client';
+
+import { guestHeaders, setGuestSession } from './guest-tokens';
+import {
+  checkoutResponseSchema,
+  installmentPaymentSchema,
+  orderSchema,
+  productListSchema,
+  quoteSchema,
+} from './schemas';
+
+// Commerce endpoints (references/api-reference.md → Payments). Products and quotes are public;
+// orders need the member's token or, for guests, the order token from checkout.
+
+/** Every product on sale, with its prices per currency. */
+export async function getProducts() {
+  const { products } = productListSchema.parse(await api<unknown>('/products'));
+  return products;
+}
+
+/** The price to show before paying, in the currency `country` pays in (and for a plan). */
+export async function getQuote({
+  productId,
+  country,
+  installments,
+}: {
+  productId: string;
+  country: string;
+  installments?: number;
+}) {
+  const query = new URLSearchParams({ productId, country });
+  if (installments) query.set('installments', String(installments));
+  return quoteSchema.parse(await api<unknown>(`/checkout/quote?${query.toString()}`));
+}
+
+export type CheckoutRequest = {
+  country: string;
+  /** 1 (default) = pay in full; 3 = three monthly payments. */
+  installments?: number;
+  items: { productId: string; metadata?: Record<string, string> }[];
+  /** Guests only: who's paying. */
+  guest?: { fullName: string; email: string; phone: string | null } | null;
+};
+
+/**
+ * "Pay": creates the order and its first payment. One `idempotencyKey` per click, reused on a
+ * retry, so the order is never created twice. A guest's order token is kept for this tab.
+ */
+export async function createCheckout(request: CheckoutRequest, idempotencyKey: string) {
+  const { guest, ...rest } = request;
+  const result = checkoutResponseSchema.parse(
+    await api<unknown>('/checkout', {
+      method: 'POST',
+      body: guest ? request : rest,
+      idempotencyKey,
+    }),
+  );
+  if (result.guestToken) setGuestSession({ orderToken: result.guestToken });
+  return result;
+}
+
+const orderPath = (id: string) => `/orders/${encodeURIComponent(id)}`;
+
+export async function getOrder(id: string) {
+  return orderSchema.parse(
+    await api<unknown>(orderPath(id), { headers: guestHeaders('orderToken') }),
+  );
+}
+
+/** The return page: asks the provider now instead of waiting for its webhook. */
+export async function syncOrder(id: string) {
+  return orderSchema.parse(
+    await api<unknown>(`${orderPath(id)}/sync`, {
+      method: 'POST',
+      headers: guestHeaders('orderToken'),
+    }),
+  );
+}
+
+/** "Retry" after a declined card: a new payment for that installment (1 = the first). */
+export async function payInstallment(orderId: string, installment: number, idempotencyKey: string) {
+  const { payment } = installmentPaymentSchema.parse(
+    await api<unknown>(`${orderPath(orderId)}/installments/${installment}/pay`, {
+      method: 'POST',
+      headers: guestHeaders('orderToken'),
+      idempotencyKey,
+    }),
+  );
+  return payment;
+}

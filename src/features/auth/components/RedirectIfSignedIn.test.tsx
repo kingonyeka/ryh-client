@@ -30,6 +30,24 @@ describe('RedirectIfSignedIn', () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/home'));
   });
 
+  it('sends them to ?next= instead, when it is on this site', async () => {
+    window.history.pushState({}, '', '/login?next=%2Fenroll%2Fcohort');
+    mockGetCurrentAccount.mockResolvedValue(TEST_ACCOUNT);
+    renderWithClient(<RedirectIfSignedIn />);
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/cohort'));
+    window.history.pushState({}, '', '/');
+  });
+
+  it('ignores a ?next= that leaves the site', async () => {
+    window.history.pushState({}, '', '/login?next=https%3A%2F%2Fevil.example');
+    mockGetCurrentAccount.mockResolvedValue(TEST_ACCOUNT);
+    renderWithClient(<RedirectIfSignedIn />);
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/home'));
+    window.history.pushState({}, '', '/');
+  });
+
   it.each([
     ['signed out', () => mockGetCurrentAccount.mockResolvedValue(null)],
     ['the check fails', () => mockGetCurrentAccount.mockRejectedValue(new TypeError('offline'))],

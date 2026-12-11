@@ -1,0 +1,222 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { createCheckout, getProducts, getQuote, payInstallment } from '@/features/checkout/api';
+import {
+  EMBEDDED_PAYMENT,
+  makeOrder,
+  REDIRECT_PAYMENT,
+  TEST_PRODUCTS,
+  TEST_QUOTE,
+} from '@/features/checkout/test-data';
+import { ApiError } from '@/lib/api-client';
+import { openExternalPage } from '@/lib/navigate';
+import { renderWithClient } from '@/test/render';
+
+import { getBooking } from '../api';
+import { makeBooking, READY_CHECKOUT, TEST_BOOKING_ID } from '../test-data';
+
+import { PaymentScreen } from './PaymentScreen';
+
+let mockSearch = `booking=${TEST_BOOKING_ID}`;
+
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  useSearchParams: () => new URLSearchParams(mockSearch),
+}));
+jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
+jest.mock('@/features/checkout/api', () => ({
+  getProducts: jest.fn(),
+  getQuote: jest.fn(),
+  createCheckout: jest.fn(),
+  payInstallment: jest.fn(),
+}));
+jest.mock('../api', () => ({ getBooking: jest.fn() }));
+jest.mock('@stripe/stripe-js/pure', () => ({ loadStripe: jest.fn(() => Promise.resolve(null)) }));
+jest.mock('@stripe/react-stripe-js', () => ({
+  EmbeddedCheckoutProvider: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="stripe">{children}</div>
+  ),
+  EmbeddedCheckout: () => <p>Stripe card form</p>,
+}));
+
+const mockCreate = jest.mocked(createCheckout);
+const payButton = () => screen.getByRole('button', { name: /^Pay \$149/ });
+
+async function renderPayment() {
+  renderWithClient(<PaymentScreen />);
+  await screen.findByRole('heading', { level: 1 });
+  await screen.findByRole('region', { name: 'Your order' });
+}
+
+describe('PaymentScreen', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    mockSearch = `booking=${TEST_BOOKING_ID}`;
+    jest.mocked(getBooking).mockResolvedValue(makeBooking({ checkout: READY_CHECKOUT }));
+    jest.mocked(getProducts).mockResolvedValue(TEST_PRODUCTS);
+    jest.mocked(getQuote).mockResolvedValue(TEST_QUOTE);
+    mockCreate.mockResolvedValue({ order: makeOrder(), payment: REDIRECT_PAYMENT });
+  });
+
+  it('shows what is paid for, the held time and the credit, ready to pay', async () => {
+    const user = userEvent.setup();
+    await renderPayment();
+
+    expect(screen.getByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
+    expect(screen.getByText('Fit Consultation with Dr. Dieter')).toBeInTheDocument();
+    expect(screen.getByText(/^Time held/)).toBeInTheDocument();
+    const order = screen.getByRole('region', { name: 'Your order' });
+    expect(order).toHaveTextContent('Fit Consultation · $149');
+    expect(order).toHaveTextContent('Mon, Nov 23 · 9:00 AM ET · 30 min');
+    expect(
+      screen.getByText(/toward the 12-week program if you enroll within 90 days/),
+    ).toBeVisible();
+    expect(screen.getByText('Processed by Stripe · encrypted end to end')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Back/ })).toHaveAttribute(
+      'href',
+      `/book/details?booking=${TEST_BOOKING_ID}`,
+    );
+    expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'US' });
+
+    await user.click(within(order).getByRole('button', { name: 'Details' }));
+    expect(order).toHaveTextContent('Metabolic Reset Fit Consultation$149');
+    expect(order).toHaveTextContent('Due today$149');
+  });
+
+  it('pays through the provider page, sending the booking and the guest details', async () => {
+    const user = userEvent.setup();
+    await renderPayment();
+
+    await user.click(payButton());
+
+    expect(mockCreate).toHaveBeenCalledWith(
+      {
+        country: 'US',
+        items: [{ productId: 'id-fit-consultation', metadata: READY_CHECKOUT.metadata }],
+        guest: READY_CHECKOUT.guest,
+      },
+      expect.any(String),
+    );
+    await waitFor(() =>
+      expect(openExternalPage).toHaveBeenCalledWith(REDIRECT_PAYMENT.checkoutUrl),
+    );
+  });
+
+  it("shows Stripe's card form when the payment is embedded", async () => {
+    const user = userEvent.setup();
+    mockCreate.mockResolvedValue({ order: makeOrder(), payment: EMBEDDED_PAYMENT });
+    await renderPayment();
+
+    await user.click(payButton());
+
+    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument();
+    expect(openExternalPage).not.toHaveBeenCalled();
+  });
+
+  it('quotes in the local currency for a booking made in Lagos', async () => {
+    jest
+      .mocked(getBooking)
+      .mockResolvedValue(makeBooking({ checkout: READY_CHECKOUT, timeZone: 'Africa/Lagos' }));
+    jest.mocked(getQuote).mockResolvedValue({
+      ...TEST_QUOTE,
+      currency: 'NGN',
+      country: 'NG',
+      provider: 'paystack',
+      dueToday: 22_500_000,
+    });
+    await renderPayment();
+
+    expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'NG' });
+    expect(screen.getByRole('button', { name: /^Pay ₦225,000/ })).toBeInTheDocument();
+    expect(screen.getByText('Processed by Paystack · encrypted end to end')).toBeInTheDocument();
+  });
+
+  it('says why a payment did not start, and retries with the same key', async () => {
+    const user = userEvent.setup();
+    mockCreate.mockRejectedValueOnce(new ApiError(502, { code: 'payment_provider_unavailable' }));
+    await renderPayment();
+
+    await user.click(payButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "The payment provider didn't answer. Please try again.",
+    );
+    await user.click(payButton());
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(2));
+    expect(mockCreate.mock.calls[1]?.[1]).toBe(mockCreate.mock.calls[0]?.[1]);
+  });
+
+  it('stops payment once the hold has ended', async () => {
+    jest
+      .mocked(getBooking)
+      .mockResolvedValue(makeBooking({ checkout: READY_CHECKOUT, status: 'expired', hold: null }));
+    await renderPayment();
+
+    expect(screen.getByText('Hold ended')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Pick a time again' })).toHaveAttribute(
+      'href',
+      `/book/time?type=fit&booking=${TEST_BOOKING_ID}`,
+    );
+    expect(payButton()).toBeDisabled();
+  });
+
+  it('asks for the details first when they are missing', async () => {
+    jest.mocked(getBooking).mockResolvedValue(makeBooking());
+    renderWithClient(<PaymentScreen />);
+
+    expect(await screen.findByRole('link', { name: 'Add your details' })).toHaveAttribute(
+      'href',
+      `/book/details?booking=${TEST_BOOKING_ID}`,
+    );
+    expect(screen.getByRole('button', { name: /^Pay/ })).toBeDisabled();
+  });
+
+  it('retries a declined card on the same order (50)', async () => {
+    const user = userEvent.setup();
+    mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1&declined=1&from=profile`;
+    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    await renderPayment();
+
+    expect(screen.getByRole('heading', { name: 'Payment declined' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('You were not charged');
+    expect(screen.queryByText(/credited/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Retry \$149/ }));
+
+    expect(payInstallment).toHaveBeenCalledWith('order-1', 1, expect.any(String));
+    expect(mockCreate).not.toHaveBeenCalled();
+    await waitFor(() => expect(openExternalPage).toHaveBeenCalled());
+  });
+
+  it('lets people try again when the price fails to load', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getQuote).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    renderWithClient(<PaymentScreen />);
+
+    expect(await screen.findByText("We couldn't load the price")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('region', { name: 'Your order' })).toBeInTheDocument();
+  });
+
+  it('loads, fails and retries the booking', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getBooking).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    renderWithClient(<PaymentScreen />);
+
+    expect(screen.getByRole('status', { name: 'Loading your payment' })).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load your booking")).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(await screen.findByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
+  });
+
+  it('sends people without a booking to pick a time', () => {
+    mockSearch = '';
+    renderWithClient(<PaymentScreen />);
+
+    expect(screen.getByRole('link', { name: 'Pick a time' })).toHaveAttribute('href', '/book/time');
+  });
+});

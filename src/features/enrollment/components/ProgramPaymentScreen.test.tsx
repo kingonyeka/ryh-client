@@ -1,0 +1,160 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { createCheckout, getProducts, getQuote, payInstallment } from '@/features/checkout/api';
+import {
+  makeOrder,
+  REDIRECT_PAYMENT,
+  TEST_PRODUCTS,
+  TEST_QUOTE,
+} from '@/features/checkout/test-data';
+import { getCurrentAccount } from '@/lib/auth';
+import { openExternalPage } from '@/lib/navigate';
+import { TEST_ACCOUNT } from '@/test/account';
+import { renderWithClient } from '@/test/render';
+
+import { getCoachingMe, getCohorts, releasePlace } from '../api';
+import { makeMe, TEST_COHORTS } from '../test-data';
+import { ProgramPaymentScreen } from './ProgramPaymentScreen';
+
+const mockPush = jest.fn();
+const mockReplace = jest.fn();
+let mockSearch = 'hold=hold-1&plan=1';
+
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mockPush, replace: mockReplace }),
+  useSearchParams: () => new URLSearchParams(mockSearch),
+}));
+jest.mock('@/lib/auth', () => ({
+  ...jest.requireActual('@/lib/auth'),
+  getCurrentAccount: jest.fn(),
+}));
+jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
+jest.mock('@/features/checkout/api', () => ({
+  getProducts: jest.fn(),
+  getQuote: jest.fn(),
+  createCheckout: jest.fn(),
+  payInstallment: jest.fn(),
+}));
+jest.mock('../api', () => ({
+  getCohorts: jest.fn(),
+  getCoachingMe: jest.fn(),
+  releasePlace: jest.fn(),
+}));
+
+const RESET_QUOTE = {
+  ...TEST_QUOTE,
+  items: [
+    {
+      productId: 'id-12-week-reset',
+      slug: '12-week-reset',
+      name: '12-Week Metabolic Reset',
+      unitAmount: 149_700,
+    },
+  ],
+  subtotal: 149_700,
+  total: 149_700,
+  dueToday: 149_700,
+};
+
+async function renderPayment() {
+  renderWithClient(<ProgramPaymentScreen />);
+  await screen.findByRole('region', { name: 'Your order' });
+}
+
+describe('ProgramPaymentScreen', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    mockSearch = 'hold=hold-1&plan=1';
+    jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
+    jest.mocked(getCoachingMe).mockResolvedValue(makeMe());
+    jest.mocked(getCohorts).mockResolvedValue(TEST_COHORTS);
+    jest.mocked(getProducts).mockResolvedValue(TEST_PRODUCTS);
+    jest.mocked(getQuote).mockResolvedValue(RESET_QUOTE);
+    jest.mocked(createCheckout).mockResolvedValue({
+      order: makeOrder(),
+      payment: REDIRECT_PAYMENT,
+    });
+  });
+
+  it('shows the held place and pays for it with the plan', async () => {
+    const user = userEvent.setup();
+    await renderPayment();
+
+    expect(screen.getByText('12-Week Metabolic Reset · January cohort')).toBeInTheDocument();
+    expect(screen.getByText(/^Place held/)).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Your order' })).toHaveTextContent(
+      'Starts Mon, Jan 11 · Tuesdays · 7:00 PM ET · 12 weeks',
+    );
+    expect(screen.getByText('Full refund up to 7 days before your cohort starts.')).toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: /^Pay \$1,497/ }));
+
+    expect(createCheckout).toHaveBeenCalledWith(
+      {
+        country: 'US',
+        installments: 1,
+        items: [
+          {
+            productId: 'id-12-week-reset',
+            metadata: { coachingHoldId: 'hold-1', cohortId: 'co1' },
+          },
+        ],
+      },
+      expect.any(String),
+    );
+    await waitFor(() => expect(openExternalPage).toHaveBeenCalled());
+  });
+
+  it('lets the place go on Back', async () => {
+    const user = userEvent.setup();
+    jest.mocked(releasePlace).mockResolvedValue(undefined);
+    await renderPayment();
+
+    await user.click(screen.getByRole('button', { name: /Back/ }));
+
+    expect(releasePlace).toHaveBeenCalledWith('hold-1');
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/enroll/cohort'));
+  });
+
+  it('stops payment once the place is no longer held', async () => {
+    jest.mocked(getCoachingMe).mockResolvedValue(makeMe({ hold: null }));
+    await renderPayment();
+
+    expect(screen.getByText('Your place is no longer held')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Pay/ })).toBeDisabled();
+  });
+
+  it('retries a declined first payment on the same order', async () => {
+    const user = userEvent.setup();
+    mockSearch = 'hold=hold-1&plan=3&order=order-1&declined=1';
+    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    await renderPayment();
+
+    expect(screen.getByRole('heading', { name: 'Payment declined' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^Retry/ }));
+
+    expect(payInstallment).toHaveBeenCalledWith('order-1', 1, expect.any(String));
+    expect(getQuote).toHaveBeenCalledWith(expect.objectContaining({ installments: 3 }));
+  });
+
+  it('asks for a start date first without a hold in the link', () => {
+    mockSearch = '';
+    renderWithClient(<ProgramPaymentScreen />);
+
+    expect(screen.getByRole('link', { name: 'Pick a start date' })).toHaveAttribute(
+      'href',
+      '/enroll/cohort',
+    );
+  });
+
+  it('sends signed-out people to sign up first', async () => {
+    jest.mocked(getCurrentAccount).mockResolvedValue(null);
+    renderWithClient(<ProgramPaymentScreen />);
+
+    expect(screen.getByRole('status', { name: 'Loading your payment' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith('/signup?next=%2Fenroll%2Fcohort'),
+    );
+  });
+});

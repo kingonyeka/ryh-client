@@ -26,9 +26,10 @@ describe('DriverExplorer', () => {
     expect(content.getByRole('heading', { level: 4, name: 'You might notice' })).toBeVisible();
     expect(content.getByText('Tired or foggy after lunch')).toBeVisible();
     expect(content.getByText('Protein first at each meal')).toBeVisible();
-    expect(
-      content.getByRole('button', { name: 'Check if this is you (coming soon)' }),
-    ).toHaveAttribute('aria-disabled', 'true');
+    expect(content.getByRole('link', { name: 'Check if this is you' })).toHaveAttribute(
+      'href',
+      '/assessment',
+    );
   });
 
   describe('moving on by itself', () => {

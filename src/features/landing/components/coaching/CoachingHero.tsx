@@ -1,7 +1,7 @@
 import Image from 'next/image';
 
 import heroImage from '@/assets/marketing/coaching/hero.jpg';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { formatMoney } from '@/lib/format-money';
 import { cn } from '@/lib/utils';
 
@@ -12,6 +12,7 @@ import {
   formatInstalments,
   formatCapacity,
 } from '../../cohort-format';
+import { CTA_ROUTES, bookConsultationHref } from '../../constants';
 import { FIT_CONSULTATION_PRICE_CENTS, COACHING_HERO } from '../../content/coaching';
 import type { Cohort } from '../../types';
 import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
@@ -35,9 +36,9 @@ function NextCohortCard({ cohort }: { cohort: Cohort }) {
       <p className="mt-3 flex h-8 items-center rounded-md bg-orange-100 px-3 text-caption font-bold text-orange-700">
         {formatCapacity(cohort)}
       </p>
-      <ComingSoonButton className="mt-3 h-14 w-full text-label">
+      <ButtonLink href={CTA_ROUTES.program} size="md" className="mt-3 h-14 w-full text-label">
         {COACHING_HERO.reserveCta}
-      </ComingSoonButton>
+      </ButtonLink>
       <p className="mt-3 text-caption text-muted">{COACHING_HERO.creditNote}</p>
     </aside>
   );
@@ -92,12 +93,17 @@ export function CoachingHero({ cohort }: { cohort: Cohort }) {
             ))}
           </ul>
           <div style={entrance(4)} className={cn('mt-10 flex flex-wrap gap-3', ENTRANCE_CLASS)}>
-            <ComingSoonButton className="h-14 text-label">
+            <ButtonLink href={CTA_ROUTES.program} size="md" className="h-14 text-label">
               Join the {formatCohortMonth(cohort)} cohort
-            </ComingSoonButton>
-            <ComingSoonButton variant="secondary" className="h-14 border-transparent text-label">
+            </ButtonLink>
+            <ButtonLink
+              href={bookConsultationHref('fit')}
+              variant="secondary"
+              size="md"
+              className="h-14 border-transparent text-label"
+            >
               {COACHING_HERO.consultationCta} · {consultationPrice}
-            </ComingSoonButton>
+            </ButtonLink>
           </div>
         </div>
         <NextCohortCard cohort={cohort} />

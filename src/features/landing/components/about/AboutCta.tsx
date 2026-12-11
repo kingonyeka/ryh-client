@@ -1,7 +1,6 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 
-import { MARKETING_ROUTES } from '../../constants';
+import { CTA_ROUTES, MARKETING_ROUTES } from '../../constants';
 import { ABOUT_CTA } from '../../content/about';
 
 const TITLE_ID = 'about-cta-title';
@@ -18,7 +17,9 @@ export function AboutCta() {
           {ABOUT_CTA.title}
         </h2>
         <div className="flex flex-wrap gap-6">
-          <ComingSoonButton className="h-14 text-label">{ABOUT_CTA.assessmentCta}</ComingSoonButton>
+          <ButtonLink href={CTA_ROUTES.assessment} size="md" className="h-14 text-label">
+            {ABOUT_CTA.assessmentCta}
+          </ButtonLink>
           <ButtonLink
             href={MARKETING_ROUTES.contact}
             variant="secondary"

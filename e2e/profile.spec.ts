@@ -9,7 +9,7 @@ import {
 } from './support/mock-identity-api';
 
 // Profile & settings (references/profile): each tab's main journey against the mocked identity
-// API. Billing history is still fixtures (no commerce service yet).
+// API (and its orders and receipts).
 
 const NEW_PASSWORD = 'Fresh2026Start';
 
@@ -109,26 +109,22 @@ test('a member changes notification settings, undoes it, and resets to default',
   await expect(page.getByRole('switch', { name: 'Quiet hours' })).toBeChecked();
 });
 
-test('a member opens a receipt and a failed charge from billing history', async ({ page }) => {
+test('a member opens a receipt from billing history and emails it', async ({ page }) => {
   await openTab(page, '/profile/payments');
   const table = page.getByRole('table', { name: 'Billing history' });
-  // A heading row and five charges.
-  await expect(table.getByRole('row')).toHaveCount(6);
+  // A heading row and two payments.
+  await expect(table.getByRole('row')).toHaveCount(3);
 
   await page
     .getByRole('button', { name: 'Receipt for 12-Week Metabolic Reset, 1 Dec 2026' })
     .click();
-  const receipt = page.getByRole('dialog', { name: 'Receipt · RYH-R-10482' });
+  const receipt = page.getByRole('dialog', { name: 'Receipt · RYH-2026-000042' });
   await expect(receipt).toContainText('Paid Tue 1 Dec 2026, 9:41 AM ET');
   await expect(receipt).toContainText('Total paid');
-  await expect(receipt.getByRole('button', { name: /Download PDF/ })).toBeVisible();
+  await expect(receipt.getByRole('button', { name: 'Download PDF' })).toBeEnabled();
+
+  await receipt.getByRole('button', { name: 'Email receipt' }).click();
+  await expect(page.getByText("We've sent it to test@example.com")).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(receipt).toBeHidden();
-
-  await page.getByRole('button', { name: /^Details for 12-Week Metabolic Reset/ }).click();
-  const details = page.getByRole('dialog', { name: 'Receipt · RYH-R-10481' });
-  await expect(details.getByRole('alert')).toContainText('Payment declined');
-  await expect(details.getByRole('button', { name: /Download PDF/ })).toHaveCount(0);
-  await details.getByRole('button', { name: 'Close' }).click();
-  await expect(details).toBeHidden();
 });

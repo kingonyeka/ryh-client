@@ -14,7 +14,7 @@ describe('CoachingTeaser', () => {
     const section = within(screen.getByRole('region', { name: 'A coaching, not a diet.' }));
     expect(section.getAllByRole('listitem').map((item) => item.textContent)).toContain(
       // Plain text: only prominent numbers count up (user).
-      'Cohorts capped at 12, so coaching stays useful',
+      'Cohorts capped at 15, so coaching stays useful',
     );
     expect(section.getByRole('link', { name: 'Explore the coaching' })).toHaveAttribute(
       'href',
@@ -27,7 +27,7 @@ describe('CoachingTeaser', () => {
     render(<CoachingTeaser cohort={COHORT} />);
 
     expect(screen.getByText('Starts Mon, 11 January')).toBeVisible();
-    expect(screen.getByText('Weekly live coaching · 12 places per cohort')).toBeVisible();
+    expect(screen.getByText('Weekly live coaching · 15 places per cohort')).toBeVisible();
     expect(screen.getByRole('img', { name: /Three women sitting together/ })).toBeVisible();
   });
 

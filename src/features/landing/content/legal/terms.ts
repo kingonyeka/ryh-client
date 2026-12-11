@@ -70,7 +70,6 @@ export const TERMS_OF_USE: LegalDoc = {
       blocks: [
         list(
           'Course access lasts as long as your account is active.',
-          // TODO(copy): "up to 15" here; every other page says cohorts are capped at 12.
           'Coaching runs in cohorts of up to 15 people over 12 weeks; class times are set when you join.',
           'Be respectful in live classes and cohort chat. Don’t share other members’ details or recordings.',
           'Coaching is group education, not one-to-one medical care.',

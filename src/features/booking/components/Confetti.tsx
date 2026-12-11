@@ -1,0 +1,44 @@
+import { cn } from '@/lib/utils';
+
+// 14's confetti, as drawn: still pieces around the card (no animation, so nothing to switch off
+// for reduced motion). Positions are a percentage of the area; colours are tokens.
+const PIECES = [
+  { top: 2, left: 23, color: 'bg-primary', isBar: true, turn: 'rotate-12' },
+  { top: 6, left: 30, color: 'bg-navy-900', isBar: true, turn: 'rotate-45' },
+  { top: 3, left: 37, color: 'bg-navy-900', isBar: false, turn: '' },
+  { top: 8, left: 44, color: 'bg-warning-400', isBar: true, turn: '-rotate-45' },
+  { top: 5, left: 56, color: 'bg-orange-100', isBar: false, turn: '' },
+  { top: 9, left: 66, color: 'bg-navy-900', isBar: true, turn: '-rotate-45' },
+  { top: 4, left: 76, color: 'bg-navy-900', isBar: true, turn: 'rotate-12' },
+  { top: 12, left: 83, color: 'bg-slate-500', isBar: false, turn: '' },
+  { top: 16, left: 20, color: 'bg-success-500', isBar: true, turn: '-rotate-12' },
+  { top: 19, left: 26, color: 'bg-primary', isBar: true, turn: '-rotate-45' },
+  { top: 22, left: 70, color: 'bg-warning-400', isBar: true, turn: 'rotate-45' },
+  { top: 25, left: 80, color: 'bg-primary', isBar: true, turn: '' },
+  { top: 30, left: 29, color: 'bg-slate-500', isBar: false, turn: '' },
+  { top: 34, left: 74, color: 'bg-orange-100', isBar: true, turn: 'rotate-45' },
+  { top: 36, left: 81, color: 'bg-success-300', isBar: false, turn: '' },
+  { top: 42, left: 18, color: 'bg-warning-400', isBar: true, turn: 'rotate-12' },
+  { top: 44, left: 29, color: 'bg-success-300', isBar: true, turn: '-rotate-45' },
+  { top: 48, left: 79, color: 'bg-navy-900', isBar: false, turn: '' },
+  { top: 52, left: 21, color: 'bg-success-500', isBar: false, turn: '' },
+  { top: 55, left: 72, color: 'bg-primary', isBar: true, turn: '-rotate-12' },
+  { top: 60, left: 82, color: 'bg-success-300', isBar: true, turn: 'rotate-12' },
+  { top: 62, left: 26, color: 'bg-slate-500', isBar: true, turn: 'rotate-45' },
+  { top: 66, left: 75, color: 'bg-warning-400', isBar: true, turn: '-rotate-45' },
+] as const;
+
+/** Decorative confetti behind 14's card, from the tablet size up (the mobile frame has none). */
+export function Confetti() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
+      {PIECES.map(({ top, left, color, isBar, turn }) => (
+        <span
+          key={`${top}-${left}`}
+          style={{ top: `${top}%`, left: `${left}%` }}
+          className={cn('absolute rounded-full', isBar ? 'h-4 w-1' : 'size-3', color, turn)}
+        />
+      ))}
+    </div>
+  );
+}

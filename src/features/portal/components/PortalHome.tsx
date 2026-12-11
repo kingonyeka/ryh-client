@@ -4,7 +4,12 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { CalendarIcon, PlayCircleIcon } from '@/components/ui/icons';
 
-import { CONSULTATION_FROM_CENTS, COURSE_FROM_CENTS, PRICE_CURRENCY } from '../constants';
+import {
+  PORTAL_ACTIONS,
+  CONSULTATION_FROM_CENTS,
+  COURSE_FROM_CENTS,
+  PRICE_CURRENCY,
+} from '../constants';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { formatMoney } from '@/lib/format-money';
 import { useToday } from '../hooks/useToday';
@@ -63,6 +68,7 @@ export function PortalHome() {
                 emptyBody="Video visits with Dr. Dieter. He reviews your profile before the call and sends a written report after."
                 priceLine={`From ${formatPrice(CONSULTATION_FROM_CENTS)} · 30 or 75 min`}
                 actionLabel="Book a consultation"
+                actionHref={PORTAL_ACTIONS.book}
               />
               <ProductCard
                 icon={PlayCircleIcon}
@@ -71,6 +77,7 @@ export function PortalHome() {
                 emptyBody="Learn at your own pace with short videos, quizzes and weekly habits. The first lesson of every course is free."
                 priceLine={`From ${formatPrice(COURSE_FROM_CENTS)} · first lesson free`}
                 actionLabel="Browse courses"
+                actionHref={PORTAL_ACTIONS.courses}
               />
             </div>
             <HelpBar />

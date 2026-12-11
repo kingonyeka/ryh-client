@@ -5,7 +5,6 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { Stepper } from '@/components/ui/Stepper';
 
 import { getCheckoutSteps } from '../checkout-steps';
-import { ORIGIN_PARAM } from '../constants';
 
 const STEPPER_LABEL = 'Checkout steps';
 
@@ -16,7 +15,7 @@ const STEPPER_LABEL = 'Checkout steps';
 export function CheckoutStepper() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const checkoutSteps = getCheckoutSteps(pathname, searchParams.get(ORIGIN_PARAM));
+  const checkoutSteps = getCheckoutSteps(pathname, searchParams);
   if (!checkoutSteps) return null;
 
   const { steps, currentIndex } = checkoutSteps;

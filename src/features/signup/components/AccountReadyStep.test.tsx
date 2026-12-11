@@ -15,9 +15,14 @@ jest.mock('next/navigation', () => ({
 }));
 
 // Puts the finished sign-up in context, like arriving from /signup/password.
+let mockNext: string | undefined;
+
 function ArrivedFromPassword() {
   const { state, update } = useSignup();
-  useEffect(() => update({ firstName: 'Jane', email: 'test@example.com' }), [update]);
+  useEffect(
+    () => update({ firstName: 'Jane', email: 'test@example.com', next: mockNext }),
+    [update],
+  );
   return state.firstName ? <AccountReadyStep /> : null;
 }
 
@@ -33,6 +38,20 @@ async function renderStep() {
 }
 
 describe('AccountReadyStep', () => {
+  afterEach(() => {
+    mockNext = undefined;
+  });
+
+  it('continues to the page that needed an account', async () => {
+    mockNext = '/enroll/cohort';
+    await renderStep();
+
+    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute(
+      'href',
+      '/enroll/cohort',
+    );
+  });
+
   it('sends the user back to step 1 without a finished sign-up (refresh or direct visit)', () => {
     jest.spyOn(console, 'error').mockImplementation(() => {});
 

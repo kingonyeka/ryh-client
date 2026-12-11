@@ -30,7 +30,7 @@ export const LEGAL_TABS: readonly MarketingLink[] = [
   { label: 'Medical disclaimer', href: MARKETING_ROUTES.medicalDisclaimer },
 ];
 
-/** The header's main action (A1). Booking isn't built yet, so it is "coming soon". */
+/** The header's main action (A1). */
 export const BOOK_CONSULTATION_LABEL = 'Book a Consultation';
 
 export const FOOTER_BLURB =
@@ -84,3 +84,14 @@ export const SOCIAL_PROFILES: readonly { id: SocialProfile; label: string }[] = 
   { id: 'instagram', label: 'Instagram' },
   { id: 'facebook', label: 'Facebook' },
 ];
+
+/** Where the calls to action go (flow decision: the assessment and booking are built). */
+export const CTA_ROUTES = {
+  assessment: '/assessment',
+  book: '/book',
+  /** The 12-week program; signed-out people sign up first and come back. */
+  program: '/enroll/cohort',
+} as const;
+
+/** A consultation's "Book" goes straight to its times. */
+export const bookConsultationHref = (type: 'fit' | 'strategy') => `/book/time?type=${type}`;

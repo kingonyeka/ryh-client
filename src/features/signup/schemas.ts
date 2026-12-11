@@ -24,8 +24,8 @@ export const detailsSchema = z.object({
     .min(FULL_NAME_MIN_LENGTH, { message: 'Enter at least 2 characters.', abort: true })
     .max(FULL_NAME_MAX_LENGTH, 'Use 100 characters or fewer.'),
   email: emailSchema,
-  // Optional (user): left empty, the code goes by email only. Filled in, it must be valid.
-  // TODO(api): the identity API must accept a missing phone on POST /auth/register.
+  // Optional (user; the API accepts it missing): left empty, the code goes by email only.
+  // Filled in, it must be valid.
   phone: z
     .string()
     .trim()

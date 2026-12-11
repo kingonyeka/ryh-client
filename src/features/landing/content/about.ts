@@ -122,7 +122,7 @@ export const ABOUT_HOW_WE_WORK = {
     {
       id: 'small-groups',
       title: 'Small groups',
-      description: 'Cohorts capped at 12, so coaching stays useful.',
+      description: 'Cohorts capped at 15, so coaching stays useful.',
     },
   ] as const satisfies readonly InfoCard[],
 } as const;

@@ -48,13 +48,13 @@ test.describe('with the identity API', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
     await expect(page.getByRole('status').filter({ hasText: 'Welcome back, Jane' })).toBeVisible();
 
-    // D·00 for a member with nothing booked: the assessment first, the rest still to come.
+    // D·00 for a member with nothing booked: the assessment first.
     await expect(
       page.getByRole('heading', { level: 2, name: 'Start with your free metabolic assessment' }),
     ).toBeVisible();
     await expect(
-      page.getByRole('button', { name: 'Take the free assessment (coming soon)' }).first(),
-    ).toHaveAttribute('aria-disabled', 'true');
+      page.getByRole('link', { name: 'Take the free assessment' }).first(),
+    ).toHaveAttribute('href', '/assessment');
     await expect(page.getByRole('heading', { name: 'No consultations booked yet' })).toBeVisible();
   });
 

@@ -10,15 +10,17 @@ export function filterProducts(
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   return products.filter(
     (product) =>
-      (category === 'all' || product.category === category) &&
+      (category === 'all' || product.categories.includes(category)) &&
       words.every((word) => product.name.toLowerCase().includes(word)),
   );
 }
 
-/** How many products each category holds, plus the total under 'all'. */
+/** How many products each category holds (a product counts in each of its own), plus 'all'. */
 export function countByCategory(products: readonly Product[]) {
   const counts: Partial<Record<CategoryFilter, number>> = { all: products.length };
-  for (const { category } of products) counts[category] = (counts[category] ?? 0) + 1;
+  for (const { categories } of products) {
+    for (const category of categories) counts[category] = (counts[category] ?? 0) + 1;
+  }
   return counts;
 }
 

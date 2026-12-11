@@ -25,7 +25,58 @@ const LOGIN_ATTEMPTS = 3;
 const LINK_RESEND_WAIT_MS = 45_000;
 const LINK_LIFETIME_MS = 15 * 60_000;
 
-const CORS_HEADERS = {
+/** The member's orders (commerce): the Reset's first installment and a Fit Consultation. */
+const ORDERS = [
+  {
+    id: 'order-reset',
+    reference: 'ORD-C7SC8NAZ',
+    status: 'active',
+    currency: 'USD',
+    installmentCount: 3,
+    lines: [{ name: '12-Week Metabolic Reset' }],
+    payments: [
+      {
+        id: 'pay-reset-1',
+        installmentNumber: 1,
+        amount: 54_900,
+        receiptNumber: 'RYH-2026-000042',
+        paidAt: '2026-12-01T14:41:00.000Z',
+      },
+    ],
+  },
+  {
+    id: 'order-fit',
+    reference: 'ORD-F1TC0NSU',
+    status: 'paid',
+    currency: 'USD',
+    installmentCount: null,
+    lines: [{ name: 'Metabolic Reset Fit Consultation' }],
+    payments: [
+      {
+        id: 'pay-fit',
+        installmentNumber: null,
+        amount: 14_900,
+        receiptNumber: 'RYH-2026-000031',
+        paidAt: '2026-11-22T15:00:00.000Z',
+      },
+    ],
+  },
+];
+
+const RECEIPT = {
+  receiptNumber: 'RYH-2026-000042',
+  paidAt: '2026-12-01T14:41:00.000Z',
+  orderReference: 'ORD-C7SC8NAZ',
+  billedTo: 'test@example.com',
+  currency: 'USD',
+  amount: 54_900,
+  refunded: 0,
+  paymentMethod: 'Stripe',
+  installment: { number: 1, count: 3 },
+  lines: [{ name: '12-Week Metabolic Reset', amount: 164_700 }],
+};
+
+export const CORS_HEADERS = {
   'access-control-allow-origin': APP_ORIGIN,
   'access-control-allow-credentials': 'true',
   'access-control-allow-headers':
@@ -50,7 +101,7 @@ function defaultPreferences(): Preferences {
       visitReminders: { email: true, sms: true, inApp: true },
       reportsAndResults: { email: true, sms: false, inApp: true },
       planReminders: { email: false, sms: false, inApp: true },
-      careTeamMessages: { email: true, sms: true, inApp: true },
+      consultationTeamMessages: { email: true, sms: true, inApp: true },
       courseUpdates: { email: true, sms: false, inApp: true },
       paymentsAndReceipts: { email: true, sms: false, inApp: true },
       newsAndOffers: { email: false, sms: false, inApp: false },
@@ -175,6 +226,12 @@ export async function mockIdentityApi(page: Page) {
     >;
 
     switch (`${method} ${path}`) {
+      case 'GET /orders':
+        return json(route, 200, { orders: ORDERS, total: ORDERS.length });
+      case 'GET /orders/order-reset/payments/pay-reset-1/receipt':
+        return json(route, 200, RECEIPT);
+      case 'POST /orders/order-reset/payments/pay-reset-1/receipt/email':
+        return json(route, 202, { sentTo: RECEIPT.billedTo });
       case 'PATCH /account/profile': {
         const [firstName = '', ...rest] = state.details.fullName.split(' ');
         const next = { firstName, lastName: rest.join(' '), ...body };

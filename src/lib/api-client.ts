@@ -16,6 +16,8 @@ export interface ProblemDetails {
   /** Stable machine-readable reason. Branch on this, never on `title` or `detail`. */
   code?: string;
   requestId?: string;
+  /** Ties the error to the server logs; quote it to support. */
+  traceId?: string;
   errors?: FieldProblem[];
   attemptsRemaining?: number;
   retryAfterSeconds?: number;
@@ -131,24 +133,55 @@ async function readResponse<T>(res: Response): Promise<T> {
   return data as T;
 }
 
-export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
+/** Sends the request with the access token, refreshing it once if it has expired. */
+async function request<T>(
+  path: string,
+  options: ApiOptions,
+  read: (res: Response) => Promise<T>,
+): Promise<T> {
   const useAuth = options.auth ?? true;
   const token = useAuth ? getAccessToken() : null;
   const res = await send(path, options, token);
 
   if (res.status === UNAUTHORIZED && token) {
     try {
-      return await readResponse<T>(res);
+      return await read(res);
     } catch (error) {
       if (getErrorCode(error) !== TOKEN_EXPIRED) throw error;
       // Expired access token: refresh once, then retry the original request.
       const freshToken = await refreshAccessToken();
       if (!freshToken) throw error;
-      return readResponse<T>(await send(path, options, freshToken));
+      return read(await send(path, options, freshToken));
     }
   }
 
-  return readResponse<T>(res);
+  return read(res);
+}
+
+export function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  return request(path, options, (res) => readResponse<T>(res));
+}
+
+/** A file from the API (e.g. a PDF) and the name the API gave it. */
+export type ApiFile = { blob: Blob; filename?: string };
+
+const FILENAME_PATTERN = /filename="?([^";]+)"?/i;
+
+async function readFile(res: Response): Promise<ApiFile> {
+  if (!res.ok) {
+    const data: unknown = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, toProblem(res, data));
+  }
+  const disposition = res.headers.get('Content-Disposition') ?? '';
+  return { blob: await res.blob(), filename: FILENAME_PATTERN.exec(disposition)?.[1] };
+}
+
+/** Like api(), for endpoints that answer with a file instead of JSON. */
+export function apiBlob(
+  path: string,
+  options: Omit<ApiOptions, 'body' | 'idempotencyKey'> = {},
+): Promise<ApiFile> {
+  return request(path, { ...options, headers: { Accept: '*/*', ...options.headers } }, readFile);
 }
 
 let refreshing: Promise<string | null> | null = null;

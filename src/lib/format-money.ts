@@ -6,7 +6,7 @@ type MoneyOptions = {
   isTrimmingWholeAmounts?: boolean;
 };
 
-/** "$1,348.00", "−$149.00"; amounts are integer cents. */
+/** "$1,348.00", "−$149.00", "₦225,000.00"; amounts are integer cents (kobo for NGN). */
 export function formatMoney(
   cents: number,
   currency: string,
@@ -16,6 +16,8 @@ export function formatMoney(
   return new Intl.NumberFormat(locale, {
     style: 'currency',
     currency,
+    // "₦225,000" rather than "NGN 225,000"; dollars stay "$".
+    currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: isTrimmingWholeAmounts && Number.isInteger(amount) ? 0 : 2,
   }).format(amount);
 }

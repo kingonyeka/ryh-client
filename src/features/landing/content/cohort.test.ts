@@ -18,7 +18,7 @@ describe('getNextCohort', () => {
 
   it('keeps the same terms for every cohort', () => {
     expect(getNextCohort(new Date('2027-03-01T00:00:00Z'))).toMatchObject({
-      capacity: 12,
+      capacity: 15,
       priceCents: 149_700,
       instalments: 3,
       instalmentCents: 54_900,

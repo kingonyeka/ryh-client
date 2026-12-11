@@ -28,7 +28,7 @@ const TITLE_ID = 'coaching-teaser-title';
 
 const FEATURE_ICONS: Record<CoachingFeature, ComponentType<IconProps>> = {
   'Live group coaching with Dr. Dieter every week': UsersIcon,
-  'Cohorts capped at 12, so coaching stays useful': CalendarCheckIcon,
+  'Cohorts capped at 15, so coaching stays useful': CalendarCheckIcon,
   'The Complete Metabolic Course included: 55 lessons': DocumentIcon,
   'A weekly experiment, reflection prompts and check-ins': LayersIcon,
   'Full-color Participant Workbook and a 90-day Reclaim Roadmap': TargetIcon,

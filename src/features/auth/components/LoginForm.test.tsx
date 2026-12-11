@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 
 import { getAccessToken, setAccessToken } from '@/lib/auth';
@@ -49,6 +49,7 @@ function errorBox(title: string) {
 describe('LoginForm', () => {
   beforeEach(() => {
     mockPush.mockReset();
+    window.history.pushState({}, '', '/');
     mockLogin.mockReset();
     mockRequestSignInLink.mockReset();
     setAccessToken(null);
@@ -100,6 +101,17 @@ describe('LoginForm', () => {
     expect(screen.getByText("You're logged in.")).toBeVisible();
     expect(mockPush).toHaveBeenCalledWith('/home');
     expect(getAccessToken()).toBe(SESSION.accessToken);
+  });
+
+  it('goes back to the page that asked for sign-in', async () => {
+    const user = userEvent.setup();
+    window.history.pushState({}, '', '/login?next=%2Fenroll%2Fcohort');
+    mockLogin.mockResolvedValue(SESSION);
+    renderForm();
+
+    await logIn(user);
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/enroll/cohort'));
   });
 
   it('sends the remember-me choice', async () => {

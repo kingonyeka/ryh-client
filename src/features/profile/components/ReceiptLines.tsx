@@ -1,19 +1,13 @@
 import { formatMoney } from '@/lib/format-money';
 import { cn } from '@/lib/utils';
 
-import type { Receipt } from '../types';
-
-type ReceiptLinesProps = {
-  receipt: Receipt;
-  currency: string;
-  isPaid: boolean;
-};
+import type { Receipt } from '../schemas';
 
 const ROW_CLASSES = 'flex flex-col gap-1 md:flex-row md:items-baseline md:justify-between md:gap-4';
 
-/** PY·02 "What you paid for": items and credits, then subtotal, tax and the total. */
-export function ReceiptLines({ receipt, currency, isPaid }: ReceiptLinesProps) {
-  const money = (cents: number) => formatMoney(cents, currency);
+/** PY·02 "What you paid for": the order's items, any refund, then what this payment paid. */
+export function ReceiptLines({ receipt }: { receipt: Receipt }) {
+  const money = (amount: number) => formatMoney(amount, receipt.currency);
 
   return (
     <section aria-label="What you paid for" className="mt-5">
@@ -21,48 +15,32 @@ export function ReceiptLines({ receipt, currency, isPaid }: ReceiptLinesProps) {
         What you paid for
       </h3>
       <ul>
-        {receipt.lines.map((line) => {
-          const isCredit = line.amountCents < 0;
-          return (
-            <li
-              key={line.title}
-              className={cn(ROW_CLASSES, 'border-b border-border', isCredit ? 'py-2' : 'py-3')}
-            >
-              <div>
-                <p
-                  className={
-                    isCredit ? 'text-body text-foreground' : 'text-label font-semibold text-heading'
-                  }
-                >
-                  {line.title}
-                </p>
-                {line.description && <p className="text-caption text-muted">{line.description}</p>}
-              </div>
-              <p
-                className={cn(
-                  'text-body font-medium',
-                  isCredit ? 'text-success-strong' : 'text-heading',
-                )}
-              >
-                {money(line.amountCents)}
-              </p>
-            </li>
-          );
-        })}
+        {receipt.lines.map((line, index) => (
+          <li
+            key={`${line.name}-${index}`}
+            className={cn(ROW_CLASSES, 'border-b border-border py-3')}
+          >
+            <p className="text-label font-semibold text-heading">{line.name}</p>
+            <p className="text-body font-medium text-heading">{money(line.amount)}</p>
+          </li>
+        ))}
       </ul>
-      <dl className="border-b border-border py-2">
-        <div className={cn(ROW_CLASSES, 'py-1.5')}>
-          <dt className="text-body text-foreground">Subtotal</dt>
-          <dd className="text-body font-medium text-heading">{money(receipt.subtotalCents)}</dd>
-        </div>
-        <div className={cn(ROW_CLASSES, 'py-1.5')}>
-          <dt className="text-body text-foreground">Tax</dt>
-          <dd className="text-body font-medium text-heading">{money(receipt.taxCents)}</dd>
-        </div>
-      </dl>
+      {receipt.refunded > 0 && (
+        <dl className={cn(ROW_CLASSES, 'border-b border-border py-3')}>
+          <dt className="text-body text-foreground">Refunded</dt>
+          <dd className="text-body font-medium text-success-strong">{money(-receipt.refunded)}</dd>
+        </dl>
+      )}
       <dl className={cn(ROW_CLASSES, 'pt-3 md:items-center')}>
-        <dt className="text-label font-bold text-heading">{isPaid ? 'Total paid' : 'Total'}</dt>
-        <dd className="text-h3 font-semibold text-heading">{money(receipt.totalCents)}</dd>
+        <dt className="text-label font-bold text-heading">
+          Total paid
+          {receipt.installment && (
+            <span className="block text-caption font-normal text-muted">
+              Payment {receipt.installment.number} of {receipt.installment.count}
+            </span>
+          )}
+        </dt>
+        <dd className="text-h3 font-semibold text-heading">{money(receipt.amount)}</dd>
       </dl>
     </section>
   );

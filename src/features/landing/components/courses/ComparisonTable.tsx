@@ -1,6 +1,7 @@
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CheckIcon } from '@/components/ui/icons';
 
+import { CTA_ROUTES } from '../../constants';
 import { COMPARISON } from '../../content/courses';
 import type { ComparisonValue } from '../../types';
 import { SectionHeader } from '../shared/SectionHeader';
@@ -71,9 +72,9 @@ export function ComparisonSection() {
           </table>
         </div>
         <div data-reveal className="mt-10 flex flex-wrap items-center gap-2">
-          <ComingSoonButton className="h-14 text-label">
+          <ButtonLink href={CTA_ROUTES.assessment} size="md" className="h-14 text-label">
             {COMPARISON.assessmentCta}
-          </ComingSoonButton>
+          </ButtonLink>
           <p className="text-body-compact text-muted">{COMPARISON.assessmentNote}</p>
         </div>
       </div>

@@ -6,30 +6,37 @@ const names = (category: Parameters<typeof filterProducts>[1]['category'], query
 
 describe('filterProducts', () => {
   it('keeps everything for All and an empty search', () => {
-    expect(names('all')).toHaveLength(14);
-    expect(names('all', '   ')).toHaveLength(14);
+    expect(names('all')).toHaveLength(34);
+    expect(names('all', '   ')).toHaveLength(34);
   });
 
-  it('narrows to a category', () => {
-    expect(names('joints')).toEqual(['Bone Complex', 'Joint Mobility']);
+  it('narrows to a category, including products in several', () => {
+    expect(names('take-control')).toEqual(['StrongHold']);
+    expect(names('new')).toEqual(['Everyday Protein']);
+    expect(names('health-and-fitness')).toContain('StrongHold');
   });
 
   it('matches every word of the search in the name, ignoring case', () => {
-    expect(names('all', 'feel great')).toEqual(['Feel Great Balance+', 'Feel Great']);
-    expect(names('all', 'GREAT balance')).toEqual(['Feel Great Balance+']);
-    expect(names('gut', 'protein')).toEqual([]);
+    expect(names('all', 'great balance')).toEqual([
+      'Feel Great Balance+',
+      'Feel Great Balance+ 10 Pack',
+    ]);
+    expect(names('all', 'GREAT 10')).toEqual(['Feel Great 10 Pack', 'Feel Great Balance+ 10 Pack']);
+    expect(names('accessories', 'protein')).toEqual([]);
   });
 });
 
 describe('countByCategory', () => {
-  it('counts each category as drawn', () => {
+  it('counts a product in each of its categories', () => {
     expect(countByCategory(PRODUCTS)).toEqual({
-      all: 14,
-      weight: 6,
-      protein: 2,
-      gut: 3,
-      joints: 2,
-      heart: 1,
+      all: 34,
+      'best-sellers': 10,
+      new: 1,
+      'feel-great': 11,
+      'health-and-fitness': 13,
+      'take-control': 1,
+      packs: 4,
+      accessories: 6,
     });
   });
 });

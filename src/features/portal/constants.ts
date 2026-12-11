@@ -41,3 +41,10 @@ export const ASSESSMENT_STEPS = [
 export const CONSULTATION_FROM_CENTS = 14_900;
 export const COURSE_FROM_CENTS = 9_700;
 export const PRICE_CURRENCY = 'USD';
+
+/** Where the home page's actions go (flow decision; courses go to the courses page for now). */
+export const PORTAL_ACTIONS = {
+  assessment: '/assessment',
+  book: '/book',
+  courses: '/courses',
+} as const;

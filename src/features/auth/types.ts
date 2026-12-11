@@ -51,3 +51,28 @@ export type GoogleSignInRequest = { idToken: string; rememberMe: boolean };
 
 /** POST /auth/google: the usual session, plus whether the account was just created. */
 export type GoogleSessionResponse = SessionResponse & { isNewUser: boolean };
+
+// The "You're booked" email link (references/api-reference.md → Booking sign-in link).
+export type CodeChannel = 'sms' | 'email';
+
+/** POST /auth/booking-link and …/resend: a code was sent. */
+export type BookingLinkChallenge = {
+  challengeId: string;
+  channel: CodeChannel;
+  /** Already masked: "•••• 4567" or "t•••@example.com". */
+  destination: string;
+  /** Which channels can be used ("Send to email instead"). */
+  channels: Record<CodeChannel, boolean>;
+  codeExpiresAt: string;
+  resendAvailableAt: string;
+  firstName: string;
+};
+
+export type BookingLinkConfirmRequest = {
+  challengeId: string;
+  code: string;
+  /** "Set a password (optional)". */
+  password?: string;
+};
+
+export type BookingLinkSession = SessionResponse & { passwordSet: boolean };

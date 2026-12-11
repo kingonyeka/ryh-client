@@ -29,6 +29,21 @@ describe('ProfileOverview', () => {
     expect(screen.getByRole('heading', { name: 'Personal details' })).toBeVisible();
   });
 
+  it('adds the 12-week program they joined', async () => {
+    renderOverview({
+      ...TEST_ACCOUNT,
+      programme: {
+        name: '12-Week Metabolic Reset',
+        cohort: 'Spring 2027 cohort',
+        status: 'active',
+        startsOn: '2027-03-01',
+      },
+    });
+
+    const summary = await screen.findByRole('region', { name: 'Your profile' });
+    expect(summary).toHaveTextContent('Patient since Dec 2026 · 12-Week Metabolic Reset');
+  });
+
   it('dates "Patient since" in the member\'s time zone', async () => {
     // 00:30 UTC on 1 Dec is still 30 Nov in New York.
     renderOverview({ ...TEST_ACCOUNT, createdAt: '2026-12-01T00:30:00.000Z' });

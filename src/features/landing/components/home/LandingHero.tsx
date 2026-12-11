@@ -3,10 +3,10 @@ import type { ComponentType } from 'react';
 
 import heroImage from '@/assets/marketing/landing-hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { LockIcon, ShieldIcon, StarIcon, type IconProps } from '@/components/ui/icons';
 import { SIGNUP_ROUTES } from '@/features/signup';
 
+import { CTA_ROUTES } from '../../constants';
 import { HERO, TRUST_ITEMS, type TrustItem } from '../../content/home';
 
 import { entrance } from '../shared/hero-entrance';
@@ -59,7 +59,9 @@ export function LandingHero() {
             {HERO.intro}
           </p>
           <div style={entrance(3)} className="mt-10 flex flex-wrap gap-6 motion-safe:animate-rise">
-            <ComingSoonButton className="text-label">{HERO.assessmentCta}</ComingSoonButton>
+            <ButtonLink href={CTA_ROUTES.assessment} size="md" className="text-label">
+              {HERO.assessmentCta}
+            </ButtonLink>
             <ButtonLink
               href={SIGNUP_ROUTES.details}
               variant="secondary"

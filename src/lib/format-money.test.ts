@@ -18,10 +18,7 @@ describe('formatMoney', () => {
     expect(formatMoney(cents, 'USD', { isTrimmingWholeAmounts: true })).toBe(expected);
   });
 
-  it('formats naira too', () => {
-    // Intl puts a non-breaking space between the code and the amount.
-    expect(formatMoney(5_000_000, 'NGN', { isTrimmingWholeAmounts: true })).toMatch(
-      /^NGN\s50,000$/,
-    );
+  it('formats naira with its symbol', () => {
+    expect(formatMoney(5_000_000, 'NGN', { isTrimmingWholeAmounts: true })).toBe('₦50,000');
   });
 });

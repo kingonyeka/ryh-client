@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CloseIcon, MenuIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
-import { BOOK_CONSULTATION_LABEL, NAV_LINKS } from '../constants';
+import { CTA_ROUTES, BOOK_CONSULTATION_LABEL, NAV_LINKS } from '../constants';
 import { HeaderAccountLink } from './HeaderAccountLink';
 
 const FOCUS_CLASSES =
@@ -105,9 +105,9 @@ export function MobileMenu() {
         </nav>
         <div className="mt-2 flex flex-col gap-3 border-t border-border pt-4">
           <HeaderAccountLink variant="menu" onNavigate={close} />
-          <ComingSoonButton className="w-full text-label">
+          <ButtonLink href={CTA_ROUTES.book} size="md" className="w-full text-label">
             {BOOK_CONSULTATION_LABEL}
-          </ComingSoonButton>
+          </ButtonLink>
         </div>
       </div>
     </div>

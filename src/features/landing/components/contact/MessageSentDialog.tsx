@@ -11,7 +11,8 @@ import type { ContactRequest } from '../../contact-schema';
 import { MARKETING_ROUTES } from '../../constants';
 import { MESSAGE_SENT, REQUEST_TYPES } from '../../content/contact';
 
-export type SentRequest = { request: ContactRequest; reference: string };
+/** What was sent, with the API's reference and the address the copy went to. */
+export type SentRequest = { request: ContactRequest; reference: string; email: string };
 
 type MessageSentDialogProps = {
   sent: SentRequest | null;
@@ -27,7 +28,7 @@ export function MessageSentDialog({ sent, onDone }: MessageSentDialogProps) {
   const rows: { label: string; value: string | undefined }[] = [
     { label: MESSAGE_SENT.reference, value: sent?.reference },
     { label: MESSAGE_SENT.requestType, value: requestType },
-    { label: MESSAGE_SENT.replyTo, value: request?.email },
+    { label: MESSAGE_SENT.replyTo, value: sent?.email },
     { label: MESSAGE_SENT.call, value: request?.phone || undefined },
   ];
 

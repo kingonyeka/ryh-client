@@ -4,16 +4,17 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useAccount } from '@/hooks/useAccount';
 
-import { getBillingHistory } from '../api';
+import { getOrders } from '../api';
+import { toBillingRecords } from '../billing-records';
 
-export const BILLING_HISTORY_QUERY_KEY = ['billing-history'] as const;
+export const BILLING_HISTORY_QUERY_KEY = ['orders'] as const;
 
-/** PY·01's rows. Waits for the signed-in account, as the real request will need it. */
+/** PY·01's rows, once the account has loaded (the orders need the member's token). */
 export function useBillingHistory() {
   const { data: account } = useAccount();
   return useQuery({
     queryKey: BILLING_HISTORY_QUERY_KEY,
-    queryFn: getBillingHistory,
+    queryFn: async () => toBillingRecords((await getOrders()).orders),
     enabled: Boolean(account),
   });
 }
