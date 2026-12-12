@@ -21,7 +21,7 @@ describe('AssessmentIntro', () => {
     const points = within(screen.getByRole('list')).getAllByRole('listitem');
     expect(points).toHaveLength(3);
     expect(points[0]).toHaveTextContent('6 quick questions');
-    expect(points[1]).toHaveTextContent('Private & HIPAA-protected');
+    expect(points[1]).toHaveTextContent('Private & secure');
     expect(points[2]).toHaveTextContent('Dr. Dieter reads it first');
   });
 

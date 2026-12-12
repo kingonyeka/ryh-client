@@ -17,7 +17,7 @@ export const INTRO_POINTS: readonly { id: IntroPointId; title: string; descripti
   },
   {
     id: 'privacy',
-    title: 'Private & HIPAA-protected',
+    title: 'Private & secure',
     description: 'Only you and your care team can see your answers.',
   },
   {
