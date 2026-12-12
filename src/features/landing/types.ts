@@ -69,7 +69,7 @@ export type TimelineStep = {
   title: string;
   description: string;
   tags: readonly string[];
-  /** The step the story leads to: orange dot, date and tags. */
+  /** The step the story leads to: the active (orange) one once scrolled to, or without motion. */
   isHighlighted?: boolean;
 };
 

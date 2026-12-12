@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { useMotionAllowed } from '../../hooks/useMotionAllowed';
+
+import { storyLineAt } from './story-progress';
 
 // How far the photo drifts at most, either way, as the section scrolls past (px).
 const PARALLAX_RANGE_PX = 24;
@@ -11,15 +13,24 @@ const LINE_DRAW_POINT = 0.6;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
+// The step the line has reached, or null when nothing moves (the timeline then shows its last).
+const ActiveStepContext = createContext<number | null>(null);
+
+/** The index of the timeline step the scrolling line has reached; null without motion. */
+export function useActiveStoryStep() {
+  return useContext(ActiveStepContext);
+}
+
 /**
- * About "My story" (user): the timeline line draws itself as you read, and the photo drifts gently
- * (parallax). Its blocks fade up through the page's ScrollReveal. Without JavaScript,
+ * About "My story" (user): the timeline line draws itself as you read, pausing at each dot, and
+ * the step it has reached is the active one. The photo drifts gently (parallax). Its blocks fade up through the page's ScrollReveal. Without JavaScript,
  * or for people who prefer reduced motion, everything simply shows. The look lives in globals.css,
  * keyed on data-motion / data-story-line / data-parallax.
  */
 export function StoryMotion({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const isOn = useMotionAllowed();
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const root = ref.current;
@@ -36,15 +47,17 @@ export function StoryMotion({ children }: { children: ReactNode }) {
         `${(0.5 - throughSection) * 2 * PARALLAX_RANGE_PX}px`,
       );
 
-      const dots = root.querySelectorAll<HTMLElement>('[data-timeline-dot]');
+      const dots = [...root.querySelectorAll<HTMLElement>('[data-timeline-dot]')];
       const first = dots[0];
-      const last = dots[dots.length - 1];
-      if (first && last) {
+      if (first) {
         const top = first.getBoundingClientRect().top;
-        const length = last.getBoundingClientRect().top - top;
+        const stops = dots.map((dot) => dot.getBoundingClientRect().top - top);
+        const length = stops.at(-1) ?? 0;
+        const line = storyLineAt(viewport * LINE_DRAW_POINT - top, stops);
         root.style.setProperty('--story-line-length', `${length}px`);
-        const drawn = length > 0 ? clamp((viewport * LINE_DRAW_POINT - top) / length) : 1;
-        root.style.setProperty('--story-progress', String(drawn));
+        root.style.setProperty('--story-progress', String(length > 0 ? line.tip / length : 1));
+        // React skips the render when the step hasn't changed, so scrolling stays cheap.
+        setActiveIndex(line.activeIndex);
       }
     };
     const schedule = () => {
@@ -66,8 +79,10 @@ export function StoryMotion({ children }: { children: ReactNode }) {
   }, [isOn]);
 
   return (
-    <div ref={ref} data-motion={isOn ? 'on' : undefined}>
-      {children}
-    </div>
+    <ActiveStepContext value={isOn ? activeIndex : null}>
+      <div ref={ref} data-motion={isOn ? 'on' : undefined}>
+        {children}
+      </div>
+    </ActiveStepContext>
   );
 }
