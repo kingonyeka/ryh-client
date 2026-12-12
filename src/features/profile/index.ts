@@ -6,6 +6,5 @@ export { ReceiptDialog } from './components/ReceiptDialog';
 export { formatBillingDate } from './billing-format';
 export type { BillingRecord } from './types';
 export { useBillingHistory } from './hooks/useBillingHistory';
-export { useHasPaid, type HasPaidState } from './hooks/useHasPaid';
 export { NotificationSettings } from './components/NotificationSettings';
 export { SecuritySettings } from './components/SecuritySettings';
