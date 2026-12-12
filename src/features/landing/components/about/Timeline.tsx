@@ -51,11 +51,12 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
         const panelId = panelIdFor(step.id);
 
         return (
+          // Spread out so each step gets its own stretch of scrolling (user, 2026-12-12).
           <li
             key={step.id}
             data-reveal
             data-accordion-item=""
-            className="relative flex gap-7 pb-8 last:pb-0"
+            className="relative flex gap-7 not-last:pb-12 md:not-last:pb-16 lg:not-last:pb-20"
           >
             {!isLast && (
               <span
