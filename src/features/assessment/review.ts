@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-import { bmiOf, bodyValueSchema, cmToFeetInches, kgToLb, type BodyValue } from './body';
+import {
+  bmiOf,
+  bodyValueSchema,
+  cmToFeetInches,
+  isHealthyBmi,
+  kgToLb,
+  type BodyValue,
+} from './body';
 import { conditionDraftFrom, PRESCRIBED } from './condition';
 import {
   ASSESSMENT_HREF,
@@ -23,6 +30,8 @@ export type ReviewRow = {
   value: string;
   status: 'answered' | 'skipped' | 'unanswered';
   chip?: string;
+  /** The chip in green: a BMI in the healthy range (user). */
+  isChipHealthy?: boolean;
   editHref: string;
 };
 
@@ -122,7 +131,13 @@ function writeAnswer(
       const bmi = assessment.derived?.bmi ?? bmiOf(body.heightCm, body.weightKg);
       return {
         rows: [
-          { id: key, label: ROW_LABELS.body, value: size, chip: `BMI ${bmi}` },
+          {
+            id: key,
+            label: ROW_LABELS.body,
+            value: size,
+            chip: `BMI ${bmi}`,
+            isChipHealthy: isHealthyBmi(bmi),
+          },
           {
             id: `${key}-dob`,
             label: DATE_OF_BIRTH_LABEL,

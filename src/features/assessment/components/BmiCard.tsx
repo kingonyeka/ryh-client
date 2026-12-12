@@ -5,24 +5,41 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { FigureIcon, InfoIcon } from '@/components/ui/icons';
+import { cn } from '@/lib/utils';
+
+import { isHealthyBmi } from '../body';
+import { HEALTHY_BMI_LABEL } from '../content';
 
 // Copy approved by the user (not designed).
 const BMI_EXPLAINED =
   "Body mass index (BMI) compares your weight with your height: weight in kilograms divided by height in metres squared. It's a quick screening number, not a diagnosis. It can't tell muscle from fat or show where weight sits, so Dr. Dieter looks at it alongside your waist, blood tests and history.";
 
-/** P2·03: the BMI from what's typed, with "What's BMI?". */
+/** P2·03: the BMI from what's typed, with "What's BMI?". Green in the healthy range (user). */
 export function BmiCard({ bmi }: { bmi: number }) {
   const [isOpen, setIsOpen] = useState(false);
   const titleId = useId();
+  const isHealthy = isHealthyBmi(bmi);
 
   return (
-    <div className="flex flex-col items-start gap-4 rounded-lg bg-slate-200 px-5 py-4 @lg:flex-row @lg:items-center">
+    <div
+      className={cn(
+        'flex flex-col items-start gap-4 rounded-lg px-5 py-4 @lg:flex-row @lg:items-center',
+        isHealthy ? 'bg-success-subtle' : 'bg-slate-200',
+      )}
+    >
       <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-background text-heading">
         <FigureIcon className="size-6" />
       </span>
       <div className="min-w-0 flex-1">
-        <p aria-live="polite" className="text-body-lg font-bold text-heading">
+        <p
+          aria-live="polite"
+          className={cn(
+            'text-body-lg font-bold',
+            isHealthy ? 'text-success-strong' : 'text-heading',
+          )}
+        >
           Your BMI is {bmi}
+          {isHealthy && <span className="sr-only">, {HEALTHY_BMI_LABEL}</span>}
         </p>
         <p className="text-body-sm text-foreground">
           Calculated as you type. It&apos;s one number among many — Dr. Dieter looks at the whole

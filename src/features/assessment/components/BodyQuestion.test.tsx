@@ -92,6 +92,22 @@ describe('BodyQuestion', () => {
     expect(mockPush).toHaveBeenCalledWith('/assessment/tried-before');
   });
 
+  it('says when the BMI is in the healthy range, not otherwise', async () => {
+    const user = userEvent.setup();
+    await renderBody();
+
+    await user.type(screen.getByLabelText('Feet'), '5');
+    await user.type(screen.getByLabelText('Inches'), '7');
+    await user.type(screen.getByLabelText('Weight'), '150');
+    expect(screen.getByText(/Your BMI is 23\.5/)).toHaveTextContent(
+      'Your BMI is 23.5, in the healthy range',
+    );
+
+    await user.clear(screen.getByLabelText('Weight'));
+    await user.type(screen.getByLabelText('Weight'), '231');
+    expect(screen.getByText(/Your BMI is 36\.2/)).toHaveTextContent(/^Your BMI is 36\.2$/);
+  });
+
   it('converts what was typed when switching to cm and kg, and saves at once', async () => {
     const user = userEvent.setup();
     jest.mocked(getAssessment).mockResolvedValue(

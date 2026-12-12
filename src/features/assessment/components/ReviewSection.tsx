@@ -6,7 +6,7 @@ import { AccordionPanel } from '@/components/ui/Accordion';
 import { CheckCircleIcon, ChevronDownIcon, MinusIcon, PencilIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
-import { REVIEW } from '../content';
+import { HEALTHY_BMI_LABEL, REVIEW } from '../content';
 import type { ReviewRow, ReviewSection as Section } from '../review';
 
 const EDIT_CLASSES =
@@ -28,8 +28,16 @@ function Row({ row }: { row: ReviewRow }) {
           {row.value}
         </span>
         {row.chip && (
-          <span className="inline-flex h-7 items-center rounded-md bg-slate-200 px-2 text-caption font-semibold text-heading">
+          <span
+            className={cn(
+              'inline-flex h-7 items-center rounded-md px-2 text-caption font-semibold',
+              row.isChipHealthy
+                ? 'bg-success-subtle text-success-strong'
+                : 'bg-slate-200 text-heading',
+            )}
+          >
             {row.chip}
+            {row.isChipHealthy && <span className="sr-only">, {HEALTHY_BMI_LABEL}</span>}
           </span>
         )}
       </dd>

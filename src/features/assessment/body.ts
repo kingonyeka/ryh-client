@@ -84,6 +84,14 @@ export function bmiOf(heightCm: number, weightKg: number) {
   return round1(weightKg / (heightCm / 100) ** 2);
 }
 
+// Shown in green (user, 2026-12-12). Below 18.5 is underweight, so it isn't green either.
+const HEALTHY_BMI_MIN = 18.5;
+const HEALTHY_BMI_MAX = 25;
+
+export function isHealthyBmi(bmi: number) {
+  return bmi >= HEALTHY_BMI_MIN && bmi <= HEALTHY_BMI_MAX;
+}
+
 /** Whole years on `today` (both YYYY-MM-DD), as the API counts them. */
 export function ageOn(dateOfBirth: string, today: string) {
   const [by, bm, bd] = dateOfBirth.split('-').map(Number) as [number, number, number];
