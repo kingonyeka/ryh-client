@@ -40,7 +40,6 @@ export const PRODUCTS_HERO = {
   title: 'The supplements Dr. Dieter uses with patients',
   intro:
     'Chosen to support steadier blood sugar, fullness and energy alongside your plan. You order directly from Unicity, through Dr. Dieter’s link.',
-  collageAlt: 'Unicity Feel Great, StrongHold and Cleanse packs',
   searchLabel: 'Search for product',
   searchPlaceholder: 'Search for product',
   categoriesLabel: 'Category',
