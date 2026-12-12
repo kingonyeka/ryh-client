@@ -39,15 +39,15 @@ describe('ProductCatalogue', () => {
     const card = (name: string) =>
       within(screen.getByRole('heading', { name }).closest('article')!);
     expect(
-      card('Unicity Shopper Bag').getByText('Unicity member price · plus tax and shipping'),
+      card('Unicity Shopper Bag').getByText('Unicity members only · see the price on Unicity'),
     ).toBeVisible();
     expect(
       card('Balance Micro Hydro Flask®').getByText('Out of stock on Unicity right now'),
     ).toBeVisible();
-    expect(card('BlenderBottle®').getByText('Unicity price · plus tax and shipping')).toBeVisible();
+    expect(card('BlenderBottle®').getByText('See the price on Unicity')).toBeVisible();
   });
 
-  it('describes each product with its Unicity price and its own page on the store', () => {
+  it('describes each product and links its own page on the store, without a price', () => {
     render(<ProductCatalogue />);
 
     const card = within(
@@ -56,9 +56,9 @@ describe('ProductCatalogue', () => {
     expect(card.getByText('Top Pick')).toBeVisible();
     expect(card.getByText('Feel Great')).toBeVisible();
     expect(card.getByText('30-day supply · 2 Balance, 1 Unimate')).toBeVisible();
-    expect(card.getByText('$235.00')).toBeVisible();
-    expect(card.queryByRole('deletion')).toBeNull();
-    expect(card.getByText('Unicity price · plus tax and shipping')).toBeVisible();
+    // Prices change on Unicity at any time, so the card leaves them out (user, 2026-12-12).
+    expect(card.queryByText(/\$\d/)).not.toBeInTheDocument();
+    expect(card.getByText('See the price on Unicity')).toBeVisible();
     const shop = card.getByRole('link', {
       name: 'Get Feel Great Balance+ on Unicity (opens in a new tab)',
     });

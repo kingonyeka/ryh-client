@@ -1,19 +1,16 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ContentImage } from '@/components/ui/ContentImage';
 import { ArrowUpRightIcon } from '@/components/ui/icons';
-import { formatMoney } from '@/lib/format-money';
 
-import {
-  PRODUCT_BADGES,
-  PRODUCT_CATEGORIES,
-  PRODUCT_CURRENCY,
-  PRODUCTS_HERO,
-} from '../../content/products';
+import { PRODUCT_BADGES, PRODUCT_CATEGORIES, PRODUCTS_HERO } from '../../content/products';
 import type { Product } from '../../types';
 
 const BUTTON_CLASSES = 'h-10 w-full gap-1 border-subtle text-label';
 
-/** One Unicity product: photo, category, name, size, price, and its page on Unicity's store. */
+/**
+ * One Unicity product: photo, category, name, size and its page on Unicity's store. No price: it
+ * changes at any time, so it's shown on Unicity (user, 2026-12-12).
+ */
 export function ProductCard({ product }: { product: Product }) {
   const category = PRODUCT_CATEGORIES.find((item) => item.id === product.categories[0])?.label;
   const label = (
@@ -50,17 +47,13 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="text-eyebrow text-muted uppercase">{category}</p>
         <h3 className="mt-1 text-body-md font-medium text-foreground">{product.name}</h3>
         <p className="mt-2 text-caption text-muted">{product.size}</p>
-        <p className="mt-4 text-h1-mobile text-foreground">
-          <span className="sr-only">{PRODUCTS_HERO.price}: </span>
-          {formatMoney(product.priceCents, PRODUCT_CURRENCY)}
-        </p>
         <div className="mt-auto pt-3">
           <p className="text-caption text-muted">
-            {product.priceNote === 'member'
-              ? PRODUCTS_HERO.memberPriceNote
-              : product.priceNote === 'unavailable'
+            {product.availability === 'members-only'
+              ? PRODUCTS_HERO.membersOnlyNote
+              : product.availability === 'out-of-stock'
                 ? PRODUCTS_HERO.unavailableNote
-                : PRODUCTS_HERO.priceNote}
+                : PRODUCTS_HERO.priceOnUnicityNote}
           </p>
           <ButtonLink
             href={product.href}
