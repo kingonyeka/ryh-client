@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { ClockIcon, LockIcon, ShieldIcon } from '@/components/ui/icons';
 import {
+  currentAmount,
   formatPrice,
   OrderSummary,
   OrderSummarySkeleton,
@@ -18,7 +19,7 @@ import { ENROLL_ROUTES } from '@/features/enrollment';
 
 import { usePaymentProgress, type PaymentPhase } from '../hooks/usePaymentProgress';
 import { BOOKING_ROUTES, ORDER_PARAM, TYPE_PARAM } from '../links';
-import { pageAfterPayment } from '../payment-routes';
+import { orderHref, pageAfterPayment } from '../payment-routes';
 
 /** Past this, say it's taking longer (still polling). */
 export const SLOW_AFTER_MS = 60_000;
@@ -43,17 +44,13 @@ export function PaymentProcessingScreen() {
 
   useEffect(() => {
     if (!order.data) return;
-    const next =
-      phase === 'confirmed'
-        ? pageAfterPayment(order.data, 'paid')
-        : phase === 'declined'
-          ? pageAfterPayment(order.data, 'declined')
-          : null;
-    if (next) router.replace(next);
+    if (phase !== 'confirmed' && phase !== 'declined') return;
+    const outcome = phase === 'confirmed' ? 'paid' : 'declined';
+    router.replace(pageAfterPayment(order.data, outcome) ?? orderHref(order.data.id));
   }, [phase, order.data, router]);
 
   const [paidStep, paymentStep, reserveStep] = stepStates(phase);
-  const amount = order.data ? formatPrice(order.data.total, order.data.currency) : '';
+  const amount = order.data ? formatPrice(currentAmount(order.data), order.data.currency) : '';
   const pickAgainHref = place
     ? ENROLL_ROUTES.cohort
     : `${BOOKING_ROUTES.time}?${TYPE_PARAM}=${booking.data?.visitType.key ?? 'fit'}`;

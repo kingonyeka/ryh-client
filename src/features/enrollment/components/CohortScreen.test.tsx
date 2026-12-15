@@ -8,8 +8,15 @@ import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
-import { getCoachingMe, getCohorts, getProgram, holdPlace, joinWaitlist } from '../api';
-import { makeCohort, makeMe, TEST_COHORTS, TEST_HOLD } from '../test-data';
+import {
+  getCoachingMe,
+  getCohorts,
+  getProgram,
+  getScreening,
+  holdPlace,
+  joinWaitlist,
+} from '../api';
+import { makeCohort, makeMe, makeScreening, TEST_COHORTS, TEST_HOLD } from '../test-data';
 import { CohortScreen } from './CohortScreen';
 
 const mockPush = jest.fn();
@@ -27,6 +34,7 @@ jest.mock('../api', () => ({
   getProgram: jest.fn(),
   getCohorts: jest.fn(),
   getCoachingMe: jest.fn(),
+  getScreening: jest.fn(),
   holdPlace: jest.fn(),
   joinWaitlist: jest.fn(),
 }));
@@ -81,6 +89,7 @@ describe('CohortScreen', () => {
     jest.mocked(getProducts).mockResolvedValue(TEST_PRODUCTS);
     jest.mocked(getQuote).mockImplementation(quoteFor);
     jest.mocked(holdPlace).mockResolvedValue(TEST_HOLD);
+    jest.mocked(getScreening).mockResolvedValue(makeScreening());
   });
 
   it('shows the start dates with their places, the plans and the total', async () => {
@@ -131,6 +140,29 @@ describe('CohortScreen', () => {
       'That start date just filled up. Please pick another one.',
     );
   });
+
+  it('sends people without a passed safety check to it first', async () => {
+    jest.mocked(getScreening).mockResolvedValue(makeScreening(null));
+    renderWithClient(<CohortScreen />);
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/check'));
+    expect(screen.queryByRole('radio', { name: /Mon, Jan 11, 2027/ })).not.toBeInTheDocument();
+  });
+
+  it.each(['screening_required', 'screening_not_eligible'])(
+    'goes back to the safety check when the hold is refused with %s',
+    async (code) => {
+      const user = userEvent.setup();
+      jest
+        .mocked(holdPlace)
+        .mockRejectedValue(new ApiError(code === 'screening_required' ? 409 : 403, { code }));
+      await renderCohorts();
+
+      await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/check'));
+    },
+  );
 
   it('offers the waitlist when no start date is open', async () => {
     const user = userEvent.setup();

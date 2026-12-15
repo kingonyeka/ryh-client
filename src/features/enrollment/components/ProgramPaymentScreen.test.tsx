@@ -1,7 +1,14 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { createCheckout, getProducts, getQuote, payInstallment } from '@/features/checkout/api';
+import {
+  cancelOrder,
+  createCheckout,
+  getOrder,
+  getProducts,
+  getQuote,
+  payInstallment,
+} from '@/features/checkout/api';
 import {
   makeOrder,
   REDIRECT_PAYMENT,
@@ -31,6 +38,8 @@ jest.mock('@/lib/auth', () => ({
 }));
 jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
 jest.mock('@/features/checkout/api', () => ({
+  cancelOrder: jest.fn(),
+  getOrder: jest.fn(),
   getProducts: jest.fn(),
   getQuote: jest.fn(),
   createCheckout: jest.fn(),
@@ -154,6 +163,43 @@ describe('ProgramPaymentScreen', () => {
 
     expect(payInstallment).toHaveBeenCalledWith('order-1', 1, expect.any(String));
     expect(getQuote).toHaveBeenCalledWith(expect.objectContaining({ installments: 3 }));
+  });
+
+  it("keeps the member's credit when they come back to an unfinished payment", async () => {
+    const user = userEvent.setup();
+    mockSearch = 'hold=hold-1&plan=3&order=order-1';
+    const part = { dueAt: null, status: 'pending', paidAt: null };
+    const installments = [
+      { number: 1, amount: 40_000, ...part },
+      { number: 2, amount: 54_900, ...part },
+      { number: 3, amount: 54_900, ...part },
+    ];
+    jest.mocked(getOrder).mockResolvedValue(
+      makeOrder({
+        total: 149_800,
+        creditApplied: 14_900,
+        installmentCount: 3,
+        installments,
+        nextInstallment: installments[0],
+      }),
+    );
+    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    jest.mocked(cancelOrder).mockResolvedValue(makeOrder({ status: 'cancelled' }));
+    jest.mocked(releasePlace).mockResolvedValue(undefined);
+    await renderPayment();
+
+    await user.click(screen.getByRole('button', { name: 'Details' }));
+    const order = screen.getByRole('region', { name: 'Your order' });
+    expect(order).toHaveTextContent('Credit-$149');
+    expect(order).toHaveTextContent('Then 2 monthly payments of $549');
+    await user.click(screen.getByRole('button', { name: /^Pay \$400/ }));
+    expect(payInstallment).toHaveBeenCalledWith('order-1', 1, expect.any(String));
+    expect(createCheckout).not.toHaveBeenCalled();
+
+    // Back gives the order up, so its credit counts toward the next one.
+    await user.click(screen.getByRole('button', { name: /Back/ }));
+    expect(cancelOrder).toHaveBeenCalledWith('order-1');
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/enroll/cohort'));
   });
 
   it('asks for a start date first without a hold in the link', () => {

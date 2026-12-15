@@ -1,0 +1,72 @@
+import { makeProfile } from '@/features/assessment/test-data';
+import { TEST_PRODUCTS } from '@/features/checkout/test-data';
+
+import { recommendedCards } from './recommended';
+
+describe('recommendedCards', () => {
+  it('lists the program and the courses on sale, with their prices', () => {
+    const cards = recommendedCards({ products: TEST_PRODUCTS });
+
+    expect(cards.map((card) => [card.slug, card.price?.amount, card.price?.note])).toEqual([
+      ['12-week-reset', '$1,497', 'or 3 × $549'],
+      ['complete-course', '$297', 'one-time'],
+      ['metabolism-masterclass', '$97', 'one-time'],
+    ]);
+    expect(cards.some((card) => card.isMatch)).toBe(false);
+    expect(cards[0]?.meta).toBe('12 weeks · Live coaching');
+  });
+
+  it('leaves out what is not on sale, and a price it does not know', () => {
+    const products = TEST_PRODUCTS.filter((product) => product.slug === 'complete-course').map(
+      (product) => ({ ...product, prices: [] }),
+    );
+
+    const cards = recommendedCards({ products });
+
+    expect(cards).toHaveLength(1);
+    expect(cards[0]?.price).toBeUndefined();
+  });
+
+  it("marks the profile's main pick before its alternatives", () => {
+    const profile = makeProfile();
+    const matchOf = (recommendation = profile.recommendation) =>
+      recommendedCards({
+        products: TEST_PRODUCTS,
+        profile: { ...profile, recommendation },
+      }).find((card) => card.isMatch)?.slug;
+
+    // The main pick is a consultation, so the first course among the alternatives wins.
+    expect(matchOf()).toBe('complete-course');
+    expect(
+      matchOf({
+        ...profile.recommendation,
+        primary: { ...profile.recommendation.primary, slug: '12-week-reset' },
+      }),
+    ).toBe('12-week-reset');
+  });
+
+  it('shows a credit they have, or one the course would give', () => {
+    const products = TEST_PRODUCTS.map((product) =>
+      product.slug === 'complete-course' ? { ...product, creditFor: ['12-week-reset'] } : product,
+    );
+    const credit = {
+      id: 'cr-1',
+      currency: 'USD',
+      remaining: 14_900,
+      appliesTo: [{ slug: '12-week-reset' }],
+      expiresAt: null,
+    };
+
+    const [reset, course, masterclass] = recommendedCards({ products, credits: [credit] });
+
+    expect(reset?.credit).toEqual({
+      text: 'Your $149 credit comes off the price',
+      isTheirs: true,
+    });
+    expect(course?.credit).toEqual({
+      text: 'Credited if you later join the 12-Week Reset',
+      isTheirs: false,
+    });
+    expect(masterclass?.credit).toBeUndefined();
+  });
+});

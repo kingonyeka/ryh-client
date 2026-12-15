@@ -5,11 +5,13 @@ import {
   getCoachingMe,
   getCohorts,
   getProgram,
+  getScreening,
   holdPlace,
   joinWaitlist,
   releasePlace,
+  submitScreening,
 } from './api';
-import { makeMe, TEST_COHORTS, TEST_HOLD } from './test-data';
+import { makeMe, makeScreening, TEST_COHORTS, TEST_HOLD } from './test-data';
 
 jest.mock('@/lib/api-client', () => ({ api: jest.fn() }));
 
@@ -65,5 +67,42 @@ describe('signing up for the program', () => {
     expect(api).toHaveBeenLastCalledWith('/coaching/waitlist', { method: 'POST' });
     await expect(getCalendarLinks()).resolves.toEqual(links);
     expect(api).toHaveBeenLastCalledWith('/coaching/calendar', { method: 'POST' });
+  });
+});
+
+describe('the safety check', () => {
+  beforeEach(() => jest.mocked(api).mockReset());
+
+  it('reads the questions and the latest answer from GET /coaching/screening', async () => {
+    const screening = makeScreening(null);
+    jest.mocked(api).mockResolvedValue(screening);
+
+    await expect(getScreening()).resolves.toEqual(screening);
+    expect(api).toHaveBeenCalledWith('/coaching/screening');
+  });
+
+  it('sends every answer and reads what comes next', async () => {
+    // POST /coaching/screening → 201, as the API reference shows it (a "yes" to surgery).
+    const result = {
+      id: 'scr-2',
+      eligible: false,
+      reasons: ['recentSurgery'],
+      answeredAt: '2026-12-14T12:00:00.000Z',
+      validUntil: null,
+      next: 'book_consultation',
+    };
+    jest.mocked(api).mockResolvedValue(result);
+    const answers = {
+      pregnantOrBreastfeeding: false,
+      under18: false,
+      eatingDisorder: false,
+      recentSurgery: true,
+    };
+
+    await expect(submitScreening(answers)).resolves.toEqual(result);
+    expect(api).toHaveBeenCalledWith('/coaching/screening', {
+      method: 'POST',
+      body: { answers },
+    });
   });
 });

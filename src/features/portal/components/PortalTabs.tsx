@@ -10,6 +10,10 @@ import { PORTAL_TABS } from '../constants';
 const FOCUS_CLASSES =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
+/** A tab stays current on the pages under it: /consultations/:id is in Consultations. */
+const isUnder = (pathname: string, href: string | undefined) =>
+  href !== undefined && (pathname === href || pathname.startsWith(`${href}/`));
+
 type PortalTabsProps = {
   /** "top": D·00's tab group in the header (≥1200px). "bottom": M·LI·06's tab bar below that. */
   variant: 'top' | 'bottom';
@@ -31,7 +35,8 @@ export function PortalTabs({ variant }: PortalTabsProps) {
         // Centred on the page, whatever the widths on either side (D·00).
         isTop
           ? 'hidden lg:absolute lg:left-1/2 lg:block lg:-translate-x-1/2'
-          : 'fixed inset-x-0 bottom-0 z-40 bg-brand px-6 pt-3 pb-6 md:px-8 lg:hidden',
+          : // Tighter under 384px, where "Consultations" and four more tabs only just fit.
+            'fixed inset-x-0 bottom-0 z-40 bg-brand px-2 pt-3 pb-6 min-[24rem]:px-6 md:px-8 lg:hidden',
       )}
     >
       <ul
@@ -41,7 +46,7 @@ export function PortalTabs({ variant }: PortalTabsProps) {
         )}
       >
         {PORTAL_TABS.map(({ label, icon: Icon, href }) => {
-          const isCurrent = href === pathname;
+          const isCurrent = isUnder(pathname, href);
           const content = (
             <>
               <Icon className={cn('size-5', isCurrent ? 'text-primary' : 'text-on-brand-muted')} />
@@ -51,7 +56,7 @@ export function PortalTabs({ variant }: PortalTabsProps) {
           );
           const tabClasses = cn(
             'flex h-10 items-center gap-2 rounded-md text-label',
-            isTop ? 'px-5' : isCurrent ? 'px-4' : 'w-10 justify-center',
+            isTop ? 'px-5' : isCurrent ? 'px-2 min-[24rem]:px-4' : 'w-10 justify-center',
             isCurrent
               ? 'bg-background font-semibold text-foreground'
               : 'font-medium text-on-brand-muted',

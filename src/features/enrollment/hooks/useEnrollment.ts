@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { countryFromTimeZone, getQuote, useProducts } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
 
-import { getCoachingMe, getCohorts } from '../api';
+import { getCoachingMe, getCohorts, getEnrolment, getProgramDates } from '../api';
 import { PROGRAM_SLUG } from '../content';
 
 export const COHORTS_QUERY_KEY = ['coaching', 'cohorts'] as const;
@@ -23,6 +23,24 @@ export function useCoachingMe(
     queryFn: getCoachingMe,
     enabled: options.isEnabled ?? true,
     refetchInterval: options.refetchInterval ?? false,
+  });
+}
+
+/** The program dashboard for one enrolment; waits until there is one. */
+export function useEnrolment(id: string | undefined) {
+  return useQuery({
+    queryKey: ['coaching', 'enrolment', id ?? ''],
+    queryFn: () => getEnrolment(id ?? ''),
+    enabled: Boolean(id),
+  });
+}
+
+/** The program's classes and deadlines, for the calendar; waits until there's an enrolment. */
+export function useProgramDates(id: string | undefined) {
+  return useQuery({
+    queryKey: ['coaching', 'dates', id ?? ''],
+    queryFn: () => getProgramDates(id ?? ''),
+    enabled: Boolean(id),
   });
 }
 

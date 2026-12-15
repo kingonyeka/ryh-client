@@ -6,6 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import {
+  chargeFromOrder,
+  chargeFromQuote,
   createCheckout,
   formatPrice,
   OrderSummary,
@@ -16,7 +18,9 @@ import {
   PaymentNotOpenableError,
   PriceProblem,
   PROFILE_ORIGIN,
+  useOpenOrder,
   usePayment,
+  useRememberOrder,
 } from '@/features/checkout';
 
 import { useBooking } from '../hooks/useBookingData';
@@ -54,7 +58,9 @@ export function PaymentScreen({
   const searchParams = useSearchParams();
   const bookingId = bookingIdProp ?? searchParams.get(BOOKING_PARAM) ?? undefined;
   const orderId = searchParams.get(ORDER_PARAM) ?? undefined;
-  const isDeclined = Boolean(orderId) && searchParams.get(DECLINED_PARAM) === '1';
+  const { openOrderId, order, isChecking } = useOpenOrder(orderId);
+  const rememberOrder = useRememberOrder();
+  const isDeclined = Boolean(openOrderId) && searchParams.get(DECLINED_PARAM) === '1';
   const isFromProfile = searchParams.get(ORIGIN_PARAM) === PROFILE_ORIGIN;
 
   const booking = useBooking(bookingId);
@@ -65,7 +71,7 @@ export function PaymentScreen({
   const checkout = booking.data?.checkout;
 
   const payment = usePayment(async (idempotencyKey) => {
-    if (isDeclined && orderId) return payInstallment(orderId, FIRST_INSTALLMENT, idempotencyKey);
+    if (openOrderId) return payInstallment(openOrderId, FIRST_INSTALLMENT, idempotencyKey);
     if (!checkout || !product) throw new PaymentNotOpenableError();
     const result = await createCheckout(
       {
@@ -75,6 +81,7 @@ export function PaymentScreen({
       },
       idempotencyKey,
     );
+    rememberOrder(result.order);
     return result.payment;
   });
 
@@ -90,14 +97,15 @@ export function PaymentScreen({
   );
 
   if (!bookingId) return <PaymentNotReady reason="no-booking" />;
-  if (booking.isPending) return <PaymentNotReady reason="loading" />;
+  if (booking.isPending || isChecking) return <PaymentNotReady reason="loading" />;
   if (booking.isError) {
     return <PaymentNotReady reason="error" onRetry={() => void booking.refetch()} />;
   }
 
   const data = booking.data;
-  const price = quote.data ? formatPrice(quote.data.dueToday, quote.data.currency) : '';
-  const credits = product?.creditFor?.includes(RESET_SLUG) && quote.data && !isDeclined;
+  const charge = order ? chargeFromOrder(order) : quote.data && chargeFromQuote(quote.data);
+  const price = charge ? formatPrice(charge.dueToday, charge.currency) : '';
+  const credits = product?.creditFor?.includes(RESET_SLUG) && charge && !isDeclined;
   const { date, time, zone } = data.local;
 
   return (
@@ -113,7 +121,20 @@ export function PaymentScreen({
       hold={{ label: 'Time held', secondsLeft: isHeld ? (secondsLeft ?? null) : null }}
       isDeclined={isDeclined}
       summary={
-        products.isError ? (
+        charge ? (
+          <OrderSummary
+            title={`${data.visitType.shortName} · ${price}`}
+            subtitle={`${date} · ${time} ${zone} · ${data.visitType.minutes} min`}
+            currency={charge.currency}
+            tone={isDeclined ? 'grey' : 'peach'}
+            details={{
+              lines: charge.lines,
+              credit: charge.credit,
+              dueToday: charge.dueToday,
+              footnote: `Video call with Dr. Dieter · ${data.visitType.minutes} min · ${zone}`,
+            }}
+          />
+        ) : products.isError ? (
           <PriceProblem reason="error" onRetry={() => void products.refetch()} />
         ) : products.isSuccess && checkout && !product && !isDeclined ? (
           <PriceProblem reason="unavailable" />
@@ -129,22 +150,6 @@ export function PaymentScreen({
               Try again
             </Button>
           </Alert>
-        ) : quote.data ? (
-          <OrderSummary
-            title={`${data.visitType.shortName} · ${price}`}
-            subtitle={`${date} · ${time} ${zone} · ${data.visitType.minutes} min`}
-            currency={quote.data.currency}
-            tone={isDeclined ? 'grey' : 'peach'}
-            details={{
-              lines: quote.data.items.map((item) => ({
-                label: item.name,
-                amount: item.unitAmount,
-              })),
-              credit: quote.data.credit?.applied ?? 0,
-              dueToday: quote.data.dueToday,
-              footnote: `Video call with Dr. Dieter · ${data.visitType.minutes} min · ${zone}`,
-            }}
-          />
         ) : (
           <OrderSummarySkeleton />
         )
@@ -186,9 +191,9 @@ export function PaymentScreen({
         )
       }
       price={price}
-      provider={quote.data?.provider}
+      provider={charge?.provider ?? quote.data?.provider}
       payment={payment}
-      canPay={isHeld && Boolean(checkout) && Boolean(quote.data)}
+      canPay={isHeld && Boolean(checkout) && Boolean(charge)}
       back={isStaffBooked ? undefined : { href: detailsHref }}
     />
   );

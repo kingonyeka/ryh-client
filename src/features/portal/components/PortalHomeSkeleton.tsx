@@ -25,10 +25,11 @@ function ProductCardSkeleton() {
   );
 }
 
-/** D·00 while the account loads: the intro line, the assessment hero and the two product cards. */
+/** Home while the account and what's next load: the greeting, the navy card and two cards. */
 export function PortalHomeSkeleton() {
   return (
     <SkeletonGroup label="Loading your account">
+      <Skeleton tone="page" className="mt-3 h-9 w-72 max-w-full md:h-11" />
       <Skeleton tone="page" className="mt-3 h-5 w-full max-w-120 rounded-sm" />
       <div className="mt-6 flex flex-col gap-8 rounded-lg bg-brand-deep p-6 md:p-10 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex-1 lg:max-w-156">

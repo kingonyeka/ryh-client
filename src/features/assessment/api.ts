@@ -1,8 +1,9 @@
 import { guestHeaders } from '@/features/checkout';
-import { api, apiBlob } from '@/lib/api-client';
+import { api, apiBlob, ApiError } from '@/lib/api-client';
 
 import {
   assessmentSchema,
+  latestAssessmentSchema,
   profileSchema,
   questionListSchema,
   savedAnswerSchema,
@@ -50,6 +51,18 @@ export async function getProfile(id: string) {
       headers: guestHeaders('assessmentToken'),
     }),
   );
+}
+
+const NOT_FOUND = 404;
+
+/** The signed-in member's latest profile, or null if they haven't submitted an assessment. */
+export async function getLatestAssessment() {
+  try {
+    return latestAssessmentSchema.parse(await api<unknown>('/assessments/latest'));
+  } catch (error) {
+    if (error instanceof ApiError && error.status === NOT_FOUND) return null;
+    throw error;
+  }
 }
 
 /** Scores the answers and returns the profile. `400 nothing_answered` if everything was skipped. */

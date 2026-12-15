@@ -26,6 +26,22 @@ export const productListSchema = z.object({ products: z.array(productSchema) });
 export type Product = z.infer<typeof productSchema>;
 export type ProductPrice = z.infer<typeof priceSchema>;
 
+/** GET /credits: usable ones, soonest to expire first. */
+export const creditListSchema = z.object({
+  credits: z.array(
+    z.object({
+      id: z.string(),
+      currency: z.string(),
+      remaining: z.number(),
+      /** The products it can be spent on. */
+      appliesTo: z.array(z.object({ slug: z.string() })),
+      expiresAt: z.string().nullable(),
+    }),
+  ),
+});
+
+export type Credit = z.infer<typeof creditListSchema>['credits'][number];
+
 // Checkout and orders (references/api-reference.md → Payments).
 
 /** GET /checkout/quote: what will be charged, in the buyer's currency. */
@@ -59,6 +75,17 @@ export const paymentSchema = z.object({
   publishableKey: z.string().nullish(),
 });
 
+/** One payment of an order: the only one when paid in full, or 1 of 3. */
+const installmentSchema = z.object({
+  number: z.number(),
+  amount: z.number(),
+  /** null until the first payment sets the dates. */
+  dueAt: z.string().nullish(),
+  /** pending, paid, overdue or cancelled */
+  status: z.string(),
+  paidAt: z.string().nullish(),
+});
+
 export const orderSchema = z.object({
   id: z.string(),
   reference: z.string(),
@@ -66,6 +93,8 @@ export const orderSchema = z.object({
   status: z.string(),
   currency: z.string(),
   total: z.number(),
+  /** Credits taken off the first payment; kept for this order until it's paid or cancelled. */
+  creditApplied: z.number().nullish(),
   /** What has gone through so far (the first payment of a plan). */
   amountPaid: z.number().nullish(),
   /** 3 for a plan of 3 payments; null or 1 when paid in full. */
@@ -74,14 +103,26 @@ export const orderSchema = z.object({
     z.object({
       name: z.string(),
       kind: z.string(),
+      unitAmount: z.number().nullish(),
       /** What the selling service passed in, e.g. `bookingId`. */
       metadata: z.record(z.string(), z.unknown()).nullish(),
     }),
   ),
+  installments: z.array(installmentSchema).nullish(),
+  /** The one to pay next; null once everything is paid, cancelled or refunded. */
+  nextInstallment: installmentSchema.nullish(),
   /** An unfinished checkout (null once it failed or expired). */
   pendingPayment: z.object({ id: z.string(), provider: z.string(), mode: z.string() }).nullish(),
   /** Successful payments only. */
-  payments: z.array(z.object({ id: z.string(), amount: z.number() })),
+  payments: z.array(
+    z.object({
+      id: z.string(),
+      amount: z.number(),
+      installmentNumber: z.number().nullish(),
+      receiptNumber: z.string().nullish(),
+      paidAt: z.string().nullish(),
+    }),
+  ),
 });
 
 /** POST /checkout → 201 */
@@ -97,3 +138,4 @@ export const installmentPaymentSchema = z.object({ payment: paymentSchema });
 export type Quote = z.infer<typeof quoteSchema>;
 export type Payment = z.infer<typeof paymentSchema>;
 export type Order = z.infer<typeof orderSchema>;
+export type Installment = z.infer<typeof installmentSchema>;

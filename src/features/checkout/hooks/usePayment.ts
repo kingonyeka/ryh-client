@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { ApiError } from '@/lib/api-client';
 import { openExternalPage } from '@/lib/navigate';
@@ -25,10 +25,10 @@ export class PaymentNotOpenableError extends Error {
 /**
  * Starts a payment (`POST /checkout`, or a retry of an installment) and opens it: Paystack and the
  * test page are a redirect; Stripe shows its form on our page (`embedded`). One idempotency key
- * per intent, reused when the same request is retried.
+ * per intent: reused until the API answers, then a later click (e.g. after coming back) gets its own.
  */
 export function usePayment(start: (idempotencyKey: string) => Promise<Payment>) {
-  const [idempotencyKey] = useState(() => crypto.randomUUID());
+  const idempotencyKey = useRef<string | null>(null);
   const [embedded, setEmbedded] = useState<EmbeddedPayment | null>(null);
   const [isLeaving, setIsLeaving] = useState(false);
 
@@ -43,7 +43,9 @@ export function usePayment(start: (idempotencyKey: string) => Promise<Payment>) 
   }, []);
   const mutation = useMutation({
     mutationFn: async () => {
-      const payment = await start(idempotencyKey);
+      idempotencyKey.current ??= crypto.randomUUID();
+      const payment = await start(idempotencyKey.current);
+      idempotencyKey.current = null;
       if (payment.mode === 'redirect' && payment.checkoutUrl) {
         // The button stays busy while the browser leaves for the provider's page.
         setIsLeaving(true);

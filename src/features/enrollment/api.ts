@@ -3,10 +3,16 @@ import { z } from 'zod';
 import { api } from '@/lib/api-client';
 
 import {
+  assignmentListSchema,
   calendarLinksSchema,
   coachingMeSchema,
   cohortListSchema,
+  enrolmentSchema,
   holdSchema,
+  quizListSchema,
+  scheduleSchema,
+  screeningResultSchema,
+  screeningSchema,
   waitlistSchema,
 } from './schemas';
 
@@ -47,7 +53,25 @@ export async function getCohorts() {
   return cohortListSchema.parse(await api<unknown>('/coaching/cohorts')).cohorts;
 }
 
-/** Continue on S3: holds a place for 15 minutes (a new hold replaces the old one). */
+/** "Before you start": the safety check's questions and the member's latest answer. */
+export async function getScreening() {
+  return screeningSchema.parse(await api<unknown>('/coaching/screening'));
+}
+
+/**
+ * Sends every answer (true = "yes"). Any "yes" means a consultation first. No Idempotency-Key:
+ * the API takes one only on checkout, and a repeat simply records a newer answer.
+ */
+export async function submitScreening(answers: Record<string, boolean>) {
+  return screeningResultSchema.parse(
+    await api<unknown>('/coaching/screening', { method: 'POST', body: { answers } }),
+  );
+}
+
+/**
+ * Continue on S3: holds a place for 15 minutes (a new hold replaces the old one). Needs a passed
+ * safety check (`409 screening_required`, `403 screening_not_eligible`).
+ */
 export async function holdPlace(cohortId: string) {
   return holdSchema.parse(
     await api<unknown>(`/coaching/cohorts/${encodeURIComponent(cohortId)}/holds`, {
@@ -66,6 +90,30 @@ export async function releasePlace(holdId: string) {
 export async function getCoachingMe() {
   return coachingMeSchema.parse(await api<unknown>('/coaching/me'));
 }
+
+/** The program dashboard: progress, this week, the weeks and the group. */
+export async function getEnrolment(id: string) {
+  return enrolmentSchema.parse(
+    await api<unknown>(`/coaching/enrolments/${encodeURIComponent(id)}`),
+  );
+}
+
+/** Every date of the program: classes, when assignments are due and quizzes close. */
+export async function getProgramDates(id: string) {
+  const path = `/coaching/enrolments/${encodeURIComponent(id)}`;
+  const [schedule, assignments, quizzes] = await Promise.all([
+    api<unknown>(`${path}/schedule`),
+    api<unknown>(`${path}/assignments`),
+    api<unknown>(`${path}/quizzes`),
+  ]);
+  return {
+    sessions: scheduleSchema.parse(schedule).sessions,
+    assignments: assignmentListSchema.parse(assignments).assignments,
+    quizzes: quizListSchema.parse(quizzes).quizzes,
+  };
+}
+
+export type ProgramDates = Awaited<ReturnType<typeof getProgramDates>>;
 
 export async function joinWaitlist() {
   return waitlistSchema.parse(await api<unknown>('/coaching/waitlist', { method: 'POST' }));

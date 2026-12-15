@@ -226,6 +226,20 @@ export async function mockIdentityApi(page: Page) {
     >;
 
     switch (`${method} ${path}`) {
+      // What Home asks for; mockPortalApi answers these for members who have something.
+      case 'GET /bookings':
+        return json(route, 200, { upcoming: [], past: [] });
+      case 'GET /coaching/me':
+        return json(route, 200, {
+          enrolments: [],
+          currentEnrolmentId: null,
+          hold: null,
+          onWaitlist: false,
+        });
+      case 'GET /certificates':
+        return json(route, 200, { certificates: [] });
+      case 'GET /courses/mine':
+        return json(route, 200, { continue: null, inProgress: [], completed: [], notStarted: [] });
       case 'GET /orders':
         return json(route, 200, { orders: ORDERS, total: ORDERS.length });
       case 'GET /orders/order-reset/payments/pay-reset-1/receipt':

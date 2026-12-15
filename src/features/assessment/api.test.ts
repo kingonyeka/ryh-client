@@ -1,11 +1,12 @@
 import { clearGuestSession, setGuestSession } from '@/features/checkout';
-import { api, apiBlob } from '@/lib/api-client';
+import { api, apiBlob, ApiError } from '@/lib/api-client';
 
 import {
   createAssessment,
   downloadProfilePdf,
   emailProfile,
   getAssessment,
+  getLatestAssessment,
   getProfile,
   getQuestions,
   saveAnswer,
@@ -13,7 +14,11 @@ import {
 } from './api';
 import { TEST_QUESTIONS, makeAssessment, makeProfile, makeSavedAnswer } from './test-data';
 
-jest.mock('@/lib/api-client', () => ({ api: jest.fn(), apiBlob: jest.fn() }));
+jest.mock('@/lib/api-client', () => ({
+  ...jest.requireActual('@/lib/api-client'),
+  api: jest.fn(),
+  apiBlob: jest.fn(),
+}));
 
 const mockApi = jest.mocked(api);
 
@@ -28,6 +33,19 @@ describe('assessment api', () => {
 
     await expect(getQuestions()).resolves.toEqual(TEST_QUESTIONS);
     expect(mockApi).toHaveBeenCalledWith('/assessment/questions');
+  });
+
+  it("reads the member's latest profile, or null when they have none", async () => {
+    const latest = { assessment: { id: 'asm-1', submittedAt: null }, profile: makeProfile() };
+    mockApi.mockResolvedValueOnce(latest);
+    await expect(getLatestAssessment()).resolves.toEqual(latest);
+    expect(mockApi).toHaveBeenCalledWith('/assessments/latest');
+
+    mockApi.mockRejectedValueOnce(new ApiError(404, { title: 'Not found', status: 404 }));
+    await expect(getLatestAssessment()).resolves.toBeNull();
+
+    mockApi.mockRejectedValueOnce(new ApiError(500, { title: 'Server error', status: 500 }));
+    await expect(getLatestAssessment()).rejects.toThrow('Server error');
   });
 
   it('rejects a question list of the wrong shape', async () => {

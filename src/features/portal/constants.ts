@@ -23,7 +23,7 @@ export type PortalTab = {
 /** D·00 / M·LI·06 main navigation. */
 export const PORTAL_TABS: readonly PortalTab[] = [
   { label: 'Home', icon: HomeIcon, href: HOME_ROUTE },
-  { label: 'Consultations', icon: CalendarIcon },
+  { label: 'Consultations', icon: CalendarIcon, href: '/consultations' },
   { label: 'Learn', icon: PlayCircleIcon },
   { label: 'Reports', icon: ReportIcon },
   { label: 'Messages', icon: MessageIcon },
@@ -47,4 +47,15 @@ export const PORTAL_ACTIONS = {
   assessment: '/assessment',
   book: '/book',
   courses: '/courses',
+  program: '/coaching',
+  payments: '/profile/payments',
+  calendar: '/calendar',
 } as const;
+
+type UpcomingPage = 'visit' | 'reschedule' | 'liveClass' | 'course' | 'lesson' | 'assessmentReport';
+
+/**
+ * Pages the next dashboard batches build (references/dashboard/plan.md). Until one has a path
+ * here, its buttons show as "coming soon".
+ */
+export const UPCOMING_PAGES: Partial<Record<UpcomingPage, string>> = {};

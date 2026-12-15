@@ -3,6 +3,7 @@ import { api } from '@/lib/api-client';
 import { guestHeaders, setGuestSession } from './guest-tokens';
 import {
   checkoutResponseSchema,
+  creditListSchema,
   installmentPaymentSchema,
   orderSchema,
   productListSchema,
@@ -16,6 +17,11 @@ import {
 export async function getProducts() {
   const { products } = productListSchema.parse(await api<unknown>('/products'));
   return products;
+}
+
+/** The member's credits, e.g. a Fit Consultation's fee toward the 12-week program. */
+export async function getCredits() {
+  return creditListSchema.parse(await api<unknown>('/credits')).credits;
 }
 
 /** The price to show before paying, in the currency `country` pays in (and for a plan). */
@@ -77,7 +83,20 @@ export async function syncOrder(id: string) {
   );
 }
 
-/** "Retry" after a declined card: a new payment for that installment (1 = the first). */
+/** Gives up an order that was never paid: its credit goes back, and what it held is let go. */
+export async function cancelOrder(id: string) {
+  return orderSchema.parse(
+    await api<unknown>(`${orderPath(id)}/cancel`, {
+      method: 'POST',
+      headers: guestHeaders('orderToken'),
+    }),
+  );
+}
+
+/**
+ * Pays one installment of an order (1 = the first): "Pay now", a retry after a declined card, or
+ * going back to a payment that wasn't finished (the API then answers with the same checkout).
+ */
 export async function payInstallment(orderId: string, installment: number, idempotencyKey: string) {
   const { payment } = installmentPaymentSchema.parse(
     await api<unknown>(`${orderPath(orderId)}/installments/${installment}/pay`, {
