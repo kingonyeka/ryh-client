@@ -1,5 +1,7 @@
 export const QUESTIONS_QUERY_KEY = ['assessment-questions'] as const;
 
+export const LATEST_ASSESSMENT_QUERY_KEY = ['assessment', 'latest'] as const;
+
 export function assessmentQueryKey(id: string) {
   return ['assessment', id] as const;
 }

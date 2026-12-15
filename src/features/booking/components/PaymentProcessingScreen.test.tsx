@@ -146,9 +146,11 @@ describe('PaymentProcessingScreen', () => {
         {
           id: 'e1',
           status: 'active',
+          state: 'upcoming',
           cohort: { id: 'co1', name: 'January 2027', startsOn: '2027-01-11' },
         },
       ],
+      currentEnrolmentId: 'enr-1',
       hold: null,
       onWaitlist: false,
     };

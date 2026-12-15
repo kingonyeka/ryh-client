@@ -110,6 +110,12 @@ export const profileSchema = z.object({
   }),
 });
 
+/** GET /assessments/latest: the member's newest submitted assessment and its profile. */
+export const latestAssessmentSchema = z.object({
+  assessment: z.object({ id: z.string(), submittedAt: z.string().nullish() }),
+  profile: profileSchema,
+});
+
 /** Q1 values; each has its own icon tile. */
 export const MAIN_GOALS = [
   'lose_weight',
@@ -130,5 +136,6 @@ export type StartedAssessment = z.infer<typeof startedAssessmentSchema>;
 export type SavedAnswer = z.infer<typeof savedAnswerSchema>;
 export type MainGoal = z.infer<typeof mainGoalSchema>;
 export type Profile = z.infer<typeof profileSchema>;
+export type LatestAssessment = z.infer<typeof latestAssessmentSchema>;
 export type LevelKey = z.infer<typeof levelKeySchema>;
 export type Offer = z.infer<typeof offerSchema>;

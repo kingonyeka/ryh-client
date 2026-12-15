@@ -47,4 +47,22 @@ export const PORTAL_ACTIONS = {
   assessment: '/assessment',
   book: '/book',
   courses: '/courses',
+  program: '/coaching',
+  payments: '/profile/payments',
 } as const;
+
+type UpcomingPage =
+  | 'calendar'
+  | 'visit'
+  | 'reschedule'
+  | 'addToCalendar'
+  | 'liveClass'
+  | 'course'
+  | 'lesson'
+  | 'assessmentReport';
+
+/**
+ * Pages the next dashboard batches build (references/dashboard/plan.md). Until one has a path
+ * here, its buttons show as "coming soon".
+ */
+export const UPCOMING_PAGES: Partial<Record<UpcomingPage, string>> = {};

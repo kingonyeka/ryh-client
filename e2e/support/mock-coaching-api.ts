@@ -132,7 +132,12 @@ export async function mockCoachingApi(page: Page) {
         return json(route, 200, { cohorts: TEST_COHORTS });
       // The 12-week program → GET /v1/coaching/me.
       case 'GET /coaching/me':
-        return json(route, 200, { enrolments: [], hold: null, onWaitlist: false });
+        return json(route, 200, {
+          enrolments: [],
+          currentEnrolmentId: null,
+          hold: null,
+          onWaitlist: false,
+        });
       case 'GET /products':
         return json(route, 200, PRODUCTS);
       case 'GET /checkout/quote':

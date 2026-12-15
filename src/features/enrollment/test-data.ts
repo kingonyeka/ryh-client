@@ -1,5 +1,5 @@
 // Test-only cohorts and coaching answers, shaped like the coaching API.
-import type { CoachingMe, Cohort, Hold, Screening, ScreeningAnswer } from './schemas';
+import type { CoachingMe, Cohort, Enrolment, Hold, Screening, ScreeningAnswer } from './schemas';
 
 export function makeCohort(overrides: Partial<Cohort> = {}): Cohort {
   return {
@@ -43,6 +43,7 @@ export const TEST_HOLD: Hold = {
 export function makeMe(overrides: Partial<CoachingMe> = {}): CoachingMe {
   return {
     enrolments: [],
+    currentEnrolmentId: null,
     hold: {
       holdId: 'hold-1',
       cohortId: 'co1',
@@ -76,4 +77,77 @@ export function makeScreeningAnswer(overrides: Partial<ScreeningAnswer> = {}): S
 
 export function makeScreening(latest: ScreeningAnswer | null = makeScreeningAnswer()): Screening {
   return { questions: TEST_SCREENING_QUESTIONS, latest };
+}
+
+/** Week 6 of 12 (Tuesday classes): one of four lessons watched, the quiz not open yet. */
+export function makeEnrolment(overrides: Partial<Enrolment> = {}): Enrolment {
+  return {
+    id: 'enr-1',
+    status: 'active',
+    program: { title: '12-Week Metabolic Reset', weeks: 12 },
+    cohort: { name: 'Fall 2026', startsOn: '2026-10-20', members: 12 },
+    progress: { week: 6, of: 12, percent: 48, started: true, startsInDays: null },
+    thisWeek: {
+      week: 6,
+      title: 'Movement that fits your life',
+      session: {
+        id: 'ses-6',
+        week: 6,
+        title: 'Movement that fits your life',
+        startsAt: '2026-11-25T00:00:00.000Z',
+        endsAt: '2026-11-25T01:00:00.000Z',
+        joinOpensAt: '2026-11-24T23:50:00.000Z',
+        cancelled: false,
+      },
+      todo: [
+        { kind: 'lessons', title: 'Watch the Week 6 lessons', detail: '4 lessons', done: false },
+        {
+          kind: 'live',
+          title: 'Live class with Dr. Dieter',
+          at: '2026-11-25T00:00:00.000Z',
+          done: false,
+        },
+        {
+          kind: 'assignment',
+          title: 'Assignment: Movement log',
+          at: '2026-11-30T04:59:00.000Z',
+          done: true,
+        },
+        {
+          kind: 'quiz',
+          title: 'Quiz: Week 6 check-in',
+          at: '2026-11-28T04:59:00.000Z',
+          done: false,
+        },
+      ],
+      done: 1,
+    },
+    weeks: [
+      {
+        week: 6,
+        title: 'Movement that fits your life',
+        quiz: { title: 'Week 6 check-in', status: 'opens_with_week' },
+        lessons: [
+          {
+            title: 'Why movement matters more than exercise',
+            minutes: 6,
+            videoId: 'v1',
+            watched: true,
+          },
+          { title: 'The 10-minute walk after meals', minutes: 8, videoId: 'v2', watched: false },
+          { title: 'Strength basics at home', minutes: 4, videoId: null, watched: false },
+          { title: 'Building your movement routine', minutes: 7, videoId: 'v4', watched: false },
+        ],
+        contentOpen: true,
+      },
+    ],
+    members: [
+      { initials: 'AO', name: 'Ada O.', you: false },
+      { initials: 'KM', name: 'Kim M.', you: false },
+      { initials: 'JS', name: 'Jon S.', you: false },
+      { initials: 'RB', name: 'Rae B.', you: false },
+      { initials: 'JT', name: 'Jane T.', you: true },
+    ],
+    ...overrides,
+  };
 }

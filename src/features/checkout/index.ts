@@ -33,6 +33,7 @@ export { StripeCheckout } from './components/StripeCheckout';
 export { countryFromTimeZone } from './country';
 export { PaymentNotOpenableError, usePayment } from './hooks/usePayment';
 export { paymentErrorMessage } from './payment-errors';
+export { useCredits } from './hooks/useCredits';
 export { PRODUCTS_QUERY_KEY, useProducts } from './hooks/useProducts';
 export { DISPLAY_CURRENCY, formatPrice, priceOf } from './products';
-export type { Order, Payment, Product, ProductPrice, Quote } from './schemas';
+export type { Credit, Order, Payment, Product, ProductPrice, Quote } from './schemas';

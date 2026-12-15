@@ -3,6 +3,7 @@ import { api } from '@/lib/api-client';
 import { guestHeaders, setGuestSession } from './guest-tokens';
 import {
   checkoutResponseSchema,
+  creditListSchema,
   installmentPaymentSchema,
   orderSchema,
   productListSchema,
@@ -16,6 +17,11 @@ import {
 export async function getProducts() {
   const { products } = productListSchema.parse(await api<unknown>('/products'));
   return products;
+}
+
+/** The member's credits, e.g. a Fit Consultation's fee toward the 12-week program. */
+export async function getCredits() {
+  return creditListSchema.parse(await api<unknown>('/credits')).credits;
 }
 
 /** The price to show before paying, in the currency `country` pays in (and for a plan). */

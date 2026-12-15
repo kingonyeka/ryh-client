@@ -6,6 +6,7 @@ import {
   calendarLinksSchema,
   coachingMeSchema,
   cohortListSchema,
+  enrolmentSchema,
   holdSchema,
   screeningResultSchema,
   screeningSchema,
@@ -85,6 +86,13 @@ export async function releasePlace(holdId: string) {
 /** Their places and current hold; polled after paying until the place shows. */
 export async function getCoachingMe() {
   return coachingMeSchema.parse(await api<unknown>('/coaching/me'));
+}
+
+/** The program dashboard: progress, this week, the weeks and the group. */
+export async function getEnrolment(id: string) {
+  return enrolmentSchema.parse(
+    await api<unknown>(`/coaching/enrolments/${encodeURIComponent(id)}`),
+  );
 }
 
 export async function joinWaitlist() {

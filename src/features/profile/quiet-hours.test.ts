@@ -1,4 +1,6 @@
-import { formatQuietHours, zoneName } from './quiet-hours';
+import { zoneName } from '@/lib/time-zone';
+
+import { formatQuietHours } from './quiet-hours';
 
 const QUIET_HOURS = { enabled: true, start: '21:00', end: '07:00' };
 

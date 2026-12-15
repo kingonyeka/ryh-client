@@ -26,6 +26,22 @@ export const productListSchema = z.object({ products: z.array(productSchema) });
 export type Product = z.infer<typeof productSchema>;
 export type ProductPrice = z.infer<typeof priceSchema>;
 
+/** GET /credits: usable ones, soonest to expire first. */
+export const creditListSchema = z.object({
+  credits: z.array(
+    z.object({
+      id: z.string(),
+      currency: z.string(),
+      remaining: z.number(),
+      /** The products it can be spent on. */
+      appliesTo: z.array(z.object({ slug: z.string() })),
+      expiresAt: z.string().nullable(),
+    }),
+  ),
+});
+
+export type Credit = z.infer<typeof creditListSchema>['credits'][number];
+
 // Checkout and orders (references/api-reference.md → Payments).
 
 /** GET /checkout/quote: what will be charged, in the buyer's currency. */

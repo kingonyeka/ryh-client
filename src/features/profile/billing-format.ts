@@ -1,4 +1,4 @@
-import { zoneName } from './quiet-hours';
+import { zoneName } from '@/lib/time-zone';
 
 const LOCALE = 'en-GB';
 const TIME_LOCALE = 'en-US';
