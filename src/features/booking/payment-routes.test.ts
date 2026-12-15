@@ -21,7 +21,12 @@ describe('pageAfterPayment', () => {
     expect(pageAfterPayment(booking, 'declined')).toBe(
       `/book/payment?booking=${TEST_BOOKING_ID}&order=order-1&declined=1`,
     );
-    expect(pageAfterPayment(booking, 'back')).toBe(`/book/payment?booking=${TEST_BOOKING_ID}`);
+    expect(pageAfterPayment(booking, 'back')).toBe(
+      `/book/payment?booking=${TEST_BOOKING_ID}&order=order-1`,
+    );
+    expect(pageAfterPayment({ ...booking, pendingPayment: null }, 'back')).toBe(
+      `/book/payment?booking=${TEST_BOOKING_ID}`,
+    );
   });
 
   it('sends the program to "You\'re in" or back to S4 with its plan', () => {
@@ -29,7 +34,20 @@ describe('pageAfterPayment', () => {
     expect(pageAfterPayment(PROGRAM, 'declined')).toBe(
       '/enroll/payment?hold=hold-1&plan=3&order=order-1&declined=1',
     );
-    expect(pageAfterPayment(PROGRAM, 'back')).toBe('/enroll/payment?hold=hold-1&plan=3');
+    expect(pageAfterPayment(PROGRAM, 'back')).toBe(
+      '/enroll/payment?hold=hold-1&plan=3&order=order-1',
+    );
+  });
+
+  it("sends a plan's later payments to the order's own page", () => {
+    const first = { id: 'pay-1', amount: 54_900 };
+    const active = { ...PROGRAM, status: 'active', pendingPayment: null, payments: [first] };
+    expect(pageAfterPayment(active, 'paid')).toBe('/enroll/confirmed?order=order-1');
+    expect(pageAfterPayment(active, 'declined')).toBe('/orders/order-1?declined=1');
+    expect(
+      pageAfterPayment({ ...active, payments: [first, { id: 'pay-2', amount: 54_900 }] }, 'paid'),
+    ).toBe('/orders/order-1');
+    expect(pageAfterPayment({ ...active, status: 'overdue' }, 'paid')).toBe('/orders/order-1');
   });
 
   it('has nowhere to send an order for anything else', () => {

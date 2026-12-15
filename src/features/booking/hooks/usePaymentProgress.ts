@@ -11,7 +11,8 @@ import { bookingQueryKey } from './useBookingData';
 
 // The webhook usually lands within seconds (references/api-reference.md → Payments).
 export const POLL_INTERVAL_MS = 2000;
-const PAID_STATUSES = new Set(['active', 'paid']);
+// Once the first payment is in, the order never goes back to "unpaid" (overdue: a later one is late).
+const PAID_STATUSES = new Set(['active', 'overdue', 'paid', 'refunded']);
 /** A paid booking stays held (or briefly expired) until the consultation service confirms it. */
 const WAITING_BOOKING_STATUSES = new Set(['held', 'expired']);
 
@@ -20,6 +21,8 @@ export type PaymentPhase =
 
 /** Where the order stands: paid, failed (declined), abandoned (expired), or still waiting. */
 export function orderOutcome(order: Order) {
+  // A later payment of a plan: the order is already active, so only the open payment says.
+  if (order.payments.length > 0 && order.pendingPayment) return 'waiting';
   if (PAID_STATUSES.has(order.status)) return 'paid';
   if (order.status === 'cancelled') return 'expired';
   // A failed payment leaves nothing pending and nothing paid.
@@ -92,9 +95,14 @@ export function usePaymentProgress(orderId: string | undefined) {
         : false,
   });
 
+  // A plan's later payment, or something that isn't a booking or the program: nothing to reserve.
+  const hasNothingToReserve =
+    order.data !== undefined && (order.data.payments.length > 1 || (!place && !bookingId));
+
   let phase: PaymentPhase = 'confirming';
   if (order.isError) phase = 'error';
   else if (outcome === 'declined' || outcome === 'expired') phase = outcome;
+  else if (isPaid && hasNothingToReserve) phase = 'confirmed';
   else if (isPaid && place) {
     const isIn = me.data?.enrolments.some((e) => e.cohort.id === place.cohortId);
     phase = isIn ? 'confirmed' : 'reserving';

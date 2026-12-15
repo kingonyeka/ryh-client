@@ -41,4 +41,14 @@ describe('useRequireAccount', () => {
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/login'));
   });
+
+  it('brings them back to a page an email linked to', async () => {
+    mockGetCurrentAccount.mockResolvedValue(null);
+
+    renderHook(() => useRequireAccount('/orders/order-1'), { wrapper });
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith('/login?next=%2Forders%2Forder-1'),
+    );
+  });
 });

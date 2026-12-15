@@ -6,6 +6,9 @@ import { useEffect } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import {
+  cancelOrder,
+  chargeFromOrder,
+  chargeFromQuote,
   createCheckout,
   formatPrice,
   OrderSummary,
@@ -16,7 +19,9 @@ import {
   PaymentFrame,
   PaymentNotOpenableError,
   PriceProblem,
+  useOpenOrder,
   usePayment,
+  useRememberOrder,
 } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
 import { useHoldSeconds } from '@/hooks/useHoldSeconds';
@@ -40,7 +45,9 @@ export function ProgramPaymentScreen() {
   const holdId = searchParams.get('hold') ?? undefined;
   const plan = planFrom(searchParams.get('plan'));
   const orderId = searchParams.get('order') ?? undefined;
-  const isDeclined = Boolean(orderId) && searchParams.get('declined') === '1';
+  const { openOrderId, order, isChecking } = useOpenOrder(orderId);
+  const rememberOrder = useRememberOrder();
+  const isDeclined = Boolean(openOrderId) && searchParams.get('declined') === '1';
 
   const account = useAccount();
   const isMember = Boolean(account.data);
@@ -57,7 +64,7 @@ export function ProgramPaymentScreen() {
   }, [account.isSuccess, account.data, router]);
 
   const payment = usePayment(async (idempotencyKey) => {
-    if (isDeclined && orderId) return payInstallment(orderId, FIRST_INSTALLMENT, idempotencyKey);
+    if (openOrderId) return payInstallment(openOrderId, FIRST_INSTALLMENT, idempotencyKey);
     if (!hold || !product) throw new PaymentNotOpenableError();
     const result = await createCheckout(
       {
@@ -72,11 +79,14 @@ export function ProgramPaymentScreen() {
       },
       idempotencyKey,
     );
+    rememberOrder(result.order);
     return result.payment;
   });
 
   async function goBack() {
-    // Back lets the place go, so someone else can have it.
+    // Back lets the place go, so someone else can have it. The unpaid order goes too: until then
+    // it keeps the member's credit, and the next price would be without it.
+    if (openOrderId) await cancelOrder(openOrderId).catch(() => undefined);
     if (holdId && isHeld) await releasePlace(holdId).catch(() => undefined);
     router.push(ENROLL_ROUTES.cohort);
   }
@@ -93,7 +103,7 @@ export function ProgramPaymentScreen() {
       </PaymentFrame>
     );
   }
-  if (me.isPending || !isMember) {
+  if (me.isPending || !isMember || isChecking) {
     return (
       <PaymentFrame>
         <PaymentCardSkeleton />
@@ -102,8 +112,9 @@ export function ProgramPaymentScreen() {
   }
 
   const title = product?.name ?? '12-Week Metabolic Reset';
-  const price = quote.data ? formatPrice(quote.data.dueToday, quote.data.currency) : '';
-  const rest = quote.data?.schedule?.slice(1) ?? [];
+  const charge = order ? chargeFromOrder(order) : quote.data && chargeFromQuote(quote.data);
+  const price = charge ? formatPrice(charge.dueToday, charge.currency) : '';
+  const later = charge?.later ?? [];
   const cohortName = cohort ? `${cohort.name.split(' ')[0]} cohort` : 'your cohort';
 
   return (
@@ -115,7 +126,7 @@ export function ProgramPaymentScreen() {
       hold={{ label: 'Place held', secondsLeft: isHeld ? (secondsLeft ?? null) : null }}
       isDeclined={isDeclined}
       summary={
-        quote.data ? (
+        charge ? (
           <OrderSummary
             title={`${title} · ${price}`}
             subtitle={[
@@ -125,18 +136,15 @@ export function ProgramPaymentScreen() {
             ]
               .filter(Boolean)
               .join(' · ')}
-            currency={quote.data.currency}
+            currency={charge.currency}
             tone={isDeclined ? 'grey' : 'peach'}
             details={{
-              lines: quote.data.items.map((item) => ({
-                label: item.name,
-                amount: item.unitAmount,
-              })),
-              credit: quote.data.credit?.applied ?? 0,
-              dueToday: quote.data.dueToday,
+              lines: charge.lines,
+              credit: charge.credit,
+              dueToday: charge.dueToday,
               footnote:
-                rest.length > 0
-                  ? `Then ${rest.length} monthly payments of ${formatPrice(rest[0]?.amount ?? 0, quote.data.currency)}`
+                later.length > 0
+                  ? `Then ${later.length} monthly payments of ${formatPrice(later[0] ?? 0, charge.currency)}`
                   : undefined,
             }}
           />
@@ -163,9 +171,9 @@ export function ProgramPaymentScreen() {
       }
       note={!isDeclined && 'Full refund up to 7 days before your cohort starts.'}
       price={price}
-      provider={quote.data?.provider}
+      provider={charge?.provider ?? quote.data?.provider}
       payment={payment}
-      canPay={isHeld && Boolean(quote.data)}
+      canPay={isHeld && Boolean(charge)}
       back={{ onClick: () => void goBack() }}
     />
   );

@@ -9,6 +9,9 @@ const MESSAGES: Record<string, string> = {
   payment_provider_unavailable: "The payment provider didn't answer. Please try again.",
   token_outdated: 'Please sign in again, then pay.',
   installment_paid: 'This payment has already gone through.',
+  installments_not_allowed:
+    'Monthly payments are not available in your currency. Please go back and pay in full.',
+  installment_out_of_order: 'An earlier payment is still due. Please pay that one first.',
   order_not_payable: 'This order was cancelled. Please pick a time again.',
 };
 

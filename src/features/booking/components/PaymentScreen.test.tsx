@@ -1,7 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { createCheckout, getProducts, getQuote, payInstallment } from '@/features/checkout/api';
+import {
+  createCheckout,
+  getOrder,
+  getProducts,
+  getQuote,
+  payInstallment,
+} from '@/features/checkout/api';
 import {
   EMBEDDED_PAYMENT,
   makeOrder,
@@ -10,7 +16,9 @@ import {
   TEST_QUOTE,
 } from '@/features/checkout/test-data';
 import { ApiError } from '@/lib/api-client';
+import { getCurrentAccount } from '@/lib/auth';
 import { openExternalPage } from '@/lib/navigate';
+import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
 import { getBooking } from '../api';
@@ -19,16 +27,22 @@ import { makeBooking, READY_CHECKOUT, TEST_BOOKING_ID } from '../test-data';
 import { PaymentScreen } from './PaymentScreen';
 
 let mockSearch = `booking=${TEST_BOOKING_ID}`;
+const mockReplace = jest.fn();
 
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ push: jest.fn(), replace: mockReplace }),
   useSearchParams: () => new URLSearchParams(mockSearch),
+}));
+jest.mock('@/lib/auth', () => ({
+  ...jest.requireActual('@/lib/auth'),
+  getCurrentAccount: jest.fn(),
 }));
 jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
 jest.mock('@/features/checkout/api', () => ({
   getProducts: jest.fn(),
   getQuote: jest.fn(),
   createCheckout: jest.fn(),
+  getOrder: jest.fn(),
   payInstallment: jest.fn(),
 }));
 jest.mock('../api', () => ({ getBooking: jest.fn() }));
@@ -54,6 +68,9 @@ describe('PaymentScreen', () => {
     jest.resetAllMocks();
     mockSearch = `booking=${TEST_BOOKING_ID}`;
     jest.mocked(getBooking).mockResolvedValue(makeBooking({ checkout: READY_CHECKOUT }));
+    window.history.replaceState(null, '', '/book/payment');
+    jest.mocked(getCurrentAccount).mockResolvedValue(null);
+    jest.mocked(getOrder).mockResolvedValue(makeOrder({ pendingPayment: null }));
     jest.mocked(getProducts).mockResolvedValue(TEST_PRODUCTS);
     jest.mocked(getQuote).mockResolvedValue(TEST_QUOTE);
     mockCreate.mockResolvedValue({ order: makeOrder(), payment: REDIRECT_PAYMENT });
@@ -131,6 +148,82 @@ describe('PaymentScreen', () => {
     expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'NG' });
     expect(screen.getByRole('button', { name: /^Pay ₦225,000/ })).toBeInTheDocument();
     expect(screen.getByText('Processed by Paystack · encrypted end to end')).toBeInTheDocument();
+  });
+
+  it("quotes a member by their address, wherever the booking's time zone is", async () => {
+    jest.mocked(getCurrentAccount).mockResolvedValue({
+      ...TEST_ACCOUNT,
+      address: {
+        line1: '1 Test Street',
+        line2: null,
+        city: 'Lagos',
+        region: 'Lagos',
+        postalCode: '100001',
+        country: 'NG',
+      },
+    });
+    await renderPayment();
+
+    expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'NG' });
+  });
+
+  it('keeps the new order in the address, so a refresh carries on with it', async () => {
+    const user = userEvent.setup();
+    await renderPayment();
+
+    await user.click(payButton());
+
+    await waitFor(() => expect(window.location.search).toBe('?order=order-1'));
+  });
+
+  it('carries on with an unfinished order at its own price, instead of making another', async () => {
+    const user = userEvent.setup();
+    mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1`;
+    jest.mocked(getOrder).mockResolvedValue(
+      makeOrder({
+        total: 4_900,
+        creditApplied: 10_000,
+        lines: [{ name: 'Fit Consultation', kind: 'consultation', unitAmount: 14_900 }],
+      }),
+    );
+    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    await renderPayment();
+
+    expect(screen.getByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Details' }));
+    const order = screen.getByRole('region', { name: 'Your order' });
+    expect(order).toHaveTextContent('Fit Consultation$149');
+    expect(order).toHaveTextContent('Credit-$100');
+    expect(order).toHaveTextContent('Due today$49');
+
+    await user.click(screen.getByRole('button', { name: /^Pay \$49/ }));
+    expect(payInstallment).toHaveBeenCalledWith('order-1', 1, expect.any(String));
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('goes to the confirmation when the order is already paid', async () => {
+    mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1`;
+    jest.mocked(getOrder).mockResolvedValue(makeOrder({ status: 'paid', pendingPayment: null }));
+    renderWithClient(<PaymentScreen />);
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith('/checkout/complete?order=order-1'),
+    );
+    expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument();
+  });
+
+  it('starts again when the old order was cancelled', async () => {
+    const user = userEvent.setup();
+    mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1&declined=1`;
+    jest
+      .mocked(getOrder)
+      .mockResolvedValue(makeOrder({ status: 'cancelled', pendingPayment: null }));
+    await renderPayment();
+
+    expect(screen.getByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
+    await user.click(payButton());
+    expect(mockCreate).toHaveBeenCalled();
+    expect(payInstallment).not.toHaveBeenCalled();
   });
 
   it('says why a payment did not start, and retries with the same key', async () => {

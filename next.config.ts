@@ -9,6 +9,29 @@ const securityHeaders = [
   { key: 'Permissions-Policy', value: 'camera=(self), microphone=(self), geolocation=()' },
 ];
 
+/**
+ * Paths in the API's emails that this app names differently, or hasn't built yet (checked against
+ * ryh-api's comms catalogue, 2026-12-15). Temporary redirects: delete a line once its page exists.
+ */
+const emailLinks = [
+  ['/auth/login', '/login'],
+  ['/auth/forgot-password', '/forgot-password'],
+  ['/settings', '/profile/security'],
+  ['/orders', '/profile/payments'],
+  ['/start', '/book'],
+  ['/coaching/join', '/enroll/cohort'],
+  ['/coaching/schedule', '/calendar'],
+  ['/coaching/classes/:id', '/calendar'],
+  ['/coaching/assignments/:week', '/home'],
+  ['/learn/:path*', '/home'],
+  ['/videos/:slug', '/courses'],
+  ['/certificates/:id', '/home'],
+  ['/consultations/:id/waiting-room', '/consultations/:id'],
+  ['/consultations/:id/reschedule', '/consultations/:id'],
+  ['/reports/:id', '/consultations'],
+  ['/messages/:id', '/home'],
+] as const;
+
 const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
@@ -26,6 +49,9 @@ const nextConfig: NextConfig = {
       // Profile photos (`avatarUrl` from the identity API).
       { protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' },
     ],
+  },
+  async redirects() {
+    return emailLinks.map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

@@ -35,12 +35,14 @@ describe('PaymentCancelledScreen', () => {
     );
   });
 
-  it('takes someone who backed out to the payment page as it was', async () => {
+  it('takes someone who backed out to the payment page, on the same order', async () => {
     jest.mocked(getOrder).mockResolvedValue(makeOrder());
     renderWithClient(<PaymentCancelledScreen />);
 
     await waitFor(() =>
-      expect(mockReplace).toHaveBeenCalledWith(`/book/payment?booking=${TEST_BOOKING_ID}`),
+      expect(mockReplace).toHaveBeenCalledWith(
+        `/book/payment?booking=${TEST_BOOKING_ID}&order=order-1`,
+      ),
     );
   });
 

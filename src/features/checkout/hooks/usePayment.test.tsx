@@ -47,6 +47,18 @@ describe('usePayment', () => {
     expect(result.current.isBusy).toBe(true);
   });
 
+  it('uses a new key once the API has answered, so a later click is a new payment', async () => {
+    const start = jest.fn().mockResolvedValue(TEST_PAGE_PAYMENT);
+    const { result } = renderHook(() => usePayment(start), { wrapper });
+
+    act(() => result.current.mutate());
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    act(() => result.current.mutate());
+    await waitFor(() => expect(start).toHaveBeenCalledTimes(2));
+
+    expect(start.mock.calls[1]?.[0]).not.toBe(start.mock.calls[0]?.[0]);
+  });
+
   it('is ready again when Back restores the page from the browser cache', async () => {
     const { result } = renderHook(() => usePayment(() => Promise.resolve(TEST_PAGE_PAYMENT)), {
       wrapper,

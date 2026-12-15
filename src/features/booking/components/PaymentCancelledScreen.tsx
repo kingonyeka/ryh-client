@@ -6,11 +6,17 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
-import { getOrder } from '@/features/checkout';
+import { getOrder, type Order } from '@/features/checkout';
 
-import { orderOutcome } from '../hooks/usePaymentProgress';
 import { BOOKING_ROUTES, ORDER_PARAM } from '../links';
 import { pageAfterPayment } from '../payment-routes';
+
+const CANCELLED = 'cancelled';
+
+/** A declined card leaves the order with no open payment; backing out leaves it open. */
+function outcomeOf(order: Order) {
+  return order.pendingPayment || order.status === CANCELLED ? 'back' : 'declined';
+}
 
 /**
  * `/checkout/cancelled?order=`: back from the provider without paying. A declined card goes to 50
@@ -26,9 +32,7 @@ export function PaymentCancelledScreen() {
     enabled: Boolean(orderId),
     retry: false,
   });
-  const next = order.data
-    ? pageAfterPayment(order.data, orderOutcome(order.data) === 'declined' ? 'declined' : 'back')
-    : null;
+  const next = order.data ? pageAfterPayment(order.data, outcomeOf(order.data)) : null;
 
   useEffect(() => {
     if (next) router.replace(next);

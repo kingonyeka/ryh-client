@@ -14,6 +14,7 @@ export {
 export { useGuestSession, type GuestSessionState } from './useGuestSession';
 export { claimGuestAssessment } from './claim';
 export {
+  cancelOrder,
   createCheckout,
   getOrder,
   getProducts,
@@ -22,6 +23,8 @@ export {
   syncOrder,
   type CheckoutRequest,
 } from './api';
+export { chargeFromOrder, chargeFromQuote, currentAmount, nextAmount, type Charge } from './charge';
+export { DeclinedNotice } from './components/DeclinedNotice';
 export { HoldChip } from './components/HoldChip';
 export { OrderSummary, type OrderLine } from './components/OrderSummary';
 export { PayCard } from './components/PayCard';
@@ -32,8 +35,9 @@ export { PaymentSteps, type StepState } from './components/PaymentSteps';
 export { StripeCheckout } from './components/StripeCheckout';
 export { countryFromTimeZone } from './country';
 export { PaymentNotOpenableError, usePayment } from './hooks/usePayment';
+export { useOpenOrder, useRememberOrder } from './hooks/useOpenOrder';
 export { paymentErrorMessage } from './payment-errors';
 export { useCredits } from './hooks/useCredits';
 export { PRODUCTS_QUERY_KEY, useProducts } from './hooks/useProducts';
 export { DISPLAY_CURRENCY, formatPrice, priceOf } from './products';
-export type { Credit, Order, Payment, Product, ProductPrice, Quote } from './schemas';
+export type { Credit, Installment, Order, Payment, Product, ProductPrice, Quote } from './schemas';

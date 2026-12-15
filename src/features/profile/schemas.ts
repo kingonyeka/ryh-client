@@ -33,6 +33,14 @@ const orderPaymentSchema = z.object({
   paidAt: z.string(),
 });
 
+const duePaymentSchema = z.object({
+  number: z.number(),
+  amount: z.number(),
+  dueAt: z.string().nullish(),
+  /** pending, or overdue */
+  status: z.string(),
+});
+
 const orderSchema = z.object({
   id: z.string(),
   reference: z.string(),
@@ -43,6 +51,8 @@ const orderSchema = z.object({
   lines: z.array(z.object({ name: z.string() })),
   /** Successful payments only. */
   payments: z.array(orderPaymentSchema),
+  /** A plan's next payment; null once there's nothing left to pay. */
+  nextInstallment: duePaymentSchema.nullish(),
 });
 
 /** GET /orders */

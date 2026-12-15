@@ -34,6 +34,19 @@ export type NotificationPreferencesUpdate = {
 // Billing (PY·01): one row per successful payment, built from GET /orders.
 export type BillingStatus = 'paid' | 'refunded';
 
+/** A plan's payment still to make: its order's page takes it. */
+export type PaymentDue = {
+  orderId: string;
+  title: string;
+  /** "Payment 2 of 3" */
+  description: string;
+  amount: number;
+  currency: string;
+  /** ISO 8601; null when the API gives no date. */
+  dueAt: string | null;
+  isOverdue: boolean;
+};
+
 export type BillingRecord = {
   /** The payment's id (its receipt is under the order). */
   id: string;

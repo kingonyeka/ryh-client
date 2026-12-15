@@ -1,6 +1,14 @@
 import { api } from '@/lib/api-client';
 
-import { createCheckout, getOrder, getProducts, getQuote, payInstallment, syncOrder } from './api';
+import {
+  cancelOrder,
+  createCheckout,
+  getOrder,
+  getProducts,
+  getQuote,
+  payInstallment,
+  syncOrder,
+} from './api';
 import { clearGuestSession, getGuestSession, setGuestSession } from './guest-tokens';
 import { makeOrder, REDIRECT_PAYMENT, TEST_PRODUCTS, TEST_QUOTE } from './test-data';
 
@@ -79,5 +87,8 @@ describe('checkout api', () => {
       headers,
       idempotencyKey: 'key-3',
     });
+    mockApi.mockResolvedValueOnce(makeOrder({ status: 'cancelled', pendingPayment: null }));
+    await cancelOrder('order-1');
+    expect(mockApi).toHaveBeenLastCalledWith('/orders/order-1/cancel', { method: 'POST', headers });
   });
 });

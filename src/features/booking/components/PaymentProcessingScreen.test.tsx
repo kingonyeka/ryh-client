@@ -127,6 +127,33 @@ describe('PaymentProcessingScreen', () => {
     expect(await screen.findByText('This is taking longer than usual')).toBeInTheDocument();
     expect(getOrder).toHaveBeenCalledWith('order-1');
   });
+
+  it("takes a plan's second payment back to its order, once it is in", async () => {
+    const first = { id: 'pay-1', amount: 54_900 };
+    const open = makeOrder({ status: 'overdue', payments: [first] });
+    jest.mocked(syncOrder).mockResolvedValue(open);
+    jest.mocked(getOrder).mockResolvedValue({
+      ...open,
+      status: 'active',
+      pendingPayment: null,
+      payments: [first, { id: 'pay-2', amount: 54_900 }],
+    });
+    renderWithClient(<PaymentProcessingScreen />);
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/orders/order-1'), {
+      timeout: 10_000,
+    });
+  });
+
+  it('shows the order when it pays for neither a consultation nor the program', async () => {
+    jest
+      .mocked(syncOrder)
+      .mockResolvedValue({ ...PAID, lines: [{ name: 'Complete Course', kind: 'video' }] });
+    renderWithClient(<PaymentProcessingScreen />);
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/orders/order-1'));
+  });
+
   describe('the 12-week program', () => {
     const PROGRAM_PAID = makeOrder({
       status: 'paid',
@@ -176,6 +203,23 @@ describe('PaymentProcessingScreen', () => {
           timeout: 10_000,
         },
       );
+    });
+
+    it('names the first payment of a plan, not the whole price', async () => {
+      const part = { amount: 54_900, dueAt: null, status: 'pending', paidAt: null };
+      jest.mocked(syncOrder).mockResolvedValue({
+        ...PROGRAM_PAID,
+        status: 'pending_payment',
+        total: 164_700,
+        installmentCount: 3,
+        payments: [],
+        nextInstallment: { number: 1, ...part },
+        pendingPayment: { id: 'pay-1', provider: 'stripe', mode: 'embedded' },
+      });
+      jest.mocked(getOrder).mockReturnValue(new Promise(() => {}));
+      renderWithClient(<PaymentProcessingScreen />);
+
+      expect(await screen.findByText('Confirming your $549 payment')).toBeInTheDocument();
     });
 
     it('goes back to the program payment page when declined', async () => {
