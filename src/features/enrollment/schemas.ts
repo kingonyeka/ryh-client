@@ -60,8 +60,34 @@ export const calendarLinksSchema = z.object({
   outlookUrl: z.string(),
 });
 
+/**
+ * A safety-check answer (GET / POST /coaching/screening). `reasons` are the keys answered "yes";
+ * `validUntil` is when a pass runs out (90 days), null when it isn't a pass.
+ */
+const screeningAnswerSchema = z.object({
+  id: z.string(),
+  eligible: z.boolean(),
+  reasons: z.array(z.string()),
+  answeredAt: z.string(),
+  validUntil: z.string().nullable(),
+});
+
+/** GET /coaching/screening: the four questions, in order, and their latest answer. */
+export const screeningSchema = z.object({
+  questions: z.array(z.object({ key: z.string(), text: z.string() })),
+  latest: screeningAnswerSchema.nullable(),
+});
+
+/** POST /coaching/screening → 201: the answer, and what to show next. */
+export const screeningResultSchema = screeningAnswerSchema.extend({
+  next: z.enum(['choose_cohort', 'book_consultation']),
+});
+
 export type Cohort = z.infer<typeof cohortSchema>;
 export type Hold = z.infer<typeof holdSchema>;
 export type CoachingMe = z.infer<typeof coachingMeSchema>;
 export type Waitlist = z.infer<typeof waitlistSchema>;
 export type CalendarLinks = z.infer<typeof calendarLinksSchema>;
+export type Screening = z.infer<typeof screeningSchema>;
+export type ScreeningAnswer = z.infer<typeof screeningAnswerSchema>;
+export type ScreeningResult = z.infer<typeof screeningResultSchema>;

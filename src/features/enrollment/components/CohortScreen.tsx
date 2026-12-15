@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { ArrowLeftIcon, CheckCircleIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useAccount } from '@/hooks/useAccount';
+import { getErrorCode } from '@/lib/api-client';
 
 import { holdPlace } from '../api';
 import { BACK_TO_OPTIONS, ENROLL_ROUTES, INCLUDED, SIGN_UP_FIRST } from '../content';
@@ -22,6 +23,7 @@ import {
   useCohorts,
   useProgramQuote,
 } from '../hooks/useEnrollment';
+import { SCREENING_QUERY_KEY, useScreening } from '../hooks/useScreening';
 import { CohortChoice, isPickable } from './CohortChoice';
 import { PLANS, PlanChoice, savingOf, type Plan } from './PlanChoice';
 import { ProgramSelection } from './ProgramSelection';
@@ -30,7 +32,13 @@ import { WaitlistCard } from './WaitlistCard';
 // Start dates shown while the list loads (usually two or three are open).
 const COHORT_SKELETONS = 2;
 
-/** S3 `/enroll/cohort`: pick a start date and how to pay, then hold the place. Members only. */
+// Holds the API refuses until the safety check is passed: answer it (again) first.
+const NEEDS_SAFETY_CHECK = new Set(['screening_required', 'screening_not_eligible']);
+
+/**
+ * S3 `/enroll/cohort`: pick a start date and how to pay, then hold the place. Members only, and
+ * only after the safety check (`/enroll/check`), which every link here passes through.
+ */
 export function CohortScreen() {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -39,6 +47,8 @@ export function CohortScreen() {
   const program = useProgram();
   const cohorts = useCohorts(isMember);
   const me = useCoachingMe({ isEnabled: isMember });
+  const screening = useScreening(isMember);
+  const screeningStatus = screening.data?.status;
   const full = useProgramQuote(PLANS.full);
   const monthly = useProgramQuote(PLANS.monthly);
   const [chosenId, setChosenId] = useState<string>();
@@ -48,6 +58,12 @@ export function CohortScreen() {
   useEffect(() => {
     if (account.isSuccess && !account.data) router.replace(SIGN_UP_FIRST);
   }, [account.isSuccess, account.data, router]);
+
+  // No pass in the last 90 days: the safety check first. If it can't be read, the page carries
+  // on and the API's answer to the hold decides.
+  useEffect(() => {
+    if (screeningStatus && screeningStatus !== 'passed') router.replace(ENROLL_ROUTES.check);
+  }, [screeningStatus, router]);
 
   const pickable = cohorts.data?.filter(isPickable) ?? [];
   const selectedId = chosenId ?? pickable[0]?.id;
@@ -60,12 +76,22 @@ export function CohortScreen() {
       void queryClient.invalidateQueries({ queryKey: COACHING_ME_QUERY_KEY });
       router.push(`${ENROLL_ROUTES.payment}?hold=${held.holdId}&plan=${plan}`);
     },
-    // A full or closed date changes the list: show the latest places.
-    onError: () => void queryClient.invalidateQueries({ queryKey: COHORTS_QUERY_KEY }),
+    onError: (error) => {
+      if (NEEDS_SAFETY_CHECK.has(getErrorCode(error) ?? '')) {
+        void queryClient.invalidateQueries({ queryKey: SCREENING_QUERY_KEY });
+        router.replace(ENROLL_ROUTES.check);
+        return;
+      }
+      // A full or closed date changes the list: show the latest places.
+      void queryClient.invalidateQueries({ queryKey: COHORTS_QUERY_KEY });
+    },
   });
 
   function renderDates() {
-    if (cohorts.isPending || !isMember) {
+    // Until a pass is confirmed, the dates stay hidden (the check is on its way).
+    const isCheckingSafety =
+      screening.isPending || (screeningStatus !== undefined && screeningStatus !== 'passed');
+    if (cohorts.isPending || !isMember || isCheckingSafety) {
       return (
         <SkeletonGroup label="Loading start dates" className="flex flex-col gap-3">
           {Array.from({ length: COHORT_SKELETONS }, (_, index) => (

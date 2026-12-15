@@ -3,6 +3,8 @@
 export const PROGRAM_SLUG = '12-week-reset';
 
 export const ENROLL_ROUTES = {
+  /** "Before you start": the safety check, before the start dates (not designed). */
+  check: '/enroll/check',
   cohort: '/enroll/cohort',
   payment: '/enroll/payment',
   confirmed: '/enroll/confirmed',
@@ -26,3 +28,26 @@ export const INCLUDED = [
 ] as const;
 
 export const REFUND_NOTE = 'Full refund up to 7 days before you start';
+
+/** Any "yes" in the safety check: a Fit Consultation first (booking's /book/time?type=fit). */
+export const CONSULTATION_FIRST_HREF = '/book/time?type=fit';
+
+// "Before you start" (not designed; the API calls it the safety check).
+export const SAFETY_CHECK = {
+  title: 'Before you start',
+  intro:
+    'Four quick questions to check the program is safe for you. Only Dr. Dieter and the care team see your answers.',
+  yes: 'Yes',
+  no: 'No',
+  submit: 'Continue',
+  submitting: 'Checking your answers…',
+  loading: 'Loading the questions',
+  loadError: "We couldn't load the questions",
+  submitError: "Your answers weren't sent",
+  tryAgainHint: 'Please check your connection and try again.',
+  notEligibleTitle: "Let's talk first",
+  notEligibleBody:
+    'From your answers, Dr. Dieter would like to see you on a call before you join the program. A Fit Consultation is 30 minutes on video, and he will tell you what is safe for you.',
+  book: 'Book a Fit Consultation',
+  change: 'Change my answers',
+} as const;

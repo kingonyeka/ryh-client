@@ -55,6 +55,7 @@ describe('getCheckoutSteps', () => {
       steps: ['Choose', 'Cohort', 'Details', 'Payment'],
       currentIndex: 1,
     });
+    expect(getCheckoutSteps('/enroll/check', params())?.currentIndex).toBe(1);
     expect(getCheckoutSteps('/enroll/payment', params())?.currentIndex).toBe(3);
     expect(getCheckoutSteps('/enroll/confirmed', params())?.currentIndex).toBe(4);
   });

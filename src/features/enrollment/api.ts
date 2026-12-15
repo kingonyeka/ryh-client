@@ -7,6 +7,8 @@ import {
   coachingMeSchema,
   cohortListSchema,
   holdSchema,
+  screeningResultSchema,
+  screeningSchema,
   waitlistSchema,
 } from './schemas';
 
@@ -47,7 +49,25 @@ export async function getCohorts() {
   return cohortListSchema.parse(await api<unknown>('/coaching/cohorts')).cohorts;
 }
 
-/** Continue on S3: holds a place for 15 minutes (a new hold replaces the old one). */
+/** "Before you start": the safety check's questions and the member's latest answer. */
+export async function getScreening() {
+  return screeningSchema.parse(await api<unknown>('/coaching/screening'));
+}
+
+/**
+ * Sends every answer (true = "yes"). Any "yes" means a consultation first. No Idempotency-Key:
+ * the API takes one only on checkout, and a repeat simply records a newer answer.
+ */
+export async function submitScreening(answers: Record<string, boolean>) {
+  return screeningResultSchema.parse(
+    await api<unknown>('/coaching/screening', { method: 'POST', body: { answers } }),
+  );
+}
+
+/**
+ * Continue on S3: holds a place for 15 minutes (a new hold replaces the old one). Needs a passed
+ * safety check (`409 screening_required`, `403 screening_not_eligible`).
+ */
 export async function holdPlace(cohortId: string) {
   return holdSchema.parse(
     await api<unknown>(`/coaching/cohorts/${encodeURIComponent(cohortId)}/holds`, {
