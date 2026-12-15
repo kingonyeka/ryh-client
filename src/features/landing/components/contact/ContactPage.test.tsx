@@ -12,16 +12,19 @@ describe('ContactPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Talk to the Reclaim team' }),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: 'hello@reclaim.example' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Send an email' })).toHaveAttribute(
       'href',
       'mailto:hello@reclaim.example',
     );
-    expect(screen.getByRole('link', { name: '(817) 555-0100' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Call the care team' })).toHaveAttribute(
       'href',
       'tel:+18175550100',
     );
-    expect(screen.getByText('Mon–Fri, 8 am – 6 pm CT')).toBeVisible();
-    expect(screen.getByText('Fort Worth, Texas · consultations are online')).toBeVisible();
+    expect(screen.getByText('hello@reclaim.example')).toBeVisible();
+    expect(screen.getByText('(817) 555-0100')).toBeVisible();
+    expect(screen.getAllByText('Mon–Fri, 8 am – 6 pm CT')).toHaveLength(2);
+    expect(screen.getByText('Fort Worth, Texas')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Book online' })).toHaveAttribute('href', '/book');
     expect(
       screen.getByRole('img', {
         name: 'Two friends in running jackets hugging and laughing on a park path',

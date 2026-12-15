@@ -13,11 +13,14 @@ export const MARKETING_ROUTES = {
 
 export type MarketingLink = { label: string; href: string };
 
+/** `hasMenu`: opens the Services menu (WEB·S1) instead; `href` is the page it's current on. */
+export type NavLink = MarketingLink & { hasMenu?: boolean };
+
 /** Header navigation (A1 and every marketing frame), in design order. */
-export const NAV_LINKS: readonly MarketingLink[] = [
+export const NAV_LINKS: readonly NavLink[] = [
   { label: 'Home', href: MARKETING_ROUTES.home },
   { label: 'About', href: MARKETING_ROUTES.about },
-  { label: 'Coaching', href: MARKETING_ROUTES.coaching },
+  { label: 'Services', href: MARKETING_ROUTES.coaching, hasMenu: true },
   { label: 'Courses', href: MARKETING_ROUTES.courses },
   { label: 'Products', href: MARKETING_ROUTES.products },
   { label: 'Contact', href: MARKETING_ROUTES.contact },

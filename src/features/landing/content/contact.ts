@@ -1,4 +1,5 @@
 /** Frame 05 / 05b: Contact us and "Message sent". */
+import { CTA_ROUTES } from '../constants';
 
 // TODO(content): the real contact details; these are the frames' placeholders.
 export const CONTACT_EMAIL = 'hello@reclaim.example';
@@ -13,12 +14,46 @@ export const CONTACT_HERO = {
   imageAlt: 'Two friends in running jackets hugging and laughing on a park path',
 } as const;
 
-export const CONTACT_DETAILS = [
-  { id: 'email', label: 'Email', value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` },
-  { id: 'phone', label: 'Phone', value: CONTACT_PHONE, href: `tel:${CONTACT_PHONE_TEL}` },
-  { id: 'hours', label: 'Hours', value: 'Mon–Fri, 8 am – 6 pm CT' },
-  { id: 'clinic', label: 'Clinic', value: 'Fort Worth, Texas · consultations are online' },
-] as const;
+export type ContactDetail = {
+  id: 'email' | 'phone' | 'hours' | 'clinic';
+  label: string;
+  value: string;
+  note: string;
+  action?: { label: string; href: string };
+};
+
+const HOURS = 'Mon–Fri, 8 am – 6 pm CT';
+
+/** WEB·05: the four contact cards. */
+export const CONTACT_DETAILS: readonly ContactDetail[] = [
+  {
+    id: 'email',
+    label: 'Email',
+    value: CONTACT_EMAIL,
+    note: 'We reply within one working day',
+    action: { label: 'Send an email', href: `mailto:${CONTACT_EMAIL}` },
+  },
+  {
+    id: 'phone',
+    label: 'Phone',
+    value: CONTACT_PHONE,
+    note: HOURS,
+    action: { label: 'Call the care team', href: `tel:${CONTACT_PHONE_TEL}` },
+  },
+  {
+    id: 'hours',
+    label: 'Hours',
+    value: HOURS,
+    note: 'Messages after hours are answered next working day',
+  },
+  {
+    id: 'clinic',
+    label: 'Clinic',
+    value: 'Fort Worth, Texas',
+    note: 'All consultations are online, by secure video',
+    action: { label: 'Book online', href: CTA_ROUTES.book },
+  },
+];
 
 // The contact API's topics, in the frame's order; "My account" and "General question" are new.
 export const REQUEST_TYPES = [
