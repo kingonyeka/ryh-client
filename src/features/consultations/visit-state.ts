@@ -52,3 +52,5 @@ export function canJoin({ visit, endsAt }: MemberBooking, now: Date) {
 
 export const CONSULTATIONS_HREF = '/consultations';
 export const consultationHref = (id: string) => `${CONSULTATIONS_HREF}/${encodeURIComponent(id)}`;
+/** Consent, camera check, waiting room and the call itself. */
+export const visitHref = (id: string) => `${consultationHref(id)}/visit`;

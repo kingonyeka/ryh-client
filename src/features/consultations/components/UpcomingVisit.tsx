@@ -2,14 +2,14 @@ import Link from 'next/link';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { DateTile } from '@/components/ui/DateTile';
 import { VideoIcon } from '@/components/ui/icons';
 import type { ReportSummary } from '@/features/reports';
 import { daysUntil, formatClock, formatDay, formatTime, formatWait } from '@/lib/dates';
 
 import type { MemberBooking } from '../schemas';
-import { canJoin, consultationHref } from '../visit-state';
+import { canJoin, consultationHref, visitHref } from '../visit-state';
 import { AddToCalendarButton } from './CalendarSyncDialog';
 import { RescheduleAction } from './ChangeActions';
 import { IntakeCard } from './IntakeCard';
@@ -50,9 +50,10 @@ function VisitBanner({ booking, now }: { booking: MemberBooking; now: Date }) {
       <div className="flex flex-col gap-3 @sm:flex-row">
         <AddToCalendarButton feeds={['consultations']} variant="secondary" className="@3xl:px-6" />
         {isOpen ? (
-          <ComingSoonButton className="@3xl:px-6" leadingIcon={<VideoIcon />}>
+          <ButtonLink href={visitHref(booking.id)} size="md" className="@3xl:px-6">
+            <VideoIcon />
             Join call
-          </ComingSoonButton>
+          </ButtonLink>
         ) : (
           <Button size="md" disabled className="@3xl:px-6">
             Join call

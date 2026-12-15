@@ -1,6 +1,8 @@
 export { AssessmentHeader } from './components/AssessmentHeader';
 export { CheckoutHeader } from './components/CheckoutHeader';
 export { ConfirmationHeader } from './components/ConfirmationHeader';
+export { HeaderBar } from './components/HeaderBar';
+export { HelpLink } from './components/HelpLink';
 export { SiteFooter } from './components/SiteFooter';
 export { BOOK_HREF, OPTION_PARAM, ORIGIN_PARAM, PROFILE_ORIGIN } from './constants';
 export {

@@ -103,7 +103,10 @@ describe('ConsultationScreen', () => {
 
       expect(await screen.findByText(/^Starts in \d+ min ·/)).toBeInTheDocument();
       expect(screen.getByText(/^The waiting room is open/)).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Join call (coming soon)' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Join call' })).toHaveAttribute(
+        'href',
+        '/consultations/bk-next/visit',
+      );
       expect(screen.getByText(/less than 24 hours away/)).toBeInTheDocument();
     });
 

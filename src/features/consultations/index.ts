@@ -10,12 +10,15 @@ export { ConsultationScreen } from './components/ConsultationScreen';
 export { ConsultationsScreen } from './components/ConsultationsScreen';
 export { RescheduledScreen } from './components/RescheduledScreen';
 export { RescheduleScreen } from './components/RescheduleScreen';
-export { BOOKINGS_QUERY_KEY, useBookings } from './hooks/useBookings';
+export { GoTo } from './components/ChangePage';
+export { BOOKING_NOT_FOUND, NotFoundAlert, RetryAlert } from './components/VisitAlerts';
+export { BOOKINGS_QUERY_KEY, useBookings, useMemberBooking } from './hooks/useBookings';
 export type { BookingList, MemberBooking } from './schemas';
 export {
   canJoin,
   CONSULTATIONS_HREF,
   consultationHref,
+  visitHref,
   visitStatus,
   type VisitStatus,
 } from './visit-state';
