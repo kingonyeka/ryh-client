@@ -42,6 +42,8 @@ export function Dialog({ isOpen, onClose, labelledBy, className, children }: Dia
       onClose={onClose}
       onClick={handleClick}
       className={cn(
+        // Opened from a button row that doesn't wrap, it would otherwise inherit that.
+        'whitespace-normal',
         'mx-auto mt-auto mb-0 max-h-full w-full max-w-full overflow-y-auto rounded-t-3xl bg-background shadow-overlay',
         'backdrop:bg-brand-deep/50 md:my-auto md:max-w-130 md:rounded-lg',
         className,

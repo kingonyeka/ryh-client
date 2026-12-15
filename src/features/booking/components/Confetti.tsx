@@ -28,17 +28,31 @@ const PIECES = [
   { top: 66, left: 75, color: 'bg-warning-400', isBar: true, turn: '-rotate-45' },
 ] as const;
 
+/** RS·03: the same pieces moved to the outer edges of a wide panel, over its whole height. */
+function toEdge({ top, left }: { top: number; left: number }) {
+  const isLeft = left < 50;
+  return { top: top * 1.4, left: isLeft ? 2 + (left - 18) * 0.6 : 82 + (left - 56) * 0.6 };
+}
+
+type ConfettiProps = {
+  /** For a panel whose content fills the middle. */
+  isAtEdges?: boolean;
+};
+
 /** Decorative confetti behind 14's card, from the tablet size up (the mobile frame has none). */
-export function Confetti() {
+export function Confetti({ isAtEdges = false }: ConfettiProps) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
-      {PIECES.map(({ top, left, color, isBar, turn }) => (
-        <span
-          key={`${top}-${left}`}
-          style={{ top: `${top}%`, left: `${left}%` }}
-          className={cn('absolute rounded-full', isBar ? 'h-4 w-1' : 'size-3', color, turn)}
-        />
-      ))}
+      {PIECES.map(({ color, isBar, turn, ...place }) => {
+        const { top, left } = isAtEdges ? toEdge(place) : place;
+        return (
+          <span
+            key={`${top}-${left}`}
+            style={{ top: `${top}%`, left: `${left}%` }}
+            className={cn('absolute rounded-full', isBar ? 'h-4 w-1' : 'size-3', color, turn)}
+          />
+        );
+      })}
     </div>
   );
 }

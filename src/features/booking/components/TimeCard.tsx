@@ -31,6 +31,8 @@ type TimeCardProps = {
   today?: string;
   onWeekChange: (from: string) => void;
   heldAt?: string;
+  /** Rescheduling (RS·01): the time they have now. */
+  bookedAt?: string;
   pendingAt?: string;
   lostAt?: string;
   suggested: readonly string[];
@@ -130,6 +132,7 @@ export function TimeCard({
       <WeekCalendar
         availability={data}
         selectedDate={shownDate}
+        bookedDate={slots.bookedAt ? todayIn(data.timeZone, new Date(slots.bookedAt)) : undefined}
         canGoBack={data.from > today}
         canGoForward={daysBetween(today, addDays(data.from, DAYS_PER_WEEK)) <= BOOKING_WINDOW_DAYS}
         onSelectDate={setChosenDate}

@@ -2,9 +2,6 @@
 
 import Link from 'next/link';
 
-import { Alert } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { ArrowLeftIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useReports } from '@/features/reports';
@@ -22,11 +19,11 @@ import {
   visitStatus,
   type VisitStatus,
 } from '../visit-state';
+import { CancelAction, RescheduleAction } from './ChangeActions';
 import { StatusNote } from './StatusNote';
 import { UpcomingVisit } from './UpcomingVisit';
+import { BOOKING_NOT_FOUND, NotFoundAlert, RetryAlert } from './VisitAlerts';
 import { VisitReport } from './VisitReport';
-
-const NOT_FOUND = 'booking_not_found';
 
 const QUIET = 'bg-surface text-muted';
 const CHIPS: Record<VisitStatus, { label: string; className: string }> = {
@@ -41,7 +38,9 @@ const CHIPS: Record<VisitStatus, { label: string; className: string }> = {
   expired: { label: 'Not booked', className: QUIET },
 };
 
-function VisitHeading({ booking, status }: { booking: MemberBooking; status: VisitStatus }) {
+type VisitHeadingProps = { booking: MemberBooking; status: VisitStatus; now: Date };
+
+function VisitHeading({ booking, status, now }: VisitHeadingProps) {
   const { visitType, clinician, startsAt } = booking;
   const chip = CHIPS[status];
 
@@ -63,10 +62,8 @@ function VisitHeading({ booking, status }: { booking: MemberBooking; status: Vis
       </div>
       {status === 'upcoming' && (
         <div className="flex shrink-0 flex-wrap gap-2 whitespace-nowrap">
-          <ComingSoonButton variant="secondary" className="px-6 md:order-2">
-            Reschedule
-          </ComingSoonButton>
-          <ComingSoonButton variant="tertiary">Cancel visit</ComingSoonButton>
+          <RescheduleAction booking={booking} now={now} className="px-6 md:order-2" />
+          <CancelAction booking={booking} now={now} />
         </div>
       )}
     </div>
@@ -87,26 +84,6 @@ function DetailsSkeleton() {
   );
 }
 
-type RetryAlertProps = { title: string; isRetrying: boolean; onRetry: () => void };
-
-function RetryAlert({ title, isRetrying, onRetry }: RetryAlertProps) {
-  return (
-    <Alert tone="error" title={title}>
-      Your booking is safe. Please check your connection and try again.
-      <Button
-        variant="secondary"
-        size="sm"
-        className="mt-3 flex"
-        isLoading={isRetrying}
-        loadingLabel="Loading again…"
-        onClick={onRetry}
-      >
-        Try again
-      </Button>
-    </Alert>
-  );
-}
-
 /** C·A1 and C·A4 `/consultations/:id`: one consultation, before or after the call. */
 export function ConsultationScreen({ bookingId }: { bookingId: string }) {
   const account = useRequireAccount(consultationHref(bookingId));
@@ -118,13 +95,7 @@ export function ConsultationScreen({ bookingId }: { bookingId: string }) {
   const failed = account.isError ? account : query.isError ? query : undefined;
 
   function renderBody() {
-    if (getErrorCode(query.error) === NOT_FOUND) {
-      return (
-        <Alert tone="warning" title="We couldn't find this consultation">
-          It may belong to another account. Yours are all under Consultations.
-        </Alert>
-      );
-    }
+    if (getErrorCode(query.error) === BOOKING_NOT_FOUND) return <NotFoundAlert />;
     if (failed) {
       return (
         <RetryAlert
@@ -144,7 +115,7 @@ export function ConsultationScreen({ bookingId }: { bookingId: string }) {
 
     return (
       <>
-        <VisitHeading booking={booking} status={status} />
+        <VisitHeading booking={booking} status={status} now={now} />
         {isAhead ? (
           <UpcomingVisit booking={booking} now={now} lastReport={reports.data?.[0]} />
         ) : report ? (

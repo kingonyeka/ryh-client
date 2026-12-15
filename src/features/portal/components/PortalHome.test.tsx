@@ -183,10 +183,9 @@ describe('PortalHome', () => {
         }),
       ).toBeVisible();
       expect(hero).toHaveTextContent('Thu 26 Nov');
-      // Their pages come with the next batches.
-      expect(within(hero).getByRole('button', { name: /Reschedule/ })).toHaveAttribute(
-        'aria-disabled',
-        'true',
+      expect(within(hero).getByRole('link', { name: 'Reschedule' })).toHaveAttribute(
+        'href',
+        expect.stringMatching(/^\/consultations\/.+\/reschedule$/),
       );
     });
 

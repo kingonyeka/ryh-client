@@ -11,6 +11,7 @@ import { daysUntil, formatClock, formatDay, formatTime, formatWait } from '@/lib
 import type { MemberBooking } from '../schemas';
 import { canJoin, consultationHref } from '../visit-state';
 import { AddToCalendarButton } from './CalendarSyncDialog';
+import { RescheduleAction } from './ChangeActions';
 import { IntakeCard } from './IntakeCard';
 
 const CONTACT_HREF = '/contact';
@@ -135,7 +136,8 @@ function ChangeNote({ booking: { visit } }: { booking: MemberBooking }) {
   return (
     <p className="rounded-lg bg-success-subtle px-4 py-3.5 text-caption text-success-strong">
       Free to {canReschedule ? 'reschedule or cancel' : 'cancel'} until {formatDay(changeBy)},{' '}
-      {formatClock(changeBy)}. To change it now, {contact}.
+      {formatClock(changeBy)}.
+      {!canReschedule && <> You&apos;ve moved it twice. To move it again, {contact}.</>}
     </p>
   );
 }
@@ -153,12 +155,10 @@ export function UpcomingVisit({ booking, now, lastReport }: UpcomingVisitProps) 
     <>
       {booking.visit?.rebookRequested && (
         <Alert tone="warning" title={`${booking.clinician.name} can't make this time`}>
-          We need to find you a new one. It&apos;s free, and doesn&apos;t count toward your two
-          changes.{' '}
-          <Link href={CONTACT_HREF} className={LINK_CLASSES}>
-            Contact us
-          </Link>{' '}
-          and we&apos;ll move it for you.
+          Please pick a new one. It&apos;s free, and doesn&apos;t count toward your two moves.
+          <RescheduleAction booking={booking} now={now} size="sm" className="mt-3 flex w-fit">
+            Pick a new time
+          </RescheduleAction>
         </Alert>
       )}
       <VisitBanner booking={booking} now={now} />

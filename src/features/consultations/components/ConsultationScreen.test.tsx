@@ -62,7 +62,11 @@ describe('ConsultationScreen', () => {
       expect(screen.getByText(/^Starts in 9 days ·/)).toBeInTheDocument();
       expect(screen.getByText(/^The waiting room opens at/)).toBeInTheDocument();
       expect(screen.getByRole('button', { name: 'Join call' })).toBeDisabled();
-      expect(screen.getByRole('button', { name: 'Cancel visit (coming soon)' })).toBeVisible();
+      expect(screen.getByRole('button', { name: 'Cancel visit' })).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Reschedule' })).toHaveAttribute(
+        'href',
+        '/consultations/bk-next/reschedule',
+      );
       const details = screen.getByRole('region', { name: 'Visit details' });
       expect(details).toHaveTextContent('ReferenceBK-CXAL7X');
       expect(within(details).getByRole('link', { name: 'See your receipt' })).toHaveAttribute(
@@ -113,6 +117,10 @@ describe('ConsultationScreen', () => {
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
       expect(await screen.findByText("Dr. Dieter can't make this time")).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Pick a new time' })).toHaveAttribute(
+        'href',
+        '/consultations/bk-next/reschedule',
+      );
       expect(screen.queryByText(/^Free to reschedule/)).not.toBeInTheDocument();
     });
 

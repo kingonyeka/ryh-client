@@ -52,7 +52,7 @@ export const PORTAL_ACTIONS = {
   calendar: '/calendar',
 } as const;
 
-type UpcomingPage = 'visit' | 'reschedule' | 'liveClass' | 'course' | 'lesson' | 'assessmentReport';
+type UpcomingPage = 'visit' | 'liveClass' | 'course' | 'lesson' | 'assessmentReport';
 
 /**
  * Pages the next dashboard batches build (references/dashboard/plan.md). Until one has a path

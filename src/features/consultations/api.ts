@@ -52,3 +52,23 @@ export async function createVisitsFeed() {
     outlookUrl: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=${encodeURIComponent('Reclaim consultations')}`,
   };
 }
+
+/**
+ * Moves a paid visit to a free time. `409 slot_taken` carries the next free times; also
+ * `too_late_to_change`, `reschedule_limit`, `visit_started` and `same_time`.
+ */
+export async function rescheduleBooking(id: string, startsAt: string) {
+  return memberBookingSchema.parse(
+    await api<unknown>(`${bookingPath(id)}/reschedule`, { method: 'POST', body: { startsAt } }),
+  );
+}
+
+/** Cancels it; what was paid is refunded in full. `409 too_late_to_change`, `visit_started`. */
+export async function cancelBooking(id: string, reason?: string) {
+  return memberBookingSchema.parse(
+    await api<unknown>(`${bookingPath(id)}/cancel`, {
+      method: 'POST',
+      body: reason ? { reason } : {},
+    }),
+  );
+}

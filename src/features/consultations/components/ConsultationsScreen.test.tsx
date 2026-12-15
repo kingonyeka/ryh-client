@@ -51,7 +51,11 @@ describe('ConsultationsScreen', () => {
     expect(
       within(next).getByRole('link', { name: 'Details of your next consultation' }),
     ).toHaveAttribute('href', '/consultations/bk-next');
-    expect(within(next).getByRole('button', { name: 'Reschedule (coming soon)' })).toBeVisible();
+    expect(within(next).getByRole('link', { name: 'Reschedule' })).toHaveAttribute(
+      'href',
+      '/consultations/bk-next/reschedule',
+    );
+    expect(within(next).getByRole('button', { name: 'Cancel visit' })).toBeVisible();
 
     expect(
       screen.getByRole('link', { name: /^Details of Weight & Metabolic Strategy Consultation/ }),
