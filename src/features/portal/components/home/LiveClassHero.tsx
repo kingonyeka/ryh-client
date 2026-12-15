@@ -1,8 +1,6 @@
 import { ClockIcon } from '@/components/ui/icons';
+import { AddToCalendarButton } from '@/features/consultations';
 import type { ClassSession, Enrolment } from '@/features/enrollment';
-import { cn } from '@/lib/utils';
-
-import { UPCOMING_PAGES } from '../../constants';
 import {
   formatClock,
   formatDay,
@@ -10,7 +8,10 @@ import {
   formatWait,
   isEvening,
   minutesUntil,
-} from '../../format';
+} from '@/lib/dates';
+import { cn } from '@/lib/utils';
+
+import { UPCOMING_PAGES } from '../../constants';
 import { HeroPanel } from './HeroPanel';
 import { PortalAction } from './PortalAction';
 
@@ -80,9 +81,7 @@ export function LiveClassHero({ session, members, now }: LiveClassHeroProps) {
         <PortalAction href={UPCOMING_PAGES.liveClass} className="@md:w-46">
           Join live class
         </PortalAction>
-        <PortalAction href={UPCOMING_PAGES.addToCalendar} variant="secondary" className="@md:w-46">
-          Add to calendar
-        </PortalAction>
+        <AddToCalendarButton feeds={['program']} variant="secondary" className="@md:w-46" />
         {!isJoinOpen && (
           <p className="text-caption text-on-brand-muted">
             Join opens at {formatClock(session.joinOpensAt)}

@@ -61,7 +61,11 @@ describe('PortalTabs', () => {
         'aria-current',
         'page',
       );
-      for (const name of ['Consultations', 'Learn', 'Reports', 'Messages']) {
+      expect(within(nav).getByRole('link', { name: 'Consultations' })).toHaveAttribute(
+        'href',
+        '/consultations',
+      );
+      for (const name of ['Learn', 'Reports', 'Messages']) {
         const tab = within(nav).getByRole('link', { name });
         expect(tab).toHaveAttribute('aria-disabled', 'true');
         expect(tab).not.toHaveAttribute('href');
@@ -69,6 +73,17 @@ describe('PortalTabs', () => {
       }
     },
   );
+
+  it('keeps Consultations current on the page of one consultation', () => {
+    mockPathname = '/consultations/bk-1';
+    render(<PortalTabs variant="top" />);
+
+    expect(screen.getByRole('link', { name: 'Consultations' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
+  });
 
   it('does not mark Home as current on a page outside the tabs', () => {
     mockPathname = '/profile';

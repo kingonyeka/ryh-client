@@ -3,11 +3,14 @@ import { z } from 'zod';
 import { api } from '@/lib/api-client';
 
 import {
+  assignmentListSchema,
   calendarLinksSchema,
   coachingMeSchema,
   cohortListSchema,
   enrolmentSchema,
   holdSchema,
+  quizListSchema,
+  scheduleSchema,
   screeningResultSchema,
   screeningSchema,
   waitlistSchema,
@@ -94,6 +97,23 @@ export async function getEnrolment(id: string) {
     await api<unknown>(`/coaching/enrolments/${encodeURIComponent(id)}`),
   );
 }
+
+/** Every date of the program: classes, when assignments are due and quizzes close. */
+export async function getProgramDates(id: string) {
+  const path = `/coaching/enrolments/${encodeURIComponent(id)}`;
+  const [schedule, assignments, quizzes] = await Promise.all([
+    api<unknown>(`${path}/schedule`),
+    api<unknown>(`${path}/assignments`),
+    api<unknown>(`${path}/quizzes`),
+  ]);
+  return {
+    sessions: scheduleSchema.parse(schedule).sessions,
+    assignments: assignmentListSchema.parse(assignments).assignments,
+    quizzes: quizListSchema.parse(quizzes).quizzes,
+  };
+}
+
+export type ProgramDates = Awaited<ReturnType<typeof getProgramDates>>;
 
 export async function joinWaitlist() {
   return waitlistSchema.parse(await api<unknown>('/coaching/waitlist', { method: 'POST' }));

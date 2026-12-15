@@ -1,0 +1,437 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
+import { api, apiBlob, ApiError } from '@/lib/api-client';
+import { getCurrentAccount } from '@/lib/auth';
+import { saveFile } from '@/lib/save-file';
+import { makeReport } from '@/features/reports/test-data';
+import { TEST_ACCOUNT } from '@/test/account';
+import { renderWithClient } from '@/test/render';
+
+import { consultationAnswers, NEXT_ID, PAST_ID } from '../test-answers';
+import { makeIntake, makeMemberBooking } from '../test-data';
+import { ConsultationScreen } from './ConsultationScreen';
+
+const mockReplace = jest.fn();
+
+jest.mock('next/navigation', () => ({ useRouter: () => ({ replace: mockReplace }) }));
+jest.mock('@/lib/auth', () => ({
+  ...jest.requireActual('@/lib/auth'),
+  getCurrentAccount: jest.fn(),
+}));
+jest.mock('@/lib/api-client', () => ({
+  ...jest.requireActual('@/lib/api-client'),
+  api: jest.fn(),
+  apiBlob: jest.fn(),
+}));
+jest.mock('@/lib/save-file', () => ({ saveFile: jest.fn() }));
+
+const mockApi = jest.mocked(api);
+const HOUR_MS = 60 * 60 * 1000;
+const INTAKE_PATH = `/bookings/${NEXT_ID}/intake`;
+const copy = <T,>(value: T) => JSON.parse(JSON.stringify(value)) as T;
+const inHours = (hours: number) => new Date(Date.now() + hours * HOUR_MS).toISOString();
+
+/** GETs come from `answers`; PUT …/intake goes to `onSave` when there is one. */
+function answerWith(answers: Record<string, unknown>, onSave?: (body: unknown) => unknown) {
+  mockApi.mockImplementation(async (path, options) => {
+    if (options?.method === 'PUT') return onSave?.(options.body);
+    if (!(path in answers)) throw new ApiError(404, { code: 'not_found' });
+    return answers[path];
+  });
+}
+
+const answers = () => consultationAnswers(new Date());
+
+describe('ConsultationScreen', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
+  });
+
+  describe('before the call', () => {
+    it('shows when it starts, its details and what can still be changed (C·A4)', async () => {
+      answerWith(answers());
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      expect(screen.getByRole('status', { name: 'Loading your consultation' })).toBeInTheDocument();
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Metabolic Reset Fit Consultation' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/^Upcoming ·/)).toBeInTheDocument();
+      expect(screen.getByText(/^Starts in 9 days ·/)).toBeInTheDocument();
+      expect(screen.getByText(/^The waiting room opens at/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Join call' })).toBeDisabled();
+      expect(screen.getByRole('button', { name: 'Cancel visit (coming soon)' })).toBeVisible();
+      const details = screen.getByRole('region', { name: 'Visit details' });
+      expect(details).toHaveTextContent('ReferenceBK-CXAL7X');
+      expect(within(details).getByRole('link', { name: 'See your receipt' })).toHaveAttribute(
+        'href',
+        '/orders/order-fit',
+      );
+      expect(screen.getByText(/^Free to reschedule or cancel until/)).toBeInTheDocument();
+      expect(
+        within(screen.getByRole('region', { name: 'From your last visit' })).getByRole('link'),
+      ).toHaveAttribute('href', '/consultations/bk-past');
+    });
+
+    it('has no questions card when Dr. Dieter asks none, and no receipt for a free call', async () => {
+      answerWith(answers());
+      renderWithClient(<ConsultationScreen bookingId="bk-later" />);
+
+      expect(await screen.findByText('No charge')).toBeInTheDocument();
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('status', { name: "Loading Dr. Dieter's questions" }),
+        ).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByRole('heading', { name: 'Before your visit' })).not.toBeInTheDocument();
+    });
+
+    it('opens the waiting room, and says it is too late to change it', async () => {
+      const soon = makeMemberBooking({
+        id: NEXT_ID,
+        startsAt: inHours(0.1),
+        visit: { canCheckIn: true, canReschedule: false, canCancel: false },
+      });
+      answerWith({ ...answers(), [`/bookings/${NEXT_ID}`]: soon });
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      expect(await screen.findByText(/^Starts in \d+ min ·/)).toBeInTheDocument();
+      expect(screen.getByText(/^The waiting room is open/)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Join call (coming soon)' })).toBeInTheDocument();
+      expect(screen.getByText(/less than 24 hours away/)).toBeInTheDocument();
+    });
+
+    it('says when Dr. Dieter has to move it', async () => {
+      const moved = makeMemberBooking({
+        id: NEXT_ID,
+        startsAt: inHours(30),
+        visit: { rebookRequested: true },
+      });
+      answerWith({ ...answers(), [`/bookings/${NEXT_ID}`]: moved });
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      expect(await screen.findByText("Dr. Dieter can't make this time")).toBeInTheDocument();
+      expect(screen.queryByText(/^Free to reschedule/)).not.toBeInTheDocument();
+    });
+
+    it('makes a calendar link only when asked, since a new one stops the old', async () => {
+      const user = userEvent.setup();
+      answerWith({
+        ...answers(),
+        '/bookings/calendar-feed': {
+          url: 'https://api.example.com/v1/calendar/tok.ics',
+          webcalUrl: 'webcal://api.example.com/v1/calendar/tok.ics',
+        },
+      });
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      await user.click(await screen.findByRole('button', { name: 'Add to calendar' }));
+      const dialog = screen.getByRole('dialog', { name: 'Add to your calendar' });
+      expect(mockApi).not.toHaveBeenCalledWith('/bookings/calendar-feed', expect.anything());
+      expect(dialog).toHaveTextContent('a new one replaces the old one');
+
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Get the link for your consultations' }),
+      );
+      expect(
+        await within(dialog).findByRole('link', { name: 'Google Calendar (opens in a new tab)' }),
+      ).toHaveAttribute(
+        'href',
+        'https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fapi.example.com%2Fv1%2Fcalendar%2Ftok.ics',
+      );
+      expect(
+        within(dialog).getByRole('link', { name: 'Apple Calendar (opens in a new tab)' }),
+      ).toHaveAttribute('href', 'webcal://api.example.com/v1/calendar/tok.ics');
+
+      await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('says when the calendar link could not be made', async () => {
+      const user = userEvent.setup();
+      answerWith(answers());
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      await user.click(await screen.findByRole('button', { name: 'Add to calendar' }));
+      await user.click(screen.getByRole('button', { name: 'Get the link for your consultations' }));
+
+      expect(await screen.findByText("We couldn't make your calendar link")).toBeInTheDocument();
+    });
+  });
+
+  describe("Dr. Dieter's questions", () => {
+    it('saves each answer when they move on, and checks the required ones before sending', async () => {
+      const user = userEvent.setup();
+      const intake = makeIntake();
+      const save = jest.fn((body: unknown) => {
+        const { answers: sent, submit } = body as {
+          answers: { questionId: string; value: string }[];
+          submit?: boolean;
+        };
+        for (const { questionId, value } of sent) {
+          const question = intake.questions.find((item) => item.id === questionId);
+          if (question) question.answer = value;
+        }
+        return copy({
+          ...intake,
+          submittedAt: submit ? '2026-11-20T12:00:00.000Z' : null,
+        });
+      });
+      answerWith({ ...answers(), [INTAKE_PATH]: copy(intake) }, save);
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      const card = await screen.findByRole('region', { name: 'Before your visit' });
+      expect(card).toHaveTextContent('1 of 4 done');
+
+      await user.click(within(card).getByRole('button', { name: 'Send to Dr. Dieter' }));
+      expect(within(card).getByText('Please answer this question.')).toBeInTheDocument();
+      expect(save).not.toHaveBeenCalled();
+
+      await user.click(within(card).getByRole('radio', { name: 'No' }));
+      expect(save).toHaveBeenLastCalledWith({ answers: [{ questionId: 'q-meds', value: 'no' }] });
+      expect(await within(card).findByText('2 of 4 done')).toBeInTheDocument();
+      expect(within(card).queryByText('Please answer this question.')).not.toBeInTheDocument();
+
+      await user.type(
+        within(card).getByRole('textbox', {
+          name: 'How many glasses of water do you drink a day? (optional)',
+        }),
+        '6',
+      );
+      await user.tab();
+      expect(await within(card).findByText('3 of 4 done')).toBeInTheDocument();
+
+      // Leaving a field without changing it saves nothing.
+      const saves = save.mock.calls.length;
+      await user.click(
+        within(card).getByRole('textbox', { name: 'What would you most like to change first?' }),
+      );
+      await user.tab();
+      expect(save).toHaveBeenCalledTimes(saves);
+
+      await user.click(within(card).getByRole('button', { name: 'Send to Dr. Dieter' }));
+      expect(save).toHaveBeenLastCalledWith({ answers: [], submit: true });
+      expect(await within(card).findByText(/^Sent .+ You can change your answers/)).toBeVisible();
+      expect(
+        within(card).queryByRole('button', { name: 'Send to Dr. Dieter' }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("keeps a number that isn't one out of what is saved", async () => {
+      const user = userEvent.setup();
+      const save = jest.fn(() => makeIntake());
+      answerWith(answers(), save);
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      const field = await screen.findByRole('textbox', { name: /glasses of water/ });
+      await user.type(field, 'lots');
+      await user.tab();
+      expect(field).toHaveAccessibleDescription('Enter a number, e.g. 6.');
+      expect(save).not.toHaveBeenCalled();
+
+      // The other answers still save.
+      await user.click(screen.getByRole('radio', { name: 'Yes' }));
+      expect(save).toHaveBeenLastCalledWith({ answers: [{ questionId: 'q-meds', value: 'yes' }] });
+    });
+
+    it('shows why an answer was refused, next to it', async () => {
+      const user = userEvent.setup();
+      answerWith(answers(), () => {
+        throw new ApiError(400, {
+          code: 'validation_failed',
+          errors: [{ field: 'answers.0.value', message: 'Pick 1 to 5' }],
+        });
+      });
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      await user.click(await screen.findByRole('radio', { name: '4' }));
+
+      await waitFor(() =>
+        expect(
+          screen.getByRole('group', { name: 'How well do you sleep? (optional)' }),
+        ).toHaveAccessibleDescription('1 is badly, 5 is very well. Pick 1 to 5'),
+      );
+      expect(screen.queryByText("Your answers weren't saved")).not.toBeInTheDocument();
+      expect(screen.getByText('Not saved yet.')).toBeInTheDocument();
+    });
+
+    it.each([
+      ['intake_closed', 409, /The call has started/],
+      ['internal_error', 500, /Please check your connection/],
+    ])('says when saving fails (%s)', async (code, status, message) => {
+      const user = userEvent.setup();
+      answerWith(answers(), () => {
+        throw new ApiError(status, { code });
+      });
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      await user.click(await screen.findByRole('radio', { name: '4' }));
+
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveTextContent("Your answers weren't saved");
+      expect(alert).toHaveTextContent(message);
+    });
+
+    it('shows the answers as they were once the call has started', async () => {
+      answerWith({ ...answers(), [INTAKE_PATH]: makeIntake({ editable: false }) });
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      expect(await screen.findByText('My energy after lunch')).toBeInTheDocument();
+      expect(screen.getAllByText('Not answered')).toHaveLength(3);
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    });
+
+    it('offers to try again when they fail to load', async () => {
+      const user = userEvent.setup();
+      const all = answers();
+      const { [INTAKE_PATH]: intake, ...rest } = all;
+      answerWith(rest);
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      expect(await screen.findByText("We couldn't load Dr. Dieter's questions")).toBeVisible();
+      answerWith({ ...rest, [INTAKE_PATH]: intake });
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+      expect(await screen.findByRole('region', { name: 'Before your visit' })).toBeInTheDocument();
+    });
+  });
+
+  describe('after the call', () => {
+    it("shows the report and Dr. Dieter's recommendations, and downloads the PDF (C·A1)", async () => {
+      const user = userEvent.setup();
+      const blob = new Blob(['%PDF']);
+      jest.mocked(apiBlob).mockResolvedValue({ blob, filename: 'Reclaim-report-BK-CXAL7X.pdf' });
+      answerWith(answers());
+      renderWithClient(<ConsultationScreen bookingId={PAST_ID} />);
+
+      expect(
+        await screen.findByRole('heading', { name: 'Your Fit Consultation report' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/^Completed ·/)).toBeInTheDocument();
+      const plan = screen.getByRole('region', { name: "Dr. Dieter's recommendations" });
+      expect(within(plan).getAllByRole('listitem')).toHaveLength(3);
+      expect(plan).toHaveTextContent('Add two short strength sessionsMovement');
+      expect(screen.getByRole('region', { name: 'What we found' })).toHaveTextContent(
+        'Energy dips after lunch',
+      );
+      const suggested = screen.getByRole('region', { name: 'Suggested next' });
+      expect(within(suggested).getAllByRole('link')).toHaveLength(1);
+      expect(within(suggested).getByRole('link', { name: 'See the program' })).toHaveAttribute(
+        'href',
+        '/coaching',
+      );
+      expect(screen.getByRole('region', { name: 'Visit notes' })).toHaveTextContent(
+        'Start on Monday.',
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Download PDF' }));
+      expect(apiBlob).toHaveBeenCalledWith('/reports/rep-1/pdf');
+      await waitFor(() =>
+        expect(saveFile).toHaveBeenCalledWith(blob, 'Reclaim-report-BK-CXAL7X.pdf'),
+      );
+    });
+
+    it('leaves out the parts Dr. Dieter left empty, and says when the PDF fails', async () => {
+      const user = userEvent.setup();
+      jest.mocked(apiBlob).mockRejectedValue(new TypeError('Failed to fetch'));
+      const content = { summary: 'All good.', whatWeFound: [], plan: [], nextSteps: [] };
+      answerWith({ ...answers(), '/reports/rep-1': makeReport({ content, recommendations: [] }) });
+      renderWithClient(<ConsultationScreen bookingId={PAST_ID} />);
+
+      expect(await screen.findByText('All good.')).toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'What we found' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Suggested next' })).not.toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Download PDF' }));
+      expect(await screen.findByText("Your report didn't download")).toBeInTheDocument();
+    });
+
+    it('offers to try again when the report or the list of reports fails', async () => {
+      const user = userEvent.setup();
+      const { '/reports/rep-1': report, '/reports': list, ...rest } = answers();
+      answerWith(rest);
+      renderWithClient(<ConsultationScreen bookingId={PAST_ID} />);
+
+      expect(await screen.findByText("We couldn't load your report")).toBeInTheDocument();
+      answerWith({ ...rest, '/reports': list });
+      await user.click(screen.getByRole('button', { name: 'Try again' }));
+      await waitFor(() => expect(mockApi).toHaveBeenCalledWith('/reports/rep-1'));
+
+      answerWith({ ...rest, '/reports': list, '/reports/rep-1': report });
+      await user.click(await screen.findByRole('button', { name: 'Try again' }));
+      expect(await screen.findByRole('region', { name: 'Your report' })).toBeInTheDocument();
+    });
+
+    it.each([
+      ['completed', 'confirmed', 'Your report is on its way'],
+      ['no_show', 'confirmed', 'We missed you'],
+      ['missed', 'confirmed', "We're sorry, this call didn't happen"],
+      [null, 'cancelled', 'This consultation was cancelled'],
+      [null, 'conflict', 'This time was taken while you paid'],
+      [null, 'expired', 'This time is no longer held'],
+    ])('explains a %s visit of a %s booking', async (state, status, message) => {
+      const booking = makeMemberBooking({
+        id: PAST_ID,
+        status,
+        startsAt: inHours(-48),
+        visit: state ? { state } : null,
+      });
+      answerWith({ [`/bookings/${PAST_ID}`]: booking, '/reports': { reports: [] } });
+      renderWithClient(<ConsultationScreen bookingId={PAST_ID} />);
+
+      expect(await screen.findByText(message)).toBeInTheDocument();
+    });
+
+    it('sends someone to pay for a call the care team booked', async () => {
+      const held = makeMemberBooking({
+        id: PAST_ID,
+        status: 'held',
+        startsAt: inHours(48),
+        visit: null,
+      });
+      answerWith({ [`/bookings/${PAST_ID}`]: held, '/reports': { reports: [] } });
+      renderWithClient(<ConsultationScreen bookingId={PAST_ID} />);
+
+      expect(await screen.findByRole('link', { name: 'Pay for this call' })).toHaveAttribute(
+        'href',
+        '/consultations/bk-past/pay',
+      );
+    });
+  });
+
+  it("says when the consultation isn't theirs", async () => {
+    mockApi.mockRejectedValue(new ApiError(404, { code: 'booking_not_found' }));
+    renderWithClient(<ConsultationScreen bookingId="bk-x" />);
+
+    expect(await screen.findByText("We couldn't find this consultation")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Consultations' })).toHaveAttribute(
+      'href',
+      '/consultations',
+    );
+  });
+
+  it('offers to try again when it fails to load', async () => {
+    const user = userEvent.setup();
+    mockApi.mockRejectedValue(new TypeError('Failed to fetch'));
+    renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+    expect(await screen.findByText("We couldn't load this consultation")).toBeInTheDocument();
+    answerWith(answers());
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Metabolic Reset Fit Consultation' }),
+    ).toBeInTheDocument();
+  });
+
+  it('brings signed-out people back from an email link after they log in', async () => {
+    jest.mocked(getCurrentAccount).mockResolvedValue(null);
+    renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith('/login?next=%2Fconsultations%2Fbk-next'),
+    );
+  });
+});

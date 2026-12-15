@@ -9,9 +9,9 @@ import { useLatestAssessment } from '@/features/assessment';
 import { formatPrice } from '@/features/checkout';
 import { useInbox } from '@/features/messages';
 import { useBillingHistory } from '@/features/profile';
+import { formatDay } from '@/lib/dates';
 
 import { PORTAL_ACTIONS, UPCOMING_PAGES } from '../../constants';
-import { formatDay } from '../../format';
 import { PortalAction } from './PortalAction';
 
 const BOX_CLASSES =

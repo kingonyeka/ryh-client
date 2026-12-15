@@ -1,4 +1,4 @@
-import { dayPhrase, formatClock, formatDay, greeting, isEvening } from './format';
+import { dayPhrase, formatClock, formatDay, greeting, isEvening } from '@/lib/dates';
 import { isPaused, nextBooking, type HomeData, type HomeView } from './home-state';
 
 const LIVE_TASK = 'live';

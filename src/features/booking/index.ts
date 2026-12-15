@@ -9,4 +9,4 @@ export { StaffBookedPayment } from './components/StaffBookedPayment';
 export { useAvailability } from './hooks/useBookingData';
 export { useViewerTimeZone } from './hooks/useViewerTimeZone';
 export { orderHref, pageAfterPayment } from './payment-routes';
-export { todayIn } from './time';
+export { addDays, todayIn } from './time';

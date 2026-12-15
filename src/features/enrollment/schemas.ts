@@ -122,6 +122,36 @@ export const enrolmentSchema = z.object({
   members: z.array(z.object({ initials: z.string(), name: z.string(), you: z.boolean() })),
 });
 
+/** GET /coaching/enrolments/:id/schedule: every class (week 0 is the welcome call). */
+export const scheduleSchema = z.object({ sessions: z.array(classSessionSchema) });
+
+/** GET /coaching/enrolments/:id/assignments: the dates are null until the week has a class. */
+export const assignmentListSchema = z.object({
+  assignments: z.array(
+    z.object({
+      week: z.number(),
+      title: z.string(),
+      dueAt: z.string().nullable(),
+      /** opens_with_week, open, draft, submitted or reviewed */
+      state: z.string(),
+    }),
+  ),
+});
+
+/** GET /coaching/enrolments/:id/quizzes */
+export const quizListSchema = z.object({
+  quizzes: z.array(
+    z.object({
+      week: z.number(),
+      title: z.string(),
+      questionCount: z.number(),
+      closesAt: z.string().nullable(),
+      /** opens_with_week, open, in_progress, passed or not_passed */
+      state: z.string(),
+    }),
+  ),
+});
+
 /** GET / POST /coaching/waitlist */
 export const waitlistSchema = z.object({
   onWaitlist: z.boolean(),
@@ -166,6 +196,8 @@ export type Enrolment = z.infer<typeof enrolmentSchema>;
 export type ClassSession = z.infer<typeof classSessionSchema>;
 export type ProgramWeek = z.infer<typeof programWeekSchema>;
 export type WeekTask = z.infer<typeof weekTaskSchema>;
+export type Assignment = z.infer<typeof assignmentListSchema>['assignments'][number];
+export type Quiz = z.infer<typeof quizListSchema>['quizzes'][number];
 export type Waitlist = z.infer<typeof waitlistSchema>;
 export type CalendarLinks = z.infer<typeof calendarLinksSchema>;
 export type Screening = z.infer<typeof screeningSchema>;

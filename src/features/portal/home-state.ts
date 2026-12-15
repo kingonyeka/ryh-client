@@ -2,7 +2,7 @@ import type { BookingList, MemberBooking } from '@/features/consultations';
 import type { ClassSession, Enrolment } from '@/features/enrollment';
 import type { Certificate, MyCourses } from '@/features/learning';
 
-import { daysUntil } from './format';
+import { daysUntil } from '@/lib/dates';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** How long "You did it" leads the page after the certificate (user, 2026-12-12). */

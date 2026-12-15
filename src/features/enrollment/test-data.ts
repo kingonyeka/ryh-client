@@ -1,4 +1,5 @@
 // Test-only cohorts and coaching answers, shaped like the coaching API.
+import type { ProgramDates } from './api';
 import type { CoachingMe, Cohort, Enrolment, Hold, Screening, ScreeningAnswer } from './schemas';
 
 export function makeCohort(overrides: Partial<Cohort> = {}): Cohort {
@@ -149,5 +150,44 @@ export function makeEnrolment(overrides: Partial<Enrolment> = {}): Enrolment {
       { initials: 'JT', name: 'Jane T.', you: true },
     ],
     ...overrides,
+  };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Three weeks of the program around `classAt`, week 3's live class: the welcome call three weeks
+ * before, a quiz three days after each class and an assignment two days after that.
+ */
+export function makeProgramDates(classAt: string): ProgramDates {
+  const at = (days: number) => new Date(Date.parse(classAt) + days * DAY_MS).toISOString();
+  const titles = ['Welcome call', 'How metabolism works', 'Blood sugar', 'Meal timing & cravings'];
+  return {
+    sessions: titles.map((title, week) => {
+      const startsAt = at((week - 3) * 7);
+      return {
+        id: `ses-${week}`,
+        week,
+        title,
+        startsAt,
+        endsAt: new Date(Date.parse(startsAt) + HOUR_MS).toISOString(),
+        joinOpensAt: new Date(Date.parse(startsAt) - HOUR_MS / 6).toISOString(),
+        cancelled: false,
+      };
+    }),
+    assignments: [1, 2, 3].map((week) => ({
+      week,
+      title: week === 3 ? 'Meal timing log' : `Week ${week} log`,
+      dueAt: at((week - 3) * 7 + 5),
+      state: week === 3 ? 'open' : 'submitted',
+    })),
+    quizzes: [1, 2, 3].map((week) => ({
+      week,
+      title: `Week ${week} check-in`,
+      questionCount: 5,
+      closesAt: at((week - 3) * 7 + 3),
+      state: week === 3 ? 'open' : 'passed',
+    })),
   };
 }

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 
-import { formatToday } from '../format';
+import { formatToday } from '@/lib/dates';
 
 function subscribe() {
   // The date is read once per render; a page left open past midnight shows it on the next one.

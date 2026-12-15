@@ -1,8 +1,8 @@
 import { VideoIcon } from '@/components/ui/icons';
 import type { MemberBooking } from '@/features/consultations';
+import { formatTime, minutesUntil } from '@/lib/dates';
 
 import { UPCOMING_PAGES } from '../../constants';
-import { formatTime, minutesUntil } from '../../format';
 import { HeroPanel } from './HeroPanel';
 import { PortalAction } from './PortalAction';
 

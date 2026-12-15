@@ -1,8 +1,14 @@
+import Link from 'next/link';
+
 import { Countdown } from '@/components/ui/Countdown';
-import type { MemberBooking } from '@/features/consultations';
+import {
+  AddToCalendarButton,
+  consultationHref,
+  type MemberBooking,
+} from '@/features/consultations';
+import { countdownParts, formatDay, formatTime } from '@/lib/dates';
 
 import { UPCOMING_PAGES } from '../../constants';
-import { countdownParts, formatDay, formatTime } from '../../format';
 import { HeroPanel } from './HeroPanel';
 import { PortalAction } from './PortalAction';
 
@@ -22,7 +28,12 @@ export function NextVisitHero({ booking, now }: { booking: MemberBooking; now: D
         Your next consultation
       </p>
       <h2 id={TITLE_ID} className="mt-6 max-w-90 text-h2 text-on-brand">
-        {visitType.name}
+        <Link
+          href={consultationHref(booking.id)}
+          className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          {visitType.name}
+        </Link>
       </h2>
       <p className="mt-2 text-body text-on-brand-muted">
         Video call with {clinician.name} · {visitType.minutes} min
@@ -40,9 +51,7 @@ export function NextVisitHero({ booking, now }: { booking: MemberBooking; now: D
         </p>
       </div>
       <div className="mt-6 flex w-full flex-col gap-2 @md:flex-row">
-        <PortalAction href={UPCOMING_PAGES.addToCalendar} className="@md:px-5">
-          Add to calendar
-        </PortalAction>
+        <AddToCalendarButton feeds={['consultations']} className="@md:px-5" />
         <PortalAction href={UPCOMING_PAGES.reschedule} variant="secondary" className="@md:px-5">
           Reschedule
         </PortalAction>

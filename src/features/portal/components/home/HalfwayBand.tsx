@@ -6,9 +6,9 @@ import { ContentImage } from '@/components/ui/ContentImage';
 import { CheckIcon } from '@/components/ui/icons';
 import { todayIn, useAvailability, useViewerTimeZone } from '@/features/booking';
 import type { Enrolment } from '@/features/enrollment';
+import { formatDay, formatTime } from '@/lib/dates';
 
 import { PORTAL_ACTIONS } from '../../constants';
-import { formatDay, formatTime } from '../../format';
 
 const TITLE_ID = 'halfway-title';
 const FIT = 'fit';

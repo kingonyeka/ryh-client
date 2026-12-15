@@ -7,13 +7,12 @@ import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { cn } from '@/lib/utils';
 
-import { PORTAL_ACTIONS, UPCOMING_PAGES } from '../constants';
+import { PORTAL_ACTIONS } from '../constants';
 import { homeSubtitle, homeTitle } from '../home-copy';
 import { pickHomeView, type HomeView } from '../home-state';
 import { useHome } from '../hooks/useHome';
 import { useToday } from '../hooks/useToday';
 import { HomeBody } from './home/HomeBody';
-import { PortalAction } from './home/PortalAction';
 import { SummaryRows } from './home/SummaryRows';
 import { PortalHomeSkeleton } from './PortalHomeSkeleton';
 
@@ -21,9 +20,9 @@ import { PortalHomeSkeleton } from './PortalHomeSkeleton';
 function HeaderActions() {
   return (
     <div className="flex flex-col gap-2 md:flex-row">
-      <PortalAction href={UPCOMING_PAGES.calendar} variant="secondary" className="md:w-46">
+      <ButtonLink href={PORTAL_ACTIONS.calendar} variant="secondary" size="md" className="md:w-46">
         My calendar
-      </PortalAction>
+      </ButtonLink>
       <ButtonLink href={PORTAL_ACTIONS.book} variant="secondary" size="md" className="md:w-46">
         Book a consultation
       </ButtonLink>

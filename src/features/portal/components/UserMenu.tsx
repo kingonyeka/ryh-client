@@ -9,7 +9,7 @@ import { useLogout } from '@/hooks/useLogout';
 import type { Account } from '@/lib/auth';
 import { cn } from '@/lib/utils';
 
-import { PROFILE_ROUTE, UPCOMING_PAGES } from '../constants';
+import { PORTAL_ACTIONS, PROFILE_ROUTE } from '../constants';
 
 const FOCUS_CLASSES =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -29,7 +29,8 @@ function menuItems(menu: HTMLElement | null) {
 
 /**
  * "Tolu ▾" in the portal header (P2·45, Frame 18): a menu button (WAI-ARIA pattern) with Profile &
- * Settings, My Calendar (once its page exists) and Logout. Esc or a click outside closes it; the arrow keys move between items.
+ * Settings, My Calendar and Logout. Esc or a click outside closes it; the arrow keys move between
+ * items.
  */
 export function UserMenu({ account }: { account: Account }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -140,18 +141,16 @@ export function UserMenu({ account }: { account: Account }) {
             <GearIcon className="size-5" />
             Profile &amp; Settings
           </Link>
-          {UPCOMING_PAGES.calendar && (
-            <Link
-              href={UPCOMING_PAGES.calendar}
-              role="menuitem"
-              tabIndex={-1}
-              onClick={() => setIsOpen(false)}
-              className={cn(ITEM_CLASSES, 'text-foreground')}
-            >
-              <CalendarIcon className="size-5" />
-              My Calendar
-            </Link>
-          )}
+          <Link
+            href={PORTAL_ACTIONS.calendar}
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => setIsOpen(false)}
+            className={cn(ITEM_CLASSES, 'text-foreground')}
+          >
+            <CalendarIcon className="size-5" />
+            My Calendar
+          </Link>
           <div role="separator" className="mx-4 my-1 border-t border-border" />
           <button
             type="button"

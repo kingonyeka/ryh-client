@@ -68,6 +68,10 @@ test.describe('with the identity API', () => {
     const nav = page.getByRole('navigation', { name: 'Main' }).first();
     await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
     await expect(nav.getByRole('link', { name: 'Consultations' })).toHaveAttribute(
+      'href',
+      '/consultations',
+    );
+    await expect(nav.getByRole('link', { name: 'Messages' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );

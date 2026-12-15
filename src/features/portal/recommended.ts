@@ -6,9 +6,9 @@ import resetPhoto from '@/assets/portal/metabolic-reset.jpg';
 import type { Profile } from '@/features/assessment';
 import { formatPrice, priceOf, type Credit, type Product } from '@/features/checkout';
 import { PROGRAM_SLUG } from '@/features/enrollment';
+import { formatDayAndMonth } from '@/lib/dates';
 
 import { PORTAL_ACTIONS } from './constants';
-import { formatDayAndMonth } from './format';
 
 // D·03 "Courses that match your profile". Names, prices and credits come from the API; the rest
 // of each card is the frame's.

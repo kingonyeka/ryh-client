@@ -9,7 +9,7 @@ import {
   formatWait,
   greeting,
   minutesUntil,
-} from './format';
+} from './dates';
 
 const ET = 'America/New_York';
 

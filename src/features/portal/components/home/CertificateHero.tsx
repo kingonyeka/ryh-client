@@ -7,7 +7,7 @@ import { CheckIcon, StarIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useDownloadCertificate, type Certificate } from '@/features/learning';
 
-import { formatDayAndMonth } from '../../format';
+import { formatDayAndMonth } from '@/lib/dates';
 
 const TITLE_ID = 'home-hero-title';
 /** "46 lessons" → 46 and "lessons". */
