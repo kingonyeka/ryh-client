@@ -63,6 +63,14 @@ describe('DetailsScreen', () => {
     expect(screen.getByText(/No password needed/)).toBeInTheDocument();
   });
 
+  it('links the terms and privacy policy without a HIPAA claim (user)', async () => {
+    await renderDetails();
+
+    expect(screen.getByRole('link', { name: 'Terms' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toBeInTheDocument();
+    expect(screen.queryByText(/HIPAA/)).not.toBeInTheDocument();
+  });
+
   it('saves the details in the format the API wants, then goes to payment', async () => {
     const user = userEvent.setup();
     await renderDetails();

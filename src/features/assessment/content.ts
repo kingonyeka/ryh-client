@@ -17,7 +17,7 @@ export const INTRO_POINTS: readonly { id: IntroPointId; title: string; descripti
   },
   {
     id: 'privacy',
-    title: 'Private & HIPAA-protected',
+    title: 'Private & secure',
     description: 'Only you and your care team can see your answers.',
   },
   {
@@ -52,3 +52,6 @@ export const REVIEW = {
   // Not designed: shown instead of submitting when nothing has been answered.
   nothingAnswered: 'Answer at least one question to see your profile.',
 } as const;
+
+/** Read after a BMI from 18.5 to 25, which shows in green (user): colour alone can't say it. */
+export const HEALTHY_BMI_LABEL = 'in the healthy range';

@@ -1,6 +1,7 @@
 import {
   ageOn,
   bmiOf,
+  isHealthyBmi,
   bodyDraftFrom,
   bodyFieldOf,
   cmToFeetInches,
@@ -52,6 +53,17 @@ describe('conversions', () => {
     expect(ageOn('1984-03-14', '2026-03-13')).toBe(41);
     expect(ageOn('1984-03-14', '2026-03-14')).toBe(42);
     expect(ageOn('1984-12-20', TODAY)).toBe(41);
+  });
+
+  it.each([
+    [18.4, false],
+    [18.5, true],
+    [22, true],
+    [25, true],
+    [25.1, false],
+    [36.3, false],
+  ])('counts a BMI of %s as healthy: %s', (bmi, isHealthy) => {
+    expect(isHealthyBmi(bmi)).toBe(isHealthy);
   });
 });
 

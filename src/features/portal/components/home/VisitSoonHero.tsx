@@ -1,10 +1,9 @@
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { VideoIcon } from '@/components/ui/icons';
-import type { MemberBooking } from '@/features/consultations';
+import { visitHref, type MemberBooking } from '@/features/consultations';
 import { formatTime, minutesUntil } from '@/lib/dates';
 
-import { UPCOMING_PAGES } from '../../constants';
 import { HeroPanel } from './HeroPanel';
-import { PortalAction } from './PortalAction';
 
 const TITLE_ID = 'home-hero-title';
 
@@ -34,10 +33,10 @@ export function VisitSoonHero({ booking, now }: { booking: MemberBooking; now: D
         {visitType.shortName} · {formatTime(booking.startsAt)} · with {clinician.name}
       </p>
       <div className="mt-6 flex w-full flex-col gap-4 @md:flex-row @md:items-center">
-        <PortalAction href={UPCOMING_PAGES.visit} className="h-14 @md:px-8">
+        <ButtonLink href={visitHref(booking.id)} className="@md:px-8">
           <VideoIcon />
           Join now
-        </PortalAction>
+        </ButtonLink>
         <p className="text-caption text-on-brand-muted @md:max-w-40">
           Quick consent &amp; camera check first · about 1 min
         </p>

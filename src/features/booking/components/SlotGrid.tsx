@@ -6,8 +6,10 @@ import { groupByPeriod } from '../time';
 
 type SlotGridProps = {
   day: AvailabilityDay;
-  /** The held time (startsAt). */
+  /** The held time (startsAt); when rescheduling, the new time picked so far. */
   heldAt?: string;
+  /** Rescheduling: the time they have now, which the API sends as taken. */
+  bookedAt?: string;
   /** The time being held right now. */
   pendingAt?: string;
   /** The time someone else just took (49). */
@@ -18,7 +20,16 @@ type SlotGridProps = {
 };
 
 /** 11 / 49: a day's times by morning, afternoon and evening. */
-export function SlotGrid({ day, heldAt, pendingAt, lostAt, suggested, onPick }: SlotGridProps) {
+export function SlotGrid({
+  day,
+  heldAt,
+  bookedAt,
+  pendingAt,
+  lostAt,
+  suggested,
+  onPick,
+}: SlotGridProps) {
+  const pickedLabel = bookedAt ? '(selected)' : '(held for you)';
   const groups = groupByPeriod(day);
 
   return (
@@ -63,9 +74,11 @@ export function SlotGrid({ day, heldAt, pendingAt, lostAt, suggested, onPick }: 
                     {isLost ? (
                       <span className="text-caption whitespace-nowrap">Just booked</span>
                     ) : isTaken ? (
-                      <span className="text-caption whitespace-nowrap">Taken</span>
+                      <span className="text-caption whitespace-nowrap">
+                        {slot.startsAt === bookedAt ? 'Booked' : 'Taken'}
+                      </span>
                     ) : null}
-                    {isHeld && <span className="sr-only">(held for you)</span>}
+                    {isHeld && <span className="sr-only">{pickedLabel}</span>}
                   </button>
                   {isNext && (
                     <span className="pointer-events-none absolute -top-2 -right-2 flex h-5 items-center rounded-md bg-primary px-2 text-caption font-bold text-on-primary">

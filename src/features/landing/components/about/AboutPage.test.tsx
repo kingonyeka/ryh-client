@@ -40,7 +40,7 @@ describe('AboutPage', () => {
     expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact');
   });
 
-  it('tells the story as a timeline whose steps open one at a time', async () => {
+  it('tells the story as a closed timeline whose steps open one at a time', async () => {
     const user = userEvent.setup();
     render(<AboutPage />);
 
@@ -56,9 +56,12 @@ describe('AboutPage', () => {
       'April 2025, I was lighter, but I was still stuck.',
       'June 2025, I stopped trying harder, and started understanding.',
     ]);
-    expect(steps[0]).toHaveAttribute('aria-expanded', 'true');
+    // All closed at first (user, 2026-12-12).
+    steps.forEach((step) => expect(step).toHaveAttribute('aria-expanded', 'false'));
+    expect(story.queryByText(/220 pounds/)).not.toBeVisible();
+
+    await user.click(steps[0]!);
     expect(story.getByText(/220 pounds/)).toBeVisible();
-    expect(story.queryByText('Prediabetes reversed')).not.toBeVisible();
 
     await user.click(steps[3]!);
     expect(story.getByText('Prediabetes reversed')).toBeVisible();

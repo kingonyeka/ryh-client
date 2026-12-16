@@ -69,7 +69,7 @@ export type TimelineStep = {
   title: string;
   description: string;
   tags: readonly string[];
-  /** The step the story leads to: orange dot, date and tags. */
+  /** The step the story leads to: the active (orange) one once scrolled to, or without motion. */
   isHighlighted?: boolean;
 };
 
@@ -109,13 +109,11 @@ export type Product = {
   categories: readonly ProductCategoryId[];
   /** What one order contains, e.g. "30 stick packs". */
   size: string;
-  /** Unicity's one-time US price, in cents (tax and shipping extra). */
-  priceCents: number;
   /**
-   * `member`: Unicity sells it only at its member price. `unavailable`: out of stock on Unicity.
-   * Otherwise the usual "Unicity price" note.
+   * `members-only`: Unicity sells it only to its members. `out-of-stock`: out of stock on
+   * Unicity. No price is kept here: it's shown on Unicity (user).
    */
-  priceNote?: 'member' | 'unavailable';
+  availability?: 'members-only' | 'out-of-stock';
   badge?: 'top' | 'doctor';
   /** A cut-out on white, which the card blends into its grey. */
   image: { src: StaticImageData; alt: string };

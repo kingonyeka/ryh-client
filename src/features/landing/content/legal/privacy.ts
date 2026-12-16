@@ -53,7 +53,7 @@ export const PRIVACY_POLICY: LegalDoc = {
       title: 'Your health information',
       blocks: [
         p(
-          'When we act as your healthcare provider, your health information is protected health information under HIPAA. Our Notice of Privacy Practices explains your rights in detail and is available in your portal.',
+          'We treat your health information as confidential. Only you, Dr. Dieter and your care team can see it.',
         ),
         callout(
           'We never sell your information, and we never use your health information for advertising.',

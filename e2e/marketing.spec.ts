@@ -32,7 +32,7 @@ const PAGES: readonly MarketingPage[] = [
     path: '/coaching',
     title: `The 12-Week Metabolic Reset | ${SITE}`,
     h1: 'The 12-Week Metabolic Reset',
-    navItem: 'Coaching',
+    navItem: 'Services',
   },
   {
     path: '/courses',
@@ -58,7 +58,8 @@ const PAGES: readonly MarketingPage[] = [
   { path: '/medical-disclaimer', title: `Medical disclaimer | ${SITE}`, h1: 'Medical disclaimer' },
 ];
 
-const NAV_ITEMS = ['About', 'Coaching', 'Courses', 'Products', 'Contact'] as const;
+/** The header's links; Services opens a menu and has its own tests. */
+const NAV_ITEMS = ['About', 'Courses', 'Products', 'Contact'] as const;
 
 function pageFor(path: string) {
   const page = PAGES.find((item) => item.path === path);
@@ -83,7 +84,7 @@ test('every page has its title, one h1 and the right header item marked', async 
     await expect(page.getByRole('heading', { level: 1 }), item.path).toHaveCount(1);
     await expect(page.getByRole('heading', { level: 1, name: item.h1 }), item.path).toBeVisible();
 
-    const current = mainNav(page).locator('[aria-current="page"]');
+    const current = mainNav(page).locator('[aria-current]');
     if (item.navItem) {
       await expect(current, item.path).toHaveText(item.navItem);
     } else {
@@ -153,10 +154,50 @@ test('the header reaches every page and the logo comes back home', async ({ page
   await expectOn(page, '/');
 });
 
-test('the header links run Home to Contact in the drawn order', async ({ page }) => {
+test('the header items run Home to Contact in the drawn order', async ({ page }) => {
   await page.goto('/');
 
-  await expect(mainNav(page).getByRole('link')).toHaveText(['Home', ...NAV_ITEMS]);
+  await expect(mainNav(page).locator('ul > li > :is(a, button)')).toHaveText([
+    'Home',
+    'About',
+    'Services',
+    'Courses',
+    'Products',
+    'Contact',
+  ]);
+});
+
+test('Services opens the three ways to work with Dr. Dieter', async ({ page }) => {
+  await page.goto('/about');
+  const services = mainNav(page).getByRole('button', { name: 'Services' });
+
+  await services.click();
+  await expect(page.getByRole('link', { name: 'Book a 30-min call' })).toHaveAttribute(
+    'href',
+    '/book/time?type=fit',
+  );
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('link', { name: 'Book a 30-min call' })).toBeHidden();
+
+  await services.click();
+  // Anywhere on the card works, not only its link (which covers the card, so click by position).
+  const title = await page.getByRole('heading', { name: '12-Week Metabolic Reset' }).boundingBox();
+  if (!title) throw new Error('The program card is not showing');
+  await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2);
+  await expectOn(page, '/coaching');
+  await expect(services).toHaveAttribute('aria-expanded', 'false');
+  await expect(services).toHaveAttribute('aria-current', 'true');
+});
+
+test('on phones Services opens inside the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await mainNav(page).getByRole('button', { name: 'Services' }).click();
+  await mainNav(page)
+    .getByRole('link', { name: /^12-Week Metabolic Reset/ })
+    .click();
+  await expectOn(page, '/coaching');
 });
 
 test('the header stays at the top while the page scrolls', async ({ page }) => {

@@ -46,7 +46,6 @@ describe('MobileMenu', () => {
     expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Home',
       'About',
-      'Coaching',
       'Courses',
       'Products',
       'Contact',
@@ -58,6 +57,26 @@ describe('MobileMenu', () => {
       'href',
       '/book',
     );
+  });
+
+  it('opens the services under their item', async () => {
+    const user = await openMenu();
+    const services = screen.getByRole('button', { name: 'Services' });
+    expect(screen.queryByRole('link', { name: /Fit Consultation/ })).not.toBeInTheDocument();
+
+    await user.click(services);
+
+    expect(services).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('link', { name: /^30-min Fit Consultation.*\$149$/ })).toHaveAttribute(
+      'href',
+      '/book/time?type=fit',
+    );
+    expect(screen.getByRole('link', { name: /^Not sure which one fits/ })).toHaveAttribute(
+      'href',
+      '/assessment',
+    );
+    await user.click(screen.getByRole('link', { name: /^12-Week Metabolic Reset/ }));
+    expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('closes on Esc and gives focus back to the menu button', async () => {

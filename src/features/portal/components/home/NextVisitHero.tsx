@@ -4,13 +4,12 @@ import { Countdown } from '@/components/ui/Countdown';
 import {
   AddToCalendarButton,
   consultationHref,
+  RescheduleAction,
   type MemberBooking,
 } from '@/features/consultations';
 import { countdownParts, formatDay, formatTime } from '@/lib/dates';
 
-import { UPCOMING_PAGES } from '../../constants';
 import { HeroPanel } from './HeroPanel';
-import { PortalAction } from './PortalAction';
 
 const TITLE_ID = 'home-hero-title';
 
@@ -52,9 +51,7 @@ export function NextVisitHero({ booking, now }: { booking: MemberBooking; now: D
       </div>
       <div className="mt-6 flex w-full flex-col gap-2 @md:flex-row">
         <AddToCalendarButton feeds={['consultations']} className="@md:px-5" />
-        <PortalAction href={UPCOMING_PAGES.reschedule} variant="secondary" className="@md:px-5">
-          Reschedule
-        </PortalAction>
+        <RescheduleAction booking={booking} now={now} className="@md:px-5" />
       </div>
     </HeroPanel>
   );

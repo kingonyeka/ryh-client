@@ -86,7 +86,24 @@ describe('buildReview', () => {
       }),
     );
 
-    expect(goals?.rows[1]).toMatchObject({ value: '5 ft 7 in · 231 lb', chip: 'BMI 36.2' });
+    expect(goals?.rows[1]).toMatchObject({
+      value: '5 ft 7 in · 231 lb',
+      chip: 'BMI 36.2',
+      isChipHealthy: false,
+    });
+  });
+
+  it('marks a BMI from 18.5 to 25 as healthy', () => {
+    const [goals] = review(
+      withAnswer('body', {
+        heightCm: 170.2,
+        weightKg: 68,
+        dateOfBirth: '1984-03-14',
+        units: 'metric',
+      }),
+    );
+
+    expect(goals?.rows[1]).toMatchObject({ chip: 'BMI 23.5', isChipHealthy: true });
   });
 
   it.each([

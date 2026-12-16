@@ -2,13 +2,13 @@ import Link from 'next/link';
 
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { DateTile } from '@/components/ui/DateTile';
 import { daysUntil, formatDay, formatTime } from '@/lib/dates';
 
 import type { MemberBooking } from '../schemas';
 import { consultationHref, visitStatus, type VisitStatus } from '../visit-state';
 import { AddToCalendarButton } from './CalendarSyncDialog';
+import { CancelAction, RescheduleAction } from './ChangeActions';
 
 /** "Today", "Tomorrow" or "In 9 days" */
 function inDays(iso: string, now: Date) {
@@ -53,9 +53,7 @@ export function NextVisitCard({ booking, now }: VisitProps) {
       </div>
       <div className="mt-8 flex flex-col gap-2 md:flex-row">
         <AddToCalendarButton feeds={['consultations']} size="sm" />
-        <ComingSoonButton variant="secondary" className="h-10">
-          Reschedule
-        </ComingSoonButton>
+        <RescheduleAction booking={booking} now={now} size="sm" />
         <ButtonLink
           href={href}
           size="sm"
@@ -64,6 +62,12 @@ export function NextVisitCard({ booking, now }: VisitProps) {
           Details
           <span className="sr-only"> of your next consultation</span>
         </ButtonLink>
+        <CancelAction
+          booking={booking}
+          now={now}
+          size="sm"
+          className="text-on-brand enabled:hover:bg-on-brand/10 enabled:active:bg-on-brand/20"
+        />
       </div>
     </article>
   );

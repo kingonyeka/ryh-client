@@ -147,7 +147,7 @@ export function DetailsScreen() {
           <Link href={LEGAL_LINKS.privacy} className={LEGAL_LINK_CLASSES}>
             Privacy Policy
           </Link>
-          . HIPAA-protected.
+          .
         </p>
       </div>
     </div>

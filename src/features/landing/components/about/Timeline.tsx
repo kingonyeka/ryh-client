@@ -8,13 +8,21 @@ import { cn } from '@/lib/utils';
 import type { TimelineStep } from '../../types';
 import { CountUpText } from '../shared/CountUp';
 
+import { useActiveStoryStep } from './StoryMotion';
+
+// Colour changes as the active step moves down the line.
+const ACTIVE_FADE = 'motion-safe:transition-colors motion-safe:duration-300';
+
 /**
- * Dr. Dieter's story, 2019 to 2025: a line of dated steps, the last one in orange. Each step opens
- * like an FAQ (user): its date and title show, the rest opens on click, one step at a time, and
- * the list keeps the same height so the page doesn't jump.
+ * Dr. Dieter's story, 2019 to 2025: a line of dated steps. The active one is orange: it moves down
+ * as the line draws (StoryMotion), and without motion it's the highlighted last step. Each step
+ * opens like an FAQ (user): its date and title show, the rest opens on click, one step at a time,
+ * all closed at first (user, 2026-12-12), and the list keeps the same height so the page doesn't
+ * jump.
  */
 export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
-  const firstId = steps[0]?.id;
+  const activeStep = useActiveStoryStep();
+  const activeIndex = activeStep ?? steps.findIndex((step) => step.isHighlighted);
   const {
     listRef,
     listStyle,
@@ -24,7 +32,6 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
     panelId: panelIdFor,
   } = useAccordion<HTMLOListElement>({
     mode: 'single',
-    defaultOpenIds: firstId ? [firstId] : [],
     isHeightReserved: true,
   });
 
@@ -38,16 +45,18 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
       />
       {steps.map((step, index) => {
         const isLast = index === steps.length - 1;
+        const isActive = index === activeIndex;
         const isOpen = isStepOpen(step.id);
         const buttonId = buttonIdFor(step.id);
         const panelId = panelIdFor(step.id);
 
         return (
+          // Spread out so each step gets its own stretch of scrolling (user, 2026-12-12).
           <li
             key={step.id}
             data-reveal
             data-accordion-item=""
-            className="relative flex gap-7 pb-8 last:pb-0"
+            className="relative flex gap-7 not-last:pb-12 md:not-last:pb-16 lg:not-last:pb-20"
           >
             {!isLast && (
               <span
@@ -60,13 +69,15 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
               data-timeline-dot
               className={cn(
                 'relative z-20 flex size-6 shrink-0 items-center justify-center rounded-full border-2',
-                step.isHighlighted ? 'border-primary bg-primary' : 'border-navy-100 bg-background',
+                ACTIVE_FADE,
+                isActive ? 'border-primary bg-primary' : 'border-navy-100 bg-background',
               )}
             >
               <span
                 className={cn(
                   'size-2 rounded-full',
-                  step.isHighlighted ? 'bg-background' : 'bg-subtle',
+                  ACTIVE_FADE,
+                  isActive ? 'bg-background' : 'bg-subtle',
                 )}
               />
             </span>
@@ -83,7 +94,8 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
                   <span
                     className={cn(
                       'text-overline uppercase',
-                      step.isHighlighted ? 'text-primary' : 'text-subtle',
+                      ACTIVE_FADE,
+                      isActive ? 'text-primary' : 'text-subtle',
                     )}
                   >
                     {step.when}
@@ -109,9 +121,7 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
                         key={tag}
                         className={cn(
                           'flex h-7 items-center rounded-md px-3 text-caption font-semibold',
-                          step.isHighlighted
-                            ? 'bg-orange-50 text-orange-700'
-                            : 'bg-surface text-brand',
+                          isActive ? 'bg-orange-50 text-orange-700' : 'bg-surface text-brand',
                         )}
                       >
                         {/* The story's results count up when their step opens (user). One span,

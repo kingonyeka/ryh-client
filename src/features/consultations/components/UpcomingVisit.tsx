@@ -2,15 +2,16 @@ import Link from 'next/link';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { DateTile } from '@/components/ui/DateTile';
 import { VideoIcon } from '@/components/ui/icons';
 import type { ReportSummary } from '@/features/reports';
 import { daysUntil, formatClock, formatDay, formatTime, formatWait } from '@/lib/dates';
 
 import type { MemberBooking } from '../schemas';
-import { canJoin, consultationHref } from '../visit-state';
+import { canJoin, consultationHref, visitHref } from '../visit-state';
 import { AddToCalendarButton } from './CalendarSyncDialog';
+import { RescheduleAction } from './ChangeActions';
 import { IntakeCard } from './IntakeCard';
 
 const CONTACT_HREF = '/contact';
@@ -49,9 +50,10 @@ function VisitBanner({ booking, now }: { booking: MemberBooking; now: Date }) {
       <div className="flex flex-col gap-3 @sm:flex-row">
         <AddToCalendarButton feeds={['consultations']} variant="secondary" className="@3xl:px-6" />
         {isOpen ? (
-          <ComingSoonButton className="@3xl:px-6" leadingIcon={<VideoIcon />}>
+          <ButtonLink href={visitHref(booking.id)} size="md" className="@3xl:px-6">
+            <VideoIcon />
             Join call
-          </ComingSoonButton>
+          </ButtonLink>
         ) : (
           <Button size="md" disabled className="@3xl:px-6">
             Join call
@@ -135,7 +137,8 @@ function ChangeNote({ booking: { visit } }: { booking: MemberBooking }) {
   return (
     <p className="rounded-lg bg-success-subtle px-4 py-3.5 text-caption text-success-strong">
       Free to {canReschedule ? 'reschedule or cancel' : 'cancel'} until {formatDay(changeBy)},{' '}
-      {formatClock(changeBy)}. To change it now, {contact}.
+      {formatClock(changeBy)}.
+      {!canReschedule && <> You&apos;ve moved it twice. To move it again, {contact}.</>}
     </p>
   );
 }
@@ -153,12 +156,10 @@ export function UpcomingVisit({ booking, now, lastReport }: UpcomingVisitProps) 
     <>
       {booking.visit?.rebookRequested && (
         <Alert tone="warning" title={`${booking.clinician.name} can't make this time`}>
-          We need to find you a new one. It&apos;s free, and doesn&apos;t count toward your two
-          changes.{' '}
-          <Link href={CONTACT_HREF} className={LINK_CLASSES}>
-            Contact us
-          </Link>{' '}
-          and we&apos;ll move it for you.
+          Please pick a new one. It&apos;s free, and doesn&apos;t count toward your two moves.
+          <RescheduleAction booking={booking} now={now} size="sm" className="mt-3 flex w-fit">
+            Pick a new time
+          </RescheduleAction>
         </Alert>
       )}
       <VisitBanner booking={booking} now={now} />
