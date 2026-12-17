@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 
 import { TEST_QUESTIONS } from '../../src/features/assessment/test-data';
+import { TEST_ACCOUNT } from '../../src/test/account';
 import { CORS_HEADERS } from './mock-identity-api';
 
 // A guest's assessment and booking against a faked API. Every shape follows
@@ -13,6 +14,12 @@ const BOOKING_ID = '11111111-1111-4111-8111-111111111111';
 const ORDER_ID = '22222222-2222-4222-8222-222222222222';
 const PAYMENT_REFERENCE = 'PAY-E2E1';
 const FIT_PRICE = 14_900;
+const BOOKING_TOKEN = 'guest-booking-token';
+const ORDER_TOKEN = 'guest-order-token';
+const ACCESS_TOKEN = 'access-token-1';
+
+/** The payment page of the booking a signed-in member already holds (`isMember`). */
+export const MEMBER_PAYMENT_PATH = `/book/payment?booking=${BOOKING_ID}`;
 
 export const STRIPE_SECRET = 'cs_test_e2e_secret_e2e';
 
@@ -276,17 +283,25 @@ function order(state: State, apiOrigin: string) {
   };
 }
 
-/** Fakes everything a guest's assessment and Fit Consultation booking need. */
+/**
+ * Fakes everything a guest's assessment and Fit Consultation booking need. `isMember`: signed in
+ * (known by the refresh cookie after every page load), with a time held and details filled in.
+ */
 export async function mockCheckoutApi(
   page: Page,
-  { provider = 'fake' }: { provider?: 'fake' | 'stripe' } = {},
+  {
+    provider = 'fake',
+    isMember = false,
+  }: { provider?: 'fake' | 'stripe'; isMember?: boolean } = {},
 ) {
   const isStripe = provider === 'stripe';
   const state: State = {
     bookingStatus: 'held',
     startsAt: null,
     slotLabel: '9:00 AM',
-    details: { fullName: null, email: null, phone: null },
+    details: isMember
+      ? { fullName: 'Jane Test', email: 'test@example.com', phone: '+15550142290' }
+      : { fullName: null, email: null, phone: null },
     isPaid: false,
   };
 
@@ -337,10 +352,31 @@ export async function mockCheckoutApi(
       });
     }
 
+    // Bookings and orders open only for their owner; anyone else gets a 404, as if they weren't
+    // there (booking.service.ts → load; Payments → GET /v1/orders/:id).
+    const headers = request.headers();
+    const isOwner = (guestHeader: string, guestToken: string) =>
+      isMember
+        ? headers.authorization === `Bearer ${ACCESS_TOKEN}`
+        : headers[guestHeader] === guestToken;
+    if (path.startsWith('/bookings/') && !isOwner('x-booking-token', BOOKING_TOKEN)) {
+      return json(route, 404, { status: 404, code: 'booking_not_found' });
+    }
+    if (path.startsWith('/orders/') && !isOwner('x-order-token', ORDER_TOKEN)) {
+      return json(route, 404, { status: 404, code: 'order_not_found' });
+    }
+
     switch (`${method} ${path}`) {
-      // Signed out: no session to restore (POST /v1/auth/refresh → 401 session_expired).
+      // A guest has no session to restore (POST /v1/auth/refresh → 401 session_expired).
       case 'POST /auth/refresh':
-        return json(route, 401, { status: 401, code: 'session_expired' });
+        return isMember
+          ? json(route, 200, {
+              accessToken: ACCESS_TOKEN,
+              accessTokenExpiresAt: new Date(Date.now() + 900_000).toISOString(),
+            })
+          : json(route, 401, { status: 401, code: 'session_expired' });
+      case 'GET /account/me':
+        return json(route, 200, TEST_ACCOUNT);
       // Health assessment → GET /v1/assessment/questions (the unit tests' fixture, same shape).
       case 'GET /assessment/questions':
         return json(route, 200, TEST_QUESTIONS);
@@ -391,7 +427,7 @@ export async function mockCheckoutApi(
       case 'POST /bookings': {
         state.startsAt = String(body.startsAt);
         state.slotLabel = state.startsAt.includes('T15:') ? '10:00 AM' : '9:00 AM';
-        return json(route, 201, { booking: booking(state), guestToken: 'guest-booking-token' });
+        return json(route, 201, { booking: booking(state), guestToken: BOOKING_TOKEN });
       }
       case `GET /bookings/${BOOKING_ID}`:
         return json(route, 200, booking(state));
@@ -448,7 +484,7 @@ export async function mockCheckoutApi(
             expiresAt: new Date(Date.now() + 1_800_000).toISOString(),
           },
           credit: null,
-          guestToken: 'guest-order-token',
+          ...(!isMember && { guestToken: ORDER_TOKEN }),
         });
       // Payments → GET /v1/orders/:id and POST /v1/orders/:id/sync: the order.
       case `GET /orders/${ORDER_ID}`:

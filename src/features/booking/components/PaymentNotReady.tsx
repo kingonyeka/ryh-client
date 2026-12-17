@@ -5,11 +5,15 @@ import { Button } from '@/components/ui/Button';
 import { PaymentCardSkeleton, PaymentFrame } from '@/features/checkout';
 
 import { BOOKING_ROUTES } from '../links';
+import { BookingNotFound } from './BookingNotFound';
 
 type PaymentNotReadyProps =
-  { reason: 'no-booking' } | { reason: 'loading' } | { reason: 'error'; onRetry: () => void };
+  | { reason: 'no-booking' }
+  | { reason: 'loading' }
+  | { reason: 'not-found'; returnTo: string; isStaffBooked?: boolean }
+  | { reason: 'error'; onRetry: () => void };
 
-/** 13 before there's a booking to pay for: none in the URL, still loading, or failed to load. */
+/** 13 before there's a booking to pay for: none in the URL, still loading, missing, or failed. */
 export function PaymentNotReady(props: PaymentNotReadyProps) {
   return (
     <PaymentFrame>
@@ -22,6 +26,9 @@ export function PaymentNotReady(props: PaymentNotReadyProps) {
         </Alert>
       )}
       {props.reason === 'loading' && <PaymentCardSkeleton />}
+      {props.reason === 'not-found' && (
+        <BookingNotFound returnTo={props.returnTo} isStaffBooked={props.isStaffBooked} />
+      )}
       {props.reason === 'error' && (
         <Alert tone="error" title="We couldn't load your booking">
           <p>Please check your connection and try again.</p>

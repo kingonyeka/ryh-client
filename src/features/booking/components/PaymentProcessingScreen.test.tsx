@@ -3,6 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { getOrder, syncOrder } from '@/features/checkout/api';
 import { getCoachingMe } from '@/features/enrollment/api';
 import { makeOrder } from '@/features/checkout/test-data';
+import { ApiError } from '@/lib/api-client';
 import { renderWithClient } from '@/test/render';
 
 import { getBooking } from '../api';
@@ -73,6 +74,15 @@ describe('PaymentProcessingScreen', () => {
     expect(screen.getByRole('region', { name: 'Your order' })).toHaveTextContent(
       'Fit Consultation · $149',
     );
+  });
+
+  it('keeps checking while the service is still starting', async () => {
+    jest.mocked(syncOrder).mockRejectedValueOnce(new ApiError(504, {})).mockResolvedValue(PAID);
+    renderWithClient(<PaymentProcessingScreen />);
+
+    expect(await screen.findByText('Confirming your $149 payment')).toBeInTheDocument();
+    expect(syncOrder).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("We couldn't find your payment")).not.toBeInTheDocument();
   });
 
   it('goes back to the payment page when the bank declined (50)', async () => {

@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 
 import { clearGuestSession, getGuestSession } from '@/features/checkout';
+import { ApiError } from '@/lib/api-client';
 import { getProducts, getQuote } from '@/features/checkout/api';
 import { TEST_PRODUCTS, TEST_QUOTE } from '@/features/checkout/test-data';
 import { renderWithClient } from '@/test/render';
@@ -68,6 +69,22 @@ describe('StaffBookedPayment', () => {
 
     await waitFor(() => expect(getBooking).toHaveBeenCalledWith(TEST_BOOKING_ID));
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it('sends people to their care team when the call is not found', async () => {
+    mockSearch = '';
+    jest.mocked(getBooking).mockRejectedValue(new ApiError(404, { code: 'booking_not_found' }));
+    renderWithClient(<StaffBookedPayment bookingId={TEST_BOOKING_ID} />);
+
+    expect(await screen.findByRole('link', { name: 'ask your care team' })).toHaveAttribute(
+      'href',
+      '/contact',
+    );
+    expect(await screen.findByRole('link', { name: 'log in' })).toHaveAttribute(
+      'href',
+      `/login?next=${encodeURIComponent(`/consultations/${TEST_BOOKING_ID}/pay`)}`,
+    );
+    expect(screen.queryByRole('link', { name: 'pick a new time' })).not.toBeInTheDocument();
   });
 
   it('says when the payment link has expired', async () => {

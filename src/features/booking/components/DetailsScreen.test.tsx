@@ -213,6 +213,17 @@ describe('DetailsScreen', () => {
     expect(await screen.findByRole('heading', { name: 'Your details' })).toBeInTheDocument();
   });
 
+  it("says when the booking isn't there, or isn't theirs", async () => {
+    jest.mocked(getBooking).mockRejectedValue(new ApiError(404, { code: 'booking_not_found' }));
+    renderWithClient(<DetailsScreen />);
+
+    expect(await screen.findByText("We couldn't find this booking")).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'log in' })).toHaveAttribute(
+      'href',
+      `/login?next=${encodeURIComponent(`/book/details?booking=${TEST_BOOKING_ID}`)}`,
+    );
+  });
+
   it('sends people without a booking to pick a time', () => {
     mockSearch = '';
     renderWithClient(<DetailsScreen />);

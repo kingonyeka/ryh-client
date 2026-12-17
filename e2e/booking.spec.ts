@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { mockCheckoutApi, STRIPE_SECRET } from './support/mock-checkout-api';
+import { MEMBER_PAYMENT_PATH, mockCheckoutApi, STRIPE_SECRET } from './support/mock-checkout-api';
 
 // A guest books and pays for a Fit Consultation, from the header to "You're booked", against a
 // faked API whose shapes follow references/api-reference.md → Booking a consultation and
@@ -113,4 +113,34 @@ test('a blocked card form says so, and works once it is let through', async ({ p
   isBlocked = false;
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('button', { name: /^Pay with Stripe/ })).toBeVisible();
+});
+
+// Every page load forgets the access token. The booking and the order must wait for the session to
+// be restored, or the API answers "not found" to a member who may have just paid.
+test('a member can reload the payment page, pay and come back', async ({ page }) => {
+  test.slow();
+  await mockCheckoutApi(page, { isMember: true });
+  await page.goto(MEMBER_PAYMENT_PATH);
+  await expect(page.getByRole('button', { name: /^Pay \$149/ })).toBeEnabled();
+
+  await page.reload();
+  await page.getByRole('button', { name: /^Pay \$149/ }).click();
+
+  await expect(page.getByRole('heading', { name: 'Test checkout' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pay $149.00' }).click();
+
+  await expect(page).toHaveURL(/\/book\/confirmed\?booking=/);
+  await expect(page.getByRole('heading', { name: "You're booked." })).toBeVisible();
+  await expect(page.getByText("We couldn't find your payment")).toHaveCount(0);
+});
+
+test("a stranger's link to a booking says it can't be found", async ({ page }) => {
+  await mockCheckoutApi(page);
+  await page.goto(MEMBER_PAYMENT_PATH);
+
+  await expect(page.getByText("We couldn't find this booking")).toBeVisible();
+  await expect(page.getByRole('link', { name: 'log in' })).toHaveAttribute(
+    'href',
+    `/login?next=${encodeURIComponent(MEMBER_PAYMENT_PATH)}`,
+  );
 });
