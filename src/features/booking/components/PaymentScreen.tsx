@@ -155,7 +155,13 @@ export function PaymentScreen({
         )
       }
       notices={
-        !isHeld && isStaffBooked ? (
+        !isHeld && payment.embedded ? (
+          // Stripe's form outlives the hold, and a payment made in it still counts.
+          <Alert tone="warning" title="We're no longer holding this time">
+            You can still finish paying now. If someone else took the time first, the care team
+            refunds you in full.
+          </Alert>
+        ) : !isHeld && isStaffBooked ? (
           <Alert tone="warning" title="This payment link has expired">
             The time is no longer held for you. Please{' '}
             <Link href={CONTACT_HREF} className="font-bold underline">

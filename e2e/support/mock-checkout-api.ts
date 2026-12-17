@@ -14,6 +14,34 @@ const ORDER_ID = '22222222-2222-4222-8222-222222222222';
 const PAYMENT_REFERENCE = 'PAY-E2E1';
 const FIT_PRICE = 14_900;
 
+export const STRIPE_SECRET = 'cs_test_e2e_secret_e2e';
+
+/** The part of Stripe.js the app uses: createEmbeddedCheckoutPage (@stripe/stripe-js 10). */
+const STRIPE_STUB = `
+window.Stripe = Object.assign(function (key) {
+  return {
+    elements() {}, createToken() {}, createPaymentMethod() {}, confirmCardPayment() {},
+    _registerWrapper() {}, registerAppInfo() {},
+    async createEmbeddedCheckoutPage({ clientSecret }) {
+      let box;
+      return {
+        mount(target) {
+          box = typeof target === 'string' ? document.querySelector(target) : target;
+          const button = document.createElement('button');
+          button.textContent = 'Pay with Stripe ' + key + ' ' + clientSecret;
+          button.onclick = async () => {
+            await fetch('/v1/dev/stripe-paid', { method: 'POST' });
+            location.href = '/checkout/complete?order=${ORDER_ID}';
+          };
+          box.append(button);
+        },
+        unmount() { if (box) box.replaceChildren(); },
+        destroy() { if (box) box.replaceChildren(); },
+      };
+    },
+  };
+}, { version: 'endive' });`;
+
 type State = {
   bookingStatus: 'held' | 'confirmed';
   startsAt: string | null;
@@ -249,7 +277,11 @@ function order(state: State, apiOrigin: string) {
 }
 
 /** Fakes everything a guest's assessment and Fit Consultation booking need. */
-export async function mockCheckoutApi(page: Page) {
+export async function mockCheckoutApi(
+  page: Page,
+  { provider = 'fake' }: { provider?: 'fake' | 'stripe' } = {},
+) {
+  const isStripe = provider === 'stripe';
   const state: State = {
     bookingStatus: 'held',
     startsAt: null,
@@ -265,6 +297,12 @@ export async function mockCheckoutApi(page: Page) {
       body: JSON.stringify(body),
     });
   }
+
+  // Plays js.stripe.com: a card form that pays, then goes where the API told Stripe to return.
+  // A path under /v1, so the mock below marks the order paid.
+  await page.route('https://js.stripe.com/**', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: STRIPE_STUB }),
+  );
 
   await page.route('**/v1/**', async (route) => {
     const request = route.request();
@@ -284,6 +322,11 @@ export async function mockCheckoutApi(page: Page) {
         body: `<!DOCTYPE html><title>Test checkout</title><h2>Test checkout</h2>
 <form method="post" action="${PAYMENT_REFERENCE}/pay"><button>Pay $149.00</button></form>`,
       });
+    }
+    if (path === '/dev/stripe-paid') {
+      state.isPaid = true;
+      state.bookingStatus = 'confirmed';
+      return json(route, 200, {});
     }
     if (path === `/dev/checkout/${PAYMENT_REFERENCE}/pay`) {
       state.isPaid = true;
@@ -363,8 +406,8 @@ export async function mockCheckoutApi(page: Page) {
         return json(route, 200, {
           currency: 'USD',
           country: url.searchParams.get('country') ?? 'US',
-          provider: 'fake',
-          checkoutMode: 'redirect',
+          provider,
+          checkoutMode: isStripe ? 'embedded' : 'redirect',
           items: [
             {
               productId: 'id-fit-consultation',
@@ -386,13 +429,22 @@ export async function mockCheckoutApi(page: Page) {
           order: order(state, url.origin),
           payment: {
             id: 'pay-1',
-            provider: 'fake',
+            provider,
             amount: FIT_PRICE,
             currency: 'USD',
-            mode: 'redirect',
-            checkoutUrl: `${url.origin}/v1/dev/checkout/${PAYMENT_REFERENCE}`,
-            clientSecret: null,
-            publishableKey: null,
+            ...(isStripe
+              ? {
+                  mode: 'embedded',
+                  checkoutUrl: null,
+                  clientSecret: STRIPE_SECRET,
+                  publishableKey: 'pk_test_e2e',
+                }
+              : {
+                  mode: 'redirect',
+                  checkoutUrl: `${url.origin}/v1/dev/checkout/${PAYMENT_REFERENCE}`,
+                  clientSecret: null,
+                  publishableKey: null,
+                }),
             expiresAt: new Date(Date.now() + 1_800_000).toISOString(),
           },
           credit: null,

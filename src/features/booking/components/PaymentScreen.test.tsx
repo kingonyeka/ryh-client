@@ -46,7 +46,7 @@ jest.mock('@/features/checkout/api', () => ({
   payInstallment: jest.fn(),
 }));
 jest.mock('../api', () => ({ getBooking: jest.fn() }));
-jest.mock('@stripe/stripe-js/pure', () => ({ loadStripe: jest.fn(() => Promise.resolve(null)) }));
+jest.mock('@stripe/stripe-js/pure', () => ({ loadStripe: () => Promise.resolve(null) }));
 jest.mock('@stripe/react-stripe-js', () => ({
   EmbeddedCheckoutProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="stripe">{children}</div>
@@ -130,6 +130,26 @@ describe('PaymentScreen', () => {
     expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument();
     expect(openExternalPage).not.toHaveBeenCalled();
+  });
+
+  it("keeps Stripe's form when the hold ends, and says paying still works", async () => {
+    const user = userEvent.setup();
+    mockCreate.mockResolvedValue({ order: makeOrder(), payment: EMBEDDED_PAYMENT });
+    jest.mocked(getBooking).mockResolvedValue(
+      makeBooking({
+        checkout: READY_CHECKOUT,
+        hold: { expiresAt: new Date(Date.now() + 1500).toISOString() },
+      }),
+    );
+    await renderPayment();
+    await user.click(payButton());
+    await screen.findByText('Stripe card form');
+
+    expect(
+      await screen.findByText("We're no longer holding this time", {}, { timeout: 4000 }),
+    ).toBeVisible();
+    expect(screen.getByText('Stripe card form')).toBeInTheDocument();
+    expect(screen.queryByText(/You weren't charged/)).not.toBeInTheDocument();
   });
 
   it('quotes in the local currency for a booking made in Lagos', async () => {

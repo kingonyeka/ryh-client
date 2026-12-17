@@ -28,7 +28,7 @@ jest.mock('@/lib/auth', () => ({
 jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
 jest.mock('@/features/checkout/api', () => ({ getOrder: jest.fn(), payInstallment: jest.fn() }));
 jest.mock('@/features/profile/api', () => ({ getReceipt: jest.fn() }));
-jest.mock('@stripe/stripe-js/pure', () => ({ loadStripe: jest.fn(() => Promise.resolve(null)) }));
+jest.mock('@stripe/stripe-js/pure', () => ({ loadStripe: () => Promise.resolve(null) }));
 jest.mock('@stripe/react-stripe-js', () => ({
   EmbeddedCheckoutProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   EmbeddedCheckout: () => <p>Stripe card form</p>,
