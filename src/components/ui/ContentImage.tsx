@@ -1,8 +1,9 @@
 'use client';
 
 import Image, { type ImageProps } from 'next/image';
-import { useCallback, useState, useSyncExternalStore } from 'react';
+import { useCallback, useState } from 'react';
 
+import { useIsHydrated } from '@/hooks/useIsHydrated';
 import { cn } from '@/lib/utils';
 
 import { Skeleton } from './Skeleton';
@@ -17,8 +18,6 @@ type ContentImageProps = Omit<ImageProps, 'placeholder'> & {
   /** Shapes the skeleton (e.g. a radius); it fills the image's positioned parent. */
   skeletonClassName?: string;
 };
-
-const subscribeToNothing = () => () => undefined;
 
 function hasBlur(src: ImageProps['src']) {
   return typeof src === 'object' && 'blurDataURL' in src && Boolean(src.blurDataURL);
@@ -40,11 +39,7 @@ export function ContentImage({
   const isSkeleton = (preview ?? (hasBlur(props.src) ? 'blur' : 'skeleton')) === 'skeleton';
   const [isLoaded, setIsLoaded] = useState(false);
   // Hide the image for its skeleton only once React runs here, so it never stays hidden.
-  const isHydrated = useSyncExternalStore(
-    subscribeToNothing,
-    () => true,
-    () => false,
-  );
+  const isHydrated = useIsHydrated();
 
   // An image already in the cache may finish before React listens for its load event.
   const imageRef = useCallback((image: HTMLImageElement | null) => {
