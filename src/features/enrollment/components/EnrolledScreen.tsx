@@ -11,6 +11,7 @@ import { CheckCircleIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { formatPrice, getOrder, PaymentFrame } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
+import { retryTemporary } from '@/lib/retry';
 import { cn } from '@/lib/utils';
 
 import { getCalendarLinks } from '../api';
@@ -36,7 +37,7 @@ export function EnrolledScreen() {
     queryKey: ['order', orderId],
     queryFn: () => getOrder(orderId ?? ''),
     enabled: Boolean(orderId),
-    retry: false,
+    retry: retryTemporary,
   });
   const cohortId = order.data?.lines
     .map((line) => line.metadata?.cohortId)
@@ -45,7 +46,7 @@ export function EnrolledScreen() {
   const cohort = cohorts.data?.find((item) => item.id === cohortId);
   const calendar = useMutation({ mutationFn: getCalendarLinks });
 
-  if (!orderId || order.isError) {
+  if (!orderId || order.isLoadingError) {
     return (
       <PaymentFrame>
         <h1 className="text-h2 text-heading">You&apos;re in</h1>

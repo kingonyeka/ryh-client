@@ -8,8 +8,10 @@ jest.mock('@/hooks/useAccount', () => ({ useAccount: jest.fn() }));
 
 const mockUseAccount = jest.mocked(useAccount);
 
-function accountState(data: unknown, isPending = false) {
-  mockUseAccount.mockReturnValue({ data, isPending } as ReturnType<typeof useAccount>);
+function accountState(data: unknown, isPending = false, failureCount = 0) {
+  mockUseAccount.mockReturnValue({ data, isPending, failureCount } as ReturnType<
+    typeof useAccount
+  >);
 }
 
 describe('HeaderAccountLink', () => {
@@ -33,5 +35,12 @@ describe('HeaderAccountLink', () => {
 
     expect(screen.getByRole('status', { name: 'Loading your account' })).toBeInTheDocument();
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('offers Sign in after a first failure, while the app keeps trying', () => {
+    accountState(undefined, true, 1);
+    render(<HeaderAccountLink />);
+
+    expect(screen.getByRole('link', { name: 'Sign in' })).toBeVisible();
   });
 });

@@ -140,7 +140,7 @@ export function IntakeCard({ bookingId }: { bookingId: string }) {
       </SkeletonGroup>
     );
   }
-  if (intake.isError) {
+  if (intake.isLoadingError) {
     return (
       <Alert tone="error" title="We couldn't load Dr. Dieter's questions">
         Please check your connection and try again.

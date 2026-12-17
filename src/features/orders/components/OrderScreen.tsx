@@ -15,6 +15,7 @@ import { BOOK_HREF, DeclinedNotice, getOrder, type Order } from '@/features/chec
 import { ReceiptDialog, type BillingRecord } from '@/features/profile';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { getErrorCode } from '@/lib/api-client';
+import { retryTemporary } from '@/lib/retry';
 
 import { orderStatus, type PaymentRow } from '../order-view';
 import { OrderPayments } from './OrderPayments';
@@ -71,7 +72,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
     queryKey: ['order', orderId],
     queryFn: () => getOrder(orderId),
     enabled: Boolean(account.data),
-    retry: false,
+    retry: retryTemporary,
   });
   const order = query.data;
   // A first payment that never went through: its own payment page has the held time or place.
@@ -82,7 +83,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
     if (checkoutHref) router.replace(checkoutHref);
   }, [checkoutHref, router]);
 
-  if (account.isError || query.isError) {
+  if (account.isLoadingError || query.isLoadingError) {
     const isMissing = getErrorCode(query.error) === NOT_FOUND;
     return (
       <Frame>
@@ -98,7 +99,7 @@ export function OrderScreen({ orderId }: { orderId: string }) {
               variant="secondary"
               size="sm"
               className="mt-3 flex"
-              onClick={() => void (account.isError ? account.refetch() : query.refetch())}
+              onClick={() => void (account.isLoadingError ? account.refetch() : query.refetch())}
             >
               Try again
             </Button>

@@ -315,7 +315,7 @@ describe('PaymentScreen', () => {
 
   it('loads, fails and retries the booking', async () => {
     const user = userEvent.setup();
-    jest.mocked(getBooking).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    jest.mocked(getBooking).mockRejectedValueOnce(new ApiError(500, {}));
     renderWithClient(<PaymentScreen />);
 
     expect(screen.getByRole('status', { name: 'Loading your payment' })).toBeInTheDocument();

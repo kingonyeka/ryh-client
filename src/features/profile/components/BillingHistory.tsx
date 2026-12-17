@@ -64,7 +64,7 @@ export function BillingHistory() {
         </BillingBody>
       );
     }
-    if (history.isError) {
+    if (history.isLoadingError) {
       return (
         <BillingBody>
           <Alert tone="error" title="We couldn't load your billing history">

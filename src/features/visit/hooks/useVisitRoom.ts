@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { BOOKINGS_QUERY_KEY } from '@/features/consultations';
+import { retryTemporary } from '@/lib/retry';
 
 import {
   answerVisitQuestion,
@@ -30,7 +31,7 @@ export function useVisitRoom(bookingId: string, isEnabled: boolean) {
     queryKey: roomKey(bookingId),
     queryFn: () => getVisitRoom(bookingId),
     enabled: isEnabled,
-    retry: false,
+    retry: retryTemporary,
     refetchInterval: ({ state }) => (state.data && isVisitOver(state.data) ? false : POLL_MS),
     refetchIntervalInBackground: true,
   });

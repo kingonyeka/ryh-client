@@ -19,11 +19,12 @@ type HeaderAccountLinkProps = {
  * to the landing page, so this is how members get back to their portal.
  */
 export function HeaderAccountLink({ variant = 'bar', onNavigate }: HeaderAccountLinkProps) {
-  const { data: account, isPending } = useAccount();
+  const { data: account, isPending, failureCount } = useAccount();
   const isLoggedIn = Boolean(account);
 
-  // Until we know who's here, the button shimmers rather than flipping from "Sign in" (user).
-  if (isPending) {
+  // Until we know who's here, the button shimmers rather than flipping from "Sign in" (user). After
+  // a first failure it's "Sign in" while the app keeps trying: that can take a minute.
+  if (isPending && failureCount === 0) {
     return (
       <span
         role="status"

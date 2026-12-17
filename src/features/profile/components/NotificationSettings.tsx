@@ -41,7 +41,7 @@ export function NotificationSettings() {
   const [draft, setDraft] = useState<PreferencesDraft | null>(null);
 
   if (preferences.isPending) return <NotificationSettingsSkeleton />;
-  if (preferences.isError) {
+  if (preferences.isLoadingError) {
     return (
       <Alert tone="error" title="We couldn't load your notification settings">
         <p>{TRY_AGAIN}</p>

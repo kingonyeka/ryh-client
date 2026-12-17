@@ -63,13 +63,13 @@ export function AssessmentLoader({ skeleton, children }: AssessmentLoaderProps) 
     if (hasNoAssessment) router.replace(ASSESSMENT_HREF);
   }, [hasNoAssessment, router]);
 
-  if (assessment.isError && getAssessmentErrorKind(assessment.error) === 'expired') {
+  if (assessment.isLoadingError && getAssessmentErrorKind(assessment.error) === 'expired') {
     return (
       <ScreenMessage tone="error" {...ASSESSMENT_ERROR_MESSAGES.expired} action={START_AGAIN} />
     );
   }
 
-  if (questions.isError || assessment.isError) {
+  if (questions.isLoadingError || assessment.isLoadingError) {
     return (
       <ScreenMessage
         tone="error"
@@ -80,8 +80,8 @@ export function AssessmentLoader({ skeleton, children }: AssessmentLoaderProps) 
             variant="secondary"
             size="md"
             onClick={() => {
-              if (questions.isError) void questions.refetch();
-              if (assessment.isError) void assessment.refetch();
+              if (questions.isLoadingError) void questions.refetch();
+              if (assessment.isLoadingError) void assessment.refetch();
             }}
           >
             Try again

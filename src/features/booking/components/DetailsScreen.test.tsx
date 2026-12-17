@@ -204,7 +204,7 @@ describe('DetailsScreen', () => {
 
   it('lets people try again when the booking fails to load', async () => {
     const user = userEvent.setup();
-    jest.mocked(getBooking).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    jest.mocked(getBooking).mockRejectedValueOnce(new ApiError(500, {}));
     renderWithClient(<DetailsScreen />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load your booking");

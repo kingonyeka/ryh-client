@@ -1,6 +1,7 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { ApiError } from '@/lib/api-client';
 import { getCurrentAccount, logout } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
@@ -63,7 +64,7 @@ describe('ProfileLayout', () => {
 
   it('offers to try again when the account fails to load', async () => {
     const user = userEvent.setup();
-    mockGetCurrentAccount.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    mockGetCurrentAccount.mockRejectedValueOnce(new ApiError(500, {}));
     mockGetCurrentAccount.mockResolvedValue(TEST_ACCOUNT);
     renderLayout();
 

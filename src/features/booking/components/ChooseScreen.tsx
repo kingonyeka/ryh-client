@@ -98,7 +98,7 @@ export function ChooseScreen() {
   }
 
   const isLoading = types.isPending || products.isPending;
-  const hasFailed = types.isError || products.isError;
+  const hasFailed = types.isLoadingError || products.isLoadingError;
 
   return (
     <div className="px-6 pt-8 pb-32 md:px-8 md:pt-10 lg:pb-16">

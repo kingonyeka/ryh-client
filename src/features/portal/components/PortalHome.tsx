@@ -77,7 +77,7 @@ export function PortalHome() {
 
         {(account.isPending || (member && !isReady)) && <PortalHomeSkeleton />}
 
-        {account.isError && (
+        {account.isLoadingError && (
           <Alert tone="error" title="We couldn't load your account" className="mt-5 max-w-140">
             Please check your connection and try again.
             <Button

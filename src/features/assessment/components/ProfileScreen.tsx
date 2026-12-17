@@ -132,7 +132,7 @@ export function ProfileScreen() {
     if (hasNoAssessment) router.replace(ASSESSMENT_HREF);
   }, [hasNoAssessment, router]);
 
-  if (profile.isError) {
+  if (profile.isLoadingError) {
     const code = getErrorCode(profile.error);
     if (code === ASSESSMENT_ERROR.nothingAnswered) {
       return (

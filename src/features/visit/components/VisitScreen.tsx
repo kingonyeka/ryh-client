@@ -73,7 +73,7 @@ export function VisitScreen({ bookingId }: { bookingId: string }) {
     [router, bookingId],
   );
 
-  const failed = [account, booking, visit].find((query) => query.isError && !query.data);
+  const failed = [account, booking, visit].find((query) => query.isLoadingError);
   if (failed) {
     // Cancelled, unpaid or expired: its own page explains.
     if (getErrorCode(failed.error) === 'visit_not_booked') {

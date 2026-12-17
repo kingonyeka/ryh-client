@@ -212,7 +212,7 @@ describe('OrderScreen', () => {
 
   it('offers to try again when it fails to load', async () => {
     const user = userEvent.setup();
-    jest.mocked(getOrder).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    jest.mocked(getOrder).mockRejectedValueOnce(new ApiError(500, {}));
     renderWithClient(<OrderScreen orderId="order-1" />);
 
     await user.click(await screen.findByRole('button', { name: 'Try again' }));

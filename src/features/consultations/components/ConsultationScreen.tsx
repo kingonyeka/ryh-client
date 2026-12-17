@@ -92,7 +92,7 @@ export function ConsultationScreen({ bookingId }: { bookingId: string }) {
   const reports = useReports(isMember);
   const now = useNow();
   const booking = query.data;
-  const failed = account.isError ? account : query.isError ? query : undefined;
+  const failed = account.isLoadingError ? account : query.isLoadingError ? query : undefined;
 
   function renderBody() {
     if (getErrorCode(query.error) === BOOKING_NOT_FOUND) return <NotFoundAlert />;
@@ -120,7 +120,7 @@ export function ConsultationScreen({ bookingId }: { bookingId: string }) {
           <UpcomingVisit booking={booking} now={now} lastReport={reports.data?.[0]} />
         ) : report ? (
           <VisitReport reportId={report.id} shortName={booking.visitType.shortName} />
-        ) : reports.isError && status === 'completed' ? (
+        ) : reports.isLoadingError && status === 'completed' ? (
           <RetryAlert
             title="We couldn't load your report"
             isRetrying={reports.isFetching}

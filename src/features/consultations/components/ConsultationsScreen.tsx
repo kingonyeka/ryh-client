@@ -115,7 +115,7 @@ export function ConsultationsScreen() {
   const bookings = useBookings(isMember);
   const reports = useReports(isMember);
   const now = useNow();
-  const failed = account.isError ? account : bookings.isError ? bookings : undefined;
+  const failed = account.isLoadingError ? account : bookings.isLoadingError ? bookings : undefined;
 
   return (
     <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-12">

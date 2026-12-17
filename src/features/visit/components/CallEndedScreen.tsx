@@ -59,7 +59,7 @@ export function CallEndedScreen({ bookingId }: { bookingId: string }) {
   const minutes = WHOLE_MINUTES.test(param) ? param : undefined;
 
   function renderBody() {
-    const failed = [account, booking, visit].find((query) => query.isError && !query.data);
+    const failed = [account, booking, visit].find((query) => query.isLoadingError);
     if (failed) {
       const code = getErrorCode(failed.error);
       if (code === 'visit_not_booked') return <GoTo href={consultationHref(bookingId)} />;

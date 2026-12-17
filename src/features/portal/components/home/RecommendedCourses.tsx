@@ -104,7 +104,7 @@ export function RecommendedCourses() {
   const profile = assessment.data?.profile;
 
   // Nothing to offer without prices: the link to every course is still in the header's reach.
-  if (products.isError) return null;
+  if (products.isLoadingError) return null;
   // The match and the credit change how a card looks, so the cards wait for them too.
   const isLoading = products.isPending || credits.isPending || assessment.isPending;
   const cards = isLoading

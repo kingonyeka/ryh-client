@@ -29,10 +29,10 @@ export function useHome(isEnabled: boolean) {
     data,
     // isLoading, not isPending: a member outside the program never loads an enrolment.
     isLoading: queries.some((query) => query.isLoading),
-    hasFailed: queries.some((query) => query.isError),
-    isRetrying: queries.some((query) => query.isError && query.isFetching),
+    hasFailed: queries.some((query) => query.isLoadingError),
+    isRetrying: queries.some((query) => query.isLoadingError && query.isFetching),
     retry: () => {
-      queries.filter((query) => query.isError).forEach((query) => void query.refetch());
+      queries.filter((query) => query.isLoadingError).forEach((query) => void query.refetch());
     },
   };
 }

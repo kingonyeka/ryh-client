@@ -211,7 +211,7 @@ export function VisitReport({ reportId, shortName }: { reportId: string; shortNa
       </SkeletonGroup>
     );
   }
-  if (report.isError) {
+  if (report.isLoadingError) {
     return (
       <Alert tone="error" title="We couldn't load your report">
         Please check your connection and try again.
