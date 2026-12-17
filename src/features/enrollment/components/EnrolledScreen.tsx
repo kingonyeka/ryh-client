@@ -113,15 +113,15 @@ export function EnrolledScreen() {
         <CheckCircleIcon className="size-7" />
       </span>
       <div>
-        <h1 className="text-h2 text-heading md:text-h1">
+        <h1 className="text-h2 text-heading md:text-tagline">
           You&apos;re in{firstName ? `, ${firstName}` : ''}!
         </h1>
-        <p className="mt-2 text-body-lg text-muted">
+        <p className="mt-2 text-body-md text-muted">
           Your place{cohort ? ` in the ${cohort.name.split(' ')[0]} cohort` : ''} is confirmed.
           {account.data && ` We've emailed your receipt to ${account.data.email}.`}
         </p>
       </div>
-      <dl className="rounded-md bg-slate-100 px-5 py-3 text-body-md">
+      <dl className="rounded-md bg-slate-100 px-5 py-3 text-body-compact">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 py-2">
             <dt className="text-muted">{label}</dt>

@@ -31,9 +31,7 @@ type CohortChoiceProps = {
 export function CohortChoice({ cohorts, selectedId, onSelect }: CohortChoiceProps) {
   return (
     <fieldset>
-      <legend className="text-eyebrow tracking-wide text-muted uppercase">
-        Pick your start date
-      </legend>
+      <legend className="text-overline text-muted uppercase">Pick your start date</legend>
       <div className="mt-3 flex flex-col gap-3">
         {cohorts.map((cohort) => {
           const isOpen = isPickable(cohort);
@@ -42,7 +40,7 @@ export function CohortChoice({ cohorts, selectedId, onSelect }: CohortChoiceProp
             <label
               key={cohort.id}
               className={cn(
-                'flex items-center gap-4 rounded-lg border border-border bg-background p-4 md:gap-5 md:px-6',
+                'flex items-center gap-4 rounded-lg border border-border bg-background p-4 md:px-6 md:py-5',
                 'has-checked:border-primary has-checked:ring-1 has-checked:ring-primary',
                 'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
                 !isOpen && 'cursor-not-allowed opacity-60',
@@ -66,23 +64,26 @@ export function CohortChoice({ cohorts, selectedId, onSelect }: CohortChoiceProp
               <span className="hidden size-11 shrink-0 items-center justify-center rounded-md bg-info-50 text-info-700 sm:flex">
                 <CalendarIcon className="size-5" />
               </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-body-md font-bold text-heading">
-                  {formatStartDate(cohort.startsOn)}
+              {/* Phones: the places go under the date, which needs the whole line. */}
+              <span className="flex min-w-0 flex-1 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-body-md font-bold text-heading">
+                    {formatStartDate(cohort.startsOn)}
+                  </span>
+                  <span className="block text-body-compact text-muted">
+                    {[cohort.schedule, `${cohort.classCount} live sessions`]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
                 </span>
-                <span className="block text-body-compact text-muted">
-                  {[cohort.schedule, `${cohort.classCount} live sessions`]
-                    .filter(Boolean)
-                    .join(' · ')}
+                <span
+                  className={cn(
+                    'shrink-0 rounded-full px-2 py-1 text-caption font-semibold',
+                    isFew ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-heading',
+                  )}
+                >
+                  {placesLabel(cohort)}
                 </span>
-              </span>
-              <span
-                className={cn(
-                  'shrink-0 rounded-full px-2 py-1 text-caption font-semibold',
-                  isFew ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-heading',
-                )}
-              >
-                {placesLabel(cohort)}
               </span>
             </label>
           );

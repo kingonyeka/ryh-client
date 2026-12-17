@@ -37,7 +37,7 @@ export function NextSteps({ cohort }: { cohort: Cohort | undefined }) {
 
   return (
     <section aria-labelledby="whats-next">
-      <h2 id="whats-next" className="text-eyebrow tracking-wide text-muted uppercase">
+      <h2 id="whats-next" className="text-overline text-muted uppercase">
         What happens next
       </h2>
       <ul className="mt-4 flex flex-col gap-4">
@@ -47,7 +47,7 @@ export function NextSteps({ cohort }: { cohort: Cohort | undefined }) {
               <Icon className="size-5" />
             </span>
             <span>
-              <span className="block text-body-md font-bold text-heading">
+              <span className="block text-body-compact font-bold text-heading">
                 {href ? (
                   <Link href={href} className="hover:underline">
                     {title}
@@ -56,7 +56,7 @@ export function NextSteps({ cohort }: { cohort: Cohort | undefined }) {
                   title
                 )}
               </span>
-              <span className="block text-body-compact text-muted">{text}</span>
+              <span className="block text-caption text-muted">{text}</span>
             </span>
           </li>
         ))}

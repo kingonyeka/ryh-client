@@ -97,7 +97,7 @@ export function CohortScreen() {
           {Array.from({ length: COHORT_SKELETONS }, (_, index) => (
             <div
               key={index}
-              className="flex items-center gap-4 rounded-lg border border-border bg-background p-5"
+              className="flex items-center gap-4 rounded-lg border border-border bg-background p-4 md:px-6 md:py-5"
             >
               <Skeleton className="size-6 shrink-0 rounded-full" />
               <div className="flex-1">
@@ -141,7 +141,7 @@ export function CohortScreen() {
       <div className="mx-auto max-w-280">
         <Link
           href={BACK_TO_OPTIONS}
-          className="inline-flex items-center gap-2 rounded-md text-body-md font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex items-center gap-2 rounded-md text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <ArrowLeftIcon className="size-5" />
           Back to options
@@ -169,12 +169,10 @@ export function CohortScreen() {
               monthly={monthly.quote.data}
             />
             <section className="rounded-lg border border-border bg-background p-6">
-              <h2 className="text-eyebrow tracking-wide text-muted uppercase">
-                What&apos;s included
-              </h2>
-              <ul className="mt-4 flex flex-col gap-3">
+              <h2 className="text-overline text-muted uppercase">What&apos;s included</h2>
+              <ul className="mt-4 flex flex-col gap-4">
                 {INCLUDED.map((item) => (
-                  <li key={item} className="flex items-center gap-3 text-body-md text-heading">
+                  <li key={item} className="flex items-center gap-3 text-body-compact text-heading">
                     <CheckCircleIcon className="size-5 shrink-0 text-success-500" />
                     {item}
                   </li>

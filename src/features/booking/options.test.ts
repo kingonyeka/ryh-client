@@ -33,7 +33,22 @@ describe('buildOptions', () => {
     });
     expect(fit?.selection.lines).toEqual([
       { label: 'Price', value: '$149' },
-      { label: 'Credit toward the Reset', value: '$149' },
+      { label: 'If you join the program', value: '$149 off' },
+    ]);
+    expect(fit?.selection.summary).toBe(
+      '30-min video call with Dr. Dieter to check the 12-week program is right for you.',
+    );
+  });
+
+  it('includes a written plan with the strategy consultation', () => {
+    const strategy = buildOptions(ALL)[1];
+
+    expect(strategy?.selection.summary).toBe(
+      '75-min video call with Dr. Dieter, plus a written personal plan',
+    );
+    expect(strategy?.selection.lines).toEqual([
+      { label: 'Price', value: '$397' },
+      { label: 'Written plan', value: 'Included' },
     ]);
   });
 

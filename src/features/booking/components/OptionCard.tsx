@@ -22,6 +22,8 @@ const ICONS: Record<OptionIcon, { Icon: ComponentType<IconProps>; tile: string }
   masterclass: { Icon: PlaySquareIcon, tile: 'bg-success-50 text-success-800' },
 };
 
+const BELOW_TITLE = 'col-span-2 md:col-span-1 md:col-start-1';
+
 type OptionCardProps = {
   option: OptionView;
   isSelected: boolean;
@@ -35,7 +37,7 @@ export function OptionCard({ option, isSelected, onSelect }: OptionCardProps) {
   return (
     <label
       className={cn(
-        'flex gap-4 rounded-lg border border-border bg-background p-5 md:gap-5 md:p-6',
+        'flex gap-4 rounded-lg border border-border bg-background p-5 md:px-6',
         'has-checked:border-primary has-checked:ring-1 has-checked:ring-primary',
         'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
       )}
@@ -62,40 +64,50 @@ export function OptionCard({ option, isSelected, onSelect }: OptionCardProps) {
       >
         <Icon className="size-6" />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="text-body-lg font-bold text-heading">{option.title}</span>
+      {/* The price has its own column, so a two-line price doesn't push the chips down (S1). On
+          phones it sits beside the title only, so the rest gets the card's full width. */}
+      <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:gap-x-2">
+        <span className="flex flex-wrap items-center gap-2 self-start">
+          <span className="text-body-md font-bold text-heading">{option.title}</span>
           {option.badge && (
-            <span className="inline-flex h-6 items-center rounded-full bg-orange-50 px-2 text-caption font-semibold text-orange-700">
+            <span className="inline-flex h-6 items-center rounded-full bg-orange-50 px-2 text-caption font-semibold whitespace-nowrap text-orange-700">
               {option.badge}
             </span>
           )}
         </span>
-        <span className="mt-2 flex flex-wrap gap-2">
+        <span className="col-start-2 self-start text-right md:row-span-4">
+          {option.price && (
+            <>
+              <span className="block text-subheading text-heading">{option.price.amount}</span>
+              <span className="block text-caption text-muted">{option.price.note}</span>
+            </>
+          )}
+        </span>
+        <span className={cn(BELOW_TITLE, 'mt-2 flex flex-wrap gap-2')}>
           {option.chips.map((chip) => (
             <span
               key={chip}
-              className="inline-flex h-6 items-center rounded-full bg-slate-100 px-2 text-caption font-semibold text-heading"
+              className="inline-flex h-6 items-center rounded-full bg-slate-100 px-2 text-caption font-semibold whitespace-nowrap text-heading"
             >
               {chip}
             </span>
           ))}
         </span>
-        <span className="mt-3 block text-body-md text-muted">{option.description}</span>
+        <span className={cn(BELOW_TITLE, 'mt-2 text-body-compact text-muted')}>
+          {option.description}
+        </span>
         {option.creditLine && (
-          <span className="mt-2 flex items-center gap-2 text-body-compact font-semibold text-success-800">
-            <CheckCircleIcon className="size-4 text-success-500" />
+          <span
+            className={cn(
+              BELOW_TITLE,
+              'mt-2 flex items-center gap-2 text-body-sm font-semibold text-success-800',
+            )}
+          >
+            <CheckCircleIcon className="size-4 shrink-0 text-success-500" />
             {option.creditLine}
           </span>
         )}
       </span>
-      {/* Its own column, so a two-line price doesn't push the chips down (S1). */}
-      {option.price && (
-        <span className="shrink-0 text-right">
-          <span className="block text-h3 text-heading">{option.price.amount}</span>
-          <span className="block text-caption text-muted">{option.price.note}</span>
-        </span>
-      )}
     </label>
   );
 }

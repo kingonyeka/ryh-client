@@ -97,12 +97,15 @@ function consultation(key: 'fit' | 'strategy', data: OptionData): OptionView | u
       : undefined,
     price: price ? { amount: formatPrice(price.unitAmount), note: ONE_TIME } : undefined,
     selection: {
-      summary: `${type.minutes}-min video call with Dr. Dieter`,
+      summary: isFit
+        ? `${type.minutes}-min video call with Dr. Dieter to check the 12-week program is right for you.`
+        : `${type.minutes}-min video call with Dr. Dieter, plus a written personal plan`,
       lines: [
         ...(price ? [{ label: 'Price', value: formatPrice(price.unitAmount) }] : []),
         ...(price && hasCredit
-          ? [{ label: 'Credit toward the Reset', value: formatPrice(price.unitAmount) }]
+          ? [{ label: 'If you join the program', value: `${formatPrice(price.unitAmount)} off` }]
           : []),
+        ...(isFit ? [] : [{ label: 'Written plan', value: 'Included' }]),
       ],
       nextSteps: ['Pick a time', 'Add your details', 'Pay securely'],
       footnote: 'Free reschedule up to 24h before',

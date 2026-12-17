@@ -44,11 +44,11 @@ export function OrderSummary({
         className,
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-background text-primary">
           <CalendarIcon className="size-4" />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-28">
           <p className="text-body-compact font-bold text-heading">{title}</p>
           <p className="text-caption text-muted">{subtitle}</p>
         </div>
@@ -58,7 +58,7 @@ export function OrderSummary({
             aria-expanded={isOpen}
             aria-controls={detailsId}
             onClick={() => setIsOpen((open) => !open)}
-            className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-body-compact font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="ml-auto flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-body-compact font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             Details
             <ChevronDownIcon

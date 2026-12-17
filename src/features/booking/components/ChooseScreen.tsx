@@ -41,12 +41,12 @@ const GROUPS: { key: OptionGroup; title: string; note: (maxPeople?: number) => s
 function NotSure() {
   return (
     <div className="px-5">
-      <h2 className="text-body-md font-bold text-heading">Not sure which to pick?</h2>
+      <h2 className="text-body-compact font-bold text-heading">Not sure which to pick?</h2>
       <p className="mt-2 text-body-sm text-muted">
         Answer 6 quick questions and we&apos;ll recommend the best start for you. It takes under 2
         minutes.
       </p>
-      <ButtonLink href={ASSESSMENT_HREF} variant="secondary" size="md" className="mt-4">
+      <ButtonLink href={ASSESSMENT_HREF} variant="secondary" size="sm" className="mt-4">
         Take the free assessment
       </ButtonLink>
     </div>
@@ -105,7 +105,7 @@ export function ChooseScreen() {
       <div className="mx-auto max-w-280">
         <Link
           href={ASSESSMENT_HREF}
-          className="inline-flex items-center gap-2 rounded-sm text-body-md font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex items-center gap-2 rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <ArrowLeftIcon className="size-5" />
           Back to assessment
@@ -138,7 +138,7 @@ export function ChooseScreen() {
                 {Array.from({ length: SKELETON_CARDS }, (_, index) => (
                   <div
                     key={index}
-                    className="flex gap-4 rounded-lg border border-border bg-background p-5 md:gap-5 md:p-6"
+                    className="flex gap-4 rounded-lg border border-border bg-background p-5 md:px-6"
                   >
                     <Skeleton className="size-6 shrink-0 rounded-full md:mt-3" />
                     <Skeleton className="hidden size-12 shrink-0 sm:block" />
@@ -161,9 +161,9 @@ export function ChooseScreen() {
                   if (inGroup.length === 0) return null;
                   return (
                     <section key={group.key} aria-label={group.title}>
-                      <h2 className="text-overline text-heading uppercase">
+                      <h2 className="text-overline text-muted uppercase">
                         {group.title}
-                        <span className="text-caption font-normal text-muted normal-case">
+                        <span className="text-caption font-normal tracking-normal text-muted normal-case">
                           {' '}
                           · {group.note(program.data?.maxPeople)}
                         </span>

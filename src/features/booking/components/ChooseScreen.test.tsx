@@ -53,7 +53,7 @@ describe('ChooseScreen', () => {
     expect(
       within(sidebar()).getByRole('heading', { name: 'Metabolic Reset Fit Consultation' }),
     ).toBeInTheDocument();
-    expect(within(sidebar()).getByText('Credit toward the Reset')).toBeInTheDocument();
+    expect(within(sidebar()).getByText('$149 off')).toBeInTheDocument();
     expect(within(sidebar()).getByRole('link', { name: 'Continue' })).toHaveAttribute(
       'href',
       '/book/time?type=fit',
