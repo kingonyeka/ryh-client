@@ -108,11 +108,31 @@ export const profileSchema = z.object({
     primary: offerSchema.extend({ reasons: z.array(z.string()) }),
     alternatives: z.array(offerSchema),
   }),
+  /** From the body answer, plus the goal weight once it's been asked on the call. */
+  measurements: z
+    .object({
+      heightCm: z.number(),
+      weightKg: z.number(),
+      bmi: z.number(),
+      age: z.number(),
+      goalWeightKg: z.number(),
+    })
+    .partial()
+    .optional(),
+  /** "What you told us": a line per answer, by section. */
+  summary: z.array(z.object({ title: z.string(), lines: z.array(z.string()) })).optional(),
 });
 
 /** GET /assessments/latest: the member's newest submitted assessment and its profile. */
 export const latestAssessmentSchema = z.object({
-  assessment: z.object({ id: z.string(), submittedAt: z.string().nullish() }),
+  assessment: z.object({
+    id: z.string(),
+    /** "RYH-A-1BEE56" */
+    reference: z.string().nullish(),
+    submittedAt: z.string().nullish(),
+    /** Includes the ones Dr. Dieter recorded on the call. */
+    answers: z.array(answerSchema).optional(),
+  }),
   profile: profileSchema,
 });
 

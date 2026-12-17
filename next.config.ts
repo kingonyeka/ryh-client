@@ -27,7 +27,6 @@ const emailLinks = [
   ['/videos/:slug', '/courses'],
   ['/certificates/:id', '/home'],
   ['/consultations/:id/waiting-room', '/consultations/:id/visit'],
-  ['/reports/:id', '/consultations'],
   ['/messages/:id', '/home'],
 ] as const;
 

@@ -18,6 +18,8 @@ export const inboxSchema = z.object({
   unread: z.number(),
   /** false until they book a call or join a course. */
   canMessage: z.boolean(),
+  /** "Mon–Fri, 9:00–17:00 CT" */
+  replyHours: z.string().nullish(),
 });
 
 export type Inbox = z.infer<typeof inboxSchema>;

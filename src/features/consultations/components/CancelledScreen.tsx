@@ -108,7 +108,7 @@ function WhatThisMeans({ booking }: { booking: MemberBooking }) {
               icon={ReportIcon}
               tileClassName="bg-navy-100"
               title="Dr. Dieter's notes stay here"
-              detail={`Your report from ${formatDay(lastReport.visitDate)} is still under Consultations whenever you need it.`}
+              detail={`Your report from ${formatDay(lastReport.visitDate)} is still under Reports whenever you need it.`}
             />
           )}
           {isFollowUp(booking) ? (

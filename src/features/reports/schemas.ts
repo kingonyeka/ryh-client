@@ -29,6 +29,8 @@ const reportContentSchema = z.object({
     }),
   ),
   nextSteps: z.array(z.string()),
+  /** What Dr. Dieter suggests buying next: a product slug, or "none". */
+  recommendation: z.object({ offerSlug: z.string(), reason: z.string() }).nullish(),
   followUp: z.string().nullish(),
 });
 

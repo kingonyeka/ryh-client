@@ -25,7 +25,7 @@ export const PORTAL_TABS: readonly PortalTab[] = [
   { label: 'Home', icon: HomeIcon, href: HOME_ROUTE },
   { label: 'Consultations', icon: CalendarIcon, href: '/consultations' },
   { label: 'Learn', icon: PlayCircleIcon },
-  { label: 'Reports', icon: ReportIcon },
+  { label: 'Reports', icon: ReportIcon, href: '/reports' },
   { label: 'Messages', icon: MessageIcon },
 ];
 
@@ -44,9 +44,10 @@ export const PORTAL_ACTIONS = {
   program: '/coaching',
   payments: '/profile/payments',
   calendar: '/calendar',
+  assessmentReport: '/reports/assessment',
 } as const;
 
-type UpcomingPage = 'liveClass' | 'course' | 'lesson' | 'assessmentReport';
+type UpcomingPage = 'liveClass' | 'course' | 'lesson';
 
 /**
  * Pages the next dashboard batches build (references/dashboard/plan.md). Until one has a path

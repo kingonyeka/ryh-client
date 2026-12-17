@@ -6,7 +6,6 @@ import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import {
   ArrowRightIcon,
   DocumentIcon,
@@ -16,17 +15,14 @@ import {
   type IconProps,
 } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
-import { useDownloadReport, useReport, type Report } from '@/features/reports';
+import {
+  PLAN_AREAS,
+  reportHref,
+  useDownloadReport,
+  useReport,
+  type Report,
+} from '@/features/reports';
 import { formatDay } from '@/lib/dates';
-
-/** The API's plan areas; "other" shows no chip. */
-const AREAS: Record<string, string> = {
-  nutrition: 'Nutrition',
-  activity: 'Movement',
-  sleep: 'Sleep',
-  stress: 'Stress',
-  medical: 'Medical',
-};
 
 /** Where a suggestion can be followed up; follow-ups and labs are arranged by the care team. */
 const SUGGESTION_LINKS: Record<string, { href: string; label: string }> = {
@@ -89,7 +85,9 @@ function ReportCard({ report, shortName }: { report: Report; shortName: string }
           >
             Download PDF
           </Button>
-          <ComingSoonButton className="@3xl:px-6">Read full report</ComingSoonButton>
+          <ButtonLink href={reportHref(report.id)} size="md" className="@3xl:px-6">
+            Read full report
+          </ButtonLink>
         </div>
       </section>
       {download.isError && (
@@ -117,9 +115,9 @@ function Plan({ report: { clinician, content } }: { report: Report }) {
             <div className="min-w-0">
               <h3 className="flex flex-wrap items-center gap-2 text-body-lg font-semibold text-heading">
                 {title}
-                {AREAS[area] && (
+                {PLAN_AREAS[area] && (
                   <span className="rounded-md bg-background px-2.5 py-1 text-caption font-semibold text-muted">
-                    {AREAS[area]}
+                    {PLAN_AREAS[area].label}
                   </span>
                 )}
               </h3>

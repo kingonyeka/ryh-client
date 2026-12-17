@@ -76,7 +76,7 @@ describe('ConsultationScreen', () => {
       expect(screen.getByText(/^Free to reschedule or cancel until/)).toBeInTheDocument();
       expect(
         within(screen.getByRole('region', { name: 'From your last visit' })).getByRole('link'),
-      ).toHaveAttribute('href', '/consultations/bk-past');
+      ).toHaveAttribute('href', '/reports/rep-1');
     });
 
     it('has no questions card when Dr. Dieter asks none, and no receipt for a free call', async () => {

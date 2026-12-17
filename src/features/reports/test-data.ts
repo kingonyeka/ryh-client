@@ -36,6 +36,7 @@ export function makeReport(overrides: Partial<Report> = {}): Report {
         { area: 'sleep', title: 'Lights out by 10:30 PM', detail: '' },
       ],
       nextSteps: ['Start on Monday.', 'Write down how you feel after lunch.'],
+      recommendation: { offerSlug: '12-week-reset', reason: 'We agreed the Reset fits you.' },
       followUp: 'Check in after 4 weeks.',
     },
     recommendations: [

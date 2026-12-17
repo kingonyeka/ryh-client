@@ -65,7 +65,11 @@ describe('PortalTabs', () => {
         'href',
         '/consultations',
       );
-      for (const name of ['Learn', 'Reports', 'Messages']) {
+      expect(within(nav).getByRole('link', { name: 'Reports' })).toHaveAttribute(
+        'href',
+        '/reports',
+      );
+      for (const name of ['Learn', 'Messages']) {
         const tab = within(nav).getByRole('link', { name });
         expect(tab).toHaveAttribute('aria-disabled', 'true');
         expect(tab).not.toHaveAttribute('href');

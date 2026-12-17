@@ -6,3 +6,15 @@ import { inboxSchema } from './schemas';
 export async function getInbox() {
   return inboxSchema.parse(await api<unknown>('/messages'));
 }
+
+export type NewConversation = {
+  topic: 'consultation' | 'billing' | 'coaching' | 'course' | 'general';
+  body: string;
+  /** One per message: sending the same one again (a retry) doesn't send it twice. */
+  clientId: string;
+};
+
+/** Writes to the care team. `403 messaging_not_available` if they haven't paid for anything. */
+export async function startConversation(message: NewConversation) {
+  await api<unknown>('/messages', { method: 'POST', body: message });
+}
