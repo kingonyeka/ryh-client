@@ -1,5 +1,7 @@
 import type { StaticImageData } from 'next/image';
 
+import type { ListPrice } from '@/features/checkout';
+
 export type MemberReview = {
   quote: string;
   name: string;
@@ -25,10 +27,7 @@ export type Cohort = {
   /** First live session, as a calendar date (YYYY-MM-DD). */
   startDate: string;
   capacity: number;
-  priceCents: number;
   instalments: number;
-  instalmentCents: number;
-  currency: string;
 };
 
 export type MemberStory = {
@@ -78,8 +77,8 @@ export type CourseCard = {
   eyebrow: string;
   title: string;
   meta: string;
-  priceCents: number;
-  /** Under the price: "or 3 × $549", "Lifetime access". */
+  price: ListPrice;
+  /** Under the price: "or 3 × {programInstalment}" (PriceText), "Lifetime access". */
   priceNote: string;
   /** Corner label on the photo; `accent` = orange. */
   badge: { label: string; isAccent?: boolean };

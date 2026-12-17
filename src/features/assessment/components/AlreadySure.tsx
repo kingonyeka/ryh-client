@@ -9,18 +9,22 @@ const INSTALMENTS = 3;
 
 type AlreadySureProps = {
   products?: readonly Product[];
+  /** What to show prices in (useDisplayCurrency). */
+  currency: string;
   /** Places per cohort, from the program (15 today). */
   maxPeople?: number;
 };
 
 /** "$1,497 paid in full, or 3 payments of $549 · 15 places per cohort", from what's known. */
-function terms(products: readonly Product[] | undefined, maxPeople: number | undefined) {
-  const plans = priceOf(products, RESET_SLUG)?.plans ?? [];
+function terms({ products, currency, maxPeople }: AlreadySureProps) {
+  const program = priceOf(products, RESET_SLUG, currency);
+  const plans = program?.plans ?? [];
+  const money = (amount: number) => formatPrice(amount, program?.currency ?? currency);
   const full = plans.find((plan) => plan.installments === FULL);
   const split = plans.find((plan) => plan.installments === INSTALMENTS);
   const price = [
-    full && `${formatPrice(full.amount)} paid in full`,
-    split && `${INSTALMENTS} payments of ${formatPrice(split.amount)}`,
+    full && `${money(full.amount)} paid in full`,
+    split && `${INSTALMENTS} payments of ${money(split.amount)}`,
   ]
     .filter(Boolean)
     .join(', or ');
@@ -28,8 +32,8 @@ function terms(products: readonly Product[] | undefined, maxPeople: number | und
 }
 
 /** P2·10: straight to the 12-week program for people who've already decided. */
-export function AlreadySure({ products, maxPeople }: AlreadySureProps) {
-  const details = terms(products, maxPeople);
+export function AlreadySure(props: AlreadySureProps) {
+  const details = terms(props);
 
   return (
     <section className="flex flex-col items-start gap-4 rounded-lg bg-slate-200 px-6 py-5 md:flex-row md:items-center">

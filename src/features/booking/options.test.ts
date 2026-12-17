@@ -7,7 +7,7 @@ import { TEST_PROGRAM, TEST_TYPES } from './test-data';
 
 jest.mock('@/lib/api-client', () => ({ api: jest.fn() }));
 
-const ALL = { types: TEST_TYPES, products: TEST_PRODUCTS, program: TEST_PROGRAM };
+const ALL = { types: TEST_TYPES, products: TEST_PRODUCTS, program: TEST_PROGRAM, currency: 'USD' };
 
 describe('buildOptions', () => {
   it('lists the five ways to start, in order, from the API', () => {
@@ -81,13 +81,34 @@ describe('buildOptions', () => {
     ]);
   });
 
+  it('shows naira to people who pay in naira, and dollars for a product sold only in dollars', () => {
+    const [fit, , resetOption] = buildOptions({ ...ALL, currency: 'NGN' });
+
+    expect(fit?.price?.amount).toBe('₦75,000');
+    expect(fit?.selection.lines).toContainEqual({
+      label: 'If you join the program',
+      value: '₦75,000 off',
+    });
+    expect(resetOption?.price).toEqual({ amount: '₦750,000', note: 'or 3 × ₦275,000' });
+
+    const dollarsOnly = TEST_PRODUCTS.map((product) => ({
+      ...product,
+      prices: product.prices.filter((price) => price.currency === 'USD'),
+    }));
+    const [inDollars] = buildOptions({ ...ALL, products: dollarsOnly, currency: 'NGN' });
+    expect(inDollars?.price?.amount).toBe('$149');
+  });
+
   it('leaves out what has not loaded, and the cohort when none is open', () => {
-    expect(buildOptions({ products: TEST_PRODUCTS }).map((o) => o.key)).toEqual([
+    expect(buildOptions({ products: TEST_PRODUCTS, currency: 'USD' }).map((o) => o.key)).toEqual([
       'reset',
       'course',
       'masterclass',
     ]);
-    expect(buildOptions({ types: TEST_TYPES }).map((o) => o.key)).toEqual(['fit', 'strategy']);
+    expect(buildOptions({ types: TEST_TYPES, currency: 'USD' }).map((o) => o.key)).toEqual([
+      'fit',
+      'strategy',
+    ]);
 
     const noCohort = buildOptions({ ...ALL, program: { ...TEST_PROGRAM, nextCohort: null } })[2];
     expect(noCohort?.badge).toBeUndefined();

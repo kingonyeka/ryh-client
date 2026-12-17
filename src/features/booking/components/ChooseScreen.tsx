@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ArrowLeftIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
-import { OPTION_PARAM, useProducts } from '@/features/checkout';
+import { OPTION_PARAM, useDisplayCurrency, useProducts } from '@/features/checkout';
 import { useProgram } from '@/features/enrollment';
 import { useAccount } from '@/hooks/useAccount';
 
@@ -80,6 +80,7 @@ export function ChooseScreen() {
   const types = useConsultationTypes();
   const products = useProducts();
   const program = useProgram();
+  const currency = useDisplayCurrency();
 
   const requested = searchParams.get(OPTION_PARAM);
   const selectedKey = isOptionKey(requested) ? requested : DEFAULT_OPTION;
@@ -87,6 +88,7 @@ export function ChooseScreen() {
     types: types.data,
     products: products.data,
     program: program.data,
+    currency,
   });
   const selected = options.find((option) => option.key === selectedKey) ?? options[0];
   const href = selected ? continueHref(selected.key, Boolean(account.data)) : ASSESSMENT_HREF;

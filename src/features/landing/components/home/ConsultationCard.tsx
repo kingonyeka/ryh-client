@@ -1,6 +1,6 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ChartSquareIcon, CheckCircleIcon, ClockIcon } from '@/components/ui/icons';
-import { formatMoney } from '@/lib/format-money';
+import { PriceText } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
 import { bookConsultationHref } from '../../constants';
@@ -58,7 +58,7 @@ export function ConsultationCard({ consultation }: { consultation: Consultation 
         <h3 className={cn('text-h3', tone.strong)}>{consultation.title}</h3>
         <p className={cn('mt-4 flex flex-wrap items-baseline gap-x-2', tone.strong)}>
           <span className="text-display">
-            {formatMoney(consultation.priceCents, 'USD', { isTrimmingWholeAmounts: true })}
+            <PriceText text={`{${consultation.id}}`} />
           </span>
           <span className={cn('text-body-compact', tone.soft)}>
             {CONSULTATIONS_SECTION.priceNote}
@@ -74,7 +74,9 @@ export function ConsultationCard({ consultation }: { consultation: Consultation 
         {consultation.includes.map((item) => (
           <li key={item} className="flex items-start gap-3">
             <CheckCircleIcon className={cn('size-6 shrink-0', tone.check)} />
-            <span className="py-0.5">{item}</span>
+            <span className="py-0.5">
+              <PriceText text={item} />
+            </span>
           </li>
         ))}
       </ul>

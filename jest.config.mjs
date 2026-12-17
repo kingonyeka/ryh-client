@@ -1,5 +1,8 @@
 import nextJest from 'next/jest.js';
 
+// Prices and times follow the browser's time zone: the same for every machine, and CI's (UTC).
+process.env.TZ = 'UTC';
+
 const createJestConfig = nextJest({ dir: './' });
 
 /** @type {import('jest').Config} */

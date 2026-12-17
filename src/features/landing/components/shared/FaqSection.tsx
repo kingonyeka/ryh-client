@@ -1,4 +1,5 @@
 import { Accordion } from '@/components/ui/Accordion';
+import { PriceText } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
 import { FAQ_SECTION } from '../../content/faq';
@@ -46,7 +47,11 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
   const items = entries.map((entry) => ({
     id: entry.id,
     title: entry.question,
-    content: <p>{entry.answer}</p>,
+    content: (
+      <p>
+        <PriceText text={entry.answer} />
+      </p>
+    ),
   }));
   const firstId = entries[0]?.id;
 
@@ -57,7 +62,9 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
           <h2 id={TITLE_ID} className="text-h1 text-foreground md:text-display">
             {FAQ_SECTION.title}
           </h2>
-          <p className="mt-5 max-w-100 text-body-md text-foreground">{FAQ_SECTION.intro}</p>
+          <p className="mt-5 max-w-100 text-body-md text-foreground">
+            <PriceText text={FAQ_SECTION.intro} />
+          </p>
         </div>
         <div data-reveal className={cn('w-full lg:shrink-0', style.width)}>
           {/* One answer at a time, in a list that keeps the same height (user). */}

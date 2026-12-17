@@ -1,10 +1,12 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+
+import { renderWithClient } from '@/test/render';
 
 import { CoursesTeaser } from './CoursesTeaser';
 
 describe('CoursesTeaser', () => {
   it('shows the two self-paced courses with their free intros coming soon', () => {
-    render(<CoursesTeaser />);
+    renderWithClient(<CoursesTeaser />);
 
     const section = within(screen.getByRole('region', { name: 'Learn at your own pace.' }));
     const courses = section
@@ -19,7 +21,7 @@ describe('CoursesTeaser', () => {
   });
 
   it('lists what every course includes and links to all courses', () => {
-    render(<CoursesTeaser />);
+    renderWithClient(<CoursesTeaser />);
 
     expect(screen.getByRole('heading', { level: 3, name: 'Every course includes' })).toBeVisible();
     [

@@ -5,6 +5,7 @@ import { useId, useState } from 'react';
 
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ChevronDownIcon, CloseIcon, MenuIcon } from '@/components/ui/icons';
+import { PriceText } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
 import { BOOK_CONSULTATION_LABEL, CTA_ROUTES, NAV_LINKS } from '../constants';
@@ -65,7 +66,9 @@ function ServicesItem({ label, isCurrent, onNavigate }: ServicesItemProps) {
                 <span className="block text-body font-semibold text-action-text">{title}</span>
                 <span className="block text-caption text-muted">{meta}</span>
               </span>
-              <span className="text-label text-action-text">{price}</span>
+              <span className="text-label text-action-text">
+                <PriceText text={price} />
+              </span>
             </Link>
           </li>
         ))}

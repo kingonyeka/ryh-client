@@ -24,7 +24,7 @@ describe('Recommendation', () => {
     render(
       <Recommendation
         primary={primary}
-        price={priceOf(TEST_PRODUCTS, primary.slug)}
+        price={priceOf(TEST_PRODUCTS, primary.slug, 'USD')}
         isPriceLoading={false}
       />,
     );
@@ -43,6 +43,20 @@ describe('Recommendation', () => {
       'href',
       '/book/time?type=fit&from=profile',
     );
+  });
+
+  it('says the price in the currency they pay in', () => {
+    const { primary } = makeProfile().recommendation;
+    render(
+      <Recommendation
+        primary={primary}
+        price={priceOf(TEST_PRODUCTS, primary.slug, 'NGN')}
+        isPriceLoading={false}
+      />,
+    );
+
+    expect(screen.getByText('₦75,000')).toBeInTheDocument();
+    expect(screen.getByText('One-time · NGN')).toBeInTheDocument();
   });
 
   it('sends people to the courses for the course, and hides a price it does not have', () => {
@@ -70,6 +84,7 @@ describe('OtherWays', () => {
   it('shows each alternative with its price, worded for what is recommended', () => {
     render(
       <OtherWays
+        currency="USD"
         alternatives={alternatives}
         primarySlug="complete-course"
         products={TEST_PRODUCTS}
@@ -92,7 +107,12 @@ describe('OtherWays', () => {
   it('offers the Masterclass under the course, priced', () => {
     const { alternatives: forFit } = makeProfile().recommendation;
     render(
-      <OtherWays alternatives={forFit} primarySlug="fit-consultation" products={TEST_PRODUCTS} />,
+      <OtherWays
+        currency="USD"
+        alternatives={forFit}
+        primarySlug="fit-consultation"
+        products={TEST_PRODUCTS}
+      />,
     );
 
     expect(screen.getByRole('link', { name: 'Or start with the $97 Masterclass' })).toHaveAttribute(
@@ -104,7 +124,7 @@ describe('OtherWays', () => {
 
   it('leaves prices and the Masterclass out until products load', () => {
     const { alternatives: forFit } = makeProfile().recommendation;
-    render(<OtherWays alternatives={forFit} primarySlug="fit-consultation" />);
+    render(<OtherWays currency="USD" alternatives={forFit} primarySlug="fit-consultation" />);
 
     expect(screen.queryByText('$397')).not.toBeInTheDocument();
     expect(screen.queryByText(/Masterclass/)).not.toBeInTheDocument();
@@ -113,7 +133,7 @@ describe('OtherWays', () => {
 
 describe('AlreadySure', () => {
   it('gives the price plans and places per cohort from the API', () => {
-    render(<AlreadySure products={TEST_PRODUCTS} maxPeople={15} />);
+    render(<AlreadySure currency="USD" products={TEST_PRODUCTS} maxPeople={15} />);
 
     expect(
       screen.getByText('$1,497 paid in full, or 3 payments of $549 · 15 places per cohort'),
@@ -125,13 +145,13 @@ describe('AlreadySure', () => {
   });
 
   it('shows what it knows', () => {
-    const { rerender } = render(<AlreadySure products={TEST_PRODUCTS} />);
+    const { rerender } = render(<AlreadySure currency="USD" products={TEST_PRODUCTS} />);
     expect(screen.getByText('$1,497 paid in full, or 3 payments of $549')).toBeInTheDocument();
 
-    rerender(<AlreadySure maxPeople={15} />);
+    rerender(<AlreadySure currency="USD" maxPeople={15} />);
     expect(screen.getByText('15 places per cohort')).toBeInTheDocument();
 
-    rerender(<AlreadySure />);
+    rerender(<AlreadySure currency="USD" />);
     expect(screen.getByRole('heading', { name: /Already sure/ }).nextSibling).toBeNull();
   });
 });

@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
-import { formatMoney } from '@/lib/format-money';
+import { PriceText } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
 import type { CourseCard as Course } from '../../types';
@@ -38,9 +38,11 @@ export function CourseCard({ course }: { course: Course }) {
         <h3 className="mt-3 text-body-md font-bold text-foreground">{course.title}</h3>
         <p className="mt-2 text-caption text-muted">{course.meta}</p>
         <p className="mt-3 text-h1-mobile text-foreground">
-          {formatMoney(course.priceCents, 'USD', { isTrimmingWholeAmounts: true })}
+          <PriceText text={`{${course.price}}`} />
         </p>
-        <p className="mt-1 text-caption text-muted">{course.priceNote}</p>
+        <p className="mt-1 text-caption text-muted">
+          <PriceText text={course.priceNote} />
+        </p>
         <div className="mt-auto pt-5">
           {course.action.href ? (
             <ButtonLink href={course.action.href} variant="secondary" className={BUTTON_CLASSES}>

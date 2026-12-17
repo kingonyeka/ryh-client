@@ -14,6 +14,7 @@ import {
   VideoIcon,
   type IconProps,
 } from '@/components/ui/icons';
+import { PriceText } from '@/features/checkout';
 
 import { CTA_ROUTES, MARKETING_ROUTES } from '../constants';
 import { getNextCohort } from '../content/cohort';
@@ -52,8 +53,12 @@ function ServiceCard({ service, onNavigate }: ServiceCardProps) {
       <p className="mt-2 mb-6 text-body-compact text-muted xl:mb-12">{description}</p>
       <div className="mt-auto border-t border-border pt-4">
         <p className="flex items-baseline gap-2 text-action-text">
-          <span className="text-h3">{price}</span>
-          <span className="text-caption text-muted">{priceNote}</span>
+          <span className="text-h3">
+            <PriceText text={price} />
+          </span>
+          <span className="text-caption text-muted">
+            <PriceText text={priceNote} />
+          </span>
         </p>
         <Link
           href={href}

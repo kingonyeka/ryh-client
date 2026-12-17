@@ -3,17 +3,14 @@ import type { Cohort } from '../types';
 // Cohorts run each quarter: January–March, April–June, July–September, October–December (user).
 // Each starts on the second Monday of its first month. Once that month arrives, the site moves
 // on to the next cohort ("join the next one").
-// TODO(catalogue): load cohorts, places left and prices from the catalogue API once it exists.
+// TODO(catalogue): load cohorts and places left from the catalogue API once it exists.
 const COHORT_START_MONTHS = [0, 3, 6, 9] as const;
 const MONDAY = 1;
 const DAYS_IN_WEEK = 7;
 
 const COHORT_TERMS = {
   capacity: 15,
-  priceCents: 149_700,
   instalments: 3,
-  instalmentCents: 54_900,
-  currency: 'USD',
 } as const;
 
 /** The second Monday of a month, as YYYY-MM-DD (calendar day, UTC). */

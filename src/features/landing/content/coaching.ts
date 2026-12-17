@@ -1,8 +1,5 @@
 /** Frame 03: the 12-Week Metabolic Reset page. */
 
-// TODO(catalogue): the Fit Consultation price from the catalogue API once it exists.
-export const FIT_CONSULTATION_PRICE_CENTS = 14_900;
-
 export const COACHING_HERO = {
   eyebrow: 'Coaching program',
   title: 'The 12-Week Metabolic Reset',

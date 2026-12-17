@@ -4,7 +4,7 @@ import type { FaqEntry } from '../types';
 export const FAQ_SECTION = {
   title: "Questions? We've got answers.",
   intro:
-    'Still unsure? Book a 30-minute Fit Consultation. The $149 is credited if you enroll within 7 days.',
+    'Still unsure? Book a 30-minute Fit Consultation. The {fit} is credited if you enroll within 7 days.',
 } as const;
 
 // TODO(copy): answers 2–4 are drafts for the client to approve. The supplied answers belonged to
@@ -37,7 +37,7 @@ export const LANDING_FAQ: readonly FaqEntry[] = [
 ];
 
 // TODO(copy): answers 2–5 are drafts for the client to approve, written only from what the site
-// already says (the course is included; the $149 is credited within 7 days).
+// already says (the course is included; the fee is credited within 7 days).
 export const COACHING_FAQ: readonly FaqEntry[] = [
   {
     id: 'results',
@@ -61,7 +61,7 @@ export const COACHING_FAQ: readonly FaqEntry[] = [
     id: 'fit-consultation-credit',
     question: 'Is the Fit Consultation fee credited?',
     answer:
-      'Yes. If you join the coaching within 7 days of your Fit Consultation, the $149 comes off the price.',
+      'Yes. If you join the coaching within 7 days of your Fit Consultation, the {fit} comes off the price.',
   },
   {
     id: 'insurance',

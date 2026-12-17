@@ -13,7 +13,7 @@ import {
   MessageIcon,
   VideoIcon,
 } from '@/components/ui/icons';
-import { formatPrice, priceOf, useProducts } from '@/features/checkout';
+import { formatPrice, priceOf, useDisplayCurrency, useProducts } from '@/features/checkout';
 
 import {
   CONSULTATION_FIRST_HREF,
@@ -154,7 +154,8 @@ export function SafetyPassed({ sections, isGuest, backHref }: SafetyPassedProps)
 /** SC2·08: any "yes" means a consultation first. */
 export function TalkFirst({ backHref }: { backHref: string }) {
   const products = useProducts();
-  const price = products.data && priceOf(products.data, FIT_SLUG);
+  const currency = useDisplayCurrency();
+  const price = priceOf(products.data, FIT_SLUG, currency);
 
   return (
     <ResultCard

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { priceOf, useProducts } from '@/features/checkout';
+import { priceOf, useDisplayCurrency, useProducts } from '@/features/checkout';
 import { useProgram } from '@/features/enrollment';
 import { useAccount } from '@/hooks/useAccount';
 import { getErrorCode } from '@/lib/api-client';
@@ -48,6 +48,7 @@ type ProfileViewProps = {
 function ProfileView({ profile, assessmentId, firstName, isMember }: ProfileViewProps) {
   const isLocked = profile.drivers.some((driver) => driver.score === null);
   const products = useProducts();
+  const currency = useDisplayCurrency();
   const program = useProgram();
   const { primary, alternatives } = profile.recommendation;
 
@@ -87,7 +88,7 @@ function ProfileView({ profile, assessmentId, firstName, isMember }: ProfileView
         <div className="mt-14">
           <Recommendation
             primary={primary}
-            price={priceOf(products.data, primary.slug)}
+            price={priceOf(products.data, primary.slug, currency)}
             isPriceLoading={products.isPending}
           />
         </div>
@@ -96,10 +97,15 @@ function ProfileView({ profile, assessmentId, firstName, isMember }: ProfileView
             alternatives={alternatives}
             primarySlug={primary.slug}
             products={products.data}
+            currency={currency}
           />
         </div>
         <div className="mt-8">
-          <AlreadySure products={products.data} maxPeople={program.data?.maxPeople} />
+          <AlreadySure
+            products={products.data}
+            currency={currency}
+            maxPeople={program.data?.maxPeople}
+          />
         </div>
         <div className="mt-10">
           <ProfileActions assessmentId={assessmentId} isMember={isMember} />

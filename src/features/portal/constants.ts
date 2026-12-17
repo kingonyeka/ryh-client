@@ -36,12 +36,6 @@ export const ASSESSMENT_STEPS = [
   { number: 3, title: 'Get a recommendation', description: 'Consultation or course, your choice' },
 ] as const;
 
-// TODO(catalogue): load starting prices from the catalogue API once it exists. D·00's values,
-// in USD cents so they format like every other amount.
-export const CONSULTATION_FROM_CENTS = 14_900;
-export const COURSE_FROM_CENTS = 9_700;
-export const PRICE_CURRENCY = 'USD';
-
 /** Where the home page's actions go (flow decision; courses go to the courses page for now). */
 export const PORTAL_ACTIONS = {
   assessment: '/assessment',

@@ -30,7 +30,7 @@ jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
   getCurrentAccount: jest.fn(),
 }));
-jest.mock('../hooks/useViewerTimeZone', () => ({ useViewerTimeZone: () => 'America/New_York' }));
+jest.mock('@/hooks/useViewerTimeZone', () => ({ useViewerTimeZone: () => 'America/New_York' }));
 jest.mock('../api', () => ({
   getConsultationTypes: jest.fn(),
   getAvailability: jest.fn(),

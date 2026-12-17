@@ -6,6 +6,7 @@ function oneOff(
   kind: string,
   name: string,
   usd: number,
+  ngn: number,
   creditFor?: string[],
 ): Product {
   return {
@@ -14,12 +15,15 @@ function oneOff(
     kind,
     name,
     ...(creditFor && { creditFor }),
-    prices: [{ currency: 'USD', unitAmount: usd }],
+    prices: [
+      { currency: 'USD', unitAmount: usd },
+      { currency: 'NGN', unitAmount: ngn },
+    ],
   };
 }
 
 export const TEST_PRODUCTS: Product[] = [
-  oneOff('fit-consultation', 'consultation', 'Metabolic Reset Fit Consultation', 14900, [
+  oneOff('fit-consultation', 'consultation', 'Metabolic Reset Fit Consultation', 14900, 7_500_000, [
     '12-week-reset',
   ]),
   oneOff(
@@ -27,9 +31,10 @@ export const TEST_PRODUCTS: Product[] = [
     'consultation',
     'Weight & Metabolic Strategy Consultation',
     39700,
+    20_000_000,
   ),
-  oneOff('complete-course', 'video', 'Complete Course', 29700),
-  oneOff('metabolism-masterclass', 'video', 'Metabolism Masterclass', 9700),
+  oneOff('complete-course', 'video', 'Complete Course', 29700, 15_000_000),
+  oneOff('metabolism-masterclass', 'video', 'Metabolism Masterclass', 9700, 5_000_000),
   {
     id: 'id-12-week-reset',
     slug: '12-week-reset',
@@ -44,7 +49,14 @@ export const TEST_PRODUCTS: Product[] = [
           { installments: 3, amount: 54900, total: 164700 },
         ],
       },
-      { currency: 'NGN', unitAmount: 250000000 },
+      {
+        currency: 'NGN',
+        unitAmount: 75_000_000,
+        plans: [
+          { installments: 1, amount: 75_000_000, total: 75_000_000 },
+          { installments: 3, amount: 27_500_000, total: 82_500_000 },
+        ],
+      },
     ],
   },
 ];

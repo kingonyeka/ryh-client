@@ -5,7 +5,7 @@ import { recommendedCards } from './recommended';
 
 describe('recommendedCards', () => {
   it('lists the program and the courses on sale, with their prices', () => {
-    const cards = recommendedCards({ products: TEST_PRODUCTS });
+    const cards = recommendedCards({ products: TEST_PRODUCTS, currency: 'USD' });
 
     expect(cards.map((card) => [card.slug, card.price?.amount, card.price?.note])).toEqual([
       ['12-week-reset', '$1,497', 'or 3 × $549'],
@@ -16,12 +16,18 @@ describe('recommendedCards', () => {
     expect(cards[0]?.meta).toBe('12 weeks · Live coaching');
   });
 
+  it('prices them in naira for people who pay in naira', () => {
+    const [reset] = recommendedCards({ products: TEST_PRODUCTS, currency: 'NGN' });
+
+    expect(reset?.price).toEqual({ amount: '₦750,000', note: 'or 3 × ₦275,000' });
+  });
+
   it('leaves out what is not on sale, and a price it does not know', () => {
     const products = TEST_PRODUCTS.filter((product) => product.slug === 'complete-course').map(
       (product) => ({ ...product, prices: [] }),
     );
 
-    const cards = recommendedCards({ products });
+    const cards = recommendedCards({ products, currency: 'USD' });
 
     expect(cards).toHaveLength(1);
     expect(cards[0]?.price).toBeUndefined();
@@ -32,6 +38,7 @@ describe('recommendedCards', () => {
     const matchOf = (recommendation = profile.recommendation) =>
       recommendedCards({
         products: TEST_PRODUCTS,
+        currency: 'USD',
         profile: { ...profile, recommendation },
       }).find((card) => card.isMatch)?.slug;
 
@@ -57,7 +64,11 @@ describe('recommendedCards', () => {
       expiresAt: null,
     };
 
-    const [reset, course, masterclass] = recommendedCards({ products, credits: [credit] });
+    const [reset, course, masterclass] = recommendedCards({
+      products,
+      credits: [credit],
+      currency: 'USD',
+    });
 
     expect(reset?.credit).toEqual({
       text: 'Your $149 credit comes off the price',

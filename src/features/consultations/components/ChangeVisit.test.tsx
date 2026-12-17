@@ -42,7 +42,7 @@ jest.mock('@/lib/api-client', () => ({
   ...jest.requireActual('@/lib/api-client'),
   api: jest.fn(),
 }));
-jest.mock('@/features/booking/hooks/useViewerTimeZone', () => ({
+jest.mock('@/hooks/useViewerTimeZone', () => ({
   useViewerTimeZone: () => 'America/New_York',
 }));
 
