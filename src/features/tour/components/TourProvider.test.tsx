@@ -146,6 +146,8 @@ describe('TourProvider', () => {
     await user.click(button('Skip for now'));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    // Tries twice more, here rather than in the middle of the next test.
+    await waitFor(() => expect(mockApi).toHaveBeenCalledTimes(3));
   });
 
   it.each([
