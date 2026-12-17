@@ -2,6 +2,7 @@
 
 import { useId, useState, type ChangeEvent } from 'react';
 
+import { QuestionFrame } from '@/components/ui/QuestionFrame';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { TextField } from '@/components/ui/TextField';
 import { getFieldErrors } from '@/lib/api-client';
@@ -21,7 +22,6 @@ import { useQuestionFlow, type QuestionProps } from '../hooks/useQuestionFlow';
 import { useTodayIso } from '../hooks/useTodayIso';
 
 import { BmiCard } from './BmiCard';
-import { QuestionFrame } from './QuestionFrame';
 
 // Typing saves after a pause; a units switch saves at once.
 const SAVE_DELAY_MS = 800;

@@ -81,11 +81,11 @@ describe('buildOptions', () => {
 });
 
 describe('continueHref', () => {
-  it('sends each option to its next step, the program through sign-up when signed out', () => {
+  it('sends each option to its next step, the program through its safety check when signed out', () => {
     expect(continueHref('fit', false)).toBe('/book/time?type=fit');
     expect(continueHref('strategy', true)).toBe('/book/time?type=strategy');
     expect(continueHref('reset', true)).toBe('/enroll/cohort');
-    expect(continueHref('reset', false)).toBe('/signup?next=%2Fenroll%2Fcohort');
+    expect(continueHref('reset', false)).toBe('/enroll/check');
     expect(continueHref('course', false)).toBe('/courses');
     expect(continueHref('masterclass', true)).toBe('/courses');
   });

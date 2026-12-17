@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 
 import { InfoIcon } from '@/components/ui/icons';
+import { QuestionFrame } from '@/components/ui/QuestionFrame';
 import { Radio } from '@/components/ui/Radio';
 import { TextField } from '@/components/ui/TextField';
 
@@ -14,8 +15,6 @@ import {
   type ConditionDraft,
 } from '../condition';
 import { useQuestionFlow, type QuestionProps } from '../hooks/useQuestionFlow';
-
-import { QuestionFrame } from './QuestionFrame';
 
 // Radios save at once; the medication name after a pause in typing.
 const NAME_SAVE_DELAY_MS = 800;

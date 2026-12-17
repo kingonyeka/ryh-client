@@ -2,16 +2,11 @@
 
 import { useEffect, type ReactNode } from 'react';
 
-import { Button } from '@/components/ui/Button';
-import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/icons';
-import { Keycap } from '@/components/ui/Keycap';
-import { ProgressBar } from '@/components/ui/ProgressBar';
-
-import type { SaveStatus } from '../hooks/useAnswerSaver';
-import { timeLeftLabel } from '../questions';
-
-import { SavedChip } from './SavedChip';
+import { Button } from './Button';
+import { ButtonLink } from './ButtonLink';
+import { ArrowLeftIcon, ArrowRightIcon } from './icons';
+import { Keycap } from './Keycap';
+import { ProgressBar } from './ProgressBar';
 
 // Enter continues unless it already does something where it was pressed.
 const ENTER_HANDLED_BY = 'a, button, textarea, select, [contenteditable="true"]';
@@ -20,14 +15,23 @@ export type QuestionFrameProps = {
   titleId: string;
   position: number;
   total: number;
+  /** Names the progress bar, e.g. "Assessment progress". */
+  progressLabel: string;
+  /** Instead of "Question 2 of 5". */
+  progressText?: string;
+  /** "About 45 sec left" */
+  timeLeft: string;
+  /** Top right, e.g. "Saved". */
+  status?: ReactNode;
   sectionNumber?: number;
   sectionTitle?: string;
   prompt: string;
   help?: string | null;
-  saveStatus: SaveStatus;
   backHref: string;
   canContinue: boolean;
   isContinuing: boolean;
+  /** Announced while it does. */
+  continuingLabel?: string;
   onContinue: () => void;
   /** Under the card on the left: "Skip" or "Skip to booking". */
   footerStart: ReactNode;
@@ -38,19 +42,23 @@ export type QuestionFrameProps = {
   children: ReactNode;
 };
 
-/** P2·02–07: progress, the question card with Back / Continue, and the line under it. */
+/** P2·02–07, SC2·02–06: progress, the question card with Back / Continue, and the line under it. */
 export function QuestionFrame({
   titleId,
   position,
   total,
+  progressLabel,
+  progressText = `Question ${position} of ${total}`,
+  timeLeft,
+  status,
   sectionNumber,
   sectionTitle,
   prompt,
   help,
-  saveStatus,
   backHref,
   canContinue,
   isContinuing,
+  continuingLabel = 'Saving your answer…',
   onContinue,
   footerStart,
   actionsCentre,
@@ -72,21 +80,19 @@ export function QuestionFrame({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [canContinue, isContinuing, onContinue]);
 
-  const progressText = `Question ${position} of ${total}`;
-
   return (
     <div className="px-6 pt-7 pb-8 md:px-8 md:pt-10">
       <div className="mx-auto max-w-180">
         <div className="flex items-center justify-between gap-4">
           <p className="text-body-compact font-bold text-heading">
-            {progressText} · {timeLeftLabel(position, total)}
+            {progressText} · {timeLeft}
           </p>
-          <SavedChip status={saveStatus} />
+          {status}
         </div>
         <ProgressBar
           value={position}
           max={total}
-          label="Assessment progress"
+          label={progressLabel}
           valueText={progressText}
           className="mt-3"
         />
@@ -130,7 +136,7 @@ export function QuestionFrame({
               className="min-w-fit flex-1 px-8 md:flex-none"
               disabled={!canContinue}
               isLoading={isContinuing}
-              loadingLabel="Saving your answer…"
+              loadingLabel={continuingLabel}
               onClick={onContinue}
             >
               Continue

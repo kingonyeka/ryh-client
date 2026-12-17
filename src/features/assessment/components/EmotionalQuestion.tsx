@@ -4,11 +4,10 @@ import { useState } from 'react';
 import { z } from 'zod';
 
 import { EyeOffIcon, LockIcon } from '@/components/ui/icons';
+import { QuestionFrame } from '@/components/ui/QuestionFrame';
 import { Radio } from '@/components/ui/Radio';
 
 import { useQuestionFlow, type QuestionProps } from '../hooks/useQuestionFlow';
-
-import { QuestionFrame } from './QuestionFrame';
 
 /** Q6 (P2·07): eating to cope, with "Prefer not to say" when the API allows it. */
 export function EmotionalQuestion(props: QuestionProps) {

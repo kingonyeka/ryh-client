@@ -196,13 +196,11 @@ describe('CohortScreen', () => {
     expect(await screen.findByRole('radio', { name: /Mon, Jan 11, 2027/ })).toBeInTheDocument();
   });
 
-  it('sends signed-out people to sign up first, then back here', async () => {
+  it('sends signed-out people to the safety check first', async () => {
     jest.mocked(getCurrentAccount).mockResolvedValue(null);
     renderWithClient(<CohortScreen />);
 
-    await waitFor(() =>
-      expect(mockReplace).toHaveBeenCalledWith('/signup?next=%2Fenroll%2Fcohort'),
-    );
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/check'));
     expect(getCohorts).not.toHaveBeenCalled();
   });
 });

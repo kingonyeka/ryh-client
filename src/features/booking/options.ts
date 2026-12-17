@@ -43,7 +43,8 @@ export const CREDIT_DAYS = 90;
 
 export const BOOK_TIME_HREF = '/book/time';
 export const ENROLL_HREF = '/enroll/cohort';
-export const SIGNUP_HREF = '/signup';
+/** Guests answer the safety check before they sign up (user, 2026-12-17). */
+export const SAFETY_CHECK_HREF = '/enroll/check';
 export const COURSES_HREF = '/courses';
 
 export function isOptionKey(value: string | null): value is OptionKey {
@@ -195,11 +196,9 @@ export function buildOptions(data: OptionData): OptionView[] {
   ].filter((option): option is OptionView => option !== undefined);
 }
 
-/** Where Continue goes for each option. The program needs an account (sign-in gate). */
+/** Where Continue goes for each option. Guests start the program with its safety check. */
 export function continueHref(key: OptionKey, isSignedIn: boolean) {
   if (key === 'fit' || key === 'strategy') return `${BOOK_TIME_HREF}?type=${key}`;
-  if (key === 'reset') {
-    return isSignedIn ? ENROLL_HREF : `${SIGNUP_HREF}?next=${encodeURIComponent(ENROLL_HREF)}`;
-  }
+  if (key === 'reset') return isSignedIn ? ENROLL_HREF : SAFETY_CHECK_HREF;
   return COURSES_HREF;
 }

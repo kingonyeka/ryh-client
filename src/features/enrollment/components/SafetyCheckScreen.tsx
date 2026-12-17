@@ -1,150 +1,214 @@
 'use client';
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useAccount } from '@/hooks/useAccount';
 
-import { BACK_TO_OPTIONS, ENROLL_ROUTES, SAFETY_CHECK, SIGN_UP_FIRST } from '../content';
+import {
+  BACK_TO_OPTIONS,
+  ENROLL_ROUTES,
+  SAFETY_CHECK,
+  SAFETY_STEP_PARAM,
+  safetyStepHref,
+} from '../content';
 import { useScreening, useSubmitScreening } from '../hooks/useScreening';
-import { NotEligibleCard } from './NotEligibleCard';
+import { getPendingAnswers, setPendingAnswers } from '../pending-answers';
+import {
+  answersToSend,
+  canOpen,
+  RESULT_STEP,
+  safetySteps,
+  SEX_STEP,
+  type SafetyAnswers,
+  type Sex,
+} from '../safety-steps';
+import { SafetyIntro } from './SafetyIntro';
 import { SafetyQuestion } from './SafetyQuestion';
+import { SafetyPassed, TalkFirst } from './SafetyResult';
 
-// The API asks four questions; the skeleton draws as many rows.
-const QUESTION_SKELETONS = 4;
+const POINT_SKELETONS = 3;
 
-const CARD_CLASSES = 'rounded-lg border border-border bg-background p-6 md:p-8';
-
-function QuestionsSkeleton() {
+function SafetySkeleton() {
   return (
-    <SkeletonGroup
-      label={SAFETY_CHECK.loading}
-      className={`${CARD_CLASSES} divide-y divide-border`}
-    >
-      {Array.from({ length: QUESTION_SKELETONS }, (_, index) => (
-        <div
-          key={index}
-          className="flex flex-col gap-3 py-5 first:pt-0 last:pb-0 md:flex-row md:items-center md:justify-between"
-        >
-          <Skeleton className="h-6 w-72 max-w-full rounded-sm" />
-          <Skeleton className="h-6 w-32 rounded-sm" />
-        </div>
-      ))}
-    </SkeletonGroup>
+    <div className="px-6 pt-6 pb-12 md:px-8 md:pt-16">
+      <h1 className="sr-only">{SAFETY_CHECK.title}</h1>
+      <SkeletonGroup
+        label={SAFETY_CHECK.loading}
+        className="mx-auto max-w-180 rounded-lg border border-border bg-background p-5 md:p-12"
+      >
+        <Skeleton className="h-8 w-32" />
+        <Skeleton className="mt-4 h-20 w-full max-w-120" />
+        <Skeleton className="mt-4 h-6 w-full max-w-100 rounded-sm" />
+        {Array.from({ length: POINT_SKELETONS }, (_, index) => (
+          <div key={index} className="mt-10 flex items-center gap-5">
+            <Skeleton className="size-12" />
+            <Skeleton className="h-10 flex-1" />
+          </div>
+        ))}
+      </SkeletonGroup>
+    </div>
   );
 }
 
+type FailedProps = { title: string; isRetrying: boolean; onRetry: () => void };
+
+function Failed({ title, isRetrying, onRetry }: FailedProps) {
+  return (
+    <div className="mx-auto max-w-180 px-6 pt-6 pb-12 md:px-8 md:pt-16">
+      <h1 className="sr-only">{SAFETY_CHECK.title}</h1>
+      <Alert tone="error" title={title}>
+        {SAFETY_CHECK.tryAgainHint}
+        <Button
+          variant="secondary"
+          size="sm"
+          className="mt-3 flex"
+          isLoading={isRetrying}
+          loadingLabel="Trying again…"
+          onClick={onRetry}
+        >
+          Try again
+        </Button>
+      </Alert>
+    </div>
+  );
+}
+
+const forgetPending = { onSuccess: () => setPendingAnswers(null) };
+
 /**
- * `/enroll/check` "Before you start" (not designed): four yes/no safety questions the API asks
- * before a place can be held. A pass goes on to the start dates; any "yes" offers a consultation
- * first. Members only, like the rest of the sign-up.
+ * `/enroll/check` (SC2·01–08): one safety question at a time, before a place in the program can be
+ * held. The question is in the URL, so the browser's Back works; the answers never are. Guests
+ * answer first and sign up after (user, 2026-12-17); their answers are then sent for the member.
  */
 export function SafetyCheckScreen() {
   const router = useRouter();
+  const stepId = useSearchParams().get(SAFETY_STEP_PARAM);
   const account = useAccount();
   const isMember = Boolean(account.data);
   const screening = useScreening(isMember);
   const submit = useSubmitScreening();
-  const [answers, setAnswers] = useState<Record<string, boolean>>({});
-  const [isChanging, setIsChanging] = useState(false);
+  const resend = useSubmitScreening();
+
+  const [pending, setPending] = useState(getPendingAnswers);
+  const [sex, setSex] = useState<Sex>();
+  const [answers, setAnswers] = useState<SafetyAnswers>({});
+  const [isEligible, setIsEligible] = useState(pending?.eligible);
+
   const status = screening.data?.status;
-  const questions = screening.data?.questions ?? [];
-  const isComplete = questions.length > 0 && questions.every((q) => q.key in answers);
+  const apiQuestions = screening.data?.questions;
+  const steps = safetySteps(sex, apiQuestions);
 
+  // Back from signing up: what they answered as a guest now counts for their account.
+  const toResend = isMember && status === 'missing' && submit.isIdle ? pending : null;
+  const hasResent = useRef(false);
+  const { mutate: sendAgain } = resend;
   useEffect(() => {
-    if (account.isSuccess && !account.data) router.replace(SIGN_UP_FIRST);
-  }, [account.isSuccess, account.data, router]);
+    if (!toResend || hasResent.current) return;
+    hasResent.current = true;
+    sendAgain(toResend.answers, forgetPending);
+  }, [toResend, sendAgain]);
 
-  // A pass, just now or within the last 90 days, goes straight on to the start dates.
+  // A pass from before goes straight on to the start dates; one just now gets its own screen.
+  const hasPassedBefore = status === 'passed' && submit.isIdle;
   useEffect(() => {
-    if (status === 'passed') router.replace(ENROLL_ROUTES.cohort);
-  }, [status, router]);
+    if (hasPassedBefore) router.replace(ENROLL_ROUTES.cohort);
+  }, [hasPassedBefore, router]);
 
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (!isComplete) return;
-    submit.mutate(answers, {
-      onSuccess: () => {
-        setIsChanging(false);
-        setAnswers({});
+  if (account.isLoadingError || screening.isLoadingError) {
+    const failed = account.isLoadingError ? account : screening;
+    return (
+      <Failed
+        title={SAFETY_CHECK.loadError}
+        isRetrying={failed.isFetching}
+        onRetry={() => void failed.refetch()}
+      />
+    );
+  }
+  if (toResend && resend.isError) {
+    return (
+      <Failed
+        title={SAFETY_CHECK.submitError}
+        isRetrying={false}
+        onRetry={() => sendAgain(toResend.answers, forgetPending)}
+      />
+    );
+  }
+  if (account.isPending || (isMember && screening.isPending) || toResend || hasPassedBefore) {
+    return <SafetySkeleton />;
+  }
+
+  const isGuest = !isMember;
+  const lastStep = steps.at(-1);
+  // Their answers are gone after a refresh: Back then leaves the check.
+  const canReview = canOpen(steps, steps.length, sex, answers);
+  const resultBack = canReview && lastStep ? safetyStepHref(lastStep.id) : BACK_TO_OPTIONS;
+
+  // Guests who come back to the check in the same tab see how it went.
+  const showsResult = stepId === RESULT_STEP || (!stepId && isGuest && pending !== null);
+  if (showsResult && isEligible) {
+    return (
+      <SafetyPassed
+        sections={canReview ? steps.map(({ section }) => section) : []}
+        isGuest={isGuest}
+        backHref={resultBack}
+      />
+    );
+  }
+  if ((showsResult && isEligible === false) || (status === 'not_eligible' && !stepId)) {
+    return <TalkFirst backHref={resultBack} />;
+  }
+
+  const index = steps.findIndex(({ id }) => id === stepId);
+  const step = steps[index];
+  if (!step || !canOpen(steps, index, sex, answers)) return <SafetyIntro isGuest={isGuest} />;
+
+  const { key } = step;
+  const answer = key === undefined ? undefined : answers[key];
+  const yesNo = answer === undefined ? undefined : answer ? 'yes' : 'no';
+  const previous = steps[index - 1];
+
+  function handleChange(next: string) {
+    if (submit.isError) submit.reset();
+    if (key === undefined) setSex(next === 'male' ? 'male' : 'female');
+    else setAnswers((current) => ({ ...current, [key]: next === 'yes' }));
+  }
+
+  function handleContinue() {
+    const next = steps[index + 1];
+    if (next) {
+      router.push(safetyStepHref(next.id));
+      return;
+    }
+    const sent = answersToSend(sex, answers, apiQuestions);
+    submit.mutate(sent, {
+      onSuccess: ({ eligible }) => {
+        setIsEligible(eligible);
+        if (isGuest) {
+          const kept = { answers: sent, eligible };
+          setPendingAnswers(kept);
+          setPending(kept);
+        }
+        router.push(safetyStepHref(RESULT_STEP));
       },
     });
   }
 
-  function renderBody() {
-    if (!isMember || screening.isPending || status === 'passed') return <QuestionsSkeleton />;
-    if (screening.isError) {
-      return (
-        <Alert tone="error" title={SAFETY_CHECK.loadError}>
-          <p>{SAFETY_CHECK.tryAgainHint}</p>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="mt-3"
-            onClick={() => void screening.refetch()}
-          >
-            Try again
-          </Button>
-        </Alert>
-      );
-    }
-    if (status === 'not_eligible' && !isChanging) {
-      return <NotEligibleCard onChangeAnswers={() => setIsChanging(true)} />;
-    }
-    return (
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
-        <div className={`${CARD_CLASSES} divide-y divide-border`}>
-          {questions.map((question) => (
-            <SafetyQuestion
-              key={question.key}
-              questionKey={question.key}
-              text={question.text}
-              value={answers[question.key]}
-              onChange={(value) => setAnswers((current) => ({ ...current, [question.key]: value }))}
-            />
-          ))}
-        </div>
-        {submit.isError && (
-          <Alert tone="error" title={SAFETY_CHECK.submitError}>
-            {SAFETY_CHECK.tryAgainHint}
-          </Alert>
-        )}
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            size="md"
-            className="w-full gap-2 md:w-auto md:px-8"
-            disabled={!isComplete}
-            isLoading={submit.isPending}
-            loadingLabel={SAFETY_CHECK.submitting}
-          >
-            {SAFETY_CHECK.submit}
-            <ArrowRightIcon className="size-5" />
-          </Button>
-        </div>
-      </form>
-    );
-  }
-
   return (
-    <div className="px-6 pt-6 pb-16 md:px-8 md:pt-10">
-      <div className="mx-auto max-w-180">
-        <Link
-          href={BACK_TO_OPTIONS}
-          className="inline-flex items-center gap-2 rounded-md text-body-md font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          <ArrowLeftIcon className="size-5" />
-          Back to options
-        </Link>
-        <h1 className="mt-4 text-h2 text-heading md:text-tagline">{SAFETY_CHECK.title}</h1>
-        <p className="mt-2 text-body-lg text-muted">{SAFETY_CHECK.intro}</p>
-        <div className="mt-8">{renderBody()}</div>
-      </div>
-    </div>
+    <SafetyQuestion
+      key={step.id}
+      step={step}
+      position={index + 1}
+      total={steps.length}
+      value={step.id === SEX_STEP ? sex : yesNo}
+      onChange={handleChange}
+      backHref={previous ? safetyStepHref(previous.id) : ENROLL_ROUTES.check}
+      isSending={submit.isPending}
+      hasFailed={submit.isError}
+      onContinue={handleContinue}
+    />
   );
 }

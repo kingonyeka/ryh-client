@@ -7,8 +7,9 @@ import { useId, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { BOOK_HREF } from '@/features/checkout';
 
+import { SavedChip } from '../components/SavedChip';
 import { ASSESSMENT_ERROR_MESSAGES, getAssessmentErrorKind } from '../assessment-errors';
-import type { QuestionFrameProps } from '../components/QuestionFrame';
+import type { QuestionFrameProps } from '@/components/ui/QuestionFrame';
 import {
   ASSESSMENT_HREF,
   isSkippable,
@@ -17,6 +18,7 @@ import {
   RETURN_PARAM,
   RETURN_TO_REVIEW,
   REVIEW_HREF,
+  timeLeftLabel,
   type BuiltQuestionKey,
 } from '../questions';
 import type { Assessment, Question, QuestionList } from '../schemas';
@@ -89,7 +91,9 @@ export function useQuestionFlow({
       sectionTitle: section?.title,
       prompt: question.prompt,
       help: question.help,
-      saveStatus: saver.status,
+      progressLabel: 'Assessment progress',
+      timeLeft: timeLeftLabel(question.position, questionList.total),
+      status: <SavedChip status={saver.status} />,
       backHref: previousHref(questionKey),
       isContinuing,
       footerStart: isSkippable(questionKey) ? (

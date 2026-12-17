@@ -69,7 +69,7 @@ describe('ChooseScreen', () => {
     expect(mockReplace).toHaveBeenCalledWith('?option=reset', { scroll: false });
   });
 
-  it('sends a signed-out visitor to sign up before the program', async () => {
+  it('sends a signed-out visitor to the safety check before the program', async () => {
     mockSearch = 'option=reset';
     renderWithClient(<ChooseScreen />);
 
@@ -77,7 +77,7 @@ describe('ChooseScreen', () => {
     expect(within(sidebar()).getByText('Choose your cohort')).toBeInTheDocument();
     expect(within(sidebar()).getByRole('link', { name: 'Continue' })).toHaveAttribute(
       'href',
-      '/signup?next=%2Fenroll%2Fcohort',
+      '/enroll/check',
     );
   });
 

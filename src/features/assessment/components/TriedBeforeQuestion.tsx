@@ -1,12 +1,12 @@
 'use client';
 
+import { QuestionFrame } from '@/components/ui/QuestionFrame';
 import { useState } from 'react';
 
 import { useQuestionFlow, type QuestionProps } from '../hooks/useQuestionFlow';
 import { multiChoiceSchema } from '../schemas';
 
 import { MultiChoice, SelectedCount } from './MultiChoice';
-import { QuestionFrame } from './QuestionFrame';
 
 // Ticks wait for a pause, so quick ticking sends one request.
 const SAVE_DELAY_MS = 500;

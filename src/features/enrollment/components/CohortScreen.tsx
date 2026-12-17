@@ -13,7 +13,7 @@ import { useAccount } from '@/hooks/useAccount';
 import { getErrorCode } from '@/lib/api-client';
 
 import { holdPlace } from '../api';
-import { BACK_TO_OPTIONS, ENROLL_ROUTES, INCLUDED, SIGN_UP_FIRST } from '../content';
+import { BACK_TO_OPTIONS, ENROLL_ROUTES, INCLUDED } from '../content';
 import { holdErrorMessage } from '../hold-errors';
 import { useProgram } from '../hooks/useProgram';
 import {
@@ -54,9 +54,9 @@ export function CohortScreen() {
   const [chosenId, setChosenId] = useState<string>();
   const [plan, setPlan] = useState<Plan>(PLANS.full);
 
-  // The program needs an account: sign up (or log in) first, then come back here.
+  // Guests answer the safety check first, then sign up and come back here (user, 2026-12-17).
   useEffect(() => {
-    if (account.isSuccess && !account.data) router.replace(SIGN_UP_FIRST);
+    if (account.isSuccess && !account.data) router.replace(ENROLL_ROUTES.check);
   }, [account.isSuccess, account.data, router]);
 
   // No pass in the last 90 days: the safety check first. If it can't be read, the page carries
@@ -110,7 +110,7 @@ export function CohortScreen() {
         </SkeletonGroup>
       );
     }
-    if (cohorts.isError) {
+    if (cohorts.isLoadingError) {
       return (
         <Alert tone="error" title="We couldn't load the start dates">
           <p>Please check your connection and try again.</p>
