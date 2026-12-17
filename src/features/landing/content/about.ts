@@ -45,10 +45,6 @@ export const ABOUT_STORY = {
     'Dr. Dieter in 2019, in April 2025 and in June 2025, getting visibly slimmer in each photo',
   imageCaption: 'Dr. Dieter, 2019 to 2025',
   imageNote: 'Personal photos · individual results vary',
-  quote: "The biggest transformation wasn't what happened on the scale. It was what happened in my",
-  quoteAccent: 'understanding.',
-  quoteBody:
-    'I realized that I had spent years fighting my body without fully understanding why it was fighting back. That experience changed the direction of my work as a physician.',
 } as const;
 
 export const ABOUT_TIMELINE: readonly TimelineStep[] = [

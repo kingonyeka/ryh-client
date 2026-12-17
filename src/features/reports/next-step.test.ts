@@ -11,7 +11,12 @@ const CREDIT = {
 
 describe('nextStepOf', () => {
   it('gives what Dr. Dieter recommended, with a credit toward it', () => {
-    const step = nextStepOf({ recommendation: RESET, credits: [CREDIT], isInProgram: false });
+    const step = nextStepOf({
+      recommendation: RESET,
+      credits: [CREDIT],
+      isInProgram: false,
+      currency: 'NGN',
+    });
 
     expect(step).toMatchObject({ offer: '12-Week Metabolic Reset', href: '/coaching' });
     expect(nextStepText(step!)).toBe(
@@ -21,13 +26,27 @@ describe('nextStepOf', () => {
     expect(nextStepText({ ...step!, credit: undefined })).toBe(RESET.reason);
   });
 
+  it('leaves out a credit in another currency: checkout would not take it', () => {
+    const step = nextStepOf({
+      recommendation: RESET,
+      credits: [CREDIT],
+      isInProgram: false,
+      currency: 'USD',
+    });
+
+    expect(step?.credit).toBeUndefined();
+  });
+
   it("doesn't sell the program to someone in it", () => {
-    expect(nextStepOf({ recommendation: RESET, credits: [], isInProgram: true })).toBeUndefined();
+    expect(
+      nextStepOf({ recommendation: RESET, credits: [], isInProgram: true, currency: 'NGN' }),
+    ).toBeUndefined();
     expect(
       nextStepOf({
         recommendation: { offerSlug: 'complete-course', reason: '' },
         credits: undefined,
         isInProgram: true,
+        currency: 'NGN',
       }),
     ).toMatchObject({ href: '/courses' });
   });
@@ -38,10 +57,13 @@ describe('nextStepOf', () => {
         recommendation: { offerSlug, reason: '' },
         credits: [],
         isInProgram: false,
+        currency: 'NGN',
       });
 
     expect(none('none')).toBeUndefined();
     expect(none('something-new')).toBeUndefined();
-    expect(nextStepOf({ recommendation: null, credits: [], isInProgram: false })).toBeUndefined();
+    expect(
+      nextStepOf({ recommendation: null, credits: [], isInProgram: false, currency: 'NGN' }),
+    ).toBeUndefined();
   });
 });

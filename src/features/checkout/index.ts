@@ -45,5 +45,5 @@ export { paymentErrorMessage } from './payment-errors';
 export { useCredits } from './hooks/useCredits';
 export { useDisplayCurrency } from './hooks/useDisplayCurrency';
 export { PRODUCTS_QUERY_KEY, useProducts } from './hooks/useProducts';
-export { formatPrice, priceOf } from './products';
+export { creditFor, formatPrice, priceCurrency, priceOf } from './products';
 export type { Credit, Installment, Order, Payment, Product, ProductPrice, Quote } from './schemas';

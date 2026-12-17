@@ -11,7 +11,7 @@ export function ContactCards() {
   return (
     // Two by two only where the email still fits on one line.
     <div className="@container">
-      <ul className="grid gap-3 @lg:grid-cols-2">
+      <ul className="grid gap-3 @[30rem]:grid-cols-2">
         {CONTACT_DETAILS.map(({ id, label, value, note, action }) => {
           const Icon = ICONS[id];
           return (

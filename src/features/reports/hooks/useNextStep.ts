@@ -1,6 +1,6 @@
 'use client';
 
-import { useCredits } from '@/features/checkout';
+import { priceCurrency, useCredits, useDisplayCurrency, useProducts } from '@/features/checkout';
 import { useCoachingMe } from '@/features/enrollment';
 
 import { nextStepOf } from '../next-step';
@@ -12,9 +12,15 @@ const FINISHED = 'finished';
 export function useNextStep(report: Report) {
   const credits = useCredits();
   const coaching = useCoachingMe();
-  if (credits.isLoading || coaching.isLoading) return undefined;
+  const products = useProducts();
+  const displayCurrency = useDisplayCurrency();
+  if (credits.isLoading || coaching.isLoading || products.isLoading) return undefined;
+
+  const { recommendation } = report.content;
+  const product = products.data?.find(({ slug }) => slug === recommendation?.offerSlug);
   return nextStepOf({
-    recommendation: report.content.recommendation,
+    recommendation,
+    currency: product ? priceCurrency(product, displayCurrency) : displayCurrency,
     credits: credits.data,
     isInProgram: coaching.data?.enrolments.some(({ state }) => state !== FINISHED) ?? false,
   });

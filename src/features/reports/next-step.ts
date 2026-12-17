@@ -1,4 +1,4 @@
-import { formatPrice, type Credit } from '@/features/checkout';
+import { creditFor, formatPrice, type Credit } from '@/features/checkout';
 import { PROGRAM_SLUG } from '@/features/enrollment';
 import { formatDay } from '@/lib/dates';
 
@@ -54,6 +54,8 @@ type NextStepInput = {
   recommendation: { offerSlug: string; reason: string } | null | undefined;
   credits: readonly Credit[] | undefined;
   isInProgram: boolean;
+  /** What the recommended product is sold in. */
+  currency: string;
 };
 
 /** What Dr. Dieter recommends next; nothing if they're already in the program. */
@@ -61,15 +63,14 @@ export function nextStepOf({
   recommendation,
   credits,
   isInProgram,
+  currency,
 }: NextStepInput): NextStep | undefined {
   const copy = recommendation && NEXT_STEPS[recommendation.offerSlug];
   if (!copy || (recommendation.offerSlug === PROGRAM_SLUG && isInProgram)) return undefined;
   return {
     ...copy,
     reason: recommendation.reason,
-    credit: credits?.find((credit) =>
-      credit.appliesTo.some(({ slug }) => slug === recommendation.offerSlug),
-    ),
+    credit: creditFor(credits, recommendation.offerSlug, currency),
   };
 }
 

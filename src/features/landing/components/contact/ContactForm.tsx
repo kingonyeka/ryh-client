@@ -98,13 +98,14 @@ export function ContactForm() {
     <section
       aria-labelledby="contact-form-title"
       data-reveal
-      className="rounded-2xl border border-border bg-background px-6 py-8 md:px-10 md:pt-11 md:pb-9"
+      // Beside the details it fills their height; the message box takes up the difference.
+      className="rounded-2xl border border-border bg-background px-6 py-8 md:px-10 md:pt-11 md:pb-9 lg:flex lg:h-full lg:flex-col"
     >
       <h2 id="contact-form-title" className="text-h2 text-action-text">
         {CONTACT_FORM.title}
       </h2>
       <p className="mt-2 text-caption text-muted">{CONTACT_FORM.note}</p>
-      <form noValidate onSubmit={handleSubmit} className="mt-5 flex flex-col gap-5">
+      <form noValidate onSubmit={handleSubmit} className="mt-5 flex flex-col gap-5 lg:flex-1">
         <TextField
           id={fieldId('fullName')}
           label={CONTACT_FORM.fullName.label}
@@ -162,8 +163,9 @@ export function ContactForm() {
           value={values.message}
           error={errors.message}
           onChange={(event) => update('message', event.target.value)}
+          className="lg:flex-1"
           labelClassName={LABEL}
-          textareaClassName={CONTROL}
+          textareaClassName={`${CONTROL} lg:flex-1`}
         />
         <Checkbox
           id={fieldId('consent')}

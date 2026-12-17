@@ -81,49 +81,50 @@ export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <>
-      <div className="mx-auto grid max-w-360 grid-cols-[minmax(0,1fr)_19rem] gap-6 px-12 py-8 xl:grid-cols-[minmax(0,1fr)_21.25rem] xl:px-20 xl:py-10">
-        <div className="flex flex-col">
-          <p className="flex items-baseline gap-3">
-            <span className="text-eyebrow text-primary uppercase">{eyebrow}</span>
-            <span className="text-body-sm text-muted">{intro}</span>
-          </p>
-          <ul className="mt-5 grid flex-1 grid-cols-3 gap-4">
+      <div className="mx-auto max-w-360 px-12 py-8 xl:px-20 xl:py-10">
+        <p className="flex items-baseline gap-3">
+          <span className="text-eyebrow text-primary uppercase">{eyebrow}</span>
+          <span className="text-body-sm text-muted">{intro}</span>
+        </p>
+        {/* The four cards start and end level (user, 2026-12-17). */}
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_19rem] gap-6 xl:grid-cols-[minmax(0,1fr)_21.25rem]">
+          <ul className="grid grid-cols-3 gap-4">
             {services.map((service) => (
               <ServiceCard key={service.id} service={service} onNavigate={onNavigate} />
             ))}
           </ul>
-        </div>
-        <section
-          aria-label={help.title}
-          className="flex flex-col rounded-2xl bg-navy-900 p-7 text-on-brand"
-        >
-          <span className="flex size-11 items-center justify-center rounded-lg bg-on-brand/10">
-            <CompassIcon className="size-5" />
-          </span>
-          <h3 className="mt-4 text-subheading font-semibold">{help.title}</h3>
-          <p className="mt-4 mb-8 text-body-compact">{help.body}</p>
-          <ButtonLink
-            href={CTA_ROUTES.assessment}
-            size="md"
-            isFullWidth
-            className="mt-auto text-label"
-            onClick={onNavigate}
+          <section
+            aria-label={help.title}
+            className="flex flex-col rounded-2xl bg-navy-900 p-7 text-on-brand"
           >
-            {help.cta}
-          </ButtonLink>
-          <p className="mt-4 flex items-center gap-2.5 text-eyebrow font-normal">
-            <span className="relative size-8 shrink-0 overflow-hidden rounded-full">
-              <ContentImage
-                src={doctorImage}
-                alt=""
-                fill
-                sizes="32px"
-                className="object-cover object-top"
-              />
+            <span className="flex size-11 items-center justify-center rounded-lg bg-on-brand/10">
+              <CompassIcon className="size-5" />
             </span>
-            {help.ledBy}
-          </p>
-        </section>
+            <h3 className="mt-4 text-subheading font-semibold">{help.title}</h3>
+            <p className="mt-4 mb-8 text-body-compact">{help.body}</p>
+            <ButtonLink
+              href={CTA_ROUTES.assessment}
+              size="md"
+              isFullWidth
+              className="mt-auto text-label"
+              onClick={onNavigate}
+            >
+              {help.cta}
+            </ButtonLink>
+            <p className="mt-4 flex items-center gap-2.5 text-eyebrow font-normal">
+              <span className="relative size-8 shrink-0 overflow-hidden rounded-full">
+                <ContentImage
+                  src={doctorImage}
+                  alt=""
+                  fill
+                  sizes="32px"
+                  className="object-cover object-top"
+                />
+              </span>
+              {help.ledBy}
+            </p>
+          </section>
+        </div>
       </div>
       <div className="bg-surface">
         <div className="mx-auto flex max-w-360 items-center justify-between gap-6 px-12 py-3 text-body-sm text-muted xl:px-20">

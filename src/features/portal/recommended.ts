@@ -4,7 +4,14 @@ import completeCoursePhoto from '@/assets/portal/complete-course.jpg';
 import masterclassPhoto from '@/assets/portal/masterclass.jpg';
 import resetPhoto from '@/assets/portal/metabolic-reset.jpg';
 import type { Profile } from '@/features/assessment';
-import { formatPrice, priceOf, type Credit, type Product } from '@/features/checkout';
+import {
+  creditFor,
+  formatPrice,
+  priceCurrency,
+  priceOf,
+  type Credit,
+  type Product,
+} from '@/features/checkout';
 import { PROGRAM_SLUG } from '@/features/enrollment';
 import { formatDayAndMonth } from '@/lib/dates';
 
@@ -98,10 +105,9 @@ function cardPrice(products: readonly Product[], slug: string, currency: string)
 function cardCredit(
   product: Product,
   credits: readonly Credit[] | undefined,
+  currency: string,
 ): RecommendedCard['credit'] {
-  const credit = credits?.find((item) =>
-    item.appliesTo.some((target) => target.slug === product.slug),
-  );
+  const credit = creditFor(credits, product.slug, priceCurrency(product, currency));
   if (credit) {
     const until = credit.expiresAt
       ? ` if you enroll by ${formatDayAndMonth(credit.expiresAt)}`
@@ -134,7 +140,7 @@ export function recommendedCards({
         isMatch: card.slug === match,
         meta: META[card.slug]?.(maxPeople) ?? '',
         price: cardPrice(products, card.slug, currency),
-        credit: cardCredit(product, credits),
+        credit: cardCredit(product, credits, currency),
       },
     ];
   });

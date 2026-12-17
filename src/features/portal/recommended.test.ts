@@ -80,4 +80,19 @@ describe('recommendedCards', () => {
     });
     expect(masterclass?.credit).toBeUndefined();
   });
+
+  it('never shows a naira credit on a dollar price', () => {
+    const credit = {
+      id: 'cr-1',
+      currency: 'NGN',
+      remaining: 7_500_000,
+      appliesTo: [{ slug: '12-week-reset' }],
+      expiresAt: null,
+    };
+    const resetIn = (currency: string) =>
+      recommendedCards({ products: TEST_PRODUCTS, credits: [credit], currency })[0];
+
+    expect(resetIn('USD')?.credit).toBeUndefined();
+    expect(resetIn('NGN')?.credit?.text).toBe('Your ₦75,000 credit comes off the price');
+  });
 });
