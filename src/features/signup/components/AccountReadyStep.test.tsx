@@ -82,17 +82,27 @@ describe('AccountReadyStep', () => {
     expect(screen.getByText('Email verified and your password is set.')).toBeVisible();
   });
 
-  it('links to the dashboard and queues the welcome toast for it', async () => {
+  it('links to the dashboard, where the product tour says welcome', async () => {
     const user = userEvent.setup();
     await renderStep();
 
     const link = screen.getByRole('link', { name: 'Go to my dashboard' });
     expect(link).toHaveAttribute('href', '/home');
 
-    // jsdom can't navigate; the click still runs the handler that queues the toast.
+    // jsdom can't navigate; the click still runs the handler.
     link.addEventListener('click', (event) => event.preventDefault());
     await user.click(link);
+    expect(screen.queryByText(/Welcome to Reclaim/)).not.toBeInTheDocument();
+  });
 
+  it('says welcome itself when they carry on somewhere else', async () => {
+    const user = userEvent.setup();
+    mockNext = '/enroll/cohort';
+    await renderStep();
+
+    const link = screen.getByRole('link', { name: 'Continue' });
+    link.addEventListener('click', (event) => event.preventDefault());
+    await user.click(link);
     expect(screen.getAllByRole('status').at(-1)).toHaveTextContent('Welcome to Reclaim, Jane');
   });
 });

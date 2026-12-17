@@ -3,7 +3,14 @@
 import Link from 'next/link';
 
 import { Avatar } from '@/components/ui/Avatar';
-import { CalendarIcon, ChevronDownIcon, GearIcon, LogOutIcon } from '@/components/ui/icons';
+import {
+  CalendarIcon,
+  ChevronDownIcon,
+  CompassIcon,
+  GearIcon,
+  LogOutIcon,
+} from '@/components/ui/icons';
+import { tourTarget, useTour } from '@/features/tour';
 import { useLogout } from '@/hooks/useLogout';
 import { useMenu } from '@/hooks/useMenu';
 import type { Account } from '@/lib/auth';
@@ -22,12 +29,13 @@ const ITEM_CLASSES = cn(
 
 /**
  * "Tolu ▾" in the portal header (P2·45, Frame 18): a menu button (WAI-ARIA pattern) with Profile &
- * Settings, My Calendar and Logout. Esc or a click outside closes it; the arrow keys move between
+ * Settings, My Calendar, Help & tour and Logout. Esc or a click outside closes it; the arrow keys move between
  * items.
  */
 export function UserMenu({ account }: { account: Account }) {
   const { isOpen, close, buttonRef, menuRef, buttonProps, menuProps } = useMenu();
   const logout = useLogout();
+  const tour = useTour();
   const { firstName } = account;
 
   return (
@@ -35,6 +43,7 @@ export function UserMenu({ account }: { account: Account }) {
       <button
         ref={buttonRef}
         {...buttonProps}
+        {...tourTarget('user-menu')}
         aria-label={`${firstName}, account menu`}
         className={cn(
           'flex items-center gap-2 rounded-full text-body font-bold text-on-brand lg:h-11 lg:rounded-lg lg:border lg:border-on-brand/20 lg:bg-on-brand/5 lg:pr-4 lg:pl-3',
@@ -71,6 +80,19 @@ export function UserMenu({ account }: { account: Account }) {
             <CalendarIcon className="size-5" />
             My Calendar
           </Link>
+          <button
+            type="button"
+            role="menuitem"
+            tabIndex={-1}
+            onClick={() => {
+              close();
+              tour.start({ isReplay: true });
+            }}
+            className={cn(ITEM_CLASSES, 'text-foreground')}
+          >
+            <CompassIcon className="size-5" />
+            Help &amp; tour
+          </button>
           <div role="separator" className="mx-4 my-1 border-t border-border" />
           <button
             type="button"

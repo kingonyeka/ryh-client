@@ -6,7 +6,8 @@ import { CheckIcon, StarIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useLatestAssessment } from '@/features/assessment';
 import { useCredits, useDisplayCurrency, useProducts } from '@/features/checkout';
-import { useProgram } from '@/features/enrollment';
+import { PROGRAM_SLUG, useProgram } from '@/features/enrollment';
+import { tourTarget } from '@/features/tour';
 import { cn } from '@/lib/utils';
 
 import { PORTAL_ACTIONS } from '../../constants';
@@ -18,10 +19,10 @@ const CARD_CLASSES =
   'flex flex-col overflow-hidden rounded-lg border border-border bg-background min-w-0';
 
 function CourseOffer({ card }: { card: RecommendedCard }) {
-  const { title, badge, isMatch, photo, photoAlt, meta, price, credit, action, href } = card;
+  const { slug, title, badge, isMatch, photo, photoAlt, meta, price, credit, action, href } = card;
 
   return (
-    <li className={CARD_CLASSES}>
+    <li {...(slug === PROGRAM_SLUG && tourTarget('program-card'))} className={CARD_CLASSES}>
       <div className="relative h-40">
         <ContentImage
           src={photo}

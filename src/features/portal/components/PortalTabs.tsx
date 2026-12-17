@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 import { useInbox } from '@/features/messages';
+import { tourTarget } from '@/features/tour';
 import { useAccount } from '@/hooks/useAccount';
 import { cn } from '@/lib/utils';
 
@@ -60,7 +61,7 @@ export function PortalTabs({ variant }: PortalTabsProps) {
           isTop ? 'gap-1 rounded-lg bg-on-brand/10 p-1' : 'justify-between',
         )}
       >
-        {PORTAL_TABS.map(({ label, icon: Icon, href }) => {
+        {PORTAL_TABS.map(({ label, icon: Icon, href, tourTarget: target }) => {
           const isCurrent = isUnder(pathname, href);
           const content = (
             <>
@@ -83,7 +84,7 @@ export function PortalTabs({ variant }: PortalTabsProps) {
           );
 
           return (
-            <li key={label}>
+            <li key={label} {...(target && tourTarget(target))}>
               {href ? (
                 <Link
                   href={href}

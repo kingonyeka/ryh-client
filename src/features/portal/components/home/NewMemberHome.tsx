@@ -23,6 +23,7 @@ export function ConsultationCard({ isReturning = false }: ConsultationCardProps)
       priceLine={`From ${listPrice('fit', currency)} · 30 or 75 min`}
       actionLabel="Book a consultation"
       actionHref={PORTAL_ACTIONS.book}
+      target="consultations-card"
     />
   );
 }
@@ -43,6 +44,7 @@ export function NewMemberHome() {
           priceLine={`From ${listPrice('masterclass', currency)} · first lesson free`}
           actionLabel="Browse courses"
           actionHref={PORTAL_ACTIONS.courses}
+          target="courses-card"
         />
       </div>
       <HelpBar />

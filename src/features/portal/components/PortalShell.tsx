@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 
 import { PageEntrance } from '@/components/ui/PageEntrance';
+import { TourProvider } from '@/features/tour';
 
+import { IS_LEARN_LIVE } from '../constants';
 import { PortalHeader } from './PortalHeader';
 import { PortalTabs } from './PortalTabs';
 
@@ -11,10 +13,12 @@ import { PortalTabs } from './PortalTabs';
  */
 export function PortalShell({ children }: { children: ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col bg-surface pb-24 lg:pb-0">
-      <PortalHeader />
-      <PageEntrance className="flex flex-1 flex-col">{children}</PageEntrance>
-      <PortalTabs variant="bottom" />
-    </div>
+    <TourProvider isLearnLive={IS_LEARN_LIVE}>
+      <div className="flex min-h-screen flex-col bg-surface pb-24 lg:pb-0">
+        <PortalHeader />
+        <PageEntrance className="flex flex-1 flex-col">{children}</PageEntrance>
+        <PortalTabs variant="bottom" />
+      </div>
+    </TourProvider>
   );
 }

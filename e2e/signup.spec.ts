@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { mockIdentityApi, VALID_CODE } from './support/mock-identity-api';
+import { TEST_ACCOUNT } from '../src/test/account';
+import { CORS_HEADERS, mockIdentityApi, VALID_CODE } from './support/mock-identity-api';
 
 // The identity API is stood in for by mockIdentityApi (documented shapes and error codes),
 // so these run without a backend.
@@ -46,7 +47,16 @@ test('the phone number is optional', async ({ page }) => {
   });
 });
 
-test('a new patient signs up and lands on home with a welcome message', async ({ page }) => {
+test('a new patient signs up and is welcomed on home by the product tour', async ({ page }) => {
+  // As the API answers for an account that was just made.
+  await page.route('**/v1/account/me', (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    return route.fulfill({
+      status: 200,
+      headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
+      body: JSON.stringify({ ...TEST_ACCOUNT, tour: { completedAt: null } }),
+    });
+  });
   await submitDetails(page);
   await expect(page.getByText(DETAILS.email)).toBeVisible();
 
@@ -67,10 +77,7 @@ test('a new patient signs up and lands on home with a welcome message', async ({
   await page.getByRole('link', { name: 'Go to my dashboard' }).click();
 
   await expect(page).toHaveURL('/home');
-  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Welcome to Reclaim, Jane' }),
-  ).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Welcome to Reclaim, Jane' })).toBeVisible();
 });
 
 test('a wrong code asks to try again, and a new code can be requested', async ({ page }) => {

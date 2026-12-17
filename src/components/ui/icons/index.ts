@@ -23,6 +23,7 @@ export { ChevronDownIcon } from './ChevronDownIcon';
 export { ClipboardPulseIcon } from './ClipboardPulseIcon';
 export { ClockIcon } from './ClockIcon';
 export { CloseIcon } from './CloseIcon';
+export { CloseSquareIcon } from './CloseSquareIcon';
 export { CompassIcon } from './CompassIcon';
 export { DiscountIcon } from './DiscountIcon';
 export { DocumentIcon } from './DocumentIcon';

@@ -74,14 +74,17 @@ export function GoogleSignInButton({ clientId, verb }: GoogleSignInButtonProps) 
 
   const handleSignedIn = useCallback(
     (session: GoogleSessionResponse) => {
-      toast.show(
-        session.isNewUser
-          ? {
-              title: `Welcome to Reclaim, ${session.user.firstName}`,
-              description: 'Your account is ready. Start with the free assessment.',
-            }
-          : welcomeBackToast(session.user),
-      );
+      // Home greets new members with the product tour instead.
+      const isTourNext = !next && session.user.tour?.completedAt === null;
+      if (!isTourNext)
+        toast.show(
+          session.isNewUser
+            ? {
+                title: `Welcome to Reclaim, ${session.user.firstName}`,
+                description: 'Your account is ready. Start with the free assessment.',
+              }
+            : welcomeBackToast(session.user),
+        );
       router.push(next ?? HOME_ROUTE);
     },
     [next, router, toast],
