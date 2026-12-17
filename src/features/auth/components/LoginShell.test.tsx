@@ -36,6 +36,17 @@ describe('LoginShell', () => {
     expect(first).not.toHaveAttribute('aria-current');
   });
 
+  it('says goodbye beside a closing account, with no HIPAA claim (DA·04)', () => {
+    renderShell('account-closing');
+
+    expect(screen.getByText('See you again')).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: /^Your account is closing/ })).toHaveTextContent(
+      'Your next consultation',
+    );
+    expect(screen.queryByText('Good to see you again.')).not.toBeInTheDocument();
+    expect(screen.queryByText(/HIPAA/i)).not.toBeInTheDocument();
+  });
+
   it('links new members to sign-up', () => {
     renderShell('login');
 

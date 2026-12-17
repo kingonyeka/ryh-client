@@ -73,6 +73,7 @@ export { StethoscopeIcon } from './StethoscopeIcon';
 export { TargetIcon } from './TargetIcon';
 export { ThermometerIcon } from './ThermometerIcon';
 export { TikTokIcon } from './TikTokIcon';
+export { TrashIcon } from './TrashIcon';
 export { UploadIcon } from './UploadIcon';
 export { UserIcon } from './UserIcon';
 export { UsersIcon } from './UsersIcon';

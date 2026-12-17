@@ -17,6 +17,8 @@ export type OtpInputProps = {
   id?: string;
   hasError?: boolean;
   isDisabled?: boolean;
+  /** Lower boxes, closer together, for a dialog (DA·03). */
+  isCompact?: boolean;
   className?: string;
 };
 
@@ -29,6 +31,7 @@ export function OtpInput({
   id,
   hasError = false,
   isDisabled = false,
+  isCompact = false,
   className,
 }: OtpInputProps) {
   const groupRef = useRef<HTMLDivElement>(null);
@@ -98,7 +101,7 @@ export function OtpInput({
       role="group"
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
-      className={cn('flex gap-3', className)}
+      className={cn('flex', isCompact ? 'gap-2' : 'gap-3', className)}
     >
       {value.map((digit, index) => (
         <div key={index} className="relative min-w-0 flex-1">
@@ -117,7 +120,8 @@ export function OtpInput({
             onPaste={handlePaste(index)}
             onFocus={(event) => event.target.select()}
             className={cn(
-              'h-11 w-full rounded-md border bg-background text-center text-title font-bold text-heading md:h-16 md:text-h2',
+              'h-11 w-full rounded-md border bg-background text-center text-title font-bold text-heading',
+              isCompact ? 'md:h-12' : 'md:h-16 md:text-h2',
               'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
               'disabled:cursor-not-allowed disabled:bg-disabled disabled:text-on-disabled',
               hasError ? 'border-error-field' : 'border-border-field focus:border-border-focus',

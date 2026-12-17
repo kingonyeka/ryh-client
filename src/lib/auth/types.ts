@@ -17,6 +17,8 @@ export type SessionUser = {
   timeZone: string | null;
   /** When they finished or skipped the product tour; null: not yet. */
   tour?: { completedAt: string | null } | null;
+  /** When "Delete my account" erases it; null unless they asked for that. */
+  deletionScheduledFor?: string | null;
 };
 
 /** Every successful sign-in (sign-up, password, link, Google, Apple) returns this shape. */

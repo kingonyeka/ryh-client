@@ -154,6 +154,11 @@ describe('TourProvider', () => {
     ['finished it', DONE_ACCOUNT, true],
     ['has an account from before it', TEST_ACCOUNT, true],
     ['has a call about to start', NEW_ACCOUNT, false],
+    [
+      'is deleting their account',
+      { ...NEW_ACCOUNT, deletionScheduledFor: '2027-01-13T15:00:00.000Z' },
+      true,
+    ],
   ])("doesn't open for someone who %s", async (_who, account, isReady) => {
     const { queryClient } = renderTour(account, { isReady });
 
