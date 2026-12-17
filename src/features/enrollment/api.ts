@@ -41,7 +41,7 @@ export type Program = z.infer<typeof programSchema>['program'] & {
 /** The program's details; only what the pages use so far is read. */
 export async function getProgram(): Promise<Program> {
   const { program, nextCohort, nextSignupsOpenAt } = programSchema.parse(
-    await api<unknown>('/coaching/program'),
+    await api<unknown>('/coaching/program', { auth: false }),
   );
   return { ...program, nextCohort: nextCohort ?? null, nextSignupsOpenAt };
 }

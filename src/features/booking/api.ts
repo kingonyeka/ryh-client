@@ -20,13 +20,16 @@ function bookingPath(id: string) {
 
 /** Fit and Strategy: names, length and the product that prices them. */
 export async function getConsultationTypes() {
-  return consultationTypesSchema.parse(await api<unknown>('/consultations/types')).types;
+  return consultationTypesSchema.parse(await api<unknown>('/consultations/types', { auth: false }))
+    .types;
 }
 
 /** A week of times from `from` (YYYY-MM-DD), labelled in `timeZone`. */
 export async function getAvailability(visitType: VisitType, from: string, timeZone: string) {
   const query = new URLSearchParams({ visitType, from, days: String(DAYS_SHOWN), timeZone });
-  return availabilitySchema.parse(await api<unknown>(`/consultations/availability?${query}`));
+  return availabilitySchema.parse(
+    await api<unknown>(`/consultations/availability?${query}`, { auth: false }),
+  );
 }
 
 export type HoldRequest = {

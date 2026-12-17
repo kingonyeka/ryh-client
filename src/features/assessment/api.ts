@@ -19,7 +19,7 @@ function assessmentPath(id: string) {
 
 /** The 6 online questions, in order, with their sections. */
 export async function getQuestions() {
-  return questionListSchema.parse(await api<unknown>('/assessment/questions'));
+  return questionListSchema.parse(await api<unknown>('/assessment/questions', { auth: false }));
 }
 
 /** Start: `201` a new assessment (with a guest token for guests), `200` a member's draft. */

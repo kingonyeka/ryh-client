@@ -29,7 +29,7 @@ describe('getProgram', () => {
       nextCohort: { startsOn: '2027-01-11', capacity: 15, placesLeft: 4 },
       nextSignupsOpenAt: undefined,
     });
-    expect(api).toHaveBeenCalledWith('/coaching/program');
+    expect(api).toHaveBeenCalledWith('/coaching/program', { auth: false });
   });
 });
 

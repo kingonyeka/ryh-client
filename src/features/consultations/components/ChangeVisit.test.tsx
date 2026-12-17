@@ -107,6 +107,7 @@ describe('RescheduleScreen (RS·01)', () => {
     ).toBeVisible();
     expect(mockApi).toHaveBeenCalledWith(
       '/consultations/availability?visitType=fit&from=2026-11-23&days=7&timeZone=America%2FNew_York',
+      { auth: false },
     );
     expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
 
@@ -135,7 +136,9 @@ describe('RescheduleScreen (RS·01)', () => {
       'Africa/Lagos',
     );
 
-    expect(mockApi).toHaveBeenLastCalledWith(expect.stringContaining('timeZone=Africa%2FLagos'));
+    expect(mockApi).toHaveBeenLastCalledWith(expect.stringContaining('timeZone=Africa%2FLagos'), {
+      auth: false,
+    });
     expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute(
       'href',
       expect.stringContaining('zone=Africa%2FLagos'),

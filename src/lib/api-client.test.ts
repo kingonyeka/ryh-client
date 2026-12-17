@@ -6,7 +6,7 @@ import {
   RATE_LIMITED,
   refreshAccessToken,
 } from './api-client';
-import { getAccessToken, setAccessToken } from './auth/token-store';
+import { forgetSession, getAccessToken, setAccessToken } from './auth/token-store';
 
 const API = 'http://localhost:8000/v1';
 const mockFetch = jest.fn();
@@ -200,6 +200,80 @@ describe('api with a session', () => {
 
     await expect(api('/account/me')).rejects.toMatchObject({ status: 401 });
     expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('api after a page load', () => {
+  const SESSION = { accessToken: 'restored', accessTokenExpiresAt: '2026-12-01T10:00:00.000Z' };
+  const NO_SESSION = { status: 401, code: 'session_expired' };
+  const paths = () => mockFetch.mock.calls.map(([url]) => String(url).replace(API, ''));
+
+  beforeEach(forgetSession);
+
+  it('restores the session before asking for anything private', async () => {
+    reply(200, SESSION);
+    reply(200, { id: 'booking-1' });
+
+    await expect(api('/bookings/booking-1')).resolves.toEqual({ id: 'booking-1' });
+
+    expect(paths()).toEqual(['/auth/refresh', '/bookings/booking-1']);
+    expect(call(1).headers.Authorization).toBe('Bearer restored');
+  });
+
+  it('restores it once, however many requests are waiting', async () => {
+    reply(200, SESSION);
+    reply(200, {});
+    reply(200, {});
+
+    await Promise.all([api('/bookings/1'), api('/orders/1')]);
+    reply(200, {});
+    await api('/credits');
+
+    expect(paths()).toEqual(['/auth/refresh', '/bookings/1', '/orders/1', '/credits']);
+    expect(call(2).headers.Authorization).toBe('Bearer restored');
+  });
+
+  it('asks as a guest when nobody is signed in, and only checks once', async () => {
+    reply(401, NO_SESSION);
+    reply(200, {});
+    reply(200, {});
+
+    await api('/bookings/1', { headers: { 'X-Booking-Token': 'guest' } });
+    await api('/bookings/1');
+
+    expect(paths()).toEqual(['/auth/refresh', '/bookings/1', '/bookings/1']);
+    expect(call(1).headers.Authorization).toBeUndefined();
+    expect(call(1).headers['X-Booking-Token']).toBe('guest');
+  });
+
+  it('does not make public requests wait for the session', async () => {
+    reply(200, { products: [] });
+
+    await api('/products', { auth: false });
+
+    expect(paths()).toEqual(['/products']);
+  });
+
+  it.each([401, 404])(
+    "reports why the session couldn't be checked, not the %s it led to",
+    async (status) => {
+      reply(504, { message: 'The upstream server is timing out' });
+      reply(status, { status, code: 'booking_not_found' });
+
+      await expect(api('/bookings/1')).rejects.toMatchObject({ status: 504 });
+
+      // The next try checks again.
+      reply(200, SESSION);
+      reply(200, { id: '1' });
+      await expect(api('/bookings/1')).resolves.toEqual({ id: '1' });
+    },
+  );
+
+  it("still answers a guest when the session can't be checked", async () => {
+    mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    reply(200, { id: '1' });
+
+    await expect(api('/bookings/1')).resolves.toEqual({ id: '1' });
   });
 });
 
