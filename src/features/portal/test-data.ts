@@ -63,6 +63,8 @@ const WITH_RECORDS: HomeAnswers = {
     conversations: [
       {
         id: 'msg-1',
+        topic: 'consultation',
+        subject: null,
         lastMessageAt: '2026-11-23T09:00:00.000Z',
         lastMessagePreview: "Dr. Dieter's team replied about your meal plan",
         lastMessageFrom: 'staff',

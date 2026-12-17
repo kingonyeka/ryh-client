@@ -165,7 +165,7 @@ describe('RescheduleScreen (RS·01)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Message the care team' })).toHaveAttribute(
       'href',
-      '/contact',
+      '/messages?new=1&topic=consultation',
     );
     expect(screen.getByRole('link', { name: /Keep my visit|See the visit/ })).toHaveAttribute(
       'href',

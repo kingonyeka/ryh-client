@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
+import { makeConversation } from '../src/features/messages/test-data';
 import { NEW_MEMBER } from '../src/features/portal/test-data';
 import {
   assessmentOnlyAnswers,
@@ -73,7 +74,7 @@ test('a member asks the care team about a report', async ({ page }) => {
     return route.fulfill({
       status: 201,
       headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
-      body: JSON.stringify({ id: 'c-1' }),
+      body: JSON.stringify(makeConversation({ id: 'c-1' })),
     });
   });
 

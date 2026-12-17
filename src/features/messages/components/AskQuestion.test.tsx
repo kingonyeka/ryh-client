@@ -4,8 +4,12 @@ import userEvent from '@testing-library/user-event';
 import { api, ApiError } from '@/lib/api-client';
 import { renderWithClient } from '@/test/render';
 
+import { makeConversation, makeInbox, makeRow } from '../test-data';
 import { AskQuestion } from './AskQuestion';
 
+const mockPush = jest.fn();
+
+jest.mock('next/navigation', () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock('@/lib/api-client', () => ({
   ...jest.requireActual('@/lib/api-client'),
   api: jest.fn(),
@@ -13,12 +17,6 @@ jest.mock('@/lib/api-client', () => ({
 
 const mockApi = jest.mocked(api);
 const ABOUT = 'Fit Consultation report, 26 Nov 2026';
-const inbox = (canMessage: boolean) => ({
-  conversations: [],
-  unread: 0,
-  canMessage,
-  replyHours: 'Mon–Fri, 9:00–17:00 CT',
-});
 
 /** The bodies of the messages sent so far. */
 const sent = () =>
@@ -28,7 +26,7 @@ const sent = () =>
 
 function answer(post: () => Promise<unknown>, canMessage = true) {
   mockApi.mockImplementation(async (_path, options) =>
-    options?.method === 'POST' ? post() : inbox(canMessage),
+    options?.method === 'POST' ? post() : makeInbox({ canMessage }),
   );
 }
 
@@ -38,7 +36,7 @@ describe('AskQuestion', () => {
   it('sends the question with what it is about, then clears the box', async () => {
     const user = userEvent.setup();
     const onSent = jest.fn();
-    answer(async () => ({ id: 'c-1' }));
+    answer(async () => makeConversation({ id: 'c-1' }));
     renderWithClient(
       <AskQuestion about={ABOUT} suggestions={['What does BMI 36.3 mean?']} onSent={onSent} />,
     );
@@ -57,10 +55,13 @@ describe('AskQuestion', () => {
         topic: 'consultation',
         body: `What does BMI 36.3 mean?\n\nAbout: ${ABOUT}`,
         clientId: expect.any(String),
+        attachmentIds: [],
       },
     ]);
     expect(box).toHaveValue('');
     expect(onSent).toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'View' }));
+    expect(mockPush).toHaveBeenCalledWith('/messages/c-1');
   });
 
   it('reuses the id when the same question is tried again, and not once it changes', async () => {
@@ -80,6 +81,27 @@ describe('AskQuestion', () => {
     const [first, second, third] = sent().map(({ clientId }) => clientId);
     expect(second).toBe(first);
     expect(third).not.toBe(first);
+  });
+
+  it("doesn't send it again when the first try did arrive", async () => {
+    const user = userEvent.setup();
+    answer(() => Promise.reject(new TypeError('Failed to fetch')));
+    renderWithClient(<AskQuestion about={ABOUT} />);
+    await user.type(await screen.findByRole('textbox'), 'Is this normal?');
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByRole('alert');
+
+    // Only its answer was lost: the conversation is in the inbox.
+    const started = makeRow({ id: 'c-9', lastMessagePreview: `Is this normal? About: ${ABOUT}` });
+    mockApi.mockImplementation(async (path) =>
+      path === '/messages'
+        ? makeInbox({ conversations: [started, makeRow()] })
+        : makeConversation({ id: 'c-9' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Send' }));
+
+    expect(await screen.findByText('Your question is on its way')).toBeInTheDocument();
+    expect(sent()).toHaveLength(1);
   });
 
   it('says who can write, before or after trying', async () => {

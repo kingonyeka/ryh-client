@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ClockIcon, MessageIcon, VideoIcon } from '@/components/ui/icons';
+import { newMessageHref } from '@/features/messages';
 import { minutesUntil } from '@/lib/dates';
 
 import type { ChangeState } from '../change-visit';
@@ -8,8 +9,6 @@ import type { MemberBooking } from '../schemas';
 import { consultationHref } from '../visit-state';
 import { CurrentBooking } from './ChangeParts';
 
-// TODO(slice 6): a new message to the care team, once Messages is built.
-export const CARE_TEAM_HREF = '/contact';
 const MINUTES_PER_HOUR = 60;
 
 /** Why it can't be changed here. */
@@ -96,7 +95,7 @@ export function ChangeClosed({ booking, now, state, onKeep }: ChangeClosedProps)
               </p>
             </div>
           </div>
-          <ButtonLink href={CARE_TEAM_HREF} size="md" isFullWidth className="mt-4">
+          <ButtonLink href={newMessageHref('consultation')} size="md" isFullWidth className="mt-4">
             <MessageIcon className="hidden size-5 min-[24rem]:block" />
             Message the care team
           </ButtonLink>

@@ -22,10 +22,11 @@ import { cn } from '@/lib/utils';
 import { bookAgainHref, cancelledHref, formatWhen, isFollowUp, visitNoun } from '../change-visit';
 import type { MemberBooking } from '../schemas';
 import { consultationHref, CONSULTATIONS_HREF } from '../visit-state';
-import { CARE_TEAM_HREF } from './ChangeClosed';
 import { ChangePage, GoTo } from './ChangePage';
 
 const FINISHED = 'finished';
+/** Cancelling can end their access to Messages. */
+const CONTACT_HREF = '/contact';
 
 type MeaningProps = {
   icon: ComponentType<IconProps>;
@@ -180,7 +181,7 @@ export function CancelledScreen({ bookingId }: { bookingId: string }) {
             <WhatThisMeans booking={booking} />
             <div className="mt-8 flex flex-col justify-center gap-3 md:flex-row">
               {isFollowUp(booking) ? (
-                <ButtonLink href={CARE_TEAM_HREF} className="px-8">
+                <ButtonLink href={CONTACT_HREF} className="px-8">
                   Contact us
                 </ButtonLink>
               ) : (

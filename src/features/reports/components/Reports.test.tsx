@@ -23,7 +23,7 @@ const mockReplace = jest.fn();
 let mockSearch = '';
 
 jest.mock('next/navigation', () => ({
-  useRouter: () => ({ replace: mockReplace }),
+  useRouter: () => ({ push: jest.fn(), replace: mockReplace }),
   useSearchParams: () => new URLSearchParams(mockSearch),
 }));
 jest.mock('@/lib/auth', () => ({

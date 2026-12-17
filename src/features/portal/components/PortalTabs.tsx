@@ -3,9 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
+import { useInbox } from '@/features/messages';
+import { useAccount } from '@/hooks/useAccount';
 import { cn } from '@/lib/utils';
 
-import { PORTAL_TABS } from '../constants';
+import { PORTAL_ACTIONS, PORTAL_TABS } from '../constants';
 
 const FOCUS_CLASSES =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
@@ -13,6 +15,19 @@ const FOCUS_CLASSES =
 /** A tab stays current on the pages under it: /consultations/:id is in Consultations. */
 const isUnder = (pathname: string, href: string | undefined) =>
   href !== undefined && (pathname === href || pathname.startsWith(`${href}/`));
+
+/** On the Messages tab while the care team has written something unread. */
+function UnreadDot() {
+  const account = useAccount();
+  const inbox = useInbox(Boolean(account.data));
+  const unread = inbox.data?.unread ?? 0;
+  if (unread === 0) return null;
+  return (
+    <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-brand">
+      <span className="sr-only">{unread} unread</span>
+    </span>
+  );
+}
 
 type PortalTabsProps = {
   /** "top": D·00's tab group in the header (≥1200px). "bottom": M·LI·06's tab bar below that. */
@@ -49,7 +64,12 @@ export function PortalTabs({ variant }: PortalTabsProps) {
           const isCurrent = isUnder(pathname, href);
           const content = (
             <>
-              <Icon className={cn('size-5', isCurrent ? 'text-primary' : 'text-on-brand-muted')} />
+              <span className="relative">
+                <Icon
+                  className={cn('size-5', isCurrent ? 'text-primary' : 'text-on-brand-muted')}
+                />
+                {href === PORTAL_ACTIONS.messages && !isCurrent && <UnreadDot />}
+              </span>
               {/* Bottom bar: only the current tab shows its label (M·LI·06). */}
               <span className={cn(!isTop && !isCurrent && 'sr-only')}>{label}</span>
             </>

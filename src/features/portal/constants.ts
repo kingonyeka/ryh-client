@@ -26,7 +26,7 @@ export const PORTAL_TABS: readonly PortalTab[] = [
   { label: 'Consultations', icon: CalendarIcon, href: '/consultations' },
   { label: 'Learn', icon: PlayCircleIcon },
   { label: 'Reports', icon: ReportIcon, href: '/reports' },
-  { label: 'Messages', icon: MessageIcon },
+  { label: 'Messages', icon: MessageIcon, href: '/messages' },
 ];
 
 /** D·00 hero: what the free assessment involves. */
@@ -45,6 +45,7 @@ export const PORTAL_ACTIONS = {
   payments: '/profile/payments',
   calendar: '/calendar',
   assessmentReport: '/reports/assessment',
+  messages: '/messages',
 } as const;
 
 type UpcomingPage = 'liveClass' | 'course' | 'lesson';

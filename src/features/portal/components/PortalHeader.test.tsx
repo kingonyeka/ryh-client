@@ -1,5 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 
+import { api } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
@@ -13,6 +14,10 @@ let mockPathname = '/home';
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
   usePathname: () => mockPathname,
+}));
+jest.mock('@/lib/api-client', () => ({
+  ...jest.requireActual('@/lib/api-client'),
+  api: jest.fn(),
 }));
 jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
@@ -54,7 +59,7 @@ describe('PortalTabs', () => {
     'marks Home as the current page and the unbuilt tabs as disabled (%s)',
     (variant) => {
       mockPathname = '/home';
-      render(<PortalTabs variant={variant} />);
+      renderWithClient(<PortalTabs variant={variant} />);
 
       const nav = screen.getByRole('navigation', { name: 'Main' });
       expect(within(nav).getByRole('link', { name: 'Home' })).toHaveAttribute(
@@ -69,7 +74,11 @@ describe('PortalTabs', () => {
         'href',
         '/reports',
       );
-      for (const name of ['Learn', 'Messages']) {
+      expect(within(nav).getByRole('link', { name: 'Messages' })).toHaveAttribute(
+        'href',
+        '/messages',
+      );
+      for (const name of ['Learn']) {
         const tab = within(nav).getByRole('link', { name });
         expect(tab).toHaveAttribute('aria-disabled', 'true');
         expect(tab).not.toHaveAttribute('href');
@@ -78,9 +87,20 @@ describe('PortalTabs', () => {
     },
   );
 
+  it('puts a dot on Messages while there is something unread', async () => {
+    mockPathname = '/home';
+    mockGetCurrentAccount.mockResolvedValue(TEST_ACCOUNT);
+    jest
+      .mocked(api)
+      .mockResolvedValue({ conversations: [], unread: 2, canMessage: true, replyHours: null });
+    renderWithClient(<PortalTabs variant="top" />);
+
+    expect(await screen.findByRole('link', { name: '2 unread Messages' })).toBeInTheDocument();
+  });
+
   it('keeps Consultations current on the page of one consultation', () => {
     mockPathname = '/consultations/bk-1';
-    render(<PortalTabs variant="top" />);
+    renderWithClient(<PortalTabs variant="top" />);
 
     expect(screen.getByRole('link', { name: 'Consultations' })).toHaveAttribute(
       'aria-current',
@@ -91,7 +111,7 @@ describe('PortalTabs', () => {
 
   it('does not mark Home as current on a page outside the tabs', () => {
     mockPathname = '/profile';
-    render(<PortalTabs variant="top" />);
+    renderWithClient(<PortalTabs variant="top" />);
 
     expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
   });

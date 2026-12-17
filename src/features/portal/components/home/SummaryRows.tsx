@@ -126,6 +126,13 @@ export function SummaryRows() {
                 {unread} new
               </Badge>
             )}
+            <PortalAction
+              href={PORTAL_ACTIONS.messages}
+              variant="secondary"
+              className={VIEW_CLASSES}
+            >
+              View<span className="sr-only"> your messages</span>
+            </PortalAction>
           </SummaryRow>
         )}
       </ul>
