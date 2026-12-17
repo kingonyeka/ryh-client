@@ -1,4 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+
+import { renderWithClient } from '@/test/render';
 
 import { ConsultationsSection } from './ConsultationsSection';
 
@@ -8,7 +10,7 @@ function card(title: string) {
 
 describe('ConsultationsSection', () => {
   it('offers the two consultations under one heading, with an anchor to link to', () => {
-    render(<ConsultationsSection />);
+    renderWithClient(<ConsultationsSection />);
 
     const section = screen.getByRole('region', { name: 'Start with a doctor who listens.' });
     expect(section).toHaveAttribute('id', 'consultations');
@@ -20,13 +22,13 @@ describe('ConsultationsSection', () => {
   });
 
   it('gives each one its price, what is included and a link to its times', () => {
-    render(<ConsultationsSection />);
+    renderWithClient(<ConsultationsSection />);
 
     const fit = card('30-min Metabolic Fit Consultation');
     expect(fit.getByText('Start here')).toBeVisible();
     expect(fit.getByText('$149')).toBeVisible();
     expect(
-      fit.getByText('$149 credited if you join the 12-week program within 7 days'),
+      fit.getByText('$149 credited if you join the 12-week program within 90 days'),
     ).toBeVisible();
     expect(fit.getAllByRole('listitem')).toHaveLength(4);
     expect(fit.getByRole('link', { name: 'Book 30-min call' })).toHaveAttribute(

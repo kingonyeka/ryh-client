@@ -21,6 +21,7 @@ export function NextVisitHero({ booking, now }: { booking: MemberBooking; now: D
   return (
     <HeroPanel
       labelledBy={TITLE_ID}
+      target="next-visit"
       caption={{ name: clinician.name, detail: clinician.title || 'Lead physician' }}
     >
       <p className="rounded-full bg-brand-raised px-3 py-1 text-caption font-semibold text-on-brand uppercase">

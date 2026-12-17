@@ -1,4 +1,4 @@
-import { countryFromTimeZone } from './country';
+import { buyerCountry, countryFromTimeZone, currencyOf } from './country';
 
 describe('countryFromTimeZone', () => {
   it('finds the Paystack countries from their time zones', () => {
@@ -12,5 +12,25 @@ describe('countryFromTimeZone', () => {
     expect(countryFromTimeZone('America/New_York')).toBe('US');
     expect(countryFromTimeZone('Europe/London')).toBe('US');
     expect(countryFromTimeZone(null)).toBe('US');
+  });
+});
+
+describe('buyerCountry', () => {
+  const address = { country: 'NG' };
+
+  it("goes by the member's address first, then their time zone, then the browser's", () => {
+    expect(buyerCountry({ address, timeZone: 'America/New_York' }, 'Europe/London')).toBe('NG');
+    expect(buyerCountry({ address: null, timeZone: 'Africa/Lagos' }, 'Europe/London')).toBe('NG');
+    expect(buyerCountry({ timeZone: null }, 'Africa/Accra')).toBe('GH');
+    expect(buyerCountry(null, 'Africa/Lagos')).toBe('NG');
+    expect(buyerCountry(undefined)).toBe('US');
+  });
+});
+
+describe('currencyOf', () => {
+  it('is the local currency where checkout has one, dollars elsewhere', () => {
+    expect(currencyOf('NG')).toBe('NGN');
+    expect(currencyOf('KE')).toBe('KES');
+    expect(currencyOf('GB')).toBe('USD');
   });
 });

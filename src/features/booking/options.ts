@@ -43,7 +43,8 @@ export const CREDIT_DAYS = 90;
 
 export const BOOK_TIME_HREF = '/book/time';
 export const ENROLL_HREF = '/enroll/cohort';
-export const SIGNUP_HREF = '/signup';
+/** Guests answer the safety check before they sign up (user, 2026-12-17). */
+export const SAFETY_CHECK_HREF = '/enroll/check';
 export const COURSES_HREF = '/courses';
 
 export function isOptionKey(value: string | null): value is OptionKey {
@@ -64,21 +65,25 @@ function creditsTheReset(products: readonly Product[] | undefined, slug: string)
   return products?.find((p) => p.slug === slug)?.creditFor?.includes(RESET_SLUG) ?? false;
 }
 
-function oneTimePrice(products: readonly Product[] | undefined, slug: string) {
-  const price = priceOf(products, slug);
-  return price ? { amount: formatPrice(price.unitAmount), note: ONE_TIME } : undefined;
+function oneTimePrice({ products, currency }: OptionData, slug: string) {
+  const price = priceOf(products, slug, currency);
+  return price
+    ? { amount: formatPrice(price.unitAmount, price.currency), note: ONE_TIME }
+    : undefined;
 }
 
 type OptionData = {
   types?: readonly ConsultationType[];
   products?: readonly Product[];
   program?: Program;
+  /** What to show prices in (useDisplayCurrency). */
+  currency: string;
 };
 
 function consultation(key: 'fit' | 'strategy', data: OptionData): OptionView | undefined {
   const type = data.types?.find((t) => t.key === key);
   if (!type) return undefined;
-  const price = priceOf(data.products, type.productSlug);
+  const price = oneTimePrice(data, type.productSlug);
   const hasCredit = creditsTheReset(data.products, type.productSlug);
   const isFit = key === 'fit';
   return {
@@ -94,14 +99,17 @@ function consultation(key: 'fit' | 'strategy', data: OptionData): OptionView | u
     creditLine: hasCredit
       ? `Credited to the Reset if you enroll within ${CREDIT_DAYS} days`
       : undefined,
-    price: price ? { amount: formatPrice(price.unitAmount), note: ONE_TIME } : undefined,
+    price,
     selection: {
-      summary: `${type.minutes}-min video call with Dr. Dieter`,
+      summary: isFit
+        ? `${type.minutes}-min video call with Dr. Dieter to check the 12-week program is right for you.`
+        : `${type.minutes}-min video call with Dr. Dieter, plus a written personal plan`,
       lines: [
-        ...(price ? [{ label: 'Price', value: formatPrice(price.unitAmount) }] : []),
+        ...(price ? [{ label: 'Price', value: price.amount }] : []),
         ...(price && hasCredit
-          ? [{ label: 'Credit toward the Reset', value: formatPrice(price.unitAmount) }]
+          ? [{ label: 'If you join the program', value: `${price.amount} off` }]
           : []),
+        ...(isFit ? [] : [{ label: 'Written plan', value: 'Included' }]),
       ],
       nextSteps: ['Pick a time', 'Add your details', 'Pay securely'],
       footnote: 'Free reschedule up to 24h before',
@@ -112,7 +120,9 @@ function consultation(key: 'fit' | 'strategy', data: OptionData): OptionView | u
 function reset(data: OptionData): OptionView | undefined {
   const product = data.products?.find((p) => p.slug === RESET_SLUG);
   if (!product) return undefined;
-  const plans = priceOf(data.products, RESET_SLUG)?.plans ?? [];
+  const price = priceOf(data.products, RESET_SLUG, data.currency);
+  const plans = price?.plans ?? [];
+  const money = (amount: number) => formatPrice(amount, price?.currency ?? data.currency);
   const full = plans.find((plan) => plan.installments === 1);
   const split = plans.find((plan) => plan.installments === SPLIT_PAYMENTS);
   const cohort = data.program?.nextCohort;
@@ -128,16 +138,16 @@ function reset(data: OptionData): OptionView | undefined {
       `Weekly live sessions with Dr. Dieter and a small group, plus the Complete Course. ${starts}`.trim(),
     price: full
       ? {
-          amount: formatPrice(full.amount),
-          note: split ? `or ${SPLIT_PAYMENTS} × ${formatPrice(split.amount)}` : ONE_TIME,
+          amount: money(full.amount),
+          note: split ? `or ${SPLIT_PAYMENTS} × ${money(split.amount)}` : ONE_TIME,
         }
       : undefined,
     selection: {
       summary: `Live group coaching with Dr. Dieter. ${starts}`.trim(),
       lines: [
-        ...(full ? [{ label: 'Pay in full', value: formatPrice(full.amount) }] : []),
+        ...(full ? [{ label: 'Pay in full', value: money(full.amount) }] : []),
         ...(split
-          ? [{ label: `Or ${SPLIT_PAYMENTS} monthly payments`, value: formatPrice(split.amount) }]
+          ? [{ label: `Or ${SPLIT_PAYMENTS} monthly payments`, value: money(split.amount) }]
           : []),
       ],
       nextSteps: ['Choose your cohort', 'Add your details', 'Pay securely'],
@@ -150,7 +160,7 @@ function course(key: 'course' | 'masterclass', data: OptionData): OptionView | u
   const slug = key === 'course' ? COURSE_SLUG : MASTERCLASS_SLUG;
   const product = data.products?.find((p) => p.slug === slug);
   if (!product) return undefined;
-  const price = oneTimePrice(data.products, slug);
+  const price = oneTimePrice(data, slug);
   const hasCredit = creditsTheReset(data.products, slug);
   const isCourse = key === 'course';
   const credit = hasCredit ? ' Free if you later join the Reset.' : '';
@@ -195,11 +205,9 @@ export function buildOptions(data: OptionData): OptionView[] {
   ].filter((option): option is OptionView => option !== undefined);
 }
 
-/** Where Continue goes for each option. The program needs an account (sign-in gate). */
+/** Where Continue goes for each option. Guests start the program with its safety check. */
 export function continueHref(key: OptionKey, isSignedIn: boolean) {
   if (key === 'fit' || key === 'strategy') return `${BOOK_TIME_HREF}?type=${key}`;
-  if (key === 'reset') {
-    return isSignedIn ? ENROLL_HREF : `${SIGNUP_HREF}?next=${encodeURIComponent(ENROLL_HREF)}`;
-  }
+  if (key === 'reset') return isSignedIn ? ENROLL_HREF : SAFETY_CHECK_HREF;
   return COURSES_HREF;
 }

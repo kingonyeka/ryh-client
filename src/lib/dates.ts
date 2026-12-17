@@ -50,6 +50,38 @@ export function formatDayAndMonth(iso: string, timeZone?: string) {
   );
 }
 
+/** "22 Nov 2026" */
+export function formatDate(iso: string, timeZone?: string) {
+  return new Intl.DateTimeFormat(DAY_LOCALE, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone,
+  }).format(new Date(iso));
+}
+
+/** "Fri 27 Nov 2026" */
+export function formatDayWithYear(iso: string, timeZone?: string) {
+  return new Intl.DateTimeFormat(DAY_LOCALE, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone,
+  })
+    .format(new Date(iso))
+    .replace(',', '');
+}
+
+/** "November 2026" */
+export function formatMonth(iso: string, timeZone?: string) {
+  return new Intl.DateTimeFormat(DAY_LOCALE, {
+    month: 'long',
+    year: 'numeric',
+    timeZone,
+  }).format(new Date(iso));
+}
+
 /** "10:30 AM" */
 export function formatClock(iso: string, timeZone?: string) {
   return new Intl.DateTimeFormat(CLOCK_LOCALE, {

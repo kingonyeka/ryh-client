@@ -2,6 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { retryTemporary } from '@/lib/retry';
+
 import { getBookings, getMemberBooking } from '../api';
 
 export const BOOKINGS_QUERY_KEY = ['bookings'] as const;
@@ -18,6 +20,6 @@ export function useMemberBooking(id: string, isEnabled = true) {
     queryFn: () => getMemberBooking(id),
     enabled: isEnabled,
     // A missing or foreign booking won't change on a retry.
-    retry: false,
+    retry: retryTemporary,
   });
 }

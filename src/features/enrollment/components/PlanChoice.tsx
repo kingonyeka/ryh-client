@@ -62,9 +62,7 @@ export function PlanChoice({ plan, onSelect, full, monthly }: PlanChoiceProps) {
 
   return (
     <fieldset>
-      <legend className="text-eyebrow tracking-wide text-muted uppercase">
-        How would you like to pay?
-      </legend>
+      <legend className="text-overline text-muted uppercase">How would you like to pay?</legend>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <label className={CARD_CLASSES}>
           <Radio
@@ -73,7 +71,7 @@ export function PlanChoice({ plan, onSelect, full, monthly }: PlanChoiceProps) {
             onSelect={() => onSelect(PLANS.full)}
           />
           <span className="min-w-0">
-            <span className="flex flex-wrap items-center gap-2 text-body-md text-heading">
+            <span className="flex flex-wrap items-center gap-2 text-body-compact font-semibold text-muted">
               Pay in full
               {saving > 0 && full && (
                 <span className="inline-flex h-6 items-center rounded-full bg-success-50 px-2 text-caption font-semibold text-success-800">
@@ -82,7 +80,7 @@ export function PlanChoice({ plan, onSelect, full, monthly }: PlanChoiceProps) {
               )}
             </span>
             {full ? (
-              <span className="mt-1 block text-h3 text-heading">
+              <span className="mt-1 block text-subheading text-heading">
                 {formatPrice(full.subtotal, full.currency)}
               </span>
             ) : (
@@ -98,10 +96,12 @@ export function PlanChoice({ plan, onSelect, full, monthly }: PlanChoiceProps) {
             onSelect={() => onSelect(PLANS.monthly)}
           />
           <span className="min-w-0">
-            <span className="block text-body-md text-heading">3 monthly payments</span>
+            <span className="block text-body-compact font-semibold text-muted">
+              3 monthly payments
+            </span>
             {monthly ? (
               <>
-                <span className="mt-1 block text-h3 text-heading">
+                <span className="mt-1 block text-subheading text-heading">
                   {formatPrice(monthlyAmount(monthly), monthly.currency)} / month
                 </span>
                 <span className="mt-1 block text-caption text-muted">

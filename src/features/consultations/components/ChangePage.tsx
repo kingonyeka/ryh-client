@@ -42,7 +42,7 @@ export function ChangePage({
   const account = useRequireAccount(returnTo);
   const query = useMemberBooking(bookingId, Boolean(account.data));
   const now = useNow();
-  const failed = account.isError ? account : query.isError ? query : undefined;
+  const failed = account.isLoadingError ? account : query.isLoadingError ? query : undefined;
   const heading = <h1 className="sr-only">{title}</h1>;
 
   function renderBody() {

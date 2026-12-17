@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ArrowLeftIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
-import { OPTION_PARAM, useProducts } from '@/features/checkout';
+import { OPTION_PARAM, useDisplayCurrency, useProducts } from '@/features/checkout';
 import { useProgram } from '@/features/enrollment';
 import { useAccount } from '@/hooks/useAccount';
 
@@ -41,12 +41,12 @@ const GROUPS: { key: OptionGroup; title: string; note: (maxPeople?: number) => s
 function NotSure() {
   return (
     <div className="px-5">
-      <h2 className="text-body-md font-bold text-heading">Not sure which to pick?</h2>
+      <h2 className="text-body-compact font-bold text-heading">Not sure which to pick?</h2>
       <p className="mt-2 text-body-sm text-muted">
         Answer 6 quick questions and we&apos;ll recommend the best start for you. It takes under 2
         minutes.
       </p>
-      <ButtonLink href={ASSESSMENT_HREF} variant="secondary" size="md" className="mt-4">
+      <ButtonLink href={ASSESSMENT_HREF} variant="secondary" size="sm" className="mt-4">
         Take the free assessment
       </ButtonLink>
     </div>
@@ -80,6 +80,7 @@ export function ChooseScreen() {
   const types = useConsultationTypes();
   const products = useProducts();
   const program = useProgram();
+  const currency = useDisplayCurrency();
 
   const requested = searchParams.get(OPTION_PARAM);
   const selectedKey = isOptionKey(requested) ? requested : DEFAULT_OPTION;
@@ -87,6 +88,7 @@ export function ChooseScreen() {
     types: types.data,
     products: products.data,
     program: program.data,
+    currency,
   });
   const selected = options.find((option) => option.key === selectedKey) ?? options[0];
   const href = selected ? continueHref(selected.key, Boolean(account.data)) : ASSESSMENT_HREF;
@@ -98,14 +100,14 @@ export function ChooseScreen() {
   }
 
   const isLoading = types.isPending || products.isPending;
-  const hasFailed = types.isError || products.isError;
+  const hasFailed = types.isLoadingError || products.isLoadingError;
 
   return (
     <div className="px-6 pt-8 pb-32 md:px-8 md:pt-10 lg:pb-16">
       <div className="mx-auto max-w-280">
         <Link
           href={ASSESSMENT_HREF}
-          className="inline-flex items-center gap-2 rounded-sm text-body-md font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex items-center gap-2 rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <ArrowLeftIcon className="size-5" />
           Back to assessment
@@ -138,7 +140,7 @@ export function ChooseScreen() {
                 {Array.from({ length: SKELETON_CARDS }, (_, index) => (
                   <div
                     key={index}
-                    className="flex gap-4 rounded-lg border border-border bg-background p-5 md:gap-5 md:p-6"
+                    className="flex gap-4 rounded-lg border border-border bg-background p-5 md:px-6"
                   >
                     <Skeleton className="size-6 shrink-0 rounded-full md:mt-3" />
                     <Skeleton className="hidden size-12 shrink-0 sm:block" />
@@ -161,9 +163,9 @@ export function ChooseScreen() {
                   if (inGroup.length === 0) return null;
                   return (
                     <section key={group.key} aria-label={group.title}>
-                      <h2 className="text-overline text-heading uppercase">
+                      <h2 className="text-overline text-muted uppercase">
                         {group.title}
-                        <span className="text-caption font-normal text-muted normal-case">
+                        <span className="text-caption font-normal tracking-normal text-muted normal-case">
                           {' '}
                           · {group.note(program.data?.maxPeople)}
                         </span>

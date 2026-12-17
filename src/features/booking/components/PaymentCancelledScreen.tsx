@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { getOrder, type Order } from '@/features/checkout';
+import { retryTemporary } from '@/lib/retry';
 
 import { BOOKING_ROUTES, ORDER_PARAM } from '../links';
 import { pageAfterPayment } from '../payment-routes';
@@ -30,7 +31,7 @@ export function PaymentCancelledScreen() {
     queryKey: ['order', orderId],
     queryFn: () => getOrder(orderId ?? ''),
     enabled: Boolean(orderId),
-    retry: false,
+    retry: retryTemporary,
   });
   const next = order.data ? pageAfterPayment(order.data, outcomeOf(order.data)) : null;
 

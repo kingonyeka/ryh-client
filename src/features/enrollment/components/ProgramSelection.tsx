@@ -43,8 +43,8 @@ export function ProgramSelection({
       aria-label="Your selection"
       className="rounded-lg border border-border bg-background p-6 lg:sticky lg:top-24"
     >
-      <p className="text-eyebrow tracking-wide text-muted uppercase">Your selection</p>
-      <h2 className="mt-2 text-h3 text-heading">{title}</h2>
+      <p className="text-overline text-muted uppercase">Your selection</p>
+      <h2 className="mt-1 text-subheading text-heading">{title}</h2>
       <p className="mt-1 text-body-compact text-muted">Live group coaching with Dr. Dieter</p>
       <dl className="mt-5 border-t border-border pt-4 text-body-compact">
         {rows.map(([label, value]) => (
@@ -69,7 +69,7 @@ export function ProgramSelection({
       <div className="mt-4 flex items-center justify-between gap-4 border-t border-border pt-4">
         <p className="text-body-md font-bold text-heading">Total today</p>
         {quote ? (
-          <p className="text-h3 text-heading">{price(quote.dueToday)}</p>
+          <p className="text-subheading text-heading">{price(quote.dueToday)}</p>
         ) : (
           <Skeleton className="h-7 w-20" />
         )}

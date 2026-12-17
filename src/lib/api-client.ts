@@ -198,8 +198,9 @@ export function refreshAccessToken(): Promise<string | null> {
       return accessToken;
     })
     .catch((error: unknown) => {
-      // The API said no (e.g. session_expired): signed out. Network failures still throw.
-      if (!(error instanceof ApiError)) throw error;
+      // Only a 401 (session_expired) means signed out. No connection, a service that's still
+      // starting (504) or a rate limit (429) says nothing about the session: those throw.
+      if (!(error instanceof ApiError) || error.status !== UNAUTHORIZED) throw error;
       setAccessToken(null);
       return null;
     })

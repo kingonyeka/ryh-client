@@ -2,8 +2,9 @@
 
 import { useQuery } from '@tanstack/react-query';
 
-import { countryFromTimeZone, getQuote, useProducts } from '@/features/checkout';
+import { buyerCountry, getQuote, useProducts } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
+import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 
 import { getCoachingMe, getCohorts, getEnrolment, getProgramDates } from '../api';
 import { PROGRAM_SLUG } from '../content';
@@ -50,10 +51,10 @@ export function useProgramDates(id: string | undefined) {
  */
 export function useProgramQuote(installments: number) {
   const account = useAccount();
+  const viewerZone = useViewerTimeZone();
   const products = useProducts();
   const product = products.data?.find((item) => item.slug === PROGRAM_SLUG);
-  const country =
-    account.data?.address?.country ?? countryFromTimeZone(account.data?.timeZone ?? null);
+  const country = buyerCountry(account.data, viewerZone);
   const quote = useQuery({
     queryKey: ['checkout-quote', product?.id, country, installments],
     queryFn: () => {

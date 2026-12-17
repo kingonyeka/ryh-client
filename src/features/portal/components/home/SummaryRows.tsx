@@ -11,7 +11,7 @@ import { useInbox } from '@/features/messages';
 import { useBillingHistory } from '@/features/profile';
 import { formatDay } from '@/lib/dates';
 
-import { PORTAL_ACTIONS, UPCOMING_PAGES } from '../../constants';
+import { PORTAL_ACTIONS } from '../../constants';
 import { PortalAction } from './PortalAction';
 
 const BOX_CLASSES =
@@ -92,7 +92,7 @@ export function SummaryRows() {
             ].join(' · ')}
           >
             <PortalAction
-              href={UPCOMING_PAGES.assessmentReport}
+              href={PORTAL_ACTIONS.assessmentReport}
               variant="secondary"
               className={VIEW_CLASSES}
             >
@@ -126,6 +126,13 @@ export function SummaryRows() {
                 {unread} new
               </Badge>
             )}
+            <PortalAction
+              href={PORTAL_ACTIONS.messages}
+              variant="secondary"
+              className={VIEW_CLASSES}
+            >
+              View<span className="sr-only"> your messages</span>
+            </PortalAction>
           </SummaryRow>
         )}
       </ul>

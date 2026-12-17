@@ -22,8 +22,8 @@ import {
   timeZoneOptions,
   todayIn,
   useAvailability,
-  useViewerTimeZone,
 } from '@/features/booking';
+import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 
 import {
   confirmHref,

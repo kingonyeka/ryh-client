@@ -1,5 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+
+import { renderWithClient } from '@/test/render';
 
 import { CoachingPage } from './CoachingPage';
 
@@ -10,7 +12,7 @@ const COHORT = getNextCohort(new Date('2026-12-07T12:00:00Z'));
 
 describe('CoachingPage', () => {
   it('opens with the program, its tags and the ways to join', () => {
-    render(<CoachingPage cohort={COHORT} />);
+    renderWithClient(<CoachingPage cohort={COHORT} />);
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
@@ -29,7 +31,7 @@ describe('CoachingPage', () => {
   });
 
   it('shows the next cohort from the shared cohort data', () => {
-    render(<CoachingPage cohort={COHORT} />);
+    renderWithClient(<CoachingPage cohort={COHORT} />);
 
     const card = within(screen.getByRole('complementary', { name: 'Next cohort' }));
     expect(card.getByText('Begins Monday, January 11')).toBeVisible();
@@ -40,7 +42,7 @@ describe('CoachingPage', () => {
   });
 
   it('says who it is for and who should look elsewhere', () => {
-    render(<CoachingPage cohort={COHORT} />);
+    renderWithClient(<CoachingPage cohort={COHORT} />);
 
     expect(
       screen.getByRole('heading', {
@@ -55,7 +57,7 @@ describe('CoachingPage', () => {
   });
 
   it('walks through the four steps and ends with the price and the program', () => {
-    render(<CoachingPage cohort={COHORT} />);
+    renderWithClient(<CoachingPage cohort={COHORT} />);
 
     const places = within(
       screen.getByRole('region', { name: '15 places. 12 weeks. One physician.' }),
@@ -77,7 +79,7 @@ describe('CoachingPage', () => {
   });
 
   it('lists all twelve modules in three phases, where the program link lands', () => {
-    render(<CoachingPage cohort={COHORT} />);
+    renderWithClient(<CoachingPage cohort={COHORT} />);
 
     const modules = screen.getByRole('region', { name: 'Twelve modules. One question each.' });
     expect(modules).toHaveAttribute('id', 'modules');
@@ -94,7 +96,7 @@ describe('CoachingPage', () => {
   });
 
   it('shows the week, the coach and a member quote', () => {
-    render(<CoachingPage cohort={COHORT} />);
+    renderWithClient(<CoachingPage cohort={COHORT} />);
 
     const week = within(screen.getByRole('region', { name: 'Two or three hours a week.' }));
     expect(week.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
@@ -110,7 +112,7 @@ describe('CoachingPage', () => {
 
   it('ends with the coaching questions, the first answered', async () => {
     const user = userEvent.setup();
-    render(<CoachingPage cohort={COHORT} />);
+    renderWithClient(<CoachingPage cohort={COHORT} />);
 
     expect(screen.getByRole('button', { name: 'What results should I expect?' })).toHaveAttribute(
       'aria-expanded',

@@ -12,8 +12,9 @@ import {
   UsersIcon,
   type IconProps,
 } from '@/components/ui/icons';
+import { PriceText } from '@/features/checkout';
 
-import { formatCapacity, formatCohortDate, formatCohortPrice } from '../../cohort-format';
+import { cohortPriceText, formatCapacity, formatCohortDate } from '../../cohort-format';
 import { MARKETING_ROUTES } from '../../constants';
 import {
   COACHING_FEATURES,
@@ -79,7 +80,9 @@ export function CoachingTeaser({ cohort }: { cohort: Cohort }) {
             <ButtonLink href={MARKETING_ROUTES.coaching} className="h-14 px-12 text-label">
               {COACHING_TEASER.cta}
             </ButtonLink>
-            <p className="text-body-md font-bold text-on-brand">{formatCohortPrice(cohort)}</p>
+            <p className="text-body-md font-bold text-on-brand">
+              <PriceText text={cohortPriceText(cohort)} />
+            </p>
           </div>
         </div>
 

@@ -1,4 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
+
+import { renderWithClient } from '@/test/render';
 
 import { LandingPage } from './LandingPage';
 
@@ -9,7 +11,7 @@ const COHORT = getNextCohort(new Date('2026-12-07T12:00:00Z'));
 
 describe('LandingPage', () => {
   it('opens with one h1, the two ways in and the trust points', () => {
-    render(<LandingPage cohort={COHORT} />);
+    renderWithClient(<LandingPage cohort={COHORT} />);
 
     expect(screen.getByRole('main')).toContainElement(
       screen.getByRole('heading', { level: 1, name: 'Feel lighter. Live fuller.' }),
@@ -29,7 +31,7 @@ describe('LandingPage', () => {
   });
 
   it('runs through its sections in the order drawn', () => {
-    render(<LandingPage cohort={COHORT} />);
+    renderWithClient(<LandingPage cohort={COHORT} />);
 
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
@@ -46,7 +48,7 @@ describe('LandingPage', () => {
   });
 
   it('describes the hero photo', () => {
-    render(<LandingPage cohort={COHORT} />);
+    renderWithClient(<LandingPage cohort={COHORT} />);
 
     expect(screen.getByRole('img', { name: /Four smiling women/ })).toBeVisible();
   });

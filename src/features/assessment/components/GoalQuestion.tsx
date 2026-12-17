@@ -1,12 +1,12 @@
 'use client';
 
+import { QuestionFrame } from '@/components/ui/QuestionFrame';
 import { useState } from 'react';
 import { z } from 'zod';
 
 import { useQuestionFlow, type QuestionProps } from '../hooks/useQuestionFlow';
 
 import { GoalChoice } from './GoalChoice';
-import { QuestionFrame } from './QuestionFrame';
 
 /** Q1 (P2·02): one goal; it saves the moment it's picked. */
 export function GoalQuestion(props: QuestionProps) {

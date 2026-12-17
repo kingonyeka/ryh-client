@@ -1,8 +1,8 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { api, apiBlob, ApiError } from '@/lib/api-client';
-import { getCurrentAccount, setAccessToken } from '@/lib/auth';
+import { ACCOUNT_QUERY_KEY, getCurrentAccount, setAccessToken } from '@/lib/auth';
 import { saveFile } from '@/lib/save-file';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
@@ -99,16 +99,39 @@ describe('PortalHome', () => {
     it('offers to try again when the account cannot be loaded', async () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
       mockGetCurrentAccount.mockReset();
-      mockGetCurrentAccount.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      mockGetCurrentAccount.mockRejectedValueOnce(new ApiError(500, {}));
       mockGetCurrentAccount.mockResolvedValueOnce(TEST_ACCOUNT);
       renderWithClient(<PortalHome />);
 
       expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load your account");
-      expect(screen.queryByText('Failed to fetch')).not.toBeInTheDocument();
 
       await user.click(screen.getByRole('button', { name: 'Try again' }));
 
       expect(await screen.findByRole('heading', { name: 'Welcome, Jane' })).toBeVisible();
+    });
+
+    it('waits for a service that is starting up, without an error', async () => {
+      mockGetCurrentAccount.mockRejectedValueOnce(new ApiError(504, {}));
+      mockGetCurrentAccount.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      await renderHome(NEW_MEMBER, 'Welcome, Jane');
+
+      // Two failures, then the answer (and any refetch the page itself asks for).
+      expect(mockGetCurrentAccount.mock.calls.length).toBeGreaterThanOrEqual(3);
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('keeps what is loaded, with no error, when loading it again fails', async () => {
+      const { queryClient } = await renderHome(nextVisitAnswers(NOW), 'Good morning, Jane');
+      mockGetCurrentAccount.mockRejectedValue(new ApiError(504, {}));
+      mockApi.mockRejectedValue(new ApiError(504, {}));
+
+      await act(() => queryClient.refetchQueries());
+
+      expect(queryClient.getQueryState(ACCOUNT_QUERY_KEY)?.status).toBe('error');
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+      expect(
+        screen.getByRole('region', { name: 'Metabolic Reset Fit Consultation' }),
+      ).toBeVisible();
     });
 
     it('never says "nothing booked" when the bookings could not be loaded', async () => {

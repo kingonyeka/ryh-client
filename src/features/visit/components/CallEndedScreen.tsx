@@ -15,6 +15,7 @@ import {
   useMemberBooking,
   visitHref,
 } from '@/features/consultations';
+import { newMessageHref } from '@/features/messages';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { getErrorCode } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
@@ -24,8 +25,6 @@ import { endedHref, MINUTES_PARAM } from '../links';
 import { VisitFrame } from './VisitFrame';
 
 const HOME_HREF = '/home';
-// TODO(slice 6): a new message to the care team, once Messages is built.
-const CARE_TEAM_HREF = '/contact';
 const WHOLE_MINUTES = /^[1-9]\d{0,2}$/;
 
 const NEXT_STEPS = [
@@ -59,7 +58,7 @@ export function CallEndedScreen({ bookingId }: { bookingId: string }) {
   const minutes = WHOLE_MINUTES.test(param) ? param : undefined;
 
   function renderBody() {
-    const failed = [account, booking, visit].find((query) => query.isError && !query.data);
+    const failed = [account, booking, visit].find((query) => query.isLoadingError);
     if (failed) {
       const code = getErrorCode(failed.error);
       if (code === 'visit_not_booked') return <GoTo href={consultationHref(bookingId)} />;
@@ -150,7 +149,7 @@ export function CallEndedScreen({ bookingId }: { bookingId: string }) {
         </ButtonLink>
         <p className="mt-5">
           <Link
-            href={CARE_TEAM_HREF}
+            href={newMessageHref('consultation')}
             className="inline-flex items-center gap-2 rounded-sm text-body font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <MessageIcon className="size-5" />

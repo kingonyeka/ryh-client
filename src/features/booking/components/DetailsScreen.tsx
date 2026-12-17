@@ -82,7 +82,7 @@ export function DetailsScreen() {
     }
     // The account answers fast for guests (no session), so both are awaited for the prefill.
     if (booking.isPending || account.isPending) return <DetailsSkeleton />;
-    if (booking.isError) {
+    if (booking.isLoadingError) {
       return (
         <Alert tone="error" title="We couldn't load your booking">
           <p>Please check your connection and try again.</p>

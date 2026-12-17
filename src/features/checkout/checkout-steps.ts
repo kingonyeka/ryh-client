@@ -22,8 +22,6 @@ const STEP_BY_PATH: Record<string, { flow: StepFlow; index: number }> = {
   '/book/payment': { flow: 'booking', index: 3 },
   '/checkout/complete': { flow: 'booking', index: 3 },
   '/checkout/cancelled': { flow: 'booking', index: 3 },
-  // The safety check comes just before the start dates, on the same step.
-  '/enroll/check': { flow: 'program', index: 1 },
   '/enroll/cohort': { flow: 'program', index: 1 },
   '/enroll/payment': { flow: 'program', index: 3 },
   '/enroll/confirmed': { flow: 'program', index: PROGRAM_STEPS.length },

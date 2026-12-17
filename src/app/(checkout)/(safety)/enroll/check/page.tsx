@@ -3,11 +3,11 @@ import { Suspense } from 'react';
 
 import { SafetyCheckScreen } from '@/features/enrollment';
 
-export const metadata: Metadata = { title: 'Before you start' };
+export const metadata: Metadata = { title: 'Safety check' };
 
 export default function Page() {
   return (
-    // Members only: the account is checked in the browser.
+    // Which question is in the URL, read in the browser.
     <Suspense>
       <SafetyCheckScreen />
     </Suspense>

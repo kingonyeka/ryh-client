@@ -4,7 +4,14 @@ import completeCoursePhoto from '@/assets/portal/complete-course.jpg';
 import masterclassPhoto from '@/assets/portal/masterclass.jpg';
 import resetPhoto from '@/assets/portal/metabolic-reset.jpg';
 import type { Profile } from '@/features/assessment';
-import { formatPrice, priceOf, type Credit, type Product } from '@/features/checkout';
+import {
+  creditFor,
+  formatPrice,
+  priceCurrency,
+  priceOf,
+  type Credit,
+  type Product,
+} from '@/features/checkout';
 import { PROGRAM_SLUG } from '@/features/enrollment';
 import { formatDayAndMonth } from '@/lib/dates';
 
@@ -70,6 +77,8 @@ type RecommendedData = {
   credits?: readonly Credit[];
   profile?: Profile;
   maxPeople?: number;
+  /** What to show prices in (useDisplayCurrency). */
+  currency: string;
 };
 
 /** The first of the three the profile recommends, its main pick before the alternatives. */
@@ -81,23 +90,24 @@ function matchedSlug(profile: Profile | undefined) {
     .find((slug) => CARDS.some((card) => card.slug === slug));
 }
 
-function cardPrice(products: readonly Product[], slug: string) {
-  const price = priceOf(products, slug);
+function cardPrice(products: readonly Product[], slug: string, currency: string) {
+  const price = priceOf(products, slug, currency);
   if (!price) return undefined;
   const split = price.plans?.find((plan) => plan.installments === SPLIT_PAYMENTS);
   return {
-    amount: formatPrice(price.unitAmount),
-    note: split ? `or ${SPLIT_PAYMENTS} × ${formatPrice(split.amount)}` : 'one-time',
+    amount: formatPrice(price.unitAmount, price.currency),
+    note: split
+      ? `or ${SPLIT_PAYMENTS} × ${formatPrice(split.amount, price.currency)}`
+      : 'one-time',
   };
 }
 
 function cardCredit(
   product: Product,
   credits: readonly Credit[] | undefined,
+  currency: string,
 ): RecommendedCard['credit'] {
-  const credit = credits?.find((item) =>
-    item.appliesTo.some((target) => target.slug === product.slug),
-  );
+  const credit = creditFor(credits, product.slug, priceCurrency(product, currency));
   if (credit) {
     const until = credit.expiresAt
       ? ` if you enroll by ${formatDayAndMonth(credit.expiresAt)}`
@@ -117,6 +127,7 @@ export function recommendedCards({
   credits,
   profile,
   maxPeople,
+  currency,
 }: RecommendedData): RecommendedCard[] {
   const match = matchedSlug(profile);
   return CARDS.flatMap((card) => {
@@ -128,8 +139,8 @@ export function recommendedCards({
         title: product.name,
         isMatch: card.slug === match,
         meta: META[card.slug]?.(maxPeople) ?? '',
-        price: cardPrice(products, card.slug),
-        credit: cardCredit(product, credits),
+        price: cardPrice(products, card.slug, currency),
+        credit: cardCredit(product, credits, currency),
       },
     ];
   });

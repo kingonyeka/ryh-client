@@ -159,7 +159,13 @@ export function ProgramPaymentScreen() {
         )
       }
       notices={
-        !isHeld && (
+        !isHeld &&
+        (payment.embedded ? (
+          // Stripe's form outlives the hold, and a payment made in it still gets the place.
+          <Alert tone="warning" title="The 15 minutes are up">
+            You can still finish paying now, and your place is confirmed when it goes through.
+          </Alert>
+        ) : (
           <Alert tone="warning" title="Your place is no longer held">
             We hold a place for 15 minutes.{' '}
             <Link href={ENROLL_ROUTES.cohort} className="font-bold underline">
@@ -167,7 +173,7 @@ export function ProgramPaymentScreen() {
             </Link>{' '}
             to carry on. You weren&apos;t charged.
           </Alert>
-        )
+        ))
       }
       note={!isDeclined && 'Full refund up to 7 days before your cohort starts.'}
       price={price}

@@ -3,6 +3,7 @@
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { useAutoStartTour } from '@/features/tour';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { cn } from '@/lib/utils';
@@ -47,6 +48,9 @@ export function PortalHome() {
   const view = isReady ? pickHomeView(home.data, now) : undefined;
   const isUnknown = view !== undefined && home.hasFailed && isGuess(view);
   const isNew = view?.kind === 'new' && !isUnknown;
+  // The tour never covers "Join": it waits for a visit without a call or class about to start.
+  const isUrgent = view?.kind === 'visit-soon' || view?.kind === 'live-class';
+  useAutoStartTour(view !== undefined && !isUnknown && !isUrgent);
 
   return (
     <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
@@ -77,7 +81,7 @@ export function PortalHome() {
 
         {(account.isPending || (member && !isReady)) && <PortalHomeSkeleton />}
 
-        {account.isError && (
+        {account.isLoadingError && (
           <Alert tone="error" title="We couldn't load your account" className="mt-5 max-w-140">
             Please check your connection and try again.
             <Button

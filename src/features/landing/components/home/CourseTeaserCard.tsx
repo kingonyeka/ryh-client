@@ -2,7 +2,7 @@ import Image from 'next/image';
 
 import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { PlayIcon } from '@/components/ui/icons';
-import { formatMoney } from '@/lib/format-money';
+import { PriceText } from '@/features/checkout';
 
 import type { CourseCard as Course } from '../../types';
 
@@ -41,9 +41,11 @@ export function CourseTeaserCard({ course, actionLabel }: CourseTeaserCardProps)
         <p className="mt-auto pt-6 text-caption text-muted">{course.meta}</p>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-3">
           <span className="text-h1 text-navy-800">
-            {formatMoney(course.priceCents, 'USD', { isTrimmingWholeAmounts: true })}
+            <PriceText text={`{${course.price}}`} />
           </span>
-          <span className="text-caption text-muted">{course.priceNote}</span>
+          <span className="text-caption text-muted">
+            <PriceText text={course.priceNote} />
+          </span>
         </p>
       </div>
       <div className="border-t border-border px-6 py-6">

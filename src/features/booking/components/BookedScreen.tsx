@@ -31,7 +31,7 @@ export function BookedScreen() {
   const isMember = Boolean(account.data);
 
   function renderContent() {
-    if (!bookingId || booking.isError) {
+    if (!bookingId || booking.isLoadingError) {
       return (
         <Alert tone="info" title="Your booking is confirmed by email" className="text-left">
           We email your booking details as soon as it&apos;s confirmed. Can&apos;t find them?{' '}

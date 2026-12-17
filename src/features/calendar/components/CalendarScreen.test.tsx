@@ -213,7 +213,7 @@ describe('CalendarScreen', () => {
 
   it('offers to try again when the account fails to load', async () => {
     const user = userEvent.setup();
-    jest.mocked(getCurrentAccount).mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    jest.mocked(getCurrentAccount).mockRejectedValueOnce(new ApiError(500, {}));
     renderWithClient(<CalendarScreen />);
 
     await user.click(await screen.findByRole('button', { name: 'Try again' }));

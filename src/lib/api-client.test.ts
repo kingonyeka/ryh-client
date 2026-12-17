@@ -222,6 +222,14 @@ describe('refreshAccessToken', () => {
     expect(getAccessToken()).toBeNull();
   });
 
+  it.each([429, 500, 504])('keeps the session when the refresh fails with a %s', async (status) => {
+    setAccessToken('old-token');
+    reply(status, { message: 'The upstream server is timing out' });
+
+    await expect(refreshAccessToken()).rejects.toMatchObject({ status });
+    expect(getAccessToken()).toBe('old-token');
+  });
+
   it('lets network failures through instead of signing the user out', async () => {
     setAccessToken('still-valid');
     mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));

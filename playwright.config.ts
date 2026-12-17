@@ -8,7 +8,8 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL, trace: 'on-first-retry' },
+  // Prices follow the visitor's time zone, so it's the same whoever runs the tests.
+  use: { baseURL, trace: 'on-first-retry', timezoneId: 'America/New_York' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: process.env.CI ? 'pnpm start' : 'pnpm dev',

@@ -1,11 +1,10 @@
 'use client';
 
+import { QuestionFrame } from '@/components/ui/QuestionFrame';
 import { useState } from 'react';
 import { z } from 'zod';
 
 import { useQuestionFlow, type QuestionProps } from '../hooks/useQuestionFlow';
-
-import { QuestionFrame } from './QuestionFrame';
 import { ScaleChoice } from './ScaleChoice';
 
 const scaleValueSchema = z.coerce.number().int().min(1);

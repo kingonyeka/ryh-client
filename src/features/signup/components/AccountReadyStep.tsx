@@ -14,10 +14,12 @@ export function AccountReadyStep() {
   // The phone is optional, so only mention it when the member gave one.
   const verified = state.phone ? 'Email and mobile number' : 'Email';
 
-  function handleGoToDashboard() {
+  function handleContinue() {
+    // Home greets them with the product tour instead.
+    if (!state.next) return;
     toast.show({
       title: `Welcome to Reclaim, ${state.firstName}`,
-      description: 'Your account is ready. Start with the free assessment.',
+      description: 'Your account is ready.',
     });
   }
 
@@ -37,7 +39,7 @@ export function AccountReadyStep() {
       {/* Sent here from a page that needs an account (`?next=`): carry on there. */}
       <ButtonLink
         href={state.next ?? DASHBOARD_ROUTE}
-        onClick={handleGoToDashboard}
+        onClick={handleContinue}
         isFullWidth
         className="mt-5"
       >

@@ -5,11 +5,11 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { DateTile } from '@/components/ui/DateTile';
 import { VideoIcon } from '@/components/ui/icons';
-import type { ReportSummary } from '@/features/reports';
+import { reportHref, type ReportSummary } from '@/features/reports';
 import { daysUntil, formatClock, formatDay, formatTime, formatWait } from '@/lib/dates';
 
 import type { MemberBooking } from '../schemas';
-import { canJoin, consultationHref, visitHref } from '../visit-state';
+import { canJoin, visitHref } from '../visit-state';
 import { AddToCalendarButton } from './CalendarSyncDialog';
 import { RescheduleAction } from './ChangeActions';
 import { IntakeCard } from './IntakeCard';
@@ -48,7 +48,12 @@ function VisitBanner({ booking, now }: { booking: MemberBooking; now: Date }) {
         </div>
       </div>
       <div className="flex flex-col gap-3 @sm:flex-row">
-        <AddToCalendarButton feeds={['consultations']} variant="secondary" className="@3xl:px-6" />
+        {/* Orange until the call can be joined, which then takes its place (user, 2026-12-17). */}
+        <AddToCalendarButton
+          feeds={['consultations']}
+          variant={isOpen ? 'secondary' : 'primary'}
+          className="@3xl:px-6"
+        />
         {isOpen ? (
           <ButtonLink href={visitHref(booking.id)} size="md" className="@3xl:px-6">
             <VideoIcon />
@@ -179,7 +184,7 @@ export function UpcomingVisit({ booking, now, lastReport }: UpcomingVisitProps) 
                 {lastReport.visitName} · {formatDay(lastReport.visitDate)}
               </p>
               <Link
-                href={consultationHref(lastReport.bookingId)}
+                href={reportHref(lastReport.id)}
                 className="mt-2 inline-block rounded-sm text-body font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Open report

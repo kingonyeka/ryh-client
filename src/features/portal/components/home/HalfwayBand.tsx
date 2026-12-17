@@ -4,8 +4,9 @@ import doctorPhoto from '@/assets/marketing/about/dr-dieter.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ContentImage } from '@/components/ui/ContentImage';
 import { CheckIcon } from '@/components/ui/icons';
-import { todayIn, useAvailability, useViewerTimeZone } from '@/features/booking';
+import { todayIn, useAvailability } from '@/features/booking';
 import type { Enrolment } from '@/features/enrollment';
+import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import { formatDay, formatTime } from '@/lib/dates';
 
 import { PORTAL_ACTIONS } from '../../constants';

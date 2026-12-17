@@ -113,7 +113,7 @@ function ReceiptContent({ record, headingId, onClose, ...props }: ReceiptContent
       </>
     );
   }
-  if (receipt.isError) {
+  if (receipt.isLoadingError) {
     const isUnavailable = UNAVAILABLE_CODES.has(getErrorCode(receipt.error) ?? '');
     return (
       <>

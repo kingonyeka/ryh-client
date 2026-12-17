@@ -1,5 +1,3 @@
-import { formatMoney } from '@/lib/format-money';
-
 import type { Cohort } from './types';
 
 const LOCALE = 'en-GB';
@@ -20,13 +18,11 @@ export function formatCohortDate(startDate: string) {
   return `${part('weekday')}, ${part('day')} ${part('month')}`;
 }
 
+// Prices are filled in by PriceText, in the visitor's currency.
+
 /** "$1,497 or 3 × $549" */
-export function formatCohortPrice(cohort: Cohort) {
-  const full = formatMoney(cohort.priceCents, cohort.currency, { isTrimmingWholeAmounts: true });
-  const instalment = formatMoney(cohort.instalmentCents, cohort.currency, {
-    isTrimmingWholeAmounts: true,
-  });
-  return `${full} or ${cohort.instalments} × ${instalment}`;
+export function cohortPriceText(cohort: Cohort) {
+  return `{program} or ${cohort.instalments} × {programInstalment}`;
 }
 
 /** "15 places per cohort" (places taken are hidden until the catalogue API gives real numbers). */
@@ -56,14 +52,6 @@ export function formatCohortMonth(cohort: Cohort) {
 }
 
 /** "3 monthly payments of $549" */
-export function formatInstalments(cohort: Cohort) {
-  const instalment = formatMoney(cohort.instalmentCents, cohort.currency, {
-    isTrimmingWholeAmounts: true,
-  });
-  return `${cohort.instalments} monthly payments of ${instalment}`;
-}
-
-/** "$1,497" */
-export function formatCohortFullPrice(cohort: Cohort) {
-  return formatMoney(cohort.priceCents, cohort.currency, { isTrimmingWholeAmounts: true });
+export function cohortInstalmentsText(cohort: Cohort) {
+  return `${cohort.instalments} monthly payments of {programInstalment}`;
 }

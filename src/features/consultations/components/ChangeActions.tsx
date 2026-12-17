@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { Button, type ButtonSize, type ButtonVariant } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Drawer } from '@/components/ui/Drawer';
+import { cn } from '@/lib/utils';
 
 import { cancelState, rescheduleHref, rescheduleState } from '../change-visit';
 import type { MemberBooking } from '../schemas';
@@ -64,7 +65,7 @@ export function RescheduleAction({
   );
 }
 
-/** "Cancel visit": opens the drawer over the page. */
+/** "Cancel visit", in red (user, 2026-12-17): opens the drawer over the page. */
 export function CancelAction({
   booking,
   now,
@@ -78,7 +79,12 @@ export function CancelAction({
 
   return (
     <>
-      <Button variant={variant} size={size} className={className} onClick={() => setIsOpen(true)}>
+      <Button
+        variant={variant}
+        size={size}
+        className={cn('text-error-700', className)}
+        onClick={() => setIsOpen(true)}
+      >
         {children}
       </Button>
       <CancelDrawer booking={booking} now={now} isOpen={isOpen} onClose={() => setIsOpen(false)} />

@@ -11,6 +11,7 @@ import { CheckCircleIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { formatPrice, getOrder, PaymentFrame } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
+import { retryTemporary } from '@/lib/retry';
 import { cn } from '@/lib/utils';
 
 import { getCalendarLinks } from '../api';
@@ -36,7 +37,7 @@ export function EnrolledScreen() {
     queryKey: ['order', orderId],
     queryFn: () => getOrder(orderId ?? ''),
     enabled: Boolean(orderId),
-    retry: false,
+    retry: retryTemporary,
   });
   const cohortId = order.data?.lines
     .map((line) => line.metadata?.cohortId)
@@ -45,7 +46,7 @@ export function EnrolledScreen() {
   const cohort = cohorts.data?.find((item) => item.id === cohortId);
   const calendar = useMutation({ mutationFn: getCalendarLinks });
 
-  if (!orderId || order.isError) {
+  if (!orderId || order.isLoadingError) {
     return (
       <PaymentFrame>
         <h1 className="text-h2 text-heading">You&apos;re in</h1>
@@ -112,15 +113,15 @@ export function EnrolledScreen() {
         <CheckCircleIcon className="size-7" />
       </span>
       <div>
-        <h1 className="text-h2 text-heading md:text-h1">
+        <h1 className="text-h2 text-heading md:text-tagline">
           You&apos;re in{firstName ? `, ${firstName}` : ''}!
         </h1>
-        <p className="mt-2 text-body-lg text-muted">
+        <p className="mt-2 text-body-md text-muted">
           Your place{cohort ? ` in the ${cohort.name.split(' ')[0]} cohort` : ''} is confirmed.
           {account.data && ` We've emailed your receipt to ${account.data.email}.`}
         </p>
       </div>
-      <dl className="rounded-md bg-slate-100 px-5 py-3 text-body-md">
+      <dl className="rounded-md bg-slate-100 px-5 py-3 text-body-compact">
         {rows.map(([label, value]) => (
           <div key={label} className="flex justify-between gap-4 py-2">
             <dt className="text-muted">{label}</dt>

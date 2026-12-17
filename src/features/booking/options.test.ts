@@ -7,7 +7,7 @@ import { TEST_PROGRAM, TEST_TYPES } from './test-data';
 
 jest.mock('@/lib/api-client', () => ({ api: jest.fn() }));
 
-const ALL = { types: TEST_TYPES, products: TEST_PRODUCTS, program: TEST_PROGRAM };
+const ALL = { types: TEST_TYPES, products: TEST_PRODUCTS, program: TEST_PROGRAM, currency: 'USD' };
 
 describe('buildOptions', () => {
   it('lists the five ways to start, in order, from the API', () => {
@@ -33,7 +33,22 @@ describe('buildOptions', () => {
     });
     expect(fit?.selection.lines).toEqual([
       { label: 'Price', value: '$149' },
-      { label: 'Credit toward the Reset', value: '$149' },
+      { label: 'If you join the program', value: '$149 off' },
+    ]);
+    expect(fit?.selection.summary).toBe(
+      '30-min video call with Dr. Dieter to check the 12-week program is right for you.',
+    );
+  });
+
+  it('includes a written plan with the strategy consultation', () => {
+    const strategy = buildOptions(ALL)[1];
+
+    expect(strategy?.selection.summary).toBe(
+      '75-min video call with Dr. Dieter, plus a written personal plan',
+    );
+    expect(strategy?.selection.lines).toEqual([
+      { label: 'Price', value: '$397' },
+      { label: 'Written plan', value: 'Included' },
     ]);
   });
 
@@ -66,13 +81,34 @@ describe('buildOptions', () => {
     ]);
   });
 
+  it('shows naira to people who pay in naira, and dollars for a product sold only in dollars', () => {
+    const [fit, , resetOption] = buildOptions({ ...ALL, currency: 'NGN' });
+
+    expect(fit?.price?.amount).toBe('₦75,000');
+    expect(fit?.selection.lines).toContainEqual({
+      label: 'If you join the program',
+      value: '₦75,000 off',
+    });
+    expect(resetOption?.price).toEqual({ amount: '₦750,000', note: 'or 3 × ₦275,000' });
+
+    const dollarsOnly = TEST_PRODUCTS.map((product) => ({
+      ...product,
+      prices: product.prices.filter((price) => price.currency === 'USD'),
+    }));
+    const [inDollars] = buildOptions({ ...ALL, products: dollarsOnly, currency: 'NGN' });
+    expect(inDollars?.price?.amount).toBe('$149');
+  });
+
   it('leaves out what has not loaded, and the cohort when none is open', () => {
-    expect(buildOptions({ products: TEST_PRODUCTS }).map((o) => o.key)).toEqual([
+    expect(buildOptions({ products: TEST_PRODUCTS, currency: 'USD' }).map((o) => o.key)).toEqual([
       'reset',
       'course',
       'masterclass',
     ]);
-    expect(buildOptions({ types: TEST_TYPES }).map((o) => o.key)).toEqual(['fit', 'strategy']);
+    expect(buildOptions({ types: TEST_TYPES, currency: 'USD' }).map((o) => o.key)).toEqual([
+      'fit',
+      'strategy',
+    ]);
 
     const noCohort = buildOptions({ ...ALL, program: { ...TEST_PROGRAM, nextCohort: null } })[2];
     expect(noCohort?.badge).toBeUndefined();
@@ -81,11 +117,11 @@ describe('buildOptions', () => {
 });
 
 describe('continueHref', () => {
-  it('sends each option to its next step, the program through sign-up when signed out', () => {
+  it('sends each option to its next step, the program through its safety check when signed out', () => {
     expect(continueHref('fit', false)).toBe('/book/time?type=fit');
     expect(continueHref('strategy', true)).toBe('/book/time?type=strategy');
     expect(continueHref('reset', true)).toBe('/enroll/cohort');
-    expect(continueHref('reset', false)).toBe('/signup?next=%2Fenroll%2Fcohort');
+    expect(continueHref('reset', false)).toBe('/enroll/check');
     expect(continueHref('course', false)).toBe('/courses');
     expect(continueHref('masterclass', true)).toBe('/courses');
   });

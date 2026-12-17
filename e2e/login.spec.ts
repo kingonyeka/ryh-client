@@ -71,10 +71,8 @@ test.describe('with the identity API', () => {
       'href',
       '/consultations',
     );
-    await expect(nav.getByRole('link', { name: 'Messages' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    await expect(nav.getByRole('link', { name: 'Messages' })).toHaveAttribute('href', '/messages');
+    await expect(nav.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-disabled', 'true');
     await expect(page.getByRole('button', { name: 'Notifications' })).toBeDisabled();
 
     await page.getByRole('button', { name: 'Jane, account menu' }).click();

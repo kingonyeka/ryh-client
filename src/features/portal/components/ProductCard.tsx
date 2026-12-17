@@ -3,6 +3,7 @@ import { useId, type ComponentType } from 'react';
 import type { IconProps } from '@/components/ui/icons';
 
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { tourTarget, type TourTarget } from '@/features/tour';
 
 type ProductCardProps = {
   icon: ComponentType<IconProps>;
@@ -14,6 +15,8 @@ type ProductCardProps = {
   priceLine: string;
   actionLabel: string;
   actionHref: string;
+  /** Lit up by the product tour. */
+  target?: TourTarget;
 };
 
 /** D·00 Consultations / Courses card for a member who has nothing of that kind yet. */
@@ -25,12 +28,14 @@ export function ProductCard({
   priceLine,
   actionLabel,
   actionHref,
+  target,
 }: ProductCardProps) {
   const titleId = useId();
 
   return (
     <section
       aria-labelledby={titleId}
+      {...(target && tourTarget(target))}
       className="flex flex-col rounded-lg border border-border bg-background p-5 md:p-7"
     >
       <div className="flex items-center gap-3">

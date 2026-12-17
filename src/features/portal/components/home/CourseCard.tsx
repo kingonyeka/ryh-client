@@ -5,6 +5,7 @@ import { PlayIcon } from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import type { Enrolment } from '@/features/enrollment';
 import type { ContinueLesson, MyCourses } from '@/features/learning';
+import { tourTarget } from '@/features/tour';
 
 import { UPCOMING_PAGES } from '../../constants';
 import { PortalAction } from './PortalAction';
@@ -75,6 +76,7 @@ export function CourseCard({ enrolment, courses }: CourseCardProps) {
   return (
     <section
       aria-labelledby={TITLE_ID}
+      {...tourTarget('course-card')}
       className="min-w-0 rounded-lg border border-border bg-background p-5 md:p-8"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

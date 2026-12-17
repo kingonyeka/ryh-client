@@ -2,9 +2,10 @@ import Image from 'next/image';
 
 import placesImage from '@/assets/marketing/coaching/hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { PriceText } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
-import { formatCapacity, formatCohortPrice, formatCohortStartLong } from '../../cohort-format';
+import { cohortPriceText, formatCapacity, formatCohortStartLong } from '../../cohort-format';
 import { COACHING_PLACES, MODULES_SECTION_ID } from '../../content/coaching';
 import type { Cohort } from '../../types';
 import { CountUpText } from '../shared/CountUp';
@@ -69,7 +70,9 @@ export function PlacesSection({ cohort }: { cohort: Cohort }) {
               <p className="text-caption font-medium text-primary">
                 Next cohort begins {formatCohortStartLong(cohort)} · {formatCapacity(cohort)}
               </p>
-              <p className="mt-1 text-h2 text-action-text">{formatCohortPrice(cohort)}</p>
+              <p className="mt-1 text-h2 text-action-text">
+                <PriceText text={cohortPriceText(cohort)} />
+              </p>
             </div>
             <ButtonLink
               href={`#${MODULES_SECTION_ID}`}

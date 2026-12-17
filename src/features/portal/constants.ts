@@ -8,6 +8,7 @@ import {
   ReportIcon,
   type IconProps,
 } from '@/components/ui/icons';
+import type { TourTarget } from '@/features/tour';
 
 export const HOME_ROUTE = '/home';
 
@@ -15,6 +16,8 @@ export const PROFILE_ROUTE = '/profile';
 
 export type PortalTab = {
   label: string;
+  /** Lit up by the product tour. */
+  tourTarget?: TourTarget;
   icon: ComponentType<IconProps>;
   /** Only tabs with a page get a link; the rest show as disabled until their page exists. */
   href?: string;
@@ -24,10 +27,15 @@ export type PortalTab = {
 export const PORTAL_TABS: readonly PortalTab[] = [
   { label: 'Home', icon: HomeIcon, href: HOME_ROUTE },
   { label: 'Consultations', icon: CalendarIcon, href: '/consultations' },
-  { label: 'Learn', icon: PlayCircleIcon },
-  { label: 'Reports', icon: ReportIcon },
-  { label: 'Messages', icon: MessageIcon },
+  { label: 'Learn', icon: PlayCircleIcon, tourTarget: 'tab-learn' },
+  { label: 'Reports', icon: ReportIcon, href: '/reports', tourTarget: 'tab-reports' },
+  { label: 'Messages', icon: MessageIcon, href: '/messages' },
 ];
+
+/** The tour describes Learn as it will be once its tab has a page. */
+export const IS_LEARN_LIVE = PORTAL_TABS.some(
+  ({ tourTarget, href }) => tourTarget === 'tab-learn' && href !== undefined,
+);
 
 /** D·00 hero: what the free assessment involves. */
 export const ASSESSMENT_STEPS = [
@@ -35,12 +43,6 @@ export const ASSESSMENT_STEPS = [
   { number: 2, title: 'See your metabolic profile', description: 'Your level and what drives it' },
   { number: 3, title: 'Get a recommendation', description: 'Consultation or course, your choice' },
 ] as const;
-
-// TODO(catalogue): load starting prices from the catalogue API once it exists. D·00's values,
-// in USD cents so they format like every other amount.
-export const CONSULTATION_FROM_CENTS = 14_900;
-export const COURSE_FROM_CENTS = 9_700;
-export const PRICE_CURRENCY = 'USD';
 
 /** Where the home page's actions go (flow decision; courses go to the courses page for now). */
 export const PORTAL_ACTIONS = {
@@ -50,9 +52,11 @@ export const PORTAL_ACTIONS = {
   program: '/coaching',
   payments: '/profile/payments',
   calendar: '/calendar',
+  assessmentReport: '/reports/assessment',
+  messages: '/messages',
 } as const;
 
-type UpcomingPage = 'liveClass' | 'course' | 'lesson' | 'assessmentReport';
+type UpcomingPage = 'liveClass' | 'course' | 'lesson';
 
 /**
  * Pages the next dashboard batches build (references/dashboard/plan.md). Until one has a path

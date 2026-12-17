@@ -1,10 +1,9 @@
 import {
+  cohortInstalmentsText,
+  cohortPriceText,
   formatCohortDate,
-  formatCohortFullPrice,
   formatCohortMonth,
-  formatCohortPrice,
   formatCohortStartLong,
-  formatInstalments,
   formatCapacity,
 } from './cohort-format';
 import { getNextCohort } from './content/cohort';
@@ -18,7 +17,7 @@ describe('cohort formatting', () => {
   });
 
   it('shows the full price and the instalments', () => {
-    expect(formatCohortPrice(NEXT_COHORT)).toBe('$1,497 or 3 × $549');
+    expect(cohortPriceText(NEXT_COHORT)).toBe('{program} or 3 × {programInstalment}');
   });
 
   it('shows how many places a cohort has', () => {
@@ -30,8 +29,7 @@ describe('cohort formatting', () => {
     expect(formatCohortMonth(NEXT_COHORT)).toBe('January');
   });
 
-  it('shows the full price and the monthly plan separately', () => {
-    expect(formatCohortFullPrice(NEXT_COHORT)).toBe('$1,497');
-    expect(formatInstalments(NEXT_COHORT)).toBe('3 monthly payments of $549');
+  it('writes the monthly plan on its own', () => {
+    expect(cohortInstalmentsText(NEXT_COHORT)).toBe('3 monthly payments of {programInstalment}');
   });
 });

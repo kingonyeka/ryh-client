@@ -52,7 +52,7 @@ export function TimeCard({
   const [chosenDate, setChosenDate] = useState<string>();
   const data = availability.data;
 
-  if (availability.isError) {
+  if (availability.isLoadingError) {
     return (
       <Alert tone="error" title="We couldn't load the times">
         Please check your connection and try again.{' '}

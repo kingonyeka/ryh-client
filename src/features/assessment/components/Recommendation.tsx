@@ -1,7 +1,7 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { StarIcon } from '@/components/ui/icons';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { DISPLAY_CURRENCY, formatPrice, type ProductPrice } from '@/features/checkout';
+import { formatPrice, type ProductPrice } from '@/features/checkout';
 
 import { primaryCopy } from '../offers';
 import type { Profile } from '../schemas';
@@ -70,9 +70,11 @@ export function Recommendation({ primary, price, isPriceLoading }: Recommendatio
             ) : (
               price && (
                 <>
-                  <p className="text-display text-on-brand">{formatPrice(price.unitAmount)}</p>
+                  <p className="text-display text-on-brand">
+                    {formatPrice(price.unitAmount, price.currency)}
+                  </p>
                   <p className="mt-1 text-body-compact text-on-brand-muted">
-                    One-time · {DISPLAY_CURRENCY}
+                    One-time · {price.currency}
                   </p>
                 </>
               )

@@ -17,11 +17,13 @@ type OtherWaysProps = {
   alternatives: readonly Offer[];
   primarySlug: string;
   products?: readonly Product[];
+  /** What to show prices in (useDisplayCurrency). */
+  currency: string;
 };
 
 /** P2·10: the two other ways to start. */
-export function OtherWays({ alternatives, primarySlug, products }: OtherWaysProps) {
-  const masterclass = priceOf(products, MASTERCLASS_SLUG);
+export function OtherWays({ alternatives, primarySlug, products, currency }: OtherWaysProps) {
+  const masterclass = priceOf(products, MASTERCLASS_SLUG, currency);
 
   return (
     <section aria-labelledby="other-ways-title">
@@ -35,7 +37,7 @@ export function OtherWays({ alternatives, primarySlug, products }: OtherWaysProp
         {alternatives.map((offer) => {
           const copy = alternativeCopy(offer.slug, primarySlug, offer);
           const { Icon, tile } = ICONS[copy.icon];
-          const price = priceOf(products, offer.slug);
+          const price = priceOf(products, offer.slug, currency);
           return (
             <li
               key={offer.slug}
@@ -56,7 +58,7 @@ export function OtherWays({ alternatives, primarySlug, products }: OtherWaysProp
                 </div>
               </div>
               <ul className="mt-4 flex flex-wrap gap-2">
-                {[copy.format, price && formatPrice(price.unitAmount)]
+                {[copy.format, price && formatPrice(price.unitAmount, price.currency)]
                   .filter(Boolean)
                   .map((chip) => (
                     <li
@@ -83,7 +85,8 @@ export function OtherWays({ alternatives, primarySlug, products }: OtherWaysProp
                     href={COURSES_HREF}
                     className="rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                   >
-                    Or start with the {formatPrice(masterclass.unitAmount)} Masterclass
+                    Or start with the {formatPrice(masterclass.unitAmount, masterclass.currency)}{' '}
+                    Masterclass
                   </Link>
                 )}
               </div>

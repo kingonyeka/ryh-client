@@ -185,7 +185,7 @@ export function CalendarScreen() {
           </div>
         </div>
 
-        {account.isError && (
+        {account.isLoadingError && (
           <Alert tone="error" title="We couldn't load your account" className="mt-6">
             Please check your connection and try again.
             <Button
@@ -219,7 +219,7 @@ export function CalendarScreen() {
           </Alert>
         )}
 
-        {!account.isError &&
+        {!account.isLoadingError &&
           (isLoading || !now || !day || !today ? (
             <CalendarSkeleton />
           ) : (

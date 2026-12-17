@@ -2,6 +2,8 @@
 
 import { useQuery } from '@tanstack/react-query';
 
+import { retryTemporary } from '@/lib/retry';
+
 import { getAvailability, getBooking } from '../api';
 import type { VisitType } from '../schemas';
 
@@ -28,6 +30,6 @@ export function useBooking(id: string | undefined) {
     queryKey: bookingQueryKey(id ?? ''),
     queryFn: () => getBooking(id ?? ''),
     enabled: Boolean(id),
-    retry: false,
+    retry: retryTemporary,
   });
 }

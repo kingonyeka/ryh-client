@@ -1,5 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+
+import { renderWithClient } from '@/test/render';
 
 import { CoursesPage } from './CoursesPage';
 
@@ -9,7 +11,7 @@ function grid() {
 
 describe('CoursesPage', () => {
   it('opens with one h1 and the featured course', () => {
-    render(<CoursesPage />);
+    renderWithClient(<CoursesPage />);
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(
@@ -27,7 +29,7 @@ describe('CoursesPage', () => {
   });
 
   it('lists the four courses, linking the program and leaving the rest coming soon', () => {
-    render(<CoursesPage />);
+    renderWithClient(<CoursesPage />);
 
     expect(
       grid()
@@ -46,7 +48,7 @@ describe('CoursesPage', () => {
 
   it('narrows the courses as you search, and clears an empty search', async () => {
     const user = userEvent.setup();
-    render(<CoursesPage />);
+    renderWithClient(<CoursesPage />);
 
     const search = screen.getByRole('searchbox', { name: 'Search courses' });
     await user.type(search, 'masterclass');
@@ -66,7 +68,7 @@ describe('CoursesPage', () => {
 
   it('moves the results up under the search while searching, then puts the hero back', async () => {
     const user = userEvent.setup();
-    render(<CoursesPage />);
+    renderWithClient(<CoursesPage />);
     const featured = () => screen.queryByRole('article', { name: 'The Complete Metabolic Course' });
 
     const search = screen.getByRole('searchbox', { name: 'Search courses' });
@@ -78,7 +80,7 @@ describe('CoursesPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Learn at your own pace.' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('1 match for “reset”');
+    expect(screen.getByText('1 match for “reset”')).toBeInTheDocument();
     expect(search).toHaveFocus();
 
     await user.clear(search);
@@ -86,7 +88,7 @@ describe('CoursesPage', () => {
   });
 
   it('compares course and coaching in a table that says what is included', () => {
-    render(<CoursesPage />);
+    renderWithClient(<CoursesPage />);
 
     const table = within(screen.getByRole('table'));
     expect(table.getAllByRole('columnheader').map((h) => h.textContent)).toEqual([
@@ -103,7 +105,7 @@ describe('CoursesPage', () => {
   });
 
   it('offers the free video', () => {
-    render(<CoursesPage />);
+    renderWithClient(<CoursesPage />);
 
     expect(screen.getByRole('heading', { level: 2, name: 'Watch first, free.' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Watch free video (coming soon)' })).toHaveAttribute(

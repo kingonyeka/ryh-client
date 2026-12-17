@@ -1,5 +1,6 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CheckIcon } from '@/components/ui/icons';
+import { PriceText } from '@/features/checkout';
 
 import { CTA_ROUTES } from '../../constants';
 import { COMPARISON } from '../../content/courses';
@@ -9,7 +10,7 @@ import { SectionHeader } from '../shared/SectionHeader';
 const TITLE_ID = 'comparison-title';
 
 function Cell({ value }: { value: ComparisonValue }) {
-  if (typeof value === 'string') return <>{value}</>;
+  if (typeof value === 'string') return <PriceText text={value} />;
   if (value.kind === 'none') {
     return (
       <>

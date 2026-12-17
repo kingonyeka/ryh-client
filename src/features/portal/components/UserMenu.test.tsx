@@ -74,6 +74,8 @@ describe('UserMenu', () => {
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'My Calendar' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'Help & tour' })).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
     expect(logOut).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     expect(profile).toHaveFocus();

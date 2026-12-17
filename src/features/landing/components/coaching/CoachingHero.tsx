@@ -2,18 +2,17 @@ import Image from 'next/image';
 
 import heroImage from '@/assets/marketing/coaching/hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { formatMoney } from '@/lib/format-money';
+import { PriceText } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
 import {
-  formatCohortFullPrice,
   formatCohortMonth,
   formatCohortStartLong,
-  formatInstalments,
+  cohortInstalmentsText,
   formatCapacity,
 } from '../../cohort-format';
 import { CTA_ROUTES, bookConsultationHref } from '../../constants';
-import { FIT_CONSULTATION_PRICE_CENTS, COACHING_HERO } from '../../content/coaching';
+import { COACHING_HERO } from '../../content/coaching';
 import type { Cohort } from '../../types';
 import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
 
@@ -31,8 +30,12 @@ function NextCohortCard({ cohort }: { cohort: Cohort }) {
       <p className="mt-3 text-body-md font-semibold text-foreground">
         Begins {formatCohortStartLong(cohort)}
       </p>
-      <p className="mt-3 text-tagline text-foreground">{formatCohortFullPrice(cohort)}</p>
-      <p className="mt-3 text-body-compact text-muted">or {formatInstalments(cohort)}</p>
+      <p className="mt-3 text-tagline text-foreground">
+        <PriceText text="{program}" />
+      </p>
+      <p className="mt-3 text-body-compact text-muted">
+        or <PriceText text={cohortInstalmentsText(cohort)} />
+      </p>
       <p className="mt-3 flex h-8 items-center rounded-md bg-orange-100 px-3 text-caption font-bold text-orange-700">
         {formatCapacity(cohort)}
       </p>
@@ -46,10 +49,6 @@ function NextCohortCard({ cohort }: { cohort: Cohort }) {
 
 /** Frame 03 hero: photo under a navy gradient, the program in a line, and the next cohort. */
 export function CoachingHero({ cohort }: { cohort: Cohort }) {
-  const consultationPrice = formatMoney(FIT_CONSULTATION_PRICE_CENTS, 'USD', {
-    isTrimmingWholeAmounts: true,
-  });
-
   return (
     <section className="relative isolate overflow-hidden">
       <Image
@@ -102,7 +101,7 @@ export function CoachingHero({ cohort }: { cohort: Cohort }) {
               size="md"
               className="h-14 border-transparent text-label"
             >
-              {COACHING_HERO.consultationCta} · {consultationPrice}
+              {COACHING_HERO.consultationCta} · <PriceText text="{fit}" />
             </ButtonLink>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { clearGuestSession, getOrder } from '@/features/checkout';
+import { retryTemporary } from '@/lib/retry';
 
 import { getBooking } from '../api';
 import { bookingQueryKey } from './useBookingData';
@@ -17,7 +18,7 @@ export function useConfirmedBooking(bookingId: string | undefined) {
     queryKey: bookingQueryKey(bookingId ?? ''),
     queryFn: () => getBooking(bookingId ?? ''),
     enabled: Boolean(bookingId),
-    retry: false,
+    retry: retryTemporary,
     staleTime: Infinity,
   });
   const orderId = booking.data?.orderId ?? undefined;
@@ -25,7 +26,7 @@ export function useConfirmedBooking(bookingId: string | undefined) {
     queryKey: ['order', orderId],
     queryFn: () => getOrder(orderId ?? ''),
     enabled: Boolean(orderId),
-    retry: false,
+    retry: retryTemporary,
     staleTime: Infinity,
   });
 

@@ -5,8 +5,9 @@ import { ContentImage } from '@/components/ui/ContentImage';
 import { CheckIcon, StarIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useLatestAssessment } from '@/features/assessment';
-import { useCredits, useProducts } from '@/features/checkout';
-import { useProgram } from '@/features/enrollment';
+import { useCredits, useDisplayCurrency, useProducts } from '@/features/checkout';
+import { PROGRAM_SLUG, useProgram } from '@/features/enrollment';
+import { tourTarget } from '@/features/tour';
 import { cn } from '@/lib/utils';
 
 import { PORTAL_ACTIONS } from '../../constants';
@@ -18,10 +19,10 @@ const CARD_CLASSES =
   'flex flex-col overflow-hidden rounded-lg border border-border bg-background min-w-0';
 
 function CourseOffer({ card }: { card: RecommendedCard }) {
-  const { title, badge, isMatch, photo, photoAlt, meta, price, credit, action, href } = card;
+  const { slug, title, badge, isMatch, photo, photoAlt, meta, price, credit, action, href } = card;
 
   return (
-    <li className={CARD_CLASSES}>
+    <li {...(slug === PROGRAM_SLUG && tourTarget('program-card'))} className={CARD_CLASSES}>
       <div className="relative h-40">
         <ContentImage
           src={photo}
@@ -98,13 +99,14 @@ function OffersSkeleton() {
 /** D·03: the program and the courses, with the one the member's profile points to. */
 export function RecommendedCourses() {
   const products = useProducts();
+  const currency = useDisplayCurrency();
   const credits = useCredits();
   const assessment = useLatestAssessment();
   const program = useProgram();
   const profile = assessment.data?.profile;
 
   // Nothing to offer without prices: the link to every course is still in the header's reach.
-  if (products.isError) return null;
+  if (products.isLoadingError) return null;
   // The match and the credit change how a card looks, so the cards wait for them too.
   const isLoading = products.isPending || credits.isPending || assessment.isPending;
   const cards = isLoading
@@ -114,6 +116,7 @@ export function RecommendedCourses() {
         credits: credits.data,
         profile,
         maxPeople: program.data?.maxPeople,
+        currency,
       });
   if (!isLoading && cards.length === 0) return null;
 

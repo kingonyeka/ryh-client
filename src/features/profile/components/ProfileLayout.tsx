@@ -47,7 +47,7 @@ export function ProfileLayout({ children }: { children: ReactNode }) {
         <div className="mt-6">
           {account.isPending && <ProfileSkeleton />}
 
-          {account.isError && (
+          {account.isLoadingError && (
             <Alert tone="error" title="We couldn't load your account">
               Please check your connection and try again.
               <Button

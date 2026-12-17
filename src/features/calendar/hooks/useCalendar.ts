@@ -18,7 +18,7 @@ export function useCalendar(isEnabled: boolean) {
   const dates = useProgramDates(enrolmentId);
 
   const queries = [bookings, coaching, dates];
-  const failed = queries.filter((query) => query.isError);
+  const failed = queries.filter((query) => query.isLoadingError);
   return {
     events: useMemo(() => calendarEvents(bookings.data, dates.data), [bookings.data, dates.data]),
     isInProgram: Boolean(enrolmentId),

@@ -9,7 +9,7 @@ import {
   StarIcon,
   type IconProps,
 } from '@/components/ui/icons';
-import { formatMoney } from '@/lib/format-money';
+import { PriceText } from '@/features/checkout';
 
 import { FEATURED_COURSE } from '../../content/courses';
 
@@ -64,7 +64,7 @@ export function FeaturedCourse() {
         <p className="mt-8 flex items-baseline gap-6 text-on-brand">
           <span className="text-body-md font-semibold">Price:</span>
           <span className="text-tagline">
-            {formatMoney(course.priceCents, 'USD', { isTrimmingWholeAmounts: true })}
+            <PriceText text={`{${course.price}}`} />
           </span>
         </p>
         <div className="mt-8 flex flex-wrap gap-4">

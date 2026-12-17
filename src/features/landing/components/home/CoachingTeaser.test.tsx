@@ -1,4 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+
+import { renderWithClient } from '@/test/render';
 
 import { CoachingTeaser } from './CoachingTeaser';
 
@@ -9,7 +11,7 @@ const COHORT = getNextCohort(new Date('2026-12-07T12:00:00Z'));
 
 describe('CoachingTeaser', () => {
   it('sums up the 12 weeks and links to the coaching page with the price', () => {
-    render(<CoachingTeaser cohort={COHORT} />);
+    renderWithClient(<CoachingTeaser cohort={COHORT} />);
 
     const section = within(screen.getByRole('region', { name: 'A coaching, not a diet.' }));
     expect(section.getAllByRole('listitem').map((item) => item.textContent)).toContain(
@@ -24,7 +26,7 @@ describe('CoachingTeaser', () => {
   });
 
   it('shows the next cohort on the photo', () => {
-    render(<CoachingTeaser cohort={COHORT} />);
+    renderWithClient(<CoachingTeaser cohort={COHORT} />);
 
     expect(screen.getByText('Starts Mon, 11 January')).toBeVisible();
     expect(screen.getByText('Weekly live coaching · 15 places per cohort')).toBeVisible();
@@ -32,7 +34,7 @@ describe('CoachingTeaser', () => {
   });
 
   it('ends with the cohort card: the phases now live on the coaching page', () => {
-    render(<CoachingTeaser cohort={COHORT} />);
+    renderWithClient(<CoachingTeaser cohort={COHORT} />);
 
     expect(screen.queryByText('Weeks 9–12')).not.toBeInTheDocument();
   });
