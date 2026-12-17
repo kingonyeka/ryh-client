@@ -85,7 +85,7 @@ export const COURSE_CARDS: readonly CourseCard[] = [
     title: 'Fit Consultation',
     meta: '30 minutes with Dr. Dieter',
     price: 'fit',
-    priceNote: 'Credited within 7 days',
+    priceNote: 'Credited within 90 days',
     badge: { label: '30 min' },
     action: { label: 'Book' },
     image: {

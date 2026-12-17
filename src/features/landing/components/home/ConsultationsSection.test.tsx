@@ -28,7 +28,7 @@ describe('ConsultationsSection', () => {
     expect(fit.getByText('Start here')).toBeVisible();
     expect(fit.getByText('$149')).toBeVisible();
     expect(
-      fit.getByText('$149 credited if you join the 12-week program within 7 days'),
+      fit.getByText('$149 credited if you join the 12-week program within 90 days'),
     ).toBeVisible();
     expect(fit.getAllByRole('listitem')).toHaveLength(4);
     expect(fit.getByRole('link', { name: 'Book 30-min call' })).toHaveAttribute(

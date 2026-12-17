@@ -11,7 +11,7 @@ export const COACHING_HERO = {
     'A smiling man in a sleeveless top with his arms around two women, outdoors among trees',
   cardEyebrow: 'Next cohort',
   reserveCta: 'Reserve my place',
-  creditNote: 'Fit Consultation fee credited within 7 days',
+  creditNote: 'Fit Consultation fee credited within 90 days',
 } as const;
 
 export const COACHING_FIT = {

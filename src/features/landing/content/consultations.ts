@@ -33,7 +33,7 @@ export const CONSULTATIONS: readonly Consultation[] = [
       'Review of your assessment answers',
       'Your top drivers, explained in plain language',
       'A written next-step plan within 24 hours',
-      '{fit} credited if you join the 12-week program within 7 days',
+      '{fit} credited if you join the 12-week program within 90 days',
     ],
     action: 'Book 30-min call',
     note: 'Most people start here',
