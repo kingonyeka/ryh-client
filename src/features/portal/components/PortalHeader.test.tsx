@@ -36,6 +36,13 @@ describe('PortalHeader', () => {
     expect(screen.queryByRole('button', { name: /account menu/ })).not.toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Jane, account menu' })).toBeVisible();
   });
+
+  it('offers to log in to someone without an account (a shared certificate)', async () => {
+    mockGetCurrentAccount.mockResolvedValue(null);
+    renderWithClient(<PortalHeader />);
+
+    expect(await screen.findByRole('link', { name: 'Log in' })).toHaveAttribute('href', '/login');
+  });
 });
 
 describe('PortalShell', () => {

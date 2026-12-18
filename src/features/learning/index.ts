@@ -1,3 +1,4 @@
+export { CertificateScreen } from './components/certificate/CertificateScreen';
 export { CourseScreen } from './components/CourseScreen';
 export { LearnScreen } from './components/LearnScreen';
 export { LessonScreen } from './components/player/LessonScreen';

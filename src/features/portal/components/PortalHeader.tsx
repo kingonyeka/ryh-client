@@ -1,6 +1,7 @@
 'use client';
 
 import { BellIcon } from '@/components/ui/icons';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Logo } from '@/components/ui/Logo';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAccount } from '@/hooks/useAccount';
@@ -16,7 +17,7 @@ export function PortalHeader() {
   const account = useAccount();
 
   return (
-    <header className="sticky top-0 z-30 flex h-18 shrink-0 items-center justify-between gap-4 bg-brand px-6 md:px-8 lg:px-12">
+    <header className="sticky top-0 z-30 flex h-18 shrink-0 items-center justify-between gap-4 bg-brand px-6 md:px-8 lg:px-12 print:hidden">
       <Logo className="h-8 lg:h-10" />
       <PortalTabs variant="top" />
       <div className="flex items-center gap-3">
@@ -31,6 +32,11 @@ export function PortalHeader() {
         </button>
         {account.data ? (
           <UserMenu account={account.data} />
+        ) : account.isSuccess ? (
+          // Someone opening a shared certificate without an account.
+          <ButtonLink href="/login" variant="secondary" size="sm">
+            Log in
+          </ButtonLink>
         ) : (
           // The menu's shape shimmers while the account loads, so the bar doesn't shift.
           <span

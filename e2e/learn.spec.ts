@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TEST_PRODUCTS } from '../src/features/checkout/test-data';
 import {
   CATALOGUE,
+  COURSE_COMPLETED,
   COURSE_PRODUCTS,
   COURSES_IN_PROGRESS,
   makeCourseDetail,
@@ -336,4 +337,43 @@ test('a member buys a course and lands in it', async ({ page }) => {
   await page.getByRole('link', { name: 'Start lesson 1.2' }).click();
   await expect(page).toHaveURL('/learn/strength-at-home/lessons/lesson-12');
   await expect(page.getByRole('heading', { level: 1, name: 'How metabolism works' })).toBeVisible();
+});
+
+const CERTIFICATE = COURSE_COMPLETED.completed[0]?.certificate;
+
+test('a member opens the certificate of a course they finished', async ({ page }) => {
+  await openLearn(page, {
+    ...ANSWERS,
+    '/courses/mine': COURSE_COMPLETED,
+    '/certificates': { certificates: [CERTIFICATE] },
+    '/certificates/cert-2': CERTIFICATE,
+  });
+
+  await page.getByRole('link', { name: 'Certificate for Complete Metabolic Reset Course' }).click();
+
+  await expect(page).toHaveURL('/certificates/cert-2');
+  await expect(page.getByRole('heading', { level: 1, name: 'Your certificate' })).toBeVisible();
+  await expect(page.getByRole('figure', { name: 'Certificate RYH-CR-0417' })).toContainText(
+    'Jane Test',
+  );
+  await expect(page.getByRole('region', { name: 'Certificate details' })).toContainText(
+    'RYH-CR-0417',
+  );
+  await expect(page.getByRole('link', { name: 'Add to LinkedIn' })).toBeVisible();
+});
+
+test('anyone with the link can check a certificate', async ({ page }) => {
+  await mockIdentityApi(page);
+  await mockImageOptimizer(page);
+  await mockPortalApi(page, { ...ANSWERS, '/certificates/cert-2': CERTIFICATE });
+  await page.goto('/certificates/cert-2');
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Certificate of completion' }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Certificate details' })).toContainText(
+    'Verified certificate',
+  );
+  await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add to LinkedIn' })).toHaveCount(0);
 });

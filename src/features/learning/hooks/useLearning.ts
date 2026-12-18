@@ -6,6 +6,7 @@ import { saveFile } from '@/lib/save-file';
 
 import {
   downloadCertificatePdf,
+  getCertificate,
   getCertificates,
   getCourse,
   getCourses,
@@ -28,6 +29,11 @@ export function useCertificates(isEnabled = true) {
     queryFn: getCertificates,
     enabled: isEnabled,
   });
+}
+
+/** One certificate, for its page (members and anyone with the link). */
+export function useCertificate(id: string) {
+  return useQuery({ queryKey: [...CERTIFICATES_QUERY_KEY, id], queryFn: () => getCertificate(id) });
 }
 
 /** The catalogue. Signed in, it also says which courses they have and how far they are. */

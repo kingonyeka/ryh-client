@@ -1,11 +1,12 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CheckIcon, LockIcon } from '@/components/ui/icons';
 import { ScoreRing } from '@/components/ui/ScoreRing';
 import { useToast } from '@/components/ui/ToastProvider';
 
-import { formatMinutes } from '../../course-format';
+import { certificateHref, formatMinutes } from '../../course-format';
 import { useDownloadCertificate } from '../../hooks/useLearning';
 import type { Certificate, CourseDetail } from '../../schemas';
 
@@ -20,24 +21,28 @@ function CertificateReady({ certificate }: { certificate: Certificate }) {
         <CheckIcon className="size-4" />
         Course complete: your certificate is ready
       </p>
-      <Button
-        variant="secondary"
-        size="sm"
-        className="mt-3"
-        isLoading={download.isPending}
-        loadingLabel="Downloading your certificate…"
-        onClick={() =>
-          download.mutate(undefined, {
-            onError: () =>
-              toast.show({
-                title: "Your certificate didn't download",
-                description: 'Please check your connection and try again.',
-              }),
-          })
-        }
-      >
-        Download certificate (PDF)
-      </Button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <ButtonLink href={certificateHref(certificate.id)} size="sm">
+          View certificate
+        </ButtonLink>
+        <Button
+          variant="secondary"
+          size="sm"
+          isLoading={download.isPending}
+          loadingLabel="Downloading your certificate…"
+          onClick={() =>
+            download.mutate(undefined, {
+              onError: () =>
+                toast.show({
+                  title: "Your certificate didn't download",
+                  description: 'Please check your connection and try again.',
+                }),
+            })
+          }
+        >
+          Download PDF
+        </Button>
+      </div>
     </div>
   );
 }

@@ -25,7 +25,6 @@ const emailLinks = [
   ['/coaching/assignments/:week', '/home'],
   // Single videos have no page yet: courses only for now (user).
   ['/videos/:slug', '/learn'],
-  ['/certificates/:id', '/home'],
   ['/consultations/:id/waiting-room', '/consultations/:id/visit'],
 ] as const;
 

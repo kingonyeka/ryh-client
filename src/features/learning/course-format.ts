@@ -58,6 +58,9 @@ export const lessonKindLabel = (kind: string) => (kind === 'reading' ? 'Reading'
 /** Where a course lives. */
 export const courseHref = (slug: string) => `/learn/${encodeURIComponent(slug)}`;
 
+/** CF·01: a certificate's own page (also the link people are sent). */
+export const certificateHref = (id: string) => `/certificates/${encodeURIComponent(id)}`;
+
 /** L·A3: paying for a course. */
 export const unlockHref = (slug: string) => `${courseHref(slug)}/unlock`;
 

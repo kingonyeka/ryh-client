@@ -2,6 +2,7 @@ import { api, apiBlob } from '@/lib/api-client';
 
 import {
   certificateListSchema,
+  certificateSchema,
   completeResultSchema,
   courseDetailSchema,
   courseListSchema,
@@ -110,6 +111,11 @@ export async function getMyCourses() {
 
 export async function getCertificates() {
   return certificateListSchema.parse(await api<unknown>('/certificates')).certificates;
+}
+
+/** One certificate: anyone with the link may see it (the verify page). */
+export async function getCertificate(id: string) {
+  return certificateSchema.parse(await api<unknown>(`/certificates/${encodeURIComponent(id)}`));
 }
 
 export function downloadCertificatePdf(id: string) {

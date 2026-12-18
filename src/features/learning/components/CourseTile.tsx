@@ -7,6 +7,7 @@ import { formatDayAndMonth } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
 import {
+  certificateHref,
   courseHref,
   courseKindLabel,
   courseMeta,
@@ -111,14 +112,25 @@ export function CompletedTile({ course, isInProgram = false }: MyCourseTileProps
           {finishedAt && (
             <p className="text-caption text-muted">Finished {formatDayAndMonth(finishedAt)}</p>
           )}
-          <ButtonLink
-            href={courseHref(course.slug)}
-            variant="secondary"
-            size="sm"
-            aria-label={`Open ${course.title}`}
-          >
-            View course
-          </ButtonLink>
+          {course.certificate ? (
+            <ButtonLink
+              href={certificateHref(course.certificate.id)}
+              variant="secondary"
+              size="sm"
+              aria-label={`Certificate for ${course.title}`}
+            >
+              Certificate
+            </ButtonLink>
+          ) : (
+            <ButtonLink
+              href={courseHref(course.slug)}
+              variant="secondary"
+              size="sm"
+              aria-label={`Open ${course.title}`}
+            >
+              View course
+            </ButtonLink>
+          )}
         </div>
       </div>
     </li>
