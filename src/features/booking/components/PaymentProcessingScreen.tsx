@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
 import { ClockIcon, LockIcon, PlayCircleIcon, ShieldIcon } from '@/components/ui/icons';
 import {
   currentAmount,
@@ -25,9 +26,14 @@ import { courseOf, orderHref, pageAfterPayment } from '../payment-routes';
 /** Past this, say it's taking longer (still polling). */
 export const SLOW_AFTER_MS = 60_000;
 
+/** Checking has ended without the confirmation: nothing on the page should still spin. */
+const STOPPED: ReadonlySet<PaymentPhase> = new Set(['error', 'expired', 'conflict']);
+
 function stepStates(phase: PaymentPhase): [StepState, StepState, StepState] {
   if (phase === 'reserving') return ['done', 'done', 'active'];
   if (phase === 'confirmed') return ['done', 'done', 'done'];
+  if (phase === 'conflict') return ['done', 'done', 'stopped'];
+  if (phase === 'error' || phase === 'expired') return ['done', 'stopped', 'next'];
   return ['done', 'active', 'next'];
 }
 
@@ -51,6 +57,7 @@ export function PaymentProcessingScreen() {
   }, [phase, order.data, router]);
 
   const [paidStep, paymentStep, reserveStep] = stepStates(phase);
+  const isStopped = STOPPED.has(phase);
   const amount = order.data ? formatPrice(currentAmount(order.data), order.data.currency) : '';
   const course = order.data ? courseOf(order.data) : undefined;
   const pickAgainHref = course
@@ -64,13 +71,19 @@ export function PaymentProcessingScreen() {
       <div className="flex flex-col items-start gap-4 md:items-center md:text-center">
         <span className="relative flex size-22 items-center justify-center">
           <span className="absolute inset-0 rounded-full border-8 border-slate-200" />
-          <span className="absolute inset-0 animate-spin rounded-full border-8 border-transparent border-t-primary border-r-primary motion-reduce:animate-none" />
+          {!isStopped && (
+            <span className="absolute inset-0 animate-spin rounded-full border-8 border-transparent border-t-primary border-r-primary motion-reduce:animate-none" />
+          )}
           <LockIcon className="size-6 text-primary" />
         </span>
-        <h1 className="text-h2 text-heading md:text-h1">Processing your payment</h1>
-        <p className="text-body-md text-muted md:max-w-100">
-          This usually takes a few seconds. Please don&apos;t close or refresh this page.
-        </p>
+        <h1 className="text-h2 text-heading md:text-h1">
+          {isStopped ? 'About your payment' : 'Processing your payment'}
+        </h1>
+        {!isStopped && (
+          <p className="text-body-md text-muted md:max-w-100">
+            This usually takes a few seconds. Please don&apos;t close or refresh this page.
+          </p>
+        )}
       </div>
 
       {phase === 'error' && (
@@ -80,6 +93,16 @@ export function PaymentProcessingScreen() {
             Contact us
           </Link>{' '}
           if it doesn&apos;t arrive.
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-3 flex"
+            isLoading={order.isFetching}
+            loadingLabel="Checking again…"
+            onClick={() => void order.refetch()}
+          >
+            Check again
+          </Button>
         </Alert>
       )}
       {phase === 'expired' && (
@@ -152,12 +175,14 @@ export function PaymentProcessingScreen() {
       />
 
       {/* Not a button: nothing to press while the payment is confirmed (13b draws it outlined). */}
-      <p className="flex h-12 items-center justify-center rounded-md border border-navy-500 text-body-md font-bold text-heading">
-        Processing…
-      </p>
+      {!isStopped && (
+        <p className="flex h-12 items-center justify-center rounded-md border border-navy-500 text-body-md font-bold text-heading">
+          Processing…
+        </p>
+      )}
 
       <div className="flex flex-col gap-3 text-caption text-muted md:flex-row md:justify-between">
-        {course ? (
+        {course || isStopped ? (
           <span />
         ) : (
           <p className="flex items-center gap-2">
