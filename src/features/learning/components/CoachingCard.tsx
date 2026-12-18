@@ -2,7 +2,6 @@ import type { ComponentType } from 'react';
 
 import doctorPhoto from '@/assets/marketing/about/dr-dieter.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { ContentImage } from '@/components/ui/ContentImage';
 import {
   BarChartIcon,
@@ -15,7 +14,7 @@ import { ProgressBar } from '@/components/ui/ProgressBar';
 import type { Enrolment, WeekTask } from '@/features/enrollment';
 import { dayPhrase, formatClock, formatDay, formatTime, isEvening } from '@/lib/dates';
 
-import { LEARN_HREFS } from '../learn-links';
+import { classHref, LEARN_HREFS } from '../learn-links';
 
 const TITLE_ID = 'learn-coaching-title';
 const PERCENT = 100;
@@ -101,8 +100,17 @@ export function CoachingCard({ enrolment, now }: CoachingCardProps) {
             </div>
           )}
           <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center">
-            {/* The class lobby comes with coaching's live classes (references/Coaching, part 3). */}
-            <ComingSoonButton className="md:w-46">Join live class</ComingSoonButton>
+            {/* No class this week (or it was cancelled): nothing to join. */}
+            {session && (
+              <ButtonLink
+                href={classHref(session.id)}
+                variant="primary"
+                size="md"
+                className="md:w-46"
+              >
+                Join live class
+              </ButtonLink>
+            )}
             <ButtonLink
               href={LEARN_HREFS.coaching}
               variant="secondary"

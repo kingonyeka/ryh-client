@@ -1,5 +1,4 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { addDays } from '@/features/booking';
 import { formatClock, formatDay } from '@/lib/dates';
 import { cn } from '@/lib/utils';
@@ -30,10 +29,10 @@ function TodayEvent({ event, now }: { event: CalendarEvent; now: Date }) {
         <p className="mt-1 text-caption text-foreground">{event.detail}</p>
         {(canStillJoin || event.href) && (
           <div className="mt-3 flex flex-wrap gap-2">
-            {canStillJoin && (
-              <ComingSoonButton className="h-10">
+            {canStillJoin && event.joinHref && (
+              <ButtonLink href={event.joinHref} variant="primary" size="sm" className="h-10">
                 {event.kind === 'welcome' ? 'Join the call' : 'Join live class'}
-              </ComingSoonButton>
+              </ButtonLink>
             )}
             {event.href && (
               <ButtonLink href={event.href} variant="secondary" size="sm">

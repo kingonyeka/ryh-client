@@ -10,6 +10,7 @@ export { courseHref, lessonHref, unlockedHref, unlockHref } from './course-forma
 export { coursePrice } from './course-price';
 export { featuredCourse } from './learn-view';
 export {
+  classHref,
   LEARN_HREFS,
   learnSearchHref,
   SEARCH_PARAM,
@@ -23,3 +24,5 @@ export {
   useMyCourses,
 } from './hooks/useLearning';
 export type { Certificate, ContinueLesson, MyCourses } from './schemas';
+export { LessonVideo } from './components/player/LessonVideo';
+export { useVimeoPlayer, type PlayerControl } from './hooks/useVimeoPlayer';

@@ -12,6 +12,10 @@ export const LEARN_HREFS: Record<LearnPlace, string> = {
   coaching: '/learn/coaching',
 };
 
+/** A live class's lobby (MT·05); Home, the calendar and Learn link to it. */
+export const classHref = (sessionId: string) =>
+  `${LEARN_HREFS.coaching}/classes/${encodeURIComponent(sessionId)}`;
+
 /** The course list with a search filled in. */
 export function learnSearchHref(search: string) {
   const query = search.trim();

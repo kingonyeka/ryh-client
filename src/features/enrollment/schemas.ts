@@ -363,6 +363,45 @@ export const quizAnswerSchema = z.object({
   total: z.number(),
 });
 
+/** GET /coaching/sessions/:id: the class lobby (MT·05). */
+export const classLobbySchema = classSessionSchema.extend({
+  programTitle: z.string(),
+  cohortName: z.string(),
+  timeZone: z.string(),
+  coach: z.object({ name: z.string(), title: z.string() }),
+  /** `joined`: everyone who has come in so far. */
+  classmates: z.object({ joined: z.number(), members: z.number() }),
+  you: z.object({ attended: z.boolean(), rating: z.number().nullable() }),
+  recorded: z.boolean(),
+});
+
+/** POST /coaching/sessions/:id/join: the Daily room and their token. */
+export const classJoinSchema = z.object({
+  roomUrl: z.string(),
+  token: z.string(),
+  expiresAt: z.string(),
+});
+
+/** POST /coaching/sessions/:id/replay: the private Vimeo player and where they left off. */
+export const replayPlaySchema = z.object({
+  sessionId: z.string(),
+  title: z.string(),
+  week: z.number(),
+  playerUrl: z.string(),
+  durationSeconds: z.number().nullable(),
+  positionSeconds: z.number(),
+  slides: programFileSchema.nullable(),
+  transcriptAvailable: z.boolean(),
+  availableUntil: z.string(),
+});
+
+/** GET /coaching/sessions/:id/transcript: "Dr. Dieter: …" lines. */
+export const classTranscriptSchema = z.object({
+  sessionId: z.string(),
+  title: z.string(),
+  text: z.string(),
+});
+
 /** GET / POST /coaching/waitlist: off it, or their place and the next cohort. */
 export const waitlistSchema = z.object({
   onWaitlist: z.boolean(),
@@ -420,6 +459,9 @@ export type Quiz = z.infer<typeof quizListSchema>['quizzes'][number];
 export type QuizList = z.infer<typeof quizListSchema>;
 export type Replay = z.infer<typeof replayListSchema>['replays'][number];
 export type AssignmentDetail = z.infer<typeof assignmentDetailSchema>;
+export type ClassLobby = z.infer<typeof classLobbySchema>;
+export type ClassJoin = z.infer<typeof classJoinSchema>;
+export type ReplayPlay = z.infer<typeof replayPlaySchema>;
 export type QuizAttempt = z.infer<typeof quizAttemptSchema>;
 export type QuizResult = z.infer<typeof quizResultSchema>;
 export type ReplayList = z.infer<typeof replayListSchema>;

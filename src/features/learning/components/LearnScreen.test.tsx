@@ -185,7 +185,7 @@ describe('LearnScreen', () => {
     expect(await screen.findByText('Link copied')).toBeVisible();
   });
 
-  it('puts the program first for its members, its class links still to come (L·M1)', async () => {
+  it('puts the program first for its members, with a link to coaching (L·M1)', async () => {
     await renderLearn({
       ...BASE,
       ...COURSE_ONLY,
@@ -205,9 +205,13 @@ describe('LearnScreen', () => {
 
     const coaching = screen.getByRole('region', { name: '12-Week Metabolic Reset' });
     expect(coaching).toHaveTextContent('Coaching · Week 6 of 12');
-    expect(within(coaching).getByRole('button', { name: /Join live class/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
+    // No class this week: nothing to join.
+    expect(
+      within(coaching).queryByRole('link', { name: 'Join live class' }),
+    ).not.toBeInTheDocument();
+    expect(within(coaching).getByRole('link', { name: 'Open coaching' })).toHaveAttribute(
+      'href',
+      '/learn/coaching',
     );
     expect(
       within(coaching)

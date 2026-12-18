@@ -148,9 +148,9 @@ describe('Coaching for members', () => {
     const live = screen.getByRole('region', { name: 'Week 6 · Movement that fits your life' });
     expect(live).toHaveTextContent('Wed 25 Nov · 12:00 AM GMT+0');
     expect(live).toHaveTextContent('60 min · group video call · starts in 12h');
-    expect(within(live).getByRole('button', { name: /Join live class/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
+    expect(within(live).getByRole('link', { name: 'Join live class' })).toHaveAttribute(
+      'href',
+      '/learn/coaching/classes/ses-6',
     );
 
     const weeks = screen.getByRole('region', { name: 'Week by week' });
@@ -206,8 +206,8 @@ describe('Coaching for members', () => {
     expect(first).toHaveTextContent('Week 1 · Why weight settles in the middle');
     expect(first).toHaveTextContent('Attended');
     expect(
-      within(first as HTMLElement).getByRole('button', { name: /Watch replay/ }),
-    ).toHaveAttribute('aria-disabled', 'true');
+      within(first as HTMLElement).getByRole('link', { name: 'Watch replay' }),
+    ).toHaveAttribute('href', '/learn/coaching/replays/ses-1');
     expect(tonight).toHaveAttribute('aria-current', 'date');
     expect(tonight).toHaveTextContent('Tonight');
 

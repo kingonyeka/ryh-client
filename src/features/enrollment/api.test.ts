@@ -1,15 +1,23 @@
 import {
   makeAssignmentDetail,
   makeAssignments,
+  makeClassLobby,
   makeQuizAttempt,
   makeQuizResult,
   makeQuizzes,
+  makeReplayPlay,
   makeReplays,
   makeSchedule,
 } from '@/features/coaching/test-data';
 import { api } from '@/lib/api-client';
 
 import {
+  getClass,
+  getClassTranscript,
+  joinClass,
+  playReplay,
+  rateClass,
+  saveReplayProgress,
   answerQuiz,
   getAssignment,
   getQuizAttempt,
@@ -220,5 +228,56 @@ describe('assignments and quizzes', () => {
     });
     await expect(getQuizAttempt('att-3')).resolves.toEqual(done);
     expect(api).toHaveBeenLastCalledWith('/coaching/quiz-attempts/att-3');
+  });
+});
+
+describe('live classes and replays', () => {
+  beforeEach(() => jest.mocked(api).mockReset());
+
+  it('reads the lobby, joins, rates and plays the replay', async () => {
+    const lobby = makeClassLobby('2027-01-27T00:00:00.000Z');
+    jest.mocked(api).mockResolvedValueOnce(lobby);
+    await expect(getClass('ses 3')).resolves.toEqual(lobby);
+    expect(api).toHaveBeenLastCalledWith('/coaching/sessions/ses%203');
+
+    const room = {
+      roomUrl: 'https://ryh.daily.co/x',
+      token: 't',
+      expiresAt: '2027-01-27T02:30:00.000Z',
+    };
+    jest.mocked(api).mockResolvedValueOnce(room);
+    await expect(joinClass('ses-3', 'Jane T.')).resolves.toEqual(room);
+    expect(api).toHaveBeenLastCalledWith('/coaching/sessions/ses-3/join', {
+      method: 'POST',
+      body: { name: 'Jane T.' },
+    });
+
+    jest.mocked(api).mockResolvedValueOnce({ rating: 5 });
+    await rateClass('ses-3', 5);
+    expect(api).toHaveBeenLastCalledWith('/coaching/sessions/ses-3/rating', {
+      method: 'PUT',
+      body: { rating: 5 },
+    });
+
+    const replay = makeReplayPlay();
+    jest.mocked(api).mockResolvedValueOnce(replay);
+    await expect(playReplay('ses-2')).resolves.toEqual(replay);
+    expect(api).toHaveBeenLastCalledWith('/coaching/sessions/ses-2/replay', { method: 'POST' });
+
+    jest.mocked(api).mockResolvedValueOnce({ positionSeconds: 30, watched: false });
+    await saveReplayProgress('ses-2', 30);
+    expect(api).toHaveBeenLastCalledWith('/coaching/sessions/ses-2/replay/progress', {
+      method: 'PUT',
+      body: { positionSeconds: 30 },
+    });
+
+    const transcript = {
+      sessionId: 'ses-2',
+      title: 'Blood sugar basics',
+      text: 'Dr. Dieter: Hello.',
+    };
+    jest.mocked(api).mockResolvedValueOnce(transcript);
+    await expect(getClassTranscript('ses-2')).resolves.toEqual(transcript);
+    expect(api).toHaveBeenLastCalledWith('/coaching/sessions/ses-2/transcript');
   });
 });

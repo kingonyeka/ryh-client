@@ -101,7 +101,7 @@ describe('the Overview', () => {
 
     expect(screen.getByText(label)).toBeVisible();
     expect(screen.getByText('60 min · group video call')).toBeVisible();
-    expect(screen.queryByRole('button', { name: /Join live class/ }) !== null).toBe(canJoin);
+    expect(screen.queryByRole('link', { name: 'Join live class' }) !== null).toBe(canJoin);
   });
 
   it('shows the welcome call before the start, and any file type', () => {

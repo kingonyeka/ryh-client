@@ -1,4 +1,4 @@
-import { LEARN_HREFS } from '@/features/learning';
+import { classHref, LEARN_HREFS } from '@/features/learning';
 
 const BASE = LEARN_HREFS.coaching;
 
@@ -40,6 +40,16 @@ export function weekOf(value: string) {
 
 export const assignmentHref = (week: number) => `${BASE}/assignments/${week}`;
 
+const segment = (id: string) => encodeURIComponent(id);
+
+/** The class lobby, then the class (MT·05, MT·06). */
+export { classHref };
+
+/** After the class (MT·07). */
+export const classEndedHref = (sessionId: string) => `${classHref(sessionId)}/ended`;
+
+export const replayHref = (sessionId: string) => `${BASE}/replays/${segment(sessionId)}`;
+
 export const quizHref = (week: number, attemptId?: string) =>
   attemptId
     ? `${BASE}/quizzes/${week}?${new URLSearchParams({ [ATTEMPT_PARAM]: attemptId })}`
@@ -56,4 +66,4 @@ export const LATER_PAGES: {
   quiz?: (week: number, attemptId?: string) => string;
   /** No cohort chat in the API yet (asked of the backend). */
   cohortChat?: string;
-} = { assignment: assignmentHref, quiz: quizHref };
+} = { assignment: assignmentHref, quiz: quizHref, liveClass: classHref, replay: replayHref };

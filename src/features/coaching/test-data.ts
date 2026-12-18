@@ -3,6 +3,8 @@
 import type {
   AssignmentDetail,
   AssignmentList,
+  ClassLobby,
+  ReplayPlay,
   Assignment,
   QuizAttempt,
   QuizResult,
@@ -321,6 +323,49 @@ export function makeQuizResult(overrides: Partial<QuizResult> = {}): QuizResult 
       explanation:
         index === 3 ? 'Juice raises blood sugar fast, which can make cravings worse later.' : '',
     })),
+    ...overrides,
+  };
+}
+
+/** Week 3's class lobby: starts at `startsAt`, joinable 10 minutes before. */
+export function makeClassLobby(startsAt: string, overrides: Partial<ClassLobby> = {}): ClassLobby {
+  return {
+    ...makeSession({
+      id: 'ses-3',
+      week: 3,
+      title: 'Meal timing & cravings',
+      startsAt,
+      state: 'joinable',
+    }),
+    programTitle: '12-Week Metabolic Reset',
+    cohortName: 'January 2027',
+    timeZone: 'America/New_York',
+    coach: { name: 'Dr. Dieter', title: 'Lead Physician' },
+    classmates: { joined: 9, members: 15 },
+    you: { attended: false, rating: null },
+    recorded: true,
+    ...overrides,
+  };
+}
+
+/** Week 2's replay, 40 minutes in. */
+export function makeReplayPlay(overrides: Partial<ReplayPlay> = {}): ReplayPlay {
+  return {
+    sessionId: 'ses-2',
+    title: 'Blood sugar basics',
+    week: 2,
+    playerUrl: 'https://player.vimeo.com/video/900002?h=abc',
+    durationSeconds: 3480,
+    positionSeconds: 2400,
+    slides: {
+      id: 'file-slides-2',
+      name: 'Week 2 slides.pdf',
+      bytes: 2_100_000,
+      contentType: 'application/pdf',
+      url: 'https://files.example.com/week-2-slides.pdf',
+    },
+    transcriptAvailable: true,
+    availableUntil: '2028-03-30T00:00:00.000Z',
     ...overrides,
   };
 }

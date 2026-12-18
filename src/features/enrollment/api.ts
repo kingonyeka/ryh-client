@@ -6,6 +6,9 @@ import {
   assignmentDetailSchema,
   assignmentListSchema,
   calendarLinksSchema,
+  classJoinSchema,
+  classLobbySchema,
+  classTranscriptSchema,
   coachingMeSchema,
   cohortListSchema,
   cohortSchema,
@@ -16,6 +19,7 @@ import {
   quizAttemptSchema,
   quizListSchema,
   replayListSchema,
+  replayPlaySchema,
   scheduleSchema,
   screeningResultSchema,
   screeningSchema,
@@ -219,6 +223,45 @@ export async function submitQuiz(attemptId: string) {
   return quizAttemptSchema.parse(
     await api<unknown>(`${attemptPath(attemptId)}/submit`, { method: 'POST' }),
   );
+}
+
+const sessionPath = (id: string) => `/coaching/sessions/${encodeURIComponent(id)}`;
+
+/** The class lobby (MT·05): the class, the coach, who's in, and whether they came. */
+export async function getClass(sessionId: string) {
+  return classLobbySchema.parse(await api<unknown>(sessionPath(sessionId)));
+}
+
+/** "Join class": `409 class_not_open` (`joinOpensAt`), `class_over`, `class_cancelled`. */
+export async function joinClass(sessionId: string, name: string) {
+  return classJoinSchema.parse(
+    await api<unknown>(`${sessionPath(sessionId)}/join`, { method: 'POST', body: { name } }),
+  );
+}
+
+/** "How useful was tonight's class?" 1–5, after joining (`409 not_attended`). */
+export async function rateClass(sessionId: string, rating: number) {
+  await api<unknown>(`${sessionPath(sessionId)}/rating`, { method: 'PUT', body: { rating } });
+}
+
+/** "Watch replay": `409 replay_not_ready`, `replay_expired`. */
+export async function playReplay(sessionId: string) {
+  return replayPlaySchema.parse(
+    await api<unknown>(`${sessionPath(sessionId)}/replay`, { method: 'POST' }),
+  );
+}
+
+/** Where they are in the replay, every ~15 s. */
+export async function saveReplayProgress(sessionId: string, positionSeconds: number) {
+  await api<unknown>(`${sessionPath(sessionId)}/replay/progress`, {
+    method: 'PUT',
+    body: { positionSeconds },
+  });
+}
+
+/** The class transcript (`404 transcript_not_found`). */
+export async function getClassTranscript(sessionId: string) {
+  return classTranscriptSchema.parse(await api<unknown>(`${sessionPath(sessionId)}/transcript`));
 }
 
 /** Every date of the program: classes, when assignments are due and quizzes close. */

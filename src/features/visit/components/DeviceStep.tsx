@@ -28,7 +28,8 @@ const options = (devices: MediaDeviceInfo[], name: string): SelectOption[] =>
     label: label || `${name} ${index + 1}`,
   }));
 
-function Pickers({ devices }: { devices: Devices }) {
+/** Camera, microphone and speaker, and a test sound (also the class lobby's, MT·05). */
+export function Pickers({ devices }: { devices: Devices }) {
   const { cameras, mics, speakers, cameraId, micId, speakerId } = devices;
   const [hasNoSound, setHasNoSound] = useState(false);
 

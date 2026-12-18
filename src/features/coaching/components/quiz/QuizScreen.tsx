@@ -1,10 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import brandMark from '@/assets/portal/brand-mark.png';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -15,29 +13,13 @@ import { ApiError, getErrorCode } from '@/lib/api-client';
 import { useCoaching } from '../../hooks/useCoaching';
 import { useQuiz } from '../../hooks/useQuiz';
 import { COACHING_HREFS, quizHref } from '../../links';
+import { PlayerBar } from '../shared/PlayerBar';
 import { QuizQuestion } from './QuizQuestion';
 import { QuizResults } from './QuizResults';
 
 const NOT_OPEN = 'quiz_not_open';
 const PAUSED = 'enrolment_paused';
 const ANSWERS_MISSING = 'answers_missing';
-
-type QuizHeaderProps = { week: number; program: string; action: { label: string; href: string } };
-
-function QuizHeader({ week, program, action }: QuizHeaderProps) {
-  return (
-    <header className="flex min-h-19 items-center gap-4 bg-brand px-4 py-3 md:px-8">
-      <Image src={brandMark} alt="" className="hidden size-9 md:block" />
-      <div className="min-w-0 flex-1 md:border-l md:border-on-brand/20 md:pl-4">
-        <p className="truncate text-body font-bold text-on-brand">Week {week} check-in quiz</p>
-        <p className="truncate text-caption text-on-brand-muted">{program}</p>
-      </div>
-      <ButtonLink href={action.href} variant="tertiary" size="sm" className="text-on-brand">
-        {action.label}
-      </ButtonLink>
-    </header>
-  );
-}
 
 /** Where to start: the first question without an answer. */
 function firstOpen(attempt: QuizAttempt) {
@@ -171,13 +153,18 @@ export function QuizScreen({ week, attemptId }: { week: number; attemptId?: stri
 
   return (
     <>
-      <QuizHeader
-        week={week}
-        program={coaching.enrolment.data?.program.title ?? 'Coaching'}
+      <PlayerBar
+        title={`Week ${week} check-in quiz`}
+        subtitle={coaching.enrolment.data?.program.title ?? 'Coaching'}
         action={
-          result
-            ? { label: 'Close', href: COACHING_HREFS.quizzes }
-            : { label: 'Save & exit', href: COACHING_HREFS.quizzes }
+          <ButtonLink
+            href={COACHING_HREFS.quizzes}
+            variant="tertiary"
+            size="sm"
+            className="text-on-brand"
+          >
+            {result ? 'Close' : 'Save & exit'}
+          </ButtonLink>
         }
       />
       <main className="flex flex-1 flex-col">{content()}</main>

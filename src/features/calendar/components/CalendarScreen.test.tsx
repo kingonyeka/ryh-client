@@ -83,9 +83,10 @@ describe('CalendarScreen', () => {
     expect(today).toHaveTextContent('Tuesday, 12 January');
     expect(today).toHaveTextContent('Live class · Week 3: Meal timing & cravings');
     expect(today).toHaveTextContent('Join opens at 12:50 PM.');
-    expect(
-      within(today).getByRole('button', { name: 'Join live class (coming soon)' }),
-    ).toBeInTheDocument();
+    expect(within(today).getByRole('link', { name: 'Join live class' })).toHaveAttribute(
+      'href',
+      '/learn/coaching/classes/ses-3',
+    );
     const later = screen.getByRole('region', { name: 'Later this week' });
     expect(within(later).getAllByRole('listitem')).toHaveLength(2);
     expect(later).toHaveTextContent('Fri 15 JanQuiz closes · Week 3 check-in');

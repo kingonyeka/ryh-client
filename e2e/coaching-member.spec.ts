@@ -3,9 +3,11 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   makeAssignmentDetail,
   makeAssignments,
+  makeClassLobby,
   makeQuizAttempt,
   makeQuizResult,
   makeQuizzes,
+  makeReplayPlay,
   makeReplays,
   makeSchedule,
 } from '../src/features/coaching/test-data';
@@ -311,4 +313,94 @@ test('a member takes the week’s quiz, sees the results and retakes it', async 
   await expect(page.getByText('Correct answer: Water or herbal tea')).toBeVisible();
   await page.getByRole('button', { name: 'Retake quiz' }).click();
   await expect(page.getByText('Question 1 of 5')).toBeVisible();
+});
+
+/** Week 6's class, joinable now, in the backend's test room; and week 2's replay. */
+async function mockClasses(page: Page) {
+  const startsAt = new Date(Date.now() + 5 * 60_000).toISOString();
+  let rating: number | null = null;
+  await page.route('**/v1/coaching/sessions/**', async (route) => {
+    const request = route.request();
+    const method = request.method();
+    const url = request.url();
+    if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS_HEADERS });
+    if (url.endsWith('/join')) {
+      return route.fulfill(
+        json({
+          roomUrl: 'http://localhost:8000/v1/coaching/dev-room/ryh-class-ses-6',
+          token: 'tok',
+          expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+        }),
+      );
+    }
+    if (url.endsWith('/rating')) {
+      rating = (request.postDataJSON() as { rating: number }).rating;
+      return route.fulfill(json({ rating }));
+    }
+    if (url.endsWith('/replay')) return route.fulfill(json(makeReplayPlay()));
+    if (url.endsWith('/replay/progress'))
+      return route.fulfill(json({ positionSeconds: 0, watched: false }));
+    if (url.endsWith('/transcript')) {
+      return route.fulfill(
+        json({
+          sessionId: 'ses-2',
+          title: 'Blood sugar basics',
+          text: 'Dr. Dieter: Welcome back.',
+        }),
+      );
+    }
+    return route.fulfill(
+      json(
+        makeClassLobby(startsAt, {
+          id: 'ses-6',
+          week: 6,
+          title: 'Movement that fits your life',
+          you: { attended: rating !== null, rating },
+        }),
+      ),
+    );
+  });
+  await page.route('https://player.vimeo.com/**', (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>Vimeo</title>' }),
+  );
+}
+
+test('a member joins the live class, chats, leaves and rates it', async ({ page }) => {
+  await openCoaching(page, MEMBER, mockClasses);
+  await page.getByRole('link', { name: 'Join live class' }).first().click();
+
+  await expect(page).toHaveURL('/learn/coaching/classes/ses-6');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Week 6 · Movement that fits your life' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Join class' }).click();
+
+  await expect(page.getByText(/Test room:/)).toBeVisible();
+  const panel = page.getByRole('region', { name: 'Class chat and people' });
+  await panel.getByRole('textbox', { name: 'Message everyone' }).fill('Hello all');
+  await panel.getByRole('textbox', { name: 'Message everyone' }).press('Enter');
+  await expect(panel.getByRole('list', { name: 'Messages' })).toContainText('Hello all');
+  await page.getByRole('button', { name: 'Raise hand' }).click();
+  await expect(panel.getByText(/1st to speak/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Leave class' }).click();
+  await expect(page).toHaveURL('/learn/coaching/classes/ses-6/ended');
+  await expect(page.getByRole('heading', { level: 1, name: /Thanks for joining/ })).toBeVisible();
+  await page.getByRole('radio', { name: '5 stars' }).check({ force: true });
+  await expect(page.getByText(/your rating helps/)).toBeVisible();
+});
+
+test('a member watches a replay with its transcript', async ({ page }) => {
+  await openCoaching(page, MEMBER, mockClasses);
+  await page.goto('/learn/coaching/replays/ses-2');
+
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Week 2 · Blood sugar basics' }),
+  ).toBeVisible();
+  await expect(page.getByTitle('Week 2 · Blood sugar basics')).toHaveAttribute('src', /#t=2400s$/);
+  await expect(page.getByRole('region', { name: 'Transcript' })).toContainText(
+    'Dr. Dieter: Welcome back.',
+  );
+  await page.getByRole('link', { name: 'Back to replays' }).click();
+  await expect(page).toHaveURL('/learn/coaching/replays');
 });
