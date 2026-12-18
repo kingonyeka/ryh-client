@@ -55,3 +55,12 @@ export function weekdays(iso: string) {
 export function cohortLabel(name: string) {
   return `${name.split(' ')[0] ?? name} cohort`;
 }
+
+const BYTES_PER_KB = 1000;
+const BYTES_PER_MB = 1_000_000;
+
+/** "84 KB", "1.8 MB" */
+export function fileSize(bytes: number) {
+  if (bytes < BYTES_PER_MB) return `${Math.max(1, Math.round(bytes / BYTES_PER_KB))} KB`;
+  return `${(bytes / BYTES_PER_MB).toFixed(1)} MB`;
+}

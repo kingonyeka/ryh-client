@@ -1,5 +1,14 @@
 export {
+  answerQuiz,
+  getAssignment,
   getCalendarLinks,
+  getQuizAttempt,
+  removeAssignmentFile,
+  saveAssignment,
+  startQuiz,
+  submitAssignment,
+  submitQuiz,
+  uploadAssignmentFile,
   getCoachingMe,
   getProgram,
   type Program,
@@ -24,6 +33,9 @@ export {
 export { PROGRAM_QUERY_KEY, useProgram } from './hooks/useProgram';
 export type {
   Assignment,
+  AssignmentDetail,
+  QuizAttempt,
+  QuizResult,
   AssignmentList,
   ClassSession,
   Cohort,

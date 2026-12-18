@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { api } from '@/lib/api-client';
 
 import {
+  assignmentDetailSchema,
   assignmentListSchema,
   calendarLinksSchema,
   coachingMeSchema,
@@ -10,6 +11,9 @@ import {
   cohortSchema,
   enrolmentSchema,
   holdSchema,
+  programFileSchema,
+  quizAnswerSchema,
+  quizAttemptSchema,
   quizListSchema,
   replayListSchema,
   scheduleSchema,
@@ -134,6 +138,87 @@ export async function getQuizzes(id: string) {
 /** The Replays tab: recorded classes, what they watched, how long replays are kept. */
 export async function getReplays(id: string) {
   return replayListSchema.parse(await api<unknown>(`${enrolmentPath(id)}/replays`));
+}
+
+const assignmentPath = (id: string, week: number) =>
+  `${enrolmentPath(id)}/assignments/${encodeURIComponent(String(week))}`;
+
+/** MT·08 / MT·09: the instructions, and their draft, submission or feedback. */
+export async function getAssignment(id: string, week: number) {
+  return assignmentDetailSchema.parse(await api<unknown>(assignmentPath(id, week)));
+}
+
+/** "Save draft" (also as they type): only the answers sent change. */
+export async function saveAssignment(id: string, week: number, answers: Record<string, string>) {
+  return assignmentDetailSchema.parse(
+    await api<unknown>(assignmentPath(id, week), { method: 'PUT', body: { answers } }),
+  );
+}
+
+/** "Attach your log": a PDF, JPG or PNG up to 10 MB, five at most. */
+export async function uploadAssignmentFile(
+  id: string,
+  week: number,
+  file: File,
+  idempotencyKey: string,
+) {
+  const form = new FormData();
+  form.append('file', file);
+  return programFileSchema.parse(
+    await api<unknown>(`${assignmentPath(id, week)}/files`, {
+      method: 'POST',
+      body: form,
+      idempotencyKey,
+    }),
+  );
+}
+
+export async function removeAssignmentFile(id: string, week: number, fileId: string) {
+  await api<void>(`${assignmentPath(id, week)}/files/${encodeURIComponent(fileId)}`, {
+    method: 'DELETE',
+  });
+}
+
+/** "Submit assignment": `400 answers_missing` names the empty questions. */
+export async function submitAssignment(id: string, week: number) {
+  return assignmentDetailSchema.parse(
+    await api<unknown>(`${assignmentPath(id, week)}/submit`, { method: 'POST' }),
+  );
+}
+
+/** "Start quiz", or carry on with the attempt they saved and left. */
+export async function startQuiz(id: string, week: number, idempotencyKey: string) {
+  return quizAttemptSchema.parse(
+    await api<unknown>(
+      `${enrolmentPath(id)}/quizzes/${encodeURIComponent(String(week))}/attempts`,
+      { method: 'POST', idempotencyKey },
+    ),
+  );
+}
+
+const attemptPath = (attemptId: string) =>
+  `/coaching/quiz-attempts/${encodeURIComponent(attemptId)}`;
+
+/** An attempt, with its result once submitted ("Review answers"). */
+export async function getQuizAttempt(attemptId: string) {
+  return quizAttemptSchema.parse(await api<unknown>(attemptPath(attemptId)));
+}
+
+/** Saves one choice ("answers save as you go"). */
+export async function answerQuiz(attemptId: string, questionKey: string, option: string) {
+  return quizAnswerSchema.parse(
+    await api<unknown>(`${attemptPath(attemptId)}/answers`, {
+      method: 'PUT',
+      body: { questionKey, option },
+    }),
+  );
+}
+
+/** "Finish quiz": the score and every answer reviewed. */
+export async function submitQuiz(attemptId: string) {
+  return quizAttemptSchema.parse(
+    await api<unknown>(`${attemptPath(attemptId)}/submit`, { method: 'POST' }),
+  );
 }
 
 /** Every date of the program: classes, when assignments are due and quizzes close. */

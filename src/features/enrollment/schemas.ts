@@ -283,6 +283,86 @@ export const replayListSchema = z.object({
   readyWithinHours: z.number(),
 });
 
+/** GET / PUT / POST …/assignments/:week(/submit): the page, with their draft or feedback. */
+export const assignmentDetailSchema = z.object({
+  week: z.number(),
+  title: z.string(),
+  instructions: z.string(),
+  questions: z.array(z.object({ key: z.string(), prompt: z.string() })),
+  /** "What Dr. Dieter looks for". */
+  lookFor: z.array(z.string()),
+  minutes: z.number(),
+  template: programFileSchema.nullable(),
+  opensAt: z.string().nullable(),
+  dueAt: z.string().nullable(),
+  /** opens_with_week, open, draft, submitted or reviewed */
+  state: z.string(),
+  reviewWithinHours: z.number(),
+  submission: z
+    .object({
+      id: z.string(),
+      /** draft, submitted or reviewed */
+      status: z.string(),
+      answers: z.record(z.string(), z.string()),
+      files: z.array(programFileSchema),
+      submittedAt: z.string().nullable(),
+      feedback: z.string().nullable(),
+      /** "Your focus for Week 4". */
+      focusNext: z.string().nullable(),
+      reviewerName: z.string().nullable(),
+      reviewedAt: z.string().nullable(),
+      updatedAt: z.string(),
+    })
+    .nullable(),
+});
+
+const quizOptionSchema = z.object({ key: z.string(), text: z.string() });
+
+/** The score and every answer reviewed (once submitted). */
+const quizResultSchema = z.object({
+  correct: z.number(),
+  total: z.number(),
+  scorePercent: z.number(),
+  passed: z.boolean(),
+  quizAveragePercent: z.number().nullable(),
+  submittedAt: z.string(),
+  review: z.array(
+    z.object({
+      key: z.string(),
+      prompt: z.string(),
+      yourAnswer: quizOptionSchema.nullable(),
+      correct: z.boolean(),
+      correctAnswer: quizOptionSchema.nullable(),
+      explanation: z.string(),
+    }),
+  ),
+});
+
+/** POST …/quizzes/:week/attempts, GET / POST /coaching/quiz-attempts/:id(/submit). */
+export const quizAttemptSchema = z.object({
+  attemptId: z.string(),
+  week: z.number(),
+  title: z.string(),
+  passPercent: z.number(),
+  total: z.number(),
+  questions: z.array(
+    z.object({ key: z.string(), prompt: z.string(), options: z.array(quizOptionSchema) }),
+  ),
+  /** Their choice for each question so far, by key. */
+  answers: z.record(z.string(), z.string()),
+  startedAt: z.string(),
+  submitted: z.boolean(),
+  /** Missing when starting; null until submitted. */
+  result: quizResultSchema.nullish(),
+});
+
+/** PUT /coaching/quiz-attempts/:id/answers */
+export const quizAnswerSchema = z.object({
+  answers: z.record(z.string(), z.string()),
+  answered: z.number(),
+  total: z.number(),
+});
+
 /** GET / POST /coaching/waitlist: off it, or their place and the next cohort. */
 export const waitlistSchema = z.object({
   onWaitlist: z.boolean(),
@@ -339,6 +419,9 @@ export type AssignmentList = z.infer<typeof assignmentListSchema>;
 export type Quiz = z.infer<typeof quizListSchema>['quizzes'][number];
 export type QuizList = z.infer<typeof quizListSchema>;
 export type Replay = z.infer<typeof replayListSchema>['replays'][number];
+export type AssignmentDetail = z.infer<typeof assignmentDetailSchema>;
+export type QuizAttempt = z.infer<typeof quizAttemptSchema>;
+export type QuizResult = z.infer<typeof quizResultSchema>;
 export type ReplayList = z.infer<typeof replayListSchema>;
 export type Waitlist = z.infer<typeof waitlistSchema>;
 export type CalendarLinks = z.infer<typeof calendarLinksSchema>;

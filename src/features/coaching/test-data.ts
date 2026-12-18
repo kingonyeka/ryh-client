@@ -1,8 +1,11 @@
 // Test-only coaching answers, shaped like the coaching service (apps/coaching: overview, class,
 // assignment and quiz services).
 import type {
+  AssignmentDetail,
   AssignmentList,
   Assignment,
+  QuizAttempt,
+  QuizResult,
   Quiz,
   QuizList,
   Replay,
@@ -224,3 +227,100 @@ export const NO_REPLAYS: ReplayList = {
   availableUntil: null,
   readyWithinHours: 2,
 };
+
+/** Week 3's assignment, open and not started (MT·08); due Mon 1 Feb 2027. */
+export function makeAssignmentDetail(overrides: Partial<AssignmentDetail> = {}): AssignmentDetail {
+  return {
+    week: 3,
+    title: '3-day meal timing log',
+    instructions:
+      'For 3 days this week, write down when you eat and how hungry you were. There are no wrong answers.',
+    questions: [
+      { key: 'q1', prompt: 'When did you usually eat your last meal?' },
+      { key: 'q2', prompt: "What is one change you'll try next week?" },
+    ],
+    lookFor: ['Real times, not ideal ones', 'One change you’ll try next week'],
+    minutes: 15,
+    template: {
+      id: 'file-template',
+      name: 'Meal timing log template.pdf',
+      bytes: 84_000,
+      contentType: 'application/pdf',
+      url: 'https://files.example.com/template.pdf',
+    },
+    opensAt: '2027-01-27T01:00:00.000Z',
+    dueAt: '2027-02-01T04:59:00.000Z',
+    state: 'open',
+    reviewWithinHours: 48,
+    submission: null,
+    ...overrides,
+  };
+}
+
+type Submission = NonNullable<AssignmentDetail['submission']>;
+
+export function makeSubmission(overrides: Partial<Submission> = {}): Submission {
+  return {
+    id: 'sub-3',
+    status: 'draft',
+    answers: { q1: 'Around 8:30–9 pm on work days, 7 pm at the weekend.' },
+    files: [],
+    submittedAt: null,
+    feedback: null,
+    focusNext: null,
+    reviewerName: null,
+    reviewedAt: null,
+    updatedAt: '2027-01-29T11:58:00.000Z',
+    ...overrides,
+  };
+}
+
+/** Week 3's check-in: five questions, the first two answered (MT·10). */
+export function makeQuizAttempt(overrides: Partial<QuizAttempt> = {}): QuizAttempt {
+  const prompts = [
+    'When is blood sugar usually most stable?',
+    'How long after lunch do cravings often peak?',
+    "Your cravings are strongest at 9 pm. Based on this week's class, what is the best first change?",
+    'Which drink is best with a late snack?',
+    'How many nights should you start with when moving dinner earlier?',
+  ];
+  return {
+    attemptId: 'att-3',
+    week: 3,
+    title: 'Week 3 check-in',
+    passPercent: 80,
+    total: 5,
+    questions: prompts.map((prompt, index) => ({
+      key: `q${index + 1}`,
+      prompt,
+      options: ['a', 'b', 'c', 'd'].map((key) => ({ key, text: `Option ${key.toUpperCase()}` })),
+    })),
+    answers: { q1: 'a', q2: 'b' },
+    startedAt: '2027-01-28T18:00:00.000Z',
+    submitted: false,
+    ...overrides,
+  };
+}
+
+/** 4 of 5: passed, the fourth wrong. */
+export function makeQuizResult(overrides: Partial<QuizResult> = {}): QuizResult {
+  const attempt = makeQuizAttempt();
+  return {
+    correct: 4,
+    total: 5,
+    scorePercent: 80,
+    passed: true,
+    quizAveragePercent: 87,
+    submittedAt: '2027-01-28T18:05:00.000Z',
+    review: attempt.questions.map((question, index) => ({
+      key: question.key,
+      prompt: question.prompt,
+      yourAnswer: { key: 'a', text: index === 3 ? 'Fruit juice' : 'Option A' },
+      correct: index !== 3,
+      correctAnswer: { key: 'a', text: index === 3 ? 'Water or herbal tea' : 'Option A' },
+      explanation:
+        index === 3 ? 'Juice raises blood sugar fast, which can make cravings worse later.' : '',
+    })),
+    ...overrides,
+  };
+}

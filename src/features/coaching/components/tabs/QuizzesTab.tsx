@@ -57,7 +57,14 @@ function takenRow(quiz: Quiz): WeekRowProps {
         <Pill tone={isPassed ? 'success' : 'warning'}>
           {isPassed ? 'Passed' : 'Not passed'} · {quiz.bestScorePercent ?? 0}%
         </Pill>
-        <LaterAction href={LATER_PAGES.quiz?.(quiz.week)} variant="secondary" className={BUTTON}>
+        <LaterAction
+          href={LATER_PAGES.quiz?.(
+            quiz.week,
+            isPassed ? (quiz.lastAttemptId ?? undefined) : undefined,
+          )}
+          variant="secondary"
+          className={BUTTON}
+        >
           {isPassed ? 'Review answers' : 'Retake quiz'}
         </LaterAction>
       </>

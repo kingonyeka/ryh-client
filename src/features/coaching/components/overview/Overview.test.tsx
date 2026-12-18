@@ -131,7 +131,7 @@ describe('the Overview', () => {
     expect(screen.getByRole('region', { name: 'Week 0 · Welcome call' })).toBeVisible();
     expect(
       within(screen.getByRole('region', { name: 'Week 6 resources' })).getByRole('link', {
-        name: /Meal log · DOCX · 0.1 MB/,
+        name: /Meal log · DOCX · 84 KB/,
       }),
     ).toBeVisible();
     expect(screen.queryByRole('region', { name: 'Replays' })).not.toBeInTheDocument();

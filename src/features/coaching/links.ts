@@ -27,6 +27,24 @@ export const COACHING_HREFS = {
   payments: '/profile/payments',
 } as const;
 
+/** `?attempt=`: a finished quiz attempt to review (MT·14 "Review answers"). */
+export const ATTEMPT_PARAM = 'attempt';
+
+const MAX_WEEK = 12;
+
+/** "3" → 3; anything that isn't a program week → undefined (a 404). */
+export function weekOf(value: string) {
+  const week = Number(value);
+  return Number.isInteger(week) && week >= 1 && week <= MAX_WEEK ? week : undefined;
+}
+
+export const assignmentHref = (week: number) => `${BASE}/assignments/${week}`;
+
+export const quizHref = (week: number, attemptId?: string) =>
+  attemptId
+    ? `${BASE}/quizzes/${week}?${new URLSearchParams({ [ATTEMPT_PARAM]: attemptId })}`
+    : `${BASE}/quizzes/${week}`;
+
 /**
  * Pages the next coaching parts build (references/Coaching/plan.md). Until one is here, its
  * buttons show as "coming soon", so nothing leads to a missing page.
@@ -35,7 +53,7 @@ export const LATER_PAGES: {
   liveClass?: (sessionId: string) => string;
   replay?: (sessionId: string) => string;
   assignment?: (week: number) => string;
-  quiz?: (week: number) => string;
+  quiz?: (week: number, attemptId?: string) => string;
   /** No cohort chat in the API yet (asked of the backend). */
   cohortChat?: string;
-} = {};
+} = { assignment: assignmentHref, quiz: quizHref };

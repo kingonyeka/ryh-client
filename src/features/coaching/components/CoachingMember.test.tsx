@@ -222,7 +222,10 @@ describe('Coaching for members', () => {
 
     const due = screen.getByRole('region', { name: 'Due this week' });
     expect(due).toHaveTextContent('Week 3 · Meal timing logAbout 15 minDue Mon 1 Feb');
-    expect(within(due).getByRole('button', { name: /Start assignment/ })).toBeVisible();
+    expect(within(due).getByRole('link', { name: 'Start assignment' })).toHaveAttribute(
+      'href',
+      '/learn/coaching/assignments/3',
+    );
     expect(screen.getByRole('region', { name: 'Waiting for review' })).toHaveTextContent(
       'Week 2 · Blood sugar check-inSubmitted Sun 24 Jan · Dr. Dieter reviews within 48 hours',
     );
@@ -267,11 +270,20 @@ describe('Coaching for members', () => {
 
     const open = screen.getByRole('region', { name: 'Open now' });
     expect(open).toHaveTextContent('5 questions · about 4 minutes · closes');
-    expect(within(open).getByRole('button', { name: /Start quiz/ })).toBeVisible();
+    expect(within(open).getByRole('link', { name: 'Start quiz' })).toHaveAttribute(
+      'href',
+      '/learn/coaching/quizzes/3',
+    );
     const taken = screen.getByRole('region', { name: 'Completed' });
     const [second, first] = within(taken).getAllByRole('listitem');
     expect(second).toHaveTextContent('3 of 5 correctNot passed · 60%Retake quiz');
     expect(first).toHaveTextContent('4 of 5 correct (2 tries)Passed · 90%Review answers');
+    expect(
+      within(first as HTMLElement).getByRole('link', { name: 'Review answers' }),
+    ).toHaveAttribute('href', '/learn/coaching/quizzes/1?attempt=att-1');
+    expect(
+      within(second as HTMLElement).getByRole('link', { name: 'Retake quiz' }),
+    ).toHaveAttribute('href', '/learn/coaching/quizzes/2');
 
     const scores = screen.getByRole('region', { name: 'Your quiz scores' });
     expect(scores).toHaveTextContent('1 of 12 passed75% avg');

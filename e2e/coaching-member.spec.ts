@@ -1,7 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import {
+  makeAssignmentDetail,
   makeAssignments,
+  makeQuizAttempt,
+  makeQuizResult,
   makeQuizzes,
   makeReplays,
   makeSchedule,
@@ -173,4 +176,139 @@ test('with no cohort open, someone joins the waitlist and leaves it', async ({ p
   await expect(
     page.getByRole('heading', { name: 'No coaching cohort is open right now' }),
   ).toBeVisible();
+});
+
+/** Week 3's assignment and quiz, remembering what's sent (the coaching service's answers). */
+async function mockWeekThree(page: Page) {
+  let detail = makeAssignmentDetail({ submission: null });
+  let answers: Record<string, string> = { q1: 'a', q2: 'b' };
+  const file = {
+    id: 'file-log',
+    name: 'meal-log.png',
+    bytes: 1_800_000,
+    contentType: 'image/png',
+    url: 'https://files.example.com/meal-log.png',
+  };
+  const submission = () =>
+    detail.submission ?? {
+      id: 'sub-3',
+      status: 'draft',
+      answers: {},
+      files: [],
+      submittedAt: null,
+      feedback: null,
+      focusNext: null,
+      reviewerName: null,
+      reviewedAt: null,
+      updatedAt: new Date().toISOString(),
+    };
+  await page.route(`**/v1${PATH}/assignments/3**`, async (route) => {
+    const request = route.request();
+    const method = request.method();
+    if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS_HEADERS });
+    if (request.url().endsWith('/files') && method === 'POST') {
+      detail = { ...detail, state: 'draft', submission: { ...submission(), files: [file] } };
+      return route.fulfill(json(file, 201));
+    }
+    if (request.url().endsWith('/submit')) {
+      const now = new Date().toISOString();
+      detail = {
+        ...detail,
+        state: 'submitted',
+        submission: { ...submission(), status: 'submitted', submittedAt: now },
+      };
+      return route.fulfill(json(detail));
+    }
+    if (method === 'PUT') {
+      const sent = (request.postDataJSON() as { answers: Record<string, string> }).answers;
+      const current = submission();
+      detail = {
+        ...detail,
+        state: 'draft',
+        submission: {
+          ...current,
+          answers: { ...current.answers, ...sent },
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    }
+    return route.fulfill(json(detail));
+  });
+  await page.route(
+    '**/v1/coaching/{enrolments/*/quizzes/3/attempts,quiz-attempts/**}',
+    async (route) => {
+      const request = route.request();
+      const method = request.method();
+      if (method === 'OPTIONS') return route.fulfill({ status: 204, headers: CORS_HEADERS });
+      if (request.url().endsWith('/answers')) {
+        const { questionKey, option } = request.postDataJSON() as {
+          questionKey: string;
+          option: string;
+        };
+        answers = { ...answers, [questionKey]: option };
+        return route.fulfill(json({ answers, answered: Object.keys(answers).length, total: 5 }));
+      }
+      if (request.url().endsWith('/submit')) {
+        return route.fulfill(
+          json(makeQuizAttempt({ answers, submitted: true, result: makeQuizResult() })),
+        );
+      }
+      if (request.url().endsWith('/attempts') && Object.keys(answers).length === 5) answers = {};
+      return route.fulfill(json(makeQuizAttempt({ answers }), 201));
+    },
+  );
+}
+
+test('a member writes, attaches and submits an assignment', async ({ page }) => {
+  await openCoaching(page, MEMBER, mockWeekThree);
+  await page
+    .getByRole('navigation', { name: 'Coaching' })
+    .getByRole('link', { name: 'Assignments' })
+    .click();
+  await page.getByRole('link', { name: 'Start assignment' }).click();
+
+  await expect(page).toHaveURL('/learn/coaching/assignments/3');
+  await expect(
+    page.getByRole('heading', { level: 1, name: '3-day meal timing log' }),
+  ).toBeVisible();
+  await page.getByRole('textbox', { name: /When did you usually eat/ }).fill('Around 9 pm');
+  await page.getByRole('textbox', { name: /one change/ }).fill('Dinner by 8');
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await expect(page.getByText('Draft saved just now')).toBeVisible();
+
+  await page.getByLabel(/Drag a file here or browse/).setInputFiles({
+    name: 'meal-log.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('png'),
+  });
+  await expect(page.getByText('1.8 MB · uploaded')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Submit assignment' }).click();
+  await expect(
+    page.getByRole('heading', { name: "Waiting for Dr. Dieter's feedback" }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Your submission' })).toContainText('Dinner by 8');
+});
+
+test('a member takes the week’s quiz, sees the results and retakes it', async ({ page }) => {
+  await openCoaching(page, MEMBER, mockWeekThree);
+  await page
+    .getByRole('navigation', { name: 'Coaching' })
+    .getByRole('link', { name: 'Quizzes' })
+    .click();
+  await page.getByRole('link', { name: 'Start quiz' }).click();
+
+  await expect(page).toHaveURL('/learn/coaching/quizzes/3');
+  await expect(page.getByText('Question 3 of 5')).toBeVisible();
+  for (const position of [3, 4, 5]) {
+    await expect(page.getByText(`Question ${position} of 5`)).toBeVisible();
+    await page.getByRole('radio', { name: /Option B/ }).check({ force: true });
+    const next = position === 5 ? 'Finish quiz' : 'Next question';
+    await page.getByRole('button', { name: next }).click();
+  }
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Nice work, Jane' })).toBeVisible();
+  await expect(page.getByText('Correct answer: Water or herbal tea')).toBeVisible();
+  await page.getByRole('button', { name: 'Retake quiz' }).click();
+  await expect(page.getByText('Question 1 of 5')).toBeVisible();
 });

@@ -8,7 +8,7 @@ import type { Enrolment, ProgramFile } from '@/features/enrollment';
 import { formatDayAndMonth } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
-import { formatMinutes, secondsToMinutes } from '../../format';
+import { fileSize, formatMinutes, secondsToMinutes } from '../../format';
 import { LATER_PAGES } from '../../links';
 import { Card, LaterAction } from '../shared/parts';
 import { ReplayImage } from '../shared/ReplayImage';
@@ -22,7 +22,6 @@ const CIRCLES = [
   'bg-navy-100 text-heading',
 ] as const;
 const PDF = 'application/pdf';
-const BYTES_PER_MB = 1_000_000;
 
 /** "Your cohort" (MT·02): the coach, everyone's initials and the cohort chat. */
 export function YourCohort({ enrolment }: { enrolment: Enrolment }) {
@@ -133,7 +132,7 @@ export function ReplaysCard({ replays }: { replays: Enrolment['replays'] }) {
 /** "Slides · PDF · 2.1 MB" */
 function fileLine(file: ProgramFile) {
   const kind = file.contentType === PDF ? 'PDF' : (file.name.split('.').pop()?.toUpperCase() ?? '');
-  const size = `${(file.bytes / BYTES_PER_MB).toFixed(1)} MB`;
+  const size = fileSize(file.bytes);
   return [file.name.replace(/\.[^.]+$/, ''), kind, size].filter(Boolean).join(' · ');
 }
 

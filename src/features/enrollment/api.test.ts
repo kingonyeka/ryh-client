@@ -1,5 +1,8 @@
 import {
+  makeAssignmentDetail,
   makeAssignments,
+  makeQuizAttempt,
+  makeQuizResult,
   makeQuizzes,
   makeReplays,
   makeSchedule,
@@ -7,6 +10,15 @@ import {
 import { api } from '@/lib/api-client';
 
 import {
+  answerQuiz,
+  getAssignment,
+  getQuizAttempt,
+  removeAssignmentFile,
+  saveAssignment,
+  startQuiz,
+  submitAssignment,
+  submitQuiz,
+  uploadAssignmentFile,
   getCalendarLinks,
   getAssignments,
   getCoachingMe,
@@ -148,5 +160,65 @@ describe('the coaching tabs', () => {
     jest.mocked(api).mockResolvedValueOnce(undefined);
     await leaveWaitlist();
     expect(api).toHaveBeenLastCalledWith('/coaching/waitlist', { method: 'DELETE' });
+  });
+});
+
+describe('assignments and quizzes', () => {
+  beforeEach(() => jest.mocked(api).mockReset());
+
+  it('reads, saves, attaches to and submits an assignment', async () => {
+    const path = '/coaching/enrolments/enr-1/assignments/3';
+    const detail = makeAssignmentDetail();
+    jest.mocked(api).mockResolvedValue(detail);
+
+    await expect(getAssignment('enr-1', 3)).resolves.toEqual(detail);
+    expect(api).toHaveBeenLastCalledWith(path);
+    await saveAssignment('enr-1', 3, { q1: 'Around 9 pm' });
+    expect(api).toHaveBeenLastCalledWith(path, {
+      method: 'PUT',
+      body: { answers: { q1: 'Around 9 pm' } },
+    });
+    await submitAssignment('enr-1', 3);
+    expect(api).toHaveBeenLastCalledWith(`${path}/submit`, { method: 'POST' });
+
+    const file = detail.template;
+    jest.mocked(api).mockResolvedValueOnce(file);
+    await expect(
+      uploadAssignmentFile('enr-1', 3, new File(['x'], 'log.pdf'), 'key-1'),
+    ).resolves.toEqual(file);
+    expect(api).toHaveBeenLastCalledWith(`${path}/files`, {
+      method: 'POST',
+      body: expect.any(FormData),
+      idempotencyKey: 'key-1',
+    });
+    jest.mocked(api).mockResolvedValueOnce(undefined);
+    await removeAssignmentFile('enr-1', 3, 'file 1');
+    expect(api).toHaveBeenLastCalledWith(`${path}/files/file%201`, { method: 'DELETE' });
+  });
+
+  it('starts a quiz, saves answers, finishes and reads an attempt', async () => {
+    const attempt = makeQuizAttempt();
+    jest.mocked(api).mockResolvedValueOnce(attempt);
+    await expect(startQuiz('enr-1', 3, 'key-2')).resolves.toEqual(attempt);
+    expect(api).toHaveBeenLastCalledWith('/coaching/enrolments/enr-1/quizzes/3/attempts', {
+      method: 'POST',
+      idempotencyKey: 'key-2',
+    });
+
+    jest.mocked(api).mockResolvedValueOnce({ answers: { q3: 'b' }, answered: 1, total: 5 });
+    await answerQuiz('att-3', 'q3', 'b');
+    expect(api).toHaveBeenLastCalledWith('/coaching/quiz-attempts/att-3/answers', {
+      method: 'PUT',
+      body: { questionKey: 'q3', option: 'b' },
+    });
+
+    const done = makeQuizAttempt({ submitted: true, result: makeQuizResult() });
+    jest.mocked(api).mockResolvedValue(done);
+    await expect(submitQuiz('att-3')).resolves.toEqual(done);
+    expect(api).toHaveBeenLastCalledWith('/coaching/quiz-attempts/att-3/submit', {
+      method: 'POST',
+    });
+    await expect(getQuizAttempt('att-3')).resolves.toEqual(done);
+    expect(api).toHaveBeenLastCalledWith('/coaching/quiz-attempts/att-3');
   });
 });
