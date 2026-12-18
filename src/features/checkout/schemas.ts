@@ -15,6 +15,8 @@ export const productSchema = z.object({
   id: z.string(),
   slug: z.string(),
   kind: z.string(),
+  /** What it sells, e.g. a course's slug for `kind: course`. */
+  refId: z.string().optional(),
   name: z.string(),
   /** What this product's fee counts toward later, e.g. the Fit Consultation → ['12-week-reset']. */
   creditFor: z.array(z.string()).optional(),

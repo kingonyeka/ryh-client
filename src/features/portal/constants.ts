@@ -27,7 +27,7 @@ export type PortalTab = {
 export const PORTAL_TABS: readonly PortalTab[] = [
   { label: 'Home', icon: HomeIcon, href: HOME_ROUTE },
   { label: 'Consultations', icon: CalendarIcon, href: '/consultations' },
-  { label: 'Learn', icon: PlayCircleIcon, tourTarget: 'tab-learn' },
+  { label: 'Learn', icon: PlayCircleIcon, href: '/learn', tourTarget: 'tab-learn' },
   { label: 'Reports', icon: ReportIcon, href: '/reports', tourTarget: 'tab-reports' },
   { label: 'Messages', icon: MessageIcon, href: '/messages' },
 ];
@@ -44,11 +44,11 @@ export const ASSESSMENT_STEPS = [
   { number: 3, title: 'Get a recommendation', description: 'Consultation or course, your choice' },
 ] as const;
 
-/** Where the home page's actions go (flow decision; courses go to the courses page for now). */
+/** Where the home page's actions go. */
 export const PORTAL_ACTIONS = {
   assessment: '/assessment',
   book: '/book',
-  courses: '/courses',
+  courses: '/learn',
   program: '/coaching',
   payments: '/profile/payments',
   calendar: '/calendar',
@@ -56,7 +56,8 @@ export const PORTAL_ACTIONS = {
   messages: '/messages',
 } as const;
 
-type UpcomingPage = 'liveClass' | 'course' | 'lesson';
+/** The program's own pages (not designed yet): its class lobby, dashboard and weekly lessons. */
+type UpcomingPage = 'liveClass' | 'program' | 'programLesson';
 
 /**
  * Pages the next dashboard batches build (references/dashboard/plan.md). Until one has a path

@@ -56,7 +56,7 @@ describe('PortalShell', () => {
 
 describe('PortalTabs', () => {
   it.each(['top', 'bottom'] as const)(
-    'marks Home as the current page and the unbuilt tabs as disabled (%s)',
+    'marks Home as the current page and links every tab (%s)',
     (variant) => {
       mockPathname = '/home';
       renderWithClient(<PortalTabs variant={variant} />);
@@ -78,12 +78,7 @@ describe('PortalTabs', () => {
         'href',
         '/messages',
       );
-      for (const name of ['Learn']) {
-        const tab = within(nav).getByRole('link', { name });
-        expect(tab).toHaveAttribute('aria-disabled', 'true');
-        expect(tab).not.toHaveAttribute('href');
-        expect(tab).not.toHaveAttribute('tabindex');
-      }
+      expect(within(nav).getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
     },
   );
 

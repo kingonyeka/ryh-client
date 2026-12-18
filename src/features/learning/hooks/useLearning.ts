@@ -4,11 +4,19 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { saveFile } from '@/lib/save-file';
 
-import { downloadCertificatePdf, getCertificates, getMyCourses } from '../api';
+import {
+  downloadCertificatePdf,
+  getCertificates,
+  getCourse,
+  getCourses,
+  getLesson,
+  getMyCourses,
+} from '../api';
 import type { Certificate } from '../schemas';
 
 export const MY_COURSES_QUERY_KEY = ['courses', 'mine'] as const;
 export const CERTIFICATES_QUERY_KEY = ['certificates'] as const;
+const COURSES_QUERY_KEY = ['courses', 'all'] as const;
 
 export function useMyCourses(isEnabled = true) {
   return useQuery({ queryKey: MY_COURSES_QUERY_KEY, queryFn: getMyCourses, enabled: isEnabled });
@@ -19,6 +27,28 @@ export function useCertificates(isEnabled = true) {
     queryKey: CERTIFICATES_QUERY_KEY,
     queryFn: getCertificates,
     enabled: isEnabled,
+  });
+}
+
+/** The catalogue. Signed in, it also says which courses they have and how far they are. */
+export function useCourses(isEnabled = true) {
+  return useQuery({ queryKey: COURSES_QUERY_KEY, queryFn: getCourses, enabled: isEnabled });
+}
+
+export function useCourse(slug: string, isEnabled = true) {
+  return useQuery({
+    queryKey: ['courses', 'detail', slug],
+    queryFn: () => getCourse(slug),
+    enabled: isEnabled,
+  });
+}
+
+/** The lesson playing on the course page; undefined while none is picked. */
+export function useLesson(slug: string, lessonId: string | undefined) {
+  return useQuery({
+    queryKey: ['courses', 'lesson', slug, lessonId ?? ''],
+    queryFn: () => getLesson(slug, lessonId ?? ''),
+    enabled: Boolean(lessonId),
   });
 }
 

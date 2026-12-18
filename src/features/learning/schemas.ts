@@ -1,44 +1,29 @@
 import { z } from 'zod';
 
-// Courses and certificates (references/api-reference.md → Courses and certificates).
+// Courses and certificates (references/api-reference.md → Courses and certificates, checked
+// against ryh-api's apps/video course.service.ts).
+
+/** self_paced, short or mini */
+const courseKindSchema = z.string();
 
 const courseProgressSchema = z.object({
   percent: z.number(),
   completedLessons: z.number(),
   totalLessons: z.number(),
-});
-
-const courseSchema = z.object({ id: z.string(), slug: z.string(), title: z.string() });
-
-/** GET /courses/mine: the lesson to carry on with, and the member's courses by state. */
-export const myCoursesSchema = z.object({
-  /** null when nothing is in progress. */
-  continue: z
-    .object({
-      course: courseSchema,
-      lesson: z.object({
-        id: z.string(),
-        /** "6.2" */
-        number: z.string(),
-        title: z.string(),
-        /** video or reading */
-        kind: z.string(),
-        minutes: z.number(),
-      }),
-      progress: courseProgressSchema,
-    })
-    .nullable(),
-  inProgress: z.array(courseSchema),
-  completed: z.array(courseSchema),
-  notStarted: z.array(courseSchema),
+  minutesLeft: z.number().optional(),
+  /** Where "Continue" goes; null once every lesson is done. */
+  nextLessonId: z.string().nullish(),
+  finished: z.boolean().optional(),
 });
 
 export const certificateSchema = z.object({
   id: z.string(),
-  /** "RYH-MR-1001" */
+  /** "RYH-CR-1001" (a course) or "RYH-MR-1001" (the program) */
   number: z.string(),
   /** course, or program (the 12-Week Metabolic Reset) */
   kind: z.string(),
+  /** The course's id, or the program enrolment's. */
+  refId: z.string().optional(),
   title: z.string(),
   fullName: z.string(),
   /** "has completed all 12 weeks of…" */
@@ -49,11 +34,134 @@ export const certificateSchema = z.object({
   signedBy: z.string(),
   signerTitle: z.string(),
   completedAt: z.string(),
+  /** false once revoked. */
+  valid: z.boolean().optional(),
+  /** Anyone with this link can check it ("Copy link", "Share"). */
+  verifyUrl: z.string().optional(),
+  linkedInUrl: z.string().optional(),
+});
+
+/** One course as the list shows it (GET /courses), and the start of the course page. */
+export const courseCardSchema = z.object({
+  id: z.string(),
+  slug: z.string(),
+  title: z.string(),
+  subtitle: z.string().nullish(),
+  kind: courseKindSchema,
+  /** free or premium */
+  tier: z.string(),
+  thumbnailUrl: z.string().nullish(),
+  includedWithProgram: z.boolean(),
+  modules: z.number(),
+  lessons: z.number(),
+  minutes: z.number(),
+  freePreviews: z.number(),
+  hasTranscripts: z.boolean(),
+  /** Premium courses: the commerce product to buy (`kind: course`, `refId` = the slug). */
+  purchase: z.object({ kind: z.string(), refId: z.string() }).nullish(),
+  hasAccess: z.boolean().optional(),
+  /** null when signed out. */
+  progress: courseProgressSchema.nullish(),
+});
+
+export const courseListSchema = z.object({ courses: z.array(courseCardSchema) });
+
+/** GET /courses/mine: one of the member's courses, with how far they are. */
+const myCourseSchema = courseCardSchema.extend({
+  progress: courseProgressSchema,
+  lastActivityAt: z.string().nullish(),
+  certificate: certificateSchema.nullish(),
+});
+
+const lessonHeaderSchema = z.object({
+  id: z.string(),
+  /** "6.2" */
+  number: z.string(),
+  title: z.string(),
+  /** video or reading */
+  kind: z.string(),
+  minutes: z.number(),
+  module: z.object({ id: z.string(), number: z.number(), title: z.string() }).optional(),
+});
+
+/** GET /courses/mine: the lesson to carry on with, and the member's courses by state. */
+export const myCoursesSchema = z.object({
+  /** null when nothing is in progress. */
+  continue: z
+    .object({
+      course: z.object({
+        id: z.string(),
+        slug: z.string(),
+        title: z.string(),
+        thumbnailUrl: z.string().nullish(),
+      }),
+      lesson: lessonHeaderSchema,
+      progress: courseProgressSchema,
+    })
+    .nullable(),
+  inProgress: z.array(myCourseSchema),
+  completed: z.array(myCourseSchema),
+  notStarted: z.array(myCourseSchema),
+  streakDays: z.number().optional(),
+});
+
+const outlineLessonSchema = z.object({
+  id: z.string(),
+  number: z.string(),
+  title: z.string(),
+  kind: z.string(),
+  minutes: z.number(),
+  freePreview: z.boolean(),
+  locked: z.boolean(),
+  completed: z.boolean(),
+});
+
+/** GET /courses/:slug: the course page. */
+export const courseDetailSchema = courseCardSchema.extend({
+  description: z.string().nullish(),
+  learnPoints: z.array(z.string()),
+  tags: z.array(z.string()),
+  includes: z.object({
+    lessons: z.number(),
+    videoLessons: z.number(),
+    readingLessons: z.number(),
+    hasTranscripts: z.boolean(),
+    workbook: z.boolean(),
+    certificate: z.boolean(),
+  }),
+  /** source: purchase, grant or program ("Included with coaching"). */
+  access: z.object({ hasAccess: z.boolean(), source: z.string().nullable() }),
+  modules: z.array(
+    z.object({
+      id: z.string(),
+      number: z.number(),
+      title: z.string(),
+      minutes: z.number(),
+      freePreviews: z.number(),
+      completedLessons: z.number(),
+      lessons: z.array(outlineLessonSchema),
+    }),
+  ),
+  progress: courseProgressSchema.extend({ streakDays: z.number().optional() }).nullable(),
+  certificate: certificateSchema.nullable(),
+});
+
+/** GET /courses/:slug/lessons/:id: what the page's player needs. */
+export const lessonSchema = z.object({
+  lesson: lessonHeaderSchema,
+  freePreview: z.boolean(),
+  /** null for reading lessons. */
+  player: z.object({ embedUrl: z.string(), startAt: z.number() }).nullable(),
 });
 
 /** GET /certificates, newest first. */
 export const certificateListSchema = z.object({ certificates: z.array(certificateSchema) });
 
+export type CourseCard = z.infer<typeof courseCardSchema>;
+export type MyCourse = z.infer<typeof myCourseSchema>;
 export type MyCourses = z.infer<typeof myCoursesSchema>;
 export type ContinueLesson = NonNullable<MyCourses['continue']>;
+export type CourseDetail = z.infer<typeof courseDetailSchema>;
+export type OutlineLesson = z.infer<typeof outlineLessonSchema>;
+export type Lesson = z.infer<typeof lessonSchema>;
 export type Certificate = z.infer<typeof certificateSchema>;

@@ -188,7 +188,7 @@ describe('PortalHome', () => {
       );
       expect(screen.getByRole('link', { name: 'Browse courses' })).toHaveAttribute(
         'href',
-        '/courses',
+        '/learn',
       );
     });
   });
@@ -293,6 +293,10 @@ describe('PortalHome', () => {
         'Week 6 of 12, 48%',
       );
       expect(course).toHaveTextContent('Lesson 6.2 · Video · 8 min');
+      expect(within(course).getByRole('link', { name: 'Resume' })).toHaveAttribute(
+        'href',
+        '/learn/complete-metabolic-reset-course?lesson=lesson-62',
+      );
 
       const week = screen.getByRole('region', { name: 'Movement that fits your life' });
       expect(week).toHaveTextContent('1 of 4 done');
