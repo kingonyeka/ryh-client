@@ -1,34 +1,44 @@
+import {
+  makeAssignments,
+  makeQuizzes,
+  makeReplays,
+  makeSchedule,
+} from '@/features/coaching/test-data';
 import { api } from '@/lib/api-client';
 
 import {
   getCalendarLinks,
+  getAssignments,
   getCoachingMe,
   getCohorts,
   getProgram,
+  getQuizzes,
+  getReplays,
+  getSchedule,
+  getWaitlist,
+  leaveWaitlist,
   getScreening,
   holdPlace,
   joinWaitlist,
   releasePlace,
   submitScreening,
 } from './api';
-import { makeMe, makeScreening, TEST_COHORTS, TEST_HOLD } from './test-data';
+import {
+  makeMe,
+  makeProgram,
+  makeProgramAnswer,
+  makeScreening,
+  TEST_COHORTS,
+  TEST_HOLD,
+} from './test-data';
 
 jest.mock('@/lib/api-client', () => ({ api: jest.fn() }));
 
 describe('getProgram', () => {
   it('reads the program from GET /coaching/program', async () => {
-    jest.mocked(api).mockResolvedValue({
-      program: { title: '12-Week Metabolic Reset', maxPeople: 15, weeks: 12 },
-      cohorts: [],
-      nextCohort: { startsOn: '2027-01-11', capacity: 15, placesLeft: 4, name: 'Winter' },
-    });
+    jest.mocked(api).mockResolvedValue(makeProgramAnswer());
 
-    await expect(getProgram()).resolves.toEqual({
-      title: '12-Week Metabolic Reset',
-      maxPeople: 15,
-      nextCohort: { startsOn: '2027-01-11', capacity: 15, placesLeft: 4 },
-      nextSignupsOpenAt: undefined,
-    });
+    await expect(getProgram()).resolves.toEqual(makeProgram());
     expect(api).toHaveBeenCalledWith('/coaching/program', { auth: false });
   });
 });
@@ -104,5 +114,39 @@ describe('the safety check', () => {
       method: 'POST',
       body: { answers },
     });
+  });
+});
+
+describe('the coaching tabs', () => {
+  beforeEach(() => jest.mocked(api).mockReset());
+
+  it('reads each tab from its enrolment', async () => {
+    const schedule = makeSchedule();
+    jest.mocked(api).mockResolvedValueOnce(schedule);
+    await expect(getSchedule('enr 1')).resolves.toEqual(schedule);
+    expect(api).toHaveBeenLastCalledWith('/coaching/enrolments/enr%201/schedule');
+
+    const assignments = makeAssignments();
+    jest.mocked(api).mockResolvedValueOnce(assignments);
+    await expect(getAssignments('enr-1')).resolves.toEqual(assignments);
+
+    const quizzes = makeQuizzes();
+    jest.mocked(api).mockResolvedValueOnce(quizzes);
+    await expect(getQuizzes('enr-1')).resolves.toEqual(quizzes);
+
+    const replays = makeReplays();
+    jest.mocked(api).mockResolvedValueOnce(replays);
+    await expect(getReplays('enr-1')).resolves.toEqual(replays);
+    expect(api).toHaveBeenLastCalledWith('/coaching/enrolments/enr-1/replays');
+  });
+
+  it('reads their place on the waitlist and takes them off it', async () => {
+    jest.mocked(api).mockResolvedValueOnce({ onWaitlist: false });
+    await expect(getWaitlist()).resolves.toEqual({ onWaitlist: false });
+    expect(api).toHaveBeenLastCalledWith('/coaching/waitlist');
+
+    jest.mocked(api).mockResolvedValueOnce(undefined);
+    await leaveWaitlist();
+    expect(api).toHaveBeenLastCalledWith('/coaching/waitlist', { method: 'DELETE' });
   });
 });

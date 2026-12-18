@@ -3,9 +3,6 @@ import type { Certificate, CourseCard, MyCourse, MyCourses } from './schemas';
 /** The top of Learn: the program (L·M1/M2), or a course to carry on with, just finished, or none. */
 export type LearnTop = 'coaching' | 'continue' | 'completed' | 'start';
 
-/** All / Coaching / Courses, beside the search (L·A1). */
-export type LearnScope = 'all' | 'coaching' | 'courses';
-
 /** "Pick where to start": the courses' kinds, and the program. */
 export type KindFilter = 'all' | 'programs' | 'self_paced' | 'short';
 

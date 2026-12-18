@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 
 import doctorPhoto from '@/assets/marketing/about/dr-dieter.jpg';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { ContentImage } from '@/components/ui/ContentImage';
 import {
@@ -13,6 +14,8 @@ import {
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import type { Enrolment, WeekTask } from '@/features/enrollment';
 import { dayPhrase, formatClock, formatDay, formatTime, isEvening } from '@/lib/dates';
+
+import { LEARN_HREFS } from '../learn-links';
 
 const TITLE_ID = 'learn-coaching-title';
 const PERCENT = 100;
@@ -98,11 +101,16 @@ export function CoachingCard({ enrolment, now }: CoachingCardProps) {
             </div>
           )}
           <div className="mt-5 flex flex-col gap-3 md:flex-row md:items-center">
-            {/* The class lobby and the program dashboard aren't designed yet (user). */}
+            {/* The class lobby comes with coaching's live classes (references/Coaching, part 3). */}
             <ComingSoonButton className="md:w-46">Join live class</ComingSoonButton>
-            <ComingSoonButton variant="secondary" className="md:w-46">
+            <ButtonLink
+              href={LEARN_HREFS.coaching}
+              variant="secondary"
+              size="md"
+              className="md:w-46"
+            >
               Open coaching
-            </ComingSoonButton>
+            </ButtonLink>
             {session && !isJoinOpen && (
               <p className="text-caption text-on-brand-muted">
                 Join opens at {formatClock(session.joinOpensAt)}

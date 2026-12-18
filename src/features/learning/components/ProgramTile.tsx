@@ -3,6 +3,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ContentImage } from '@/components/ui/ContentImage';
 import { PlayIcon } from '@/components/ui/icons';
 
+import { LEARN_HREFS } from '../learn-links';
 import { TILE_CLASSES } from './CourseTile';
 
 type ProgramTileProps = {
@@ -37,9 +38,9 @@ export function ProgramTile({ title, meta, price }: ProgramTileProps) {
         <p className="mt-1 text-caption text-muted">{meta}</p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-5">
           <p className="text-h2 text-heading">{price}</p>
-          {/* The program's own page: what a week looks like, and how to join. */}
+          {/* Learn's coaching tab: what a week looks like, and how to join (CE·01). */}
           <ButtonLink
-            href="/coaching"
+            href={LEARN_HREFS.coaching}
             variant="secondary"
             size="sm"
             aria-label={`View program: ${title}`}

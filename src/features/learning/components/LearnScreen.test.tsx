@@ -99,7 +99,7 @@ describe('LearnScreen', () => {
     ).toHaveAttribute('href', '/learn/strength-at-home');
   });
 
-  it('filters by kind, by coaching or courses, and by search', async () => {
+  it('filters by kind and by search, and links to courses and coaching', async () => {
     const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
     await renderLearn();
     const list = () => screen.getByRole('region', { name: 'Pick where to start' });
@@ -114,11 +114,19 @@ describe('LearnScreen', () => {
     expect(titles()).toEqual(['12-Week Metabolic Reset']);
     await user.click(within(list()).getByRole('radio', { name: 'All · 4' }));
 
-    await user.click(screen.getByRole('radio', { name: 'Courses' }));
-    expect(titles()).not.toContain('12-Week Metabolic Reset');
-    await user.click(screen.getByRole('radio', { name: 'Coaching' }));
-    expect(titles()).toEqual(['12-Week Metabolic Reset']);
-    await user.click(screen.getByRole('radio', { name: 'All' }));
+    const places = screen.getByRole('navigation', { name: 'Learn' });
+    expect(within(places).getByRole('link', { name: 'All' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(places).getByRole('link', { name: 'Courses' })).toHaveAttribute(
+      'href',
+      '/learn?show=courses',
+    );
+    expect(within(places).getByRole('link', { name: 'Coaching' })).toHaveAttribute(
+      'href',
+      '/learn/coaching',
+    );
 
     await user.type(screen.getByRole('searchbox', { name: 'Search for courses' }), 'strength');
     expect(titles()).toEqual(['Strength at Home']);
@@ -241,9 +249,26 @@ describe('LearnScreen', () => {
     expect(screen.getByRole('region', { name: 'Pick where to start' })).toHaveTextContent(
       '12-Week Metabolic Reset',
     );
-    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
-    await user.click(screen.getByRole('radio', { name: 'Courses' }));
-    expect(screen.getByText('Courses are on their way')).toBeVisible();
+  });
+
+  it('lists the courses only, and starts with a search from another page', async () => {
+    answerWith({ ...BASE, '/courses': { courses: [] } });
+    const { unmount } = renderWithClient(<LearnScreen isCoursesOnly />);
+    expect(await screen.findByText('Courses are on their way')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute('aria-current', 'page');
+    unmount();
+
+    answerWith(BASE);
+    renderWithClient(<LearnScreen initialSearch="strength" />);
+    expect(await screen.findByRole('searchbox', { name: 'Search for courses' })).toHaveValue(
+      'strength',
+    );
+    const list = await screen.findByRole('region', { name: 'Pick where to start' });
+    expect(
+      within(list)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['Strength at Home']);
   });
 
   it('offers to try again when the courses fail to load', async () => {

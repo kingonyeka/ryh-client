@@ -4,8 +4,6 @@ import { useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { SearchField } from '@/components/ui/SearchField';
-import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { formatPrice, priceOf, useDisplayCurrency, useProducts } from '@/features/checkout';
 import { PROGRAM_SLUG, useCoachingMe, useEnrolment, useProgram } from '@/features/enrollment';
 import { useNow } from '@/hooks/useNow';
@@ -13,7 +11,7 @@ import { useRequireAccount } from '@/hooks/useRequireAccount';
 
 import { coursePrice } from '../course-price';
 import { useCourses, useMyCourses } from '../hooks/useLearning';
-import { featuredCourse, learnView, matchesSearch, type LearnScope } from '../learn-view';
+import { featuredCourse, learnView, matchesSearch } from '../learn-view';
 import type { CourseCard } from '../schemas';
 import { CoachingCard } from './CoachingCard';
 import { CompletedHero } from './CompletedHero';
@@ -21,17 +19,18 @@ import { ContinueHero } from './ContinueHero';
 import { ExploreSection, type ProgramOffer } from './ExploreSection';
 import { LearnSkeleton } from './LearnSkeleton';
 import { HowItWorks, StartHero, COURSE_LIST_ID } from './StartHero';
+import { LearnHeader } from './LearnHeader';
 import { YourCourses } from './YourCourses';
 
-const TITLE_ID = 'learn-title';
-const SCOPES = [
-  { value: 'all', label: 'All' },
-  { value: 'coaching', label: 'Coaching' },
-  { value: 'courses', label: 'Courses' },
-] as const;
+type LearnScreenProps = {
+  /** `?show=courses`: the courses only, without the program. */
+  isCoursesOnly?: boolean;
+  /** `?q=`: a search typed on another Learn page. */
+  initialSearch?: string;
+};
 
 /** Learn (L·A1, L·A7, L·A8, L·M1, L·M2): the member's courses and coaching, and the catalogue. */
-export function LearnScreen() {
+export function LearnScreen({ isCoursesOnly = false, initialSearch = '' }: LearnScreenProps) {
   const account = useRequireAccount();
   const isSignedIn = Boolean(account.data);
   const catalogue = useCourses(isSignedIn);
@@ -42,8 +41,7 @@ export function LearnScreen() {
   const program = useProgram();
   const currency = useDisplayCurrency();
   const now = useNow();
-  const [search, setSearch] = useState('');
-  const [scope, setScope] = useState<LearnScope>('all');
+  const [search, setSearch] = useState(initialSearch);
 
   const queries = [catalogue, mine, coaching, enrolment];
   const hasFailed = queries.some((query) => query.isLoadingError);
@@ -82,10 +80,9 @@ export function LearnScreen() {
     const isSearching = search.trim() !== '';
     const found = <T extends CourseCard>(courses: T[]) =>
       courses.filter((course) => matchesSearch(course, search));
-    const showsCourses = scope !== 'coaching';
-    const showsTop = !isSearching && (view.top === 'coaching' ? scope !== 'courses' : showsCourses);
+    const showsTop = !isSearching && !(view.top === 'coaching' && isCoursesOnly);
     const current = mine.data.continue;
-    const yours = view.yours && showsCourses ? found(view.yours.courses) : [];
+    const yours = view.yours ? found(view.yours.courses) : [];
 
     return (
       <>
@@ -130,24 +127,19 @@ export function LearnScreen() {
             pairsWellPrice={view.pairsWell && priceFor(view.pairsWell)}
           />
         )}
-        {(showsCourses || offer) && (
-          <ExploreSection
-            id={COURSE_LIST_ID}
-            eyebrow={view.explore.eyebrow}
-            title={view.explore.title}
-            courses={showsCourses ? found(view.explore.courses) : []}
-            program={scope !== 'courses' && !isSearching ? offer : undefined}
-            hasFilters={view.explore.hasFilters}
-            isInProgram={isInProgram}
-            priceOf={priceFor}
-            empty={
-              <EmptyCourses
-                search={isSearching ? search : undefined}
-                onClear={() => setSearch('')}
-              />
-            }
-          />
-        )}
+        <ExploreSection
+          id={COURSE_LIST_ID}
+          eyebrow={view.explore.eyebrow}
+          title={view.explore.title}
+          courses={found(view.explore.courses)}
+          program={!isCoursesOnly && !isSearching ? offer : undefined}
+          hasFilters={view.explore.hasFilters}
+          isInProgram={isInProgram}
+          priceOf={priceFor}
+          empty={
+            <EmptyCourses search={isSearching ? search : undefined} onClear={() => setSearch('')} />
+          }
+        />
       </>
     );
   }
@@ -155,30 +147,11 @@ export function LearnScreen() {
   return (
     <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
       <div className="mx-auto w-full max-w-7xl">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <h1 id={TITLE_ID} className="text-h1-mobile text-heading md:text-h1">
-            Learn
-          </h1>
-          <div className="flex flex-col gap-3 md:flex-row">
-            <SearchField
-              label="Search for courses"
-              placeholder="Search for courses"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              className="md:w-48"
-              inputClassName="h-12"
-            />
-            <SegmentedControl
-              name="learn-scope"
-              labelledBy={TITLE_ID}
-              options={SCOPES}
-              value={scope}
-              onChange={setScope}
-              tone="solid"
-              className="self-start"
-            />
-          </div>
-        </div>
+        <LearnHeader
+          current={isCoursesOnly ? 'courses' : 'all'}
+          search={search}
+          onSearch={setSearch}
+        />
         {content()}
       </div>
     </main>

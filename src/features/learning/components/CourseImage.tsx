@@ -14,7 +14,8 @@ const ALLOWED_HOSTS = new Set(['i.vimeocdn.com']);
 // Staff can give a course any picture address: anything else gets one of our photos.
 const FALLBACKS = { self_paced: completePhoto, short: masterclassPhoto, mini: strengthPhoto };
 
-function allowedUrl(url: string | null | undefined) {
+/** The address if next/image may load it, else undefined (use a local photo). */
+export function allowedImageUrl(url: string | null | undefined) {
   if (!url) return undefined;
   try {
     const { protocol, hostname } = new URL(url);
@@ -33,7 +34,7 @@ type CourseImageProps = {
 
 /** A course's picture, filling its positioned parent (decorative: the title is beside it). */
 export function CourseImage({ course, sizes, className, priority }: CourseImageProps) {
-  const remote = allowedUrl(course.thumbnailUrl);
+  const remote = allowedImageUrl(course.thumbnailUrl);
   const classes = cn('object-cover', className);
   if (remote) {
     return <Image src={remote} alt="" fill sizes={sizes} className={classes} priority={priority} />;

@@ -7,9 +7,11 @@ import {
   calendarLinksSchema,
   coachingMeSchema,
   cohortListSchema,
+  cohortSchema,
   enrolmentSchema,
   holdSchema,
   quizListSchema,
+  replayListSchema,
   scheduleSchema,
   screeningResultSchema,
   screeningSchema,
@@ -18,32 +20,48 @@ import {
 
 // The 12-week program (references/api-reference.md → The 12-week program). Public.
 
-const cohortSchema = z.object({
-  /** The first class's date (YYYY-MM-DD). */
-  startsOn: z.string(),
-  capacity: z.number(),
-  placesLeft: z.number(),
-});
-
+/** GET /coaching/program: the landing page ("Join the next cohort", "No cohort open"). */
 const programSchema = z.object({
-  program: z.object({ title: z.string(), maxPeople: z.number() }),
+  program: z.object({
+    title: z.string(),
+    maxPeople: z.number(),
+    weeks: z.number(),
+    coach: z.object({ name: z.string(), title: z.string() }),
+  }),
+  /** "What a week looks like". */
+  week: z.object({
+    liveClassMinutes: z.number(),
+    lessons: z.object({ min: z.number(), max: z.number() }).nullable(),
+    quizQuestions: z.number(),
+  }),
+  weeks: z.array(z.object({ week: z.number(), title: z.string(), summary: z.string() })),
   /** The next cohort with places, or null when none is open. */
-  nextCohort: cohortSchema.nullable().optional(),
-  /** "No cohort open right now: sign-ups open …" */
-  nextSignupsOpenAt: z.string().nullish(),
+  nextCohort: cohortSchema.nullable(),
+  otherCohorts: z.array(cohortSchema),
+  /** "No cohort open right now: sign-ups open …", and when that cohort starts. */
+  nextSignupsOpenAt: z.string().nullable(),
+  nextSignupsCohortStartsOn: z.string().nullable(),
+  stats: z.object({
+    cohortsCompleted: z.number(),
+    attendanceRate: z.number().nullable(),
+    averageRating: z.number().nullable(),
+  }),
 });
 
-export type Program = z.infer<typeof programSchema>['program'] & {
-  nextCohort: z.infer<typeof cohortSchema> | null;
-  nextSignupsOpenAt?: string | null;
-};
+type ProgramLanding = z.infer<typeof programSchema>;
 
-/** The program's details; only what the pages use so far is read. */
+export type Program = Omit<ProgramLanding, 'program'> &
+  Omit<ProgramLanding['program'], 'weeks'> & {
+    /** How many weeks the program runs (12); `weeks` lists them. */
+    weekCount: number;
+  };
+
 export async function getProgram(): Promise<Program> {
-  const { program, nextCohort, nextSignupsOpenAt } = programSchema.parse(
+  const { program, ...landing } = programSchema.parse(
     await api<unknown>('/coaching/program', { auth: false }),
   );
-  return { ...program, nextCohort: nextCohort ?? null, nextSignupsOpenAt };
+  const { weeks: weekCount, ...about } = program;
+  return { ...landing, ...about, weekCount };
 }
 
 // Signing up: members only (api() sends their token).
@@ -91,32 +109,61 @@ export async function getCoachingMe() {
   return coachingMeSchema.parse(await api<unknown>('/coaching/me'));
 }
 
-/** The program dashboard: progress, this week, the weeks and the group. */
+const enrolmentPath = (id: string) => `/coaching/enrolments/${encodeURIComponent(id)}`;
+
+/** The program dashboard and Overview: progress, this week, the weeks, the group, replays. */
 export async function getEnrolment(id: string) {
-  return enrolmentSchema.parse(
-    await api<unknown>(`/coaching/enrolments/${encodeURIComponent(id)}`),
-  );
+  return enrolmentSchema.parse(await api<unknown>(enrolmentPath(id)));
+}
+
+/** The Schedule tab: every class, and whether they came. */
+export async function getSchedule(id: string) {
+  return scheduleSchema.parse(await api<unknown>(`${enrolmentPath(id)}/schedule`));
+}
+
+/** The Assignments tab: every week's assignment, what's due and "Your progress". */
+export async function getAssignments(id: string) {
+  return assignmentListSchema.parse(await api<unknown>(`${enrolmentPath(id)}/assignments`));
+}
+
+/** The Quizzes tab: every week's quiz and "Your quiz scores". */
+export async function getQuizzes(id: string) {
+  return quizListSchema.parse(await api<unknown>(`${enrolmentPath(id)}/quizzes`));
+}
+
+/** The Replays tab: recorded classes, what they watched, how long replays are kept. */
+export async function getReplays(id: string) {
+  return replayListSchema.parse(await api<unknown>(`${enrolmentPath(id)}/replays`));
 }
 
 /** Every date of the program: classes, when assignments are due and quizzes close. */
 export async function getProgramDates(id: string) {
-  const path = `/coaching/enrolments/${encodeURIComponent(id)}`;
   const [schedule, assignments, quizzes] = await Promise.all([
-    api<unknown>(`${path}/schedule`),
-    api<unknown>(`${path}/assignments`),
-    api<unknown>(`${path}/quizzes`),
+    getSchedule(id),
+    getAssignments(id),
+    getQuizzes(id),
   ]);
   return {
-    sessions: scheduleSchema.parse(schedule).sessions,
-    assignments: assignmentListSchema.parse(assignments).assignments,
-    quizzes: quizListSchema.parse(quizzes).quizzes,
+    sessions: schedule.sessions,
+    assignments: assignments.assignments,
+    quizzes: quizzes.quizzes,
   };
 }
 
 export type ProgramDates = Awaited<ReturnType<typeof getProgramDates>>;
 
+/** CE·06: their place on the waitlist, or `onWaitlist: false`. */
+export async function getWaitlist() {
+  return waitlistSchema.parse(await api<unknown>('/coaching/waitlist'));
+}
+
 export async function joinWaitlist() {
   return waitlistSchema.parse(await api<unknown>('/coaching/waitlist', { method: 'POST' }));
+}
+
+/** "Leave the waitlist" → 204. */
+export async function leaveWaitlist() {
+  await api<void>('/coaching/waitlist', { method: 'DELETE' });
 }
 
 /** "Add to calendar": a subscription with every class (a new link retires the old one). */

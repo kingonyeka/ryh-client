@@ -14,7 +14,8 @@ export const ENROLL_ROUTES = {
 export const SIGN_UP_FIRST = `/signup?next=${encodeURIComponent(ENROLL_ROUTES.cohort)}`;
 
 export const BACK_TO_OPTIONS = '/book?option=reset';
-export const DASHBOARD_HREF = '/home';
+/** CE·04 "Go to my dashboard": the program's own page, Learn's coaching tab. */
+export const DASHBOARD_HREF = '/learn/coaching';
 
 /** "Few places left": the chip turns orange (S3 draws "4 of 15" in orange, "9 of 15" grey). */
 export const FEW_PLACES = 5;

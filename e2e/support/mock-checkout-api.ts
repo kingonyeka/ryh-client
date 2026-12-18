@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 
 import { TEST_QUESTIONS } from '../../src/features/assessment/test-data';
+import { makeProgramAnswer } from '../../src/features/enrollment/test-data';
 import { TEST_ACCOUNT } from '../../src/test/account';
 import { CORS_HEADERS } from './mock-identity-api';
 
@@ -113,24 +114,7 @@ const TYPES = {
 };
 
 /** The 12-week program → GET /v1/coaching/program (the cohort view from the coaching service). */
-const PROGRAM = {
-  program: {
-    title: '12-Week Metabolic Reset',
-    weeks: 12,
-    maxPeople: 15,
-    coach: { name: 'Dr. Dieter' },
-  },
-  nextCohort: {
-    id: 'co1',
-    name: 'January 2027',
-    startsOn: '2027-01-11',
-    capacity: 15,
-    placesLeft: 4,
-  },
-  otherCohorts: [],
-  cohorts: [],
-  nextSignupsOpenAt: null,
-};
+const PROGRAM = makeProgramAnswer({ otherCohorts: [] });
 
 const addDays = (date: string, days: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);

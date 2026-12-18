@@ -56,11 +56,13 @@ export const PORTAL_ACTIONS = {
   messages: '/messages',
 } as const;
 
-/** The program's own pages (not designed yet): its class lobby, dashboard and weekly lessons. */
+/** The program's own pages: its class lobby, dashboard (Learn's coaching tab) and weekly lessons. */
 type UpcomingPage = 'liveClass' | 'program' | 'programLesson';
 
 /**
  * Pages the next dashboard batches build (references/dashboard/plan.md). Until one has a path
  * here, its buttons show as "coming soon".
  */
-export const UPCOMING_PAGES: Partial<Record<UpcomingPage, string>> = {};
+export const UPCOMING_PAGES: Partial<Record<UpcomingPage, string>> = {
+  program: '/learn/coaching',
+};

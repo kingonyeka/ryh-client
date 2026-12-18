@@ -50,26 +50,61 @@ export const coachingMeSchema = z.object({
   onWaitlist: z.boolean(),
 });
 
-/** A live class, as the dashboard and the schedule show it. */
-const classSessionSchema = z.object({
+/** A file members download: a week's resources, slides, an assignment template. */
+export const programFileSchema = z.object({
   id: z.string(),
+  name: z.string(),
+  bytes: z.number(),
+  contentType: z.string(),
+  /** Signed, short-lived. */
+  url: z.string(),
+});
+
+/** A live class, as the dashboard and the tabs show it (coaching's `classes.view`). */
+export const classSessionSchema = z.object({
+  id: z.string(),
+  /** 0 is the welcome call. */
   week: z.number(),
   title: z.string(),
   startsAt: z.string(),
   endsAt: z.string(),
+  minutes: z.number(),
+  /** upcoming, today ("Tonight"), joinable (10 minutes before), live, ended or cancelled */
+  state: z.string(),
   /** When "Join" opens (10 minutes before). */
   joinOpensAt: z.string(),
   cancelled: z.boolean(),
+  replay: z.object({
+    /** waiting, processing, ready or failed */
+    status: z.string(),
+    ready: z.boolean(),
+    durationSeconds: z.number().nullable(),
+    thumbnailUrl: z.string().nullable(),
+  }),
 });
 
 const programWeekSchema = z.object({
   week: z.number(),
   title: z.string(),
+  classAt: z.string().nullable(),
+  sessionId: z.string().nullable(),
+  /** attended, watched_replay, missed, cancelled, live, tonight or upcoming */
+  live: z.string(),
+  assignment: z
+    .object({
+      title: z.string(),
+      dueAt: z.string().nullable(),
+      /** opens_with_week, due, submitted or reviewed */
+      status: z.string(),
+    })
+    .nullable(),
   quiz: z
     .object({
       title: z.string(),
+      closesAt: z.string().nullable(),
       /** opens_with_week, open, passed or not_passed */
       status: z.string(),
+      scorePercent: z.number().nullable(),
     })
     .nullable(),
   lessons: z.array(
@@ -94,13 +129,36 @@ const weekTaskSchema = z.object({
   done: z.boolean(),
 });
 
-/** GET /coaching/enrolments/:id: the dashboard (the parts shown so far). */
+/** "Coming up": classes, assignment due dates and quiz deadlines still ahead (four at most). */
+const comingUpSchema = z.object({
+  /** class, assignment_due or quiz_closes */
+  kind: z.string(),
+  at: z.string(),
+  title: z.string(),
+  detail: z.string().nullable(),
+  week: z.number(),
+});
+
+/** GET /coaching/enrolments/:id: the dashboard and the Overview tab. */
 export const enrolmentSchema = z.object({
   id: z.string(),
-  /** active or paused */
+  /** active or paused (a missed instalment) */
   status: z.string(),
-  program: z.object({ title: z.string(), weeks: z.number() }),
-  cohort: z.object({ name: z.string(), startsOn: z.string(), members: z.number() }),
+  program: z.object({
+    title: z.string(),
+    weeks: z.number(),
+    coach: z.object({ name: z.string(), title: z.string() }),
+  }),
+  cohort: z.object({
+    id: z.string(),
+    name: z.string(),
+    startsOn: z.string(),
+    timeZone: z.string(),
+    /** "Tuesdays · 7:00 PM ET", in the cohort's zone. */
+    schedule: z.string().nullable(),
+    members: z.number(),
+    capacity: z.number(),
+  }),
   progress: z.object({
     week: z.number(),
     of: z.number(),
@@ -115,48 +173,124 @@ export const enrolmentSchema = z.object({
       session: classSessionSchema.nullable(),
       todo: z.array(weekTaskSchema),
       done: z.number(),
+      resources: z.array(programFileSchema),
     })
     .nullable(),
+  welcomeCall: classSessionSchema.nullable(),
   weeks: z.array(programWeekSchema),
+  comingUp: z.array(comingUpSchema),
+  stats: z.object({
+    classesAttended: z.number(),
+    classesHeld: z.number(),
+    assignmentsSubmitted: z.number(),
+    assignmentsReviewed: z.number(),
+    quizAveragePercent: z.number().nullable(),
+  }),
   /** The group, as "TA" / "Tolu A."; `you` marks the member. */
   members: z.array(z.object({ initials: z.string(), name: z.string(), you: z.boolean() })),
-});
-
-/** GET /coaching/enrolments/:id/schedule: every class (week 0 is the welcome call). */
-export const scheduleSchema = z.object({ sessions: z.array(classSessionSchema) });
-
-/** GET /coaching/enrolments/:id/assignments: the dates are null until the week has a class. */
-export const assignmentListSchema = z.object({
-  assignments: z.array(
+  /** The two latest replays that are ready. */
+  replays: z.array(
     z.object({
+      sessionId: z.string(),
       week: z.number(),
       title: z.string(),
-      dueAt: z.string().nullable(),
-      /** opens_with_week, open, draft, submitted or reviewed */
-      state: z.string(),
+      startsAt: z.string(),
+      durationSeconds: z.number().nullable(),
+      thumbnailUrl: z.string().nullable(),
     }),
   ),
 });
 
-/** GET /coaching/enrolments/:id/quizzes */
+/** GET /coaching/enrolments/:id/schedule: every class (week 0 is the welcome call). */
+export const scheduleSchema = z.object({
+  timeZone: z.string(),
+  schedule: z.string().nullable(),
+  sessions: z.array(classSessionSchema.extend({ attended: z.boolean() })),
+});
+
+const assignmentItemSchema = z.object({
+  week: z.number(),
+  title: z.string(),
+  minutes: z.number(),
+  /** Null until the week has a class. */
+  opensAt: z.string().nullable(),
+  dueAt: z.string().nullable(),
+  /** opens_with_week, open, draft, submitted or reviewed */
+  state: z.string(),
+  submittedAt: z.string().nullable(),
+  reviewedAt: z.string().nullable(),
+  late: z.boolean(),
+});
+
+/** GET /coaching/enrolments/:id/assignments: every week's, and "Your progress". */
+export const assignmentListSchema = z.object({
+  assignments: z.array(assignmentItemSchema),
+  dueThisWeek: z.array(assignmentItemSchema),
+  stats: z.object({
+    total: z.number(),
+    submitted: z.number(),
+    reviewed: z.number(),
+    onTime: z.number(),
+    averageReviewHours: z.number().nullable(),
+    nextDueAt: z.string().nullable(),
+  }),
+});
+
+/** GET /coaching/enrolments/:id/quizzes: every week's, and "Your quiz scores". */
 export const quizListSchema = z.object({
   quizzes: z.array(
     z.object({
       week: z.number(),
       title: z.string(),
       questionCount: z.number(),
+      passPercent: z.number(),
+      opensAt: z.string().nullable(),
       closesAt: z.string().nullable(),
       /** opens_with_week, open, in_progress, passed or not_passed */
       state: z.string(),
+      bestScorePercent: z.number().nullable(),
+      bestCorrect: z.number().nullable(),
+      /** Submitted attempts. */
+      attempts: z.number(),
+      lastAttemptId: z.string().nullable(),
+      inProgressAttemptId: z.string().nullable(),
     }),
   ),
+  stats: z.object({
+    total: z.number(),
+    passed: z.number(),
+    averagePercent: z.number().nullable(),
+    best: z.object({ percent: z.number().nullable(), week: z.number().nullable() }).nullable(),
+    retakesUsed: z.number(),
+    nextClosesAt: z.string().nullable(),
+  }),
 });
 
-/** GET / POST /coaching/waitlist */
+/** GET /coaching/enrolments/:id/replays: classes up to a day ahead, newest first. */
+export const replayListSchema = z.object({
+  replays: z.array(
+    classSessionSchema.extend({
+      /** watched, in_progress or not_watched */
+      watched: z.string(),
+      positionSeconds: z.number(),
+      hasSlides: z.boolean(),
+      hasTranscript: z.boolean(),
+    }),
+  ),
+  stats: z.object({ watched: z.number(), available: z.number(), watchedSeconds: z.number() }),
+  /** 12 months after the last class. */
+  availableUntil: z.string().nullable(),
+  readyWithinHours: z.number(),
+});
+
+/** GET / POST /coaching/waitlist: off it, or their place and the next cohort. */
 export const waitlistSchema = z.object({
   onWaitlist: z.boolean(),
   position: z.number().nullish(),
   signupsOpenAt: z.string().nullish(),
+  /** Waitlist members choose first for this long. */
+  priorityHours: z.number().nullish(),
+  cohort: z.object({ id: z.string(), name: z.string(), startsOn: z.string() }).nullish(),
 });
 
 /** POST /coaching/calendar: every class, as a calendar subscription. */
@@ -196,8 +330,16 @@ export type Enrolment = z.infer<typeof enrolmentSchema>;
 export type ClassSession = z.infer<typeof classSessionSchema>;
 export type ProgramWeek = z.infer<typeof programWeekSchema>;
 export type WeekTask = z.infer<typeof weekTaskSchema>;
+export type ScheduledClass = z.infer<typeof scheduleSchema>['sessions'][number];
+export type Schedule = z.infer<typeof scheduleSchema>;
+export type ComingUp = z.infer<typeof comingUpSchema>;
+export type ProgramFile = z.infer<typeof programFileSchema>;
 export type Assignment = z.infer<typeof assignmentListSchema>['assignments'][number];
+export type AssignmentList = z.infer<typeof assignmentListSchema>;
 export type Quiz = z.infer<typeof quizListSchema>['quizzes'][number];
+export type QuizList = z.infer<typeof quizListSchema>;
+export type Replay = z.infer<typeof replayListSchema>['replays'][number];
+export type ReplayList = z.infer<typeof replayListSchema>;
 export type Waitlist = z.infer<typeof waitlistSchema>;
 export type CalendarLinks = z.infer<typeof calendarLinksSchema>;
 export type Screening = z.infer<typeof screeningSchema>;

@@ -1,6 +1,11 @@
 // Test-only answers for the consultations and calendar pages, one set per kind of member. Shared
 // by the e2e mock and the screenshots; each part follows references/api-reference.md.
-import { makeEnrolment, makeMe, makeProgramDates } from '@/features/enrollment/test-data';
+import {
+  makeEnrolment,
+  makeMe,
+  makeProgramDates,
+  programDatesAnswers,
+} from '@/features/enrollment/test-data';
 import { makeReport, makeReportSummary } from '@/features/reports/test-data';
 
 import { makeIntake, makeMemberBooking } from './test-data';
@@ -65,8 +70,6 @@ export function consultationAnswers(now: Date): Record<string, unknown> {
       ],
     }),
     [`/coaching/enrolments/${enrolment.id}`]: enrolment,
-    [`/coaching/enrolments/${enrolment.id}/schedule`]: { sessions: dates.sessions },
-    [`/coaching/enrolments/${enrolment.id}/assignments`]: { assignments: dates.assignments },
-    [`/coaching/enrolments/${enrolment.id}/quizzes`]: { quizzes: dates.quizzes },
+    ...programDatesAnswers(enrolment.id, dates),
   };
 }

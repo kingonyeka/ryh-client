@@ -3,7 +3,12 @@
 import { makeProfile } from '@/features/assessment/test-data';
 import { TEST_PRODUCTS } from '@/features/checkout/test-data';
 import { makeMemberBooking } from '@/features/consultations/test-data';
-import { makeEnrolment, makeMe } from '@/features/enrollment/test-data';
+import {
+  makeEnrolment,
+  makeMe,
+  makeProgramAnswer,
+  makeSession,
+} from '@/features/enrollment/test-data';
 import { COURSES_IN_PROGRESS, makeCertificate, NO_COURSES } from '@/features/learning/test-data';
 
 const MINUTE_MS = 60_000;
@@ -24,10 +29,7 @@ export const NEW_MEMBER: HomeAnswers = {
   '/messages': { conversations: [], unread: 0, canMessage: false },
   '/orders?limit=50': { orders: [], total: 0 },
   '/products': { products: TEST_PRODUCTS },
-  '/coaching/program': {
-    program: { title: '12-Week Metabolic Reset', maxPeople: 15 },
-    nextCohort: null,
-  },
+  '/coaching/program': makeProgramAnswer({ nextCohort: null, otherCohorts: [], cohorts: [] }),
 };
 
 /** Someone who has been around: an assessment, a paid consultation and a new message. */
@@ -127,15 +129,7 @@ export function visitSoonAnswers(now: Date): HomeAnswers {
 export function liveClassAnswers(now: Date): HomeAnswers {
   const startsAt = now.getTime() + 2 * HOUR_MS + 14 * MINUTE_MS;
   const thisWeek = ENROLMENT.thisWeek;
-  const session = {
-    id: 'ses-6',
-    week: 6,
-    title: 'Movement that fits your life',
-    startsAt: new Date(startsAt).toISOString(),
-    endsAt: new Date(startsAt + HOUR_MS).toISOString(),
-    joinOpensAt: new Date(startsAt - 10 * MINUTE_MS).toISOString(),
-    cancelled: false,
-  };
+  const session = makeSession({ startsAt: new Date(startsAt).toISOString(), state: 'today' });
   return {
     ...WITH_RECORDS,
     ...enrolled({ ...ENROLMENT, thisWeek: thisWeek && { ...thisWeek, session } }),

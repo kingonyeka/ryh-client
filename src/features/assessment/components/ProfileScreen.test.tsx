@@ -2,6 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { clearGuestSession, setGuestSession } from '@/features/checkout';
+import type { makeProgram } from '@/features/enrollment/test-data';
 import { ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
@@ -24,7 +25,12 @@ jest.mock('@/lib/auth', () => ({
 }));
 jest.mock('@/features/checkout/api', () => ({ getProducts: jest.fn(() => Promise.resolve([])) }));
 jest.mock('@/features/enrollment/api', () => ({
-  getProgram: jest.fn(() => Promise.resolve({ title: 'Reset', maxPeople: 15 })),
+  getProgram: jest.fn(() => {
+    const testData: { makeProgram: typeof makeProgram } = jest.requireActual(
+      '@/features/enrollment/test-data',
+    );
+    return Promise.resolve(testData.makeProgram({ title: 'Reset' }));
+  }),
 }));
 jest.mock('../api', () => ({
   getAssessment: jest.fn(),
