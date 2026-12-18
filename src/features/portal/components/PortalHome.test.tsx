@@ -188,7 +188,7 @@ describe('PortalHome', () => {
       );
       expect(screen.getByRole('link', { name: 'Browse courses' })).toHaveAttribute(
         'href',
-        '/courses',
+        '/learn',
       );
     });
   });
@@ -247,6 +247,19 @@ describe('PortalHome', () => {
     });
   });
 
+  it('warns first that the account is being deleted (DA·05)', async () => {
+    mockGetCurrentAccount.mockResolvedValue({
+      ...TEST_ACCOUNT,
+      deletionScheduledFor: '2026-12-20T15:00:00.000Z',
+    });
+    await renderHome(NEW_MEMBER, 'Welcome, Jane');
+
+    expect(
+      screen.getByRole('region', { name: 'Your account will be deleted on 20 Dec 2026' }),
+    ).toHaveTextContent('You asked to delete it on 20 Nov.');
+    expect(screen.getByRole('button', { name: 'Keep my account' })).toBeVisible();
+  });
+
   it('leads with the waiting room once it is open (D·01)', async () => {
     await renderHome(visitSoonAnswers(NOW), 'Good morning, Jane');
 
@@ -280,6 +293,10 @@ describe('PortalHome', () => {
         'Week 6 of 12, 48%',
       );
       expect(course).toHaveTextContent('Lesson 6.2 · Video · 8 min');
+      expect(within(course).getByRole('link', { name: 'Resume' })).toHaveAttribute(
+        'href',
+        '/learn/complete-metabolic-reset-course/lessons/lesson-62',
+      );
 
       const week = screen.getByRole('region', { name: 'Movement that fits your life' });
       expect(week).toHaveTextContent('1 of 4 done');

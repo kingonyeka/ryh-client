@@ -163,6 +163,9 @@ export async function mockIdentityApi(page: Page) {
     /** The photo before the last change, for Undo; undefined when there's nothing to undo. */
     previousAvatarUrl: undefined as string | null | undefined,
     preferences: defaultPreferences(),
+    /** Delete my account: the open code (ms it was sent, wrong tries), and the date once confirmed. */
+    deletionCode: null as { sentAt: number; attempts: number } | null,
+    deletionScheduledFor: null as string | null,
   };
 
   function account() {
@@ -171,6 +174,7 @@ export async function mockIdentityApi(page: Page) {
       avatarUrl: state.avatarUrl,
       hasPassword: true,
       passwordChangedAt: state.passwordChangedAt,
+      deletionScheduledFor: state.deletionScheduledFor,
     };
   }
 
@@ -279,6 +283,44 @@ export async function mockIdentityApi(page: Page) {
           passwordChangedAt: state.passwordChangedAt,
           otherDevicesSignedOut: 2,
         });
+      // Delete my account (identity: modules/account-deletion/account-deletion.service.ts).
+      case 'POST /account/deletion/code': {
+        if (state.deletionScheduledFor) {
+          return problem(route, 409, 'deletion_already_scheduled', 'Already set to be deleted');
+        }
+        const waitMs = (state.deletionCode?.sentAt ?? 0) + RESEND_WAIT_MS - Date.now();
+        if (waitMs > 0) {
+          return problem(route, 429, 'resend_too_soon', 'Please wait before asking again', {
+            retryAfterSeconds: Math.ceil(waitMs / 1000),
+          });
+        }
+        state.deletionCode = { sentAt: Date.now(), attempts: 0 };
+        return json(route, 202, {
+          sentTo: 't•••@example.com',
+          expiresAt: inFuture(10 * 60_000),
+          resendAvailableAt: inFuture(RESEND_WAIT_MS),
+        });
+      }
+      case 'DELETE /account':
+        if (!state.deletionCode) {
+          return problem(route, 404, 'no_pending_deletion', 'Ask for a code first');
+        }
+        if (state.deletionCode.attempts >= CODE_ATTEMPTS) {
+          return problem(route, 429, 'too_many_attempts', 'Too many wrong codes');
+        }
+        if (body.code !== VALID_CODE) {
+          state.deletionCode.attempts += 1;
+          return problem(route, 400, 'code_invalid', 'That code is invalid or has expired', {
+            attemptsRemaining: CODE_ATTEMPTS - state.deletionCode.attempts,
+          });
+        }
+        state.deletionCode = null;
+        state.deletionScheduledFor = inFuture(30 * 24 * 60 * 60_000);
+        state.isSignedIn = false;
+        return json(route, 200, { scheduled: true, scheduledFor: state.deletionScheduledFor });
+      case 'POST /account/deletion/cancel':
+        state.deletionScheduledFor = null;
+        return json(route, 200, { kept: true });
       case 'GET /account/notification-preferences':
         return json(route, 200, state.preferences);
       case 'PUT /account/notification-preferences': {

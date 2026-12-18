@@ -15,7 +15,7 @@ import {
 
 /** Every product on sale, with its prices per currency. */
 export async function getProducts() {
-  const { products } = productListSchema.parse(await api<unknown>('/products'));
+  const { products } = productListSchema.parse(await api<unknown>('/products', { auth: false }));
   return products;
 }
 

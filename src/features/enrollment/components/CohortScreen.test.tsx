@@ -16,7 +16,14 @@ import {
   holdPlace,
   joinWaitlist,
 } from '../api';
-import { makeCohort, makeMe, makeScreening, TEST_COHORTS, TEST_HOLD } from '../test-data';
+import {
+  makeCohort,
+  makeMe,
+  makeProgram,
+  makeScreening,
+  TEST_COHORTS,
+  TEST_HOLD,
+} from '../test-data';
 import { CohortScreen } from './CohortScreen';
 
 const mockPush = jest.fn();
@@ -78,12 +85,13 @@ describe('CohortScreen', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
-    jest.mocked(getProgram).mockResolvedValue({
-      title: '12-Week Metabolic Reset',
-      maxPeople: 15,
-      nextCohort: null,
-      nextSignupsOpenAt: '2027-03-01T14:00:00.000Z',
-    });
+    jest.mocked(getProgram).mockResolvedValue(
+      makeProgram({
+        nextCohort: null,
+        otherCohorts: [],
+        nextSignupsOpenAt: '2027-03-01T14:00:00.000Z',
+      }),
+    );
     jest.mocked(getCohorts).mockResolvedValue(TEST_COHORTS);
     jest.mocked(getCoachingMe).mockResolvedValue(makeMe({ hold: null }));
     jest.mocked(getProducts).mockResolvedValue(TEST_PRODUCTS);

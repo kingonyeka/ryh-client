@@ -4,11 +4,16 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
 import { claimGuestAssessment } from '@/features/checkout';
-import { ACCOUNT_QUERY_KEY, startSession, type SessionResponse } from '@/lib/auth';
+import {
+  ACCOUNT_QUERY_KEY,
+  forgetMemberData,
+  startSession,
+  type SessionResponse,
+} from '@/lib/auth';
 
 /**
- * Starts the session from a sign-in response and drops any account cached before it (signed
- * out, or someone else's), so home loads the new one instead of reusing a stale answer. An
+ * Starts the session from a sign-in response and drops the account cached before it (signed out,
+ * or someone else's) with everything loaded for it: an ended session isn't always a "Logout". An
  * assessment taken as a guest in this tab then moves onto the account.
  */
 export function useStartSession() {
@@ -18,6 +23,7 @@ export function useStartSession() {
     (session: SessionResponse) => {
       startSession(session);
       queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
+      forgetMemberData(queryClient);
       void claimGuestAssessment();
     },
     [queryClient],

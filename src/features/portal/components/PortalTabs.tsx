@@ -52,7 +52,7 @@ export function PortalTabs({ variant }: PortalTabsProps) {
         isTop
           ? 'hidden lg:absolute lg:left-1/2 lg:block lg:-translate-x-1/2'
           : // Tighter under 384px, where "Consultations" and four more tabs only just fit.
-            'fixed inset-x-0 bottom-0 z-40 bg-brand px-2 pt-3 pb-6 min-[24rem]:px-6 md:px-8 lg:hidden',
+            'fixed inset-x-0 bottom-0 z-40 bg-brand px-2 pt-3 pb-6 min-[24rem]:px-6 md:px-8 lg:hidden print:hidden',
       )}
     >
       <ul

@@ -1,9 +1,15 @@
-import { CheckIcon, SpinnerIcon } from '@/components/ui/icons';
+import { AlertTriangleIcon, CheckIcon, SpinnerIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
-export type StepState = 'done' | 'active' | 'next';
+/** `stopped`: checking has ended without an answer (the page says why). */
+export type StepState = 'done' | 'active' | 'next' | 'stopped';
 
-const LABELS: Record<StepState, string> = { done: 'Done', active: 'In progress', next: 'Next' };
+const LABELS: Record<StepState, string> = {
+  done: 'Done',
+  active: 'In progress',
+  next: 'Next',
+  stopped: 'Not confirmed',
+};
 
 /** 13b: what happens after paying, one row per step. */
 export function PaymentSteps({ steps }: { steps: { label: string; state: StepState }[] }) {
@@ -29,6 +35,9 @@ export function PaymentSteps({ steps }: { steps: { label: string; state: StepSta
           {state === 'next' && (
             <span className="size-6 shrink-0 rounded-full border-2 border-slate-300" />
           )}
+          {state === 'stopped' && (
+            <AlertTriangleIcon className="size-6 shrink-0 text-warning-800" />
+          )}
           <p
             className={cn(
               'min-w-0 flex-1 text-body-md',
@@ -43,6 +52,7 @@ export function PaymentSteps({ steps }: { steps: { label: string; state: StepSta
               state === 'done' && 'text-success-800',
               state === 'active' && 'text-orange-700',
               state === 'next' && 'text-muted',
+              state === 'stopped' && 'text-warning-800',
             )}
           >
             {LABELS[state]}

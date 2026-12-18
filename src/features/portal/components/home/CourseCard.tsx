@@ -4,7 +4,7 @@ import { ContentImage } from '@/components/ui/ContentImage';
 import { PlayIcon } from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import type { Enrolment } from '@/features/enrollment';
-import type { ContinueLesson, MyCourses } from '@/features/learning';
+import { courseHref, lessonHref, type ContinueLesson, type MyCourses } from '@/features/learning';
 import { tourTarget } from '@/features/tour';
 
 import { UPCOMING_PAGES } from '../../constants';
@@ -15,7 +15,8 @@ const PERCENT = 100;
 const VIDEO = 'video';
 
 /** "Continue where you left off": the next lesson of the course in progress. */
-function ContinueRow({ lesson }: { lesson: ContinueLesson['lesson'] }) {
+function ContinueRow({ current }: { current: ContinueLesson }) {
+  const { lesson } = current;
   const isVideo = lesson.kind === VIDEO;
 
   return (
@@ -45,7 +46,7 @@ function ContinueRow({ lesson }: { lesson: ContinueLesson['lesson'] }) {
           Lesson {lesson.number} · {isVideo ? 'Video' : 'Reading'} · {lesson.minutes} min
         </p>
       </div>
-      <PortalAction href={UPCOMING_PAGES.lesson} className="md:px-5">
+      <PortalAction href={lessonHref(current.course.slug, lesson.id)} className="md:px-5">
         Resume
       </PortalAction>
     </div>
@@ -67,7 +68,8 @@ type CourseCardProps = { enrolment?: Enrolment | null; courses?: MyCourses };
 /** D·01 / D·02 "Your course": the 12-week program, or the self-paced course in progress. */
 export function CourseCard({ enrolment, courses }: CourseCardProps) {
   const current = courses?.continue;
-  const title = enrolment?.program.title ?? current?.course.title ?? courses?.inProgress[0]?.title;
+  const course = current?.course ?? courses?.inProgress[0];
+  const title = enrolment?.program.title ?? course?.title;
   if (!title) return null;
 
   const progress = courseProgress(enrolment, current);
@@ -92,7 +94,7 @@ export function CourseCard({ enrolment, courses }: CourseCardProps) {
           </Badge>
         ) : (
           <PortalAction
-            href={UPCOMING_PAGES.course}
+            href={enrolment ? UPCOMING_PAGES.program : course && courseHref(course.slug)}
             variant="tertiary"
             className="-ml-4 md:ml-0 md:px-5"
           >
@@ -115,7 +117,7 @@ export function CourseCard({ enrolment, courses }: CourseCardProps) {
           </span>
         </div>
       )}
-      {current && <ContinueRow lesson={current.lesson} />}
+      {current && <ContinueRow current={current} />}
     </section>
   );
 }

@@ -12,7 +12,7 @@ describe('getProducts', () => {
     jest.mocked(api).mockResolvedValue({ currencies: ['USD'], products: TEST_PRODUCTS });
 
     await expect(getProducts()).resolves.toEqual(TEST_PRODUCTS);
-    expect(api).toHaveBeenCalledWith('/products');
+    expect(api).toHaveBeenCalledWith('/products', { auth: false });
   });
 });
 

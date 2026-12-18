@@ -345,6 +345,38 @@ describe('PaymentScreen', () => {
     expect(await screen.findByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
   });
 
+  describe("a booking that isn't there, or isn't theirs", () => {
+    const NOT_FOUND = new ApiError(404, { code: 'booking_not_found' });
+
+    it('offers to log in and come back, or pick a new time', async () => {
+      jest.mocked(getBooking).mockRejectedValue(NOT_FOUND);
+      renderWithClient(<PaymentScreen />);
+
+      expect(await screen.findByText("We couldn't find this booking")).toBeInTheDocument();
+      expect(await screen.findByRole('link', { name: 'log in' })).toHaveAttribute(
+        'href',
+        `/login?next=${encodeURIComponent(`/book/payment?booking=${TEST_BOOKING_ID}`)}`,
+      );
+      expect(screen.getByRole('link', { name: 'pick a new time' })).toHaveAttribute(
+        'href',
+        '/book/time',
+      );
+      expect(screen.queryByText(/check your connection/)).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+    });
+
+    it("doesn't tell a signed-in member to log in", async () => {
+      jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
+      jest.mocked(getBooking).mockRejectedValue(NOT_FOUND);
+      renderWithClient(<PaymentScreen />);
+
+      expect(
+        await screen.findByText('It may have been made with a different account.'),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'log in' })).not.toBeInTheDocument();
+    });
+  });
+
   it('sends people without a booking to pick a time', () => {
     mockSearch = '';
     renderWithClient(<PaymentScreen />);

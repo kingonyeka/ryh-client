@@ -1,5 +1,6 @@
 // Test-only data shaped like the booking and coaching APIs (references/api-reference.md).
 import type { Program } from '@/features/enrollment';
+import { makeProgram } from '@/features/enrollment/test-data';
 
 import type { Availability, Booking, ConsultationType } from './schemas';
 
@@ -22,11 +23,7 @@ export const TEST_TYPES: ConsultationType[] = [
   },
 ];
 
-export const TEST_PROGRAM: Program = {
-  title: '12-Week Metabolic Reset',
-  maxPeople: 15,
-  nextCohort: { startsOn: '2027-01-11', capacity: 15, placesLeft: 4 },
-};
+export const TEST_PROGRAM: Program = makeProgram();
 
 const at = (date: string, hour: number) =>
   new Date(`${date}T${String(hour).padStart(2, '0')}:00:00Z`).toISOString();

@@ -33,7 +33,7 @@ describe('checkout api', () => {
     mockApi.mockResolvedValue({ products: TEST_PRODUCTS });
 
     await expect(getProducts()).resolves.toEqual(TEST_PRODUCTS);
-    expect(mockApi).toHaveBeenCalledWith('/products');
+    expect(mockApi).toHaveBeenCalledWith('/products', { auth: false });
   });
 
   it('quotes a product for a country', async () => {

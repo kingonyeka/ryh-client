@@ -5,6 +5,7 @@ import { useRef } from 'react';
 
 import { getOrder, syncOrder, type Order } from '@/features/checkout';
 import { getCoachingMe } from '@/features/enrollment';
+import { retryTemporary } from '@/lib/retry';
 
 import { getBooking } from '../api';
 import { bookingQueryKey } from './useBookingData';
@@ -57,15 +58,17 @@ export function usePaymentProgress(orderId: string | undefined) {
   const hasSynced = useRef(false);
   const order = useQuery({
     queryKey: ['order', orderId],
-    queryFn: () => {
+    queryFn: async () => {
       // istanbul ignore next -- `enabled` waits for the order id.
       if (!orderId) throw new Error('No order to check.');
       if (hasSynced.current) return getOrder(orderId);
+      const synced = await syncOrder(orderId);
       hasSynced.current = true;
-      return syncOrder(orderId);
+      return synced;
     },
     enabled: Boolean(orderId),
-    retry: false,
+    // "We couldn't find your payment" must never mean "the service was still starting".
+    retry: retryTemporary,
     refetchInterval: (query) =>
       query.state.data && orderOutcome(query.state.data) === 'waiting' ? POLL_INTERVAL_MS : false,
   });

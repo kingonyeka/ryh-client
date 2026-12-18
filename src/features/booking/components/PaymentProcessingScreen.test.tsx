@@ -3,6 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { getOrder, syncOrder } from '@/features/checkout/api';
 import { getCoachingMe } from '@/features/enrollment/api';
 import { makeOrder } from '@/features/checkout/test-data';
+import { ApiError } from '@/lib/api-client';
 import { renderWithClient } from '@/test/render';
 
 import { getBooking } from '../api';
@@ -75,6 +76,41 @@ describe('PaymentProcessingScreen', () => {
     );
   });
 
+  it('keeps checking while the service is still starting', async () => {
+    jest.mocked(syncOrder).mockRejectedValueOnce(new ApiError(504, {})).mockResolvedValue(PAID);
+    renderWithClient(<PaymentProcessingScreen />);
+
+    expect(await screen.findByText('Confirming your $149 payment')).toBeInTheDocument();
+    expect(syncOrder).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("We couldn't find your payment")).not.toBeInTheDocument();
+  });
+
+  it('unlocks a course once it is paid', async () => {
+    const course = makeOrder({
+      total: 4_900,
+      lines: [{ name: 'Strength at Home', kind: 'course', refId: 'strength-at-home' }],
+    });
+    jest.mocked(syncOrder).mockResolvedValue(course);
+    jest.mocked(getOrder).mockResolvedValue({
+      ...course,
+      status: 'paid',
+      pendingPayment: null,
+      payments: [{ id: 'pay-1', amount: 4_900 }],
+    });
+    renderWithClient(<PaymentProcessingScreen />);
+
+    expect(await screen.findByText('Unlocking your course')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Your order' })).toHaveTextContent(
+      'Strength at Home · $49',
+    );
+    expect(screen.queryByText(/stays held/)).not.toBeInTheDocument();
+    await waitFor(
+      () =>
+        expect(mockReplace).toHaveBeenCalledWith('/learn/strength-at-home/unlocked?order=order-1'),
+      { timeout: 10_000 },
+    );
+  });
+
   it('goes back to the payment page when the bank declined (50)', async () => {
     jest.mocked(syncOrder).mockResolvedValue(makeOrder({ pendingPayment: null }));
     renderWithClient(<PaymentProcessingScreen />);
@@ -114,6 +150,32 @@ describe('PaymentProcessingScreen', () => {
 
     expect(await screen.findByText("We couldn't find your payment")).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact');
+    // Checking has stopped, so nothing says it's still going.
+    expect(screen.getByRole('heading', { level: 1, name: 'About your payment' })).toBeVisible();
+    expect(screen.queryByText('In progress')).not.toBeInTheDocument();
+    expect(screen.getByText('Not confirmed')).toBeInTheDocument();
+    expect(screen.queryByText('Processing…')).not.toBeInTheDocument();
+    expect(screen.queryByText(/don't close or refresh/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/stays held while we confirm/)).not.toBeInTheDocument();
+
+    jest.mocked(syncOrder).mockResolvedValue(PAID);
+    act(() => screen.getByRole('button', { name: 'Check again' }).click());
+    await waitFor(() =>
+      expect(screen.queryByText("We couldn't find your payment")).not.toBeInTheDocument(),
+    );
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Processing your payment' }),
+    ).toBeVisible();
+  });
+
+  it('stops at the time that was taken', async () => {
+    jest.mocked(syncOrder).mockResolvedValue(PAID);
+    jest.mocked(getBooking).mockResolvedValue(makeBooking({ status: 'conflict', hold: null }));
+    renderWithClient(<PaymentProcessingScreen />);
+
+    await screen.findByText('That time was taken while you paid');
+    expect(step(/Reserving your time/)).toHaveTextContent('Not confirmed');
+    expect(step(/Confirming your/)).toHaveTextContent('Done');
   });
 
   it('says when it is taking longer than usual, and keeps checking', async () => {

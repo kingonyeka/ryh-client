@@ -15,6 +15,8 @@ export const productSchema = z.object({
   id: z.string(),
   slug: z.string(),
   kind: z.string(),
+  /** What it sells, e.g. a course's slug for `kind: course`. */
+  refId: z.string().optional(),
   name: z.string(),
   /** What this product's fee counts toward later, e.g. the Fit Consultation → ['12-week-reset']. */
   creditFor: z.array(z.string()).optional(),
@@ -103,6 +105,8 @@ export const orderSchema = z.object({
     z.object({
       name: z.string(),
       kind: z.string(),
+      /** What the line sells, e.g. a course's slug. */
+      refId: z.string().nullish(),
       unitAmount: z.number().nullish(),
       /** What the selling service passed in, e.g. `bookingId`. */
       metadata: z.record(z.string(), z.unknown()).nullish(),

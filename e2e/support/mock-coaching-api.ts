@@ -1,6 +1,10 @@
 import type { Page, Route } from '@playwright/test';
 
-import { TEST_COHORTS, TEST_SCREENING_QUESTIONS } from '../../src/features/enrollment/test-data';
+import {
+  makeProgramAnswer,
+  TEST_COHORTS,
+  TEST_SCREENING_QUESTIONS,
+} from '../../src/features/enrollment/test-data';
 import { CORS_HEADERS } from './mock-identity-api';
 
 // The 12-week program's sign-up for a signed-in member, layered over mockIdentityApi: anything
@@ -122,11 +126,11 @@ export async function mockCoachingApi(page: Page) {
       }
       // The 12-week program → GET /v1/coaching/program.
       case 'GET /coaching/program':
-        return json(route, 200, {
-          program: { title: '12-Week Metabolic Reset', weeks: 12, maxPeople: 15 },
-          nextCohort: null,
-          nextSignupsOpenAt: null,
-        });
+        return json(
+          route,
+          200,
+          makeProgramAnswer({ nextCohort: null, otherCohorts: [], cohorts: [] }),
+        );
       // The 12-week program → GET /v1/coaching/cohorts.
       case 'GET /coaching/cohorts':
         return json(route, 200, { cohorts: TEST_COHORTS });

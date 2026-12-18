@@ -32,7 +32,7 @@ describe('assessment api', () => {
     mockApi.mockResolvedValue(TEST_QUESTIONS);
 
     await expect(getQuestions()).resolves.toEqual(TEST_QUESTIONS);
-    expect(mockApi).toHaveBeenCalledWith('/assessment/questions');
+    expect(mockApi).toHaveBeenCalledWith('/assessment/questions', { auth: false });
   });
 
   it("reads the member's latest profile, or null when they have none", async () => {

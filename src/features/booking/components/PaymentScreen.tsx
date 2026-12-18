@@ -35,6 +35,7 @@ import {
   TYPE_PARAM,
 } from '../links';
 import { CREDIT_DAYS, RESET_SLUG } from '../options';
+import { isBookingNotFound } from './BookingNotFound';
 import { PaymentNotReady } from './PaymentNotReady';
 
 const FIRST_INSTALLMENT = 1;
@@ -98,6 +99,12 @@ export function PaymentScreen({
 
   if (!bookingId) return <PaymentNotReady reason="no-booking" />;
   if (booking.isPending || isChecking) return <PaymentNotReady reason="loading" />;
+  if (isBookingNotFound(booking.error)) {
+    const returnTo = isStaffBooked
+      ? `/consultations/${encodeURIComponent(bookingId)}/pay`
+      : bookingStepHref(BOOKING_ROUTES.payment, { [BOOKING_PARAM]: bookingId }, isFromProfile);
+    return <PaymentNotReady reason="not-found" returnTo={returnTo} isStaffBooked={isStaffBooked} />;
+  }
   if (booking.isError) {
     return <PaymentNotReady reason="error" onRetry={() => void booking.refetch()} />;
   }

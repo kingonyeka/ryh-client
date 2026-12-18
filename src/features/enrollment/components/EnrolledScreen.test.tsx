@@ -58,7 +58,7 @@ describe('EnrolledScreen', () => {
     expect(screen.getByText('Join the welcome call')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to my dashboard' })).toHaveAttribute(
       'href',
-      '/home',
+      '/learn/coaching',
     );
   });
 

@@ -1,5 +1,6 @@
 import { consultationHref, type BookingList } from '@/features/consultations';
 import type { ProgramDates } from '@/features/enrollment';
+import { classHref } from '@/features/learning';
 
 /** What a date is for; each has its own colour (MT·04's legend). */
 export type EventKind = 'class' | 'assignment' | 'quiz' | 'consultation' | 'welcome';
@@ -16,8 +17,9 @@ export type CalendarEvent = {
   /** For the month grid: "W3 live class" */
   shortTitle: string;
   detail: string;
-  /** Classes only: when "Join" opens. */
+  /** Classes only: when "Join" opens, and the lobby. */
   joinOpensAt?: string;
+  joinHref?: string;
   href?: string;
 };
 
@@ -66,6 +68,7 @@ function programEvents(dates: ProgramDates | undefined): CalendarEvent[] {
         shortTitle: isWelcome ? 'Welcome call' : `W${session.week} live class`,
         detail: `${PROGRAM_NAME} · with Dr. Dieter`,
         joinOpensAt: session.joinOpensAt,
+        joinHref: classHref(session.id),
       };
     });
   const assignments = dates.assignments.flatMap(({ week, title, dueAt, state }): CalendarEvent[] =>

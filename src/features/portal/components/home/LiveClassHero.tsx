@@ -1,6 +1,7 @@
 import { ClockIcon } from '@/components/ui/icons';
 import { AddToCalendarButton } from '@/features/consultations';
 import type { ClassSession, Enrolment } from '@/features/enrollment';
+import { classHref } from '@/features/learning';
 import {
   formatClock,
   formatDay,
@@ -11,7 +12,6 @@ import {
 } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
-import { UPCOMING_PAGES } from '../../constants';
 import { HeroPanel } from './HeroPanel';
 import { PortalAction } from './PortalAction';
 
@@ -78,7 +78,7 @@ export function LiveClassHero({ session, members, now }: LiveClassHeroProps) {
       )}
       <Classmates members={members} />
       <div className="mt-6 flex w-full flex-col gap-3 @md:flex-row @md:flex-wrap @md:items-center">
-        <PortalAction href={UPCOMING_PAGES.liveClass} className="@md:w-46">
+        <PortalAction href={classHref(session.id)} className="@md:w-46">
           Join live class
         </PortalAction>
         <AddToCalendarButton feeds={['program']} variant="secondary" className="@md:w-46" />

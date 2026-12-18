@@ -54,7 +54,7 @@ function LessonRow({ lesson, number, isNext, isOpen }: LessonRowProps) {
       )}
       {!lesson.watched && isOpen && (
         <PortalAction
-          href={UPCOMING_PAGES.lesson}
+          href={UPCOMING_PAGES.programLesson}
           variant={isNext ? 'primary' : 'tertiary'}
           className="h-10 px-4 md:px-5"
         >

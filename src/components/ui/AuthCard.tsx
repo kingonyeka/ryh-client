@@ -15,6 +15,8 @@ export type AuthCardProps = {
   separator?: '·' | '/';
   /** Sign-up's step bar under the eyebrow. The eyebrow already says "Step N of 3" in words. */
   progress?: { current: number; total: number };
+  /** Above the title, e.g. the clock on DA·04 (which then has a smaller title). */
+  icon?: ReactNode;
   title: string;
   description?: ReactNode;
   /** The tall first step starts 52px higher on desktop than the others, as drawn. */
@@ -32,6 +34,7 @@ export function AuthCard({
   eyebrow,
   separator = '·',
   progress,
+  icon,
   title,
   description,
   isTall,
@@ -82,7 +85,15 @@ export function AuthCard({
           progress ? 'mt-4 lg:mt-3' : 'mt-6 lg:mt-5',
         )}
       >
-        <h1 className="text-h1-mobile font-bold text-heading md:text-h1">{title}</h1>
+        {icon && <div className="mb-6 md:mb-10 short:mb-4">{icon}</div>}
+        <h1
+          className={cn(
+            'text-h1-mobile font-bold text-heading',
+            icon ? 'md:mb-10 short:mb-4' : 'md:text-h1',
+          )}
+        >
+          {title}
+        </h1>
         {description && <div className="mt-4 text-base text-muted">{description}</div>}
         {children}
       </section>

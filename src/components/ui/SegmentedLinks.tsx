@@ -4,19 +4,40 @@ import { cn } from '@/lib/utils';
 
 export type SegmentedLink = { label: string; href: string };
 
+// `pill`: legal pages' tall pills. `solid`: the size of Learn's filters (SegmentedControl solid).
+const TONES = {
+  pill: {
+    track: 'rounded-lg',
+    item: 'h-11 rounded-md px-5 text-label font-medium',
+    rest: 'text-action-text',
+  },
+  solid: {
+    track: 'rounded-md border border-border',
+    item: 'h-9 rounded-md px-4 text-body font-semibold',
+    rest: 'text-heading',
+  },
+} as const;
+
 type SegmentedLinksProps = {
   /** Names the navigation landmark, e.g. "Legal documents". */
   label: string;
   items: readonly SegmentedLink[];
   currentHref: string;
+  tone?: keyof typeof TONES;
   className?: string;
 };
 
 /** Sibling pages as a pill group (legal pages): the current one is a filled pill. */
-export function SegmentedLinks({ label, items, currentHref, className }: SegmentedLinksProps) {
+export function SegmentedLinks({
+  label,
+  items,
+  currentHref,
+  tone = 'pill',
+  className,
+}: SegmentedLinksProps) {
   return (
     <nav aria-label={label} className={cn('scrollbar-none max-w-full overflow-x-auto', className)}>
-      <ul className="inline-flex rounded-lg bg-background p-1">
+      <ul className={cn('inline-flex bg-background p-1', TONES[tone].track)}>
         {items.map(({ label: itemLabel, href }) => {
           const isCurrent = href === currentHref;
 
@@ -26,11 +47,12 @@ export function SegmentedLinks({ label, items, currentHref, className }: Segment
                 href={href}
                 aria-current={isCurrent ? 'page' : undefined}
                 className={cn(
-                  'flex h-11 press items-center rounded-md px-5 text-label font-medium whitespace-nowrap',
+                  'flex press items-center whitespace-nowrap',
+                  TONES[tone].item,
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                   isCurrent
                     ? 'bg-brand-deep text-on-brand'
-                    : 'text-action-text hover:bg-action-hover active:bg-action-pressed',
+                    : cn(TONES[tone].rest, 'hover:bg-action-hover active:bg-action-pressed'),
                 )}
               >
                 {itemLabel}

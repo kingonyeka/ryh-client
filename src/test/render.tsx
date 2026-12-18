@@ -10,7 +10,10 @@ import { ToastProvider } from '@/components/ui/ToastProvider';
  */
 export function renderWithClient(ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) {
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false, retryDelay: 0 }, mutations: { retry: false } },
+    defaultOptions: {
+      queries: { retry: false, retryDelay: 0 },
+      mutations: { retry: false, retryDelay: 0 },
+    },
   });
 
   function Wrapper({ children }: { children: ReactNode }) {

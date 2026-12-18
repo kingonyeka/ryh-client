@@ -16,12 +16,12 @@ export const useTour = () => use(TourContext);
 
 /**
  * Shows the tour to a member who hasn't finished or skipped it, once the page is ready for it. An
- * account without `tour` (an older answer) counts as done.
+ * account without `tour` (an older answer) counts as done, and one that's being deleted isn't asked.
  */
 export function useAutoStartTour(isPageReady: boolean) {
   const { start } = useTour();
   const account = useAccount();
-  const isDue = account.data?.tour?.completedAt === null;
+  const isDue = account.data?.tour?.completedAt === null && !account.data.deletionScheduledFor;
   // Once per visit to the page: it must never start over part-way through.
   const hasStarted = useRef(false);
 

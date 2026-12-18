@@ -2,6 +2,17 @@ import { cn } from '@/lib/utils';
 
 export type SegmentedOption<V extends string> = { value: V; label: string };
 
+const TONES = {
+  soft: {
+    track: 'bg-slate-100',
+    option: 'border-transparent peer-checked:border-heading peer-checked:bg-background',
+  },
+  solid: {
+    track: 'border border-border bg-background',
+    option: 'border-transparent peer-checked:bg-brand-deep peer-checked:text-on-brand',
+  },
+} as const;
+
 export type SegmentedControlProps<V extends string> = {
   name: string;
   options: readonly SegmentedOption<V>[];
@@ -9,6 +20,8 @@ export type SegmentedControlProps<V extends string> = {
   onChange: (value: V) => void;
   /** id of the visible text that names the control. */
   labelledBy: string;
+  /** `soft` (grey track, white choice) or `solid` (white box, navy choice: Learn's filters). */
+  tone?: keyof typeof TONES;
   className?: string;
 };
 
@@ -19,13 +32,14 @@ export function SegmentedControl<V extends string>({
   value,
   onChange,
   labelledBy,
+  tone = 'soft',
   className,
 }: SegmentedControlProps<V>) {
   return (
     <div
       role="radiogroup"
       aria-labelledby={labelledBy}
-      className={cn('inline-flex rounded-md bg-slate-100 p-1', className)}
+      className={cn('inline-flex rounded-md p-1', TONES[tone].track, className)}
     >
       {options.map((option) => (
         <label key={option.value} className="relative">
@@ -37,7 +51,12 @@ export function SegmentedControl<V extends string>({
             onChange={() => onChange(option.value)}
             className="peer sr-only"
           />
-          <span className="flex h-9 items-center rounded-md border border-transparent px-4 text-body font-semibold text-heading peer-checked:border-heading peer-checked:bg-background peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus">
+          <span
+            className={cn(
+              'flex h-9 press cursor-pointer items-center rounded-md border px-4 text-body font-semibold whitespace-nowrap text-heading peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus',
+              TONES[tone].option,
+            )}
+          >
             {option.label}
           </span>
         </label>

@@ -23,9 +23,8 @@ const emailLinks = [
   ['/coaching/schedule', '/calendar'],
   ['/coaching/classes/:id', '/calendar'],
   ['/coaching/assignments/:week', '/home'],
-  ['/learn/:path*', '/home'],
-  ['/videos/:slug', '/courses'],
-  ['/certificates/:id', '/home'],
+  // Single videos have no page yet: courses only for now (user).
+  ['/videos/:slug', '/learn'],
   ['/consultations/:id/waiting-room', '/consultations/:id/visit'],
 ] as const;
 
@@ -45,6 +44,8 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       // Profile photos (`avatarUrl` from the identity API).
       { protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' },
+      // Course pictures from Vimeo (`thumbnailUrl`); other hosts get our own photos.
+      { protocol: 'https', hostname: 'i.vimeocdn.com', pathname: '/**' },
     ],
   },
   async redirects() {

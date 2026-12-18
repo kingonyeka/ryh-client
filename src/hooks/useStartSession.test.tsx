@@ -14,6 +14,10 @@ describe('useStartSession', () => {
     const queryClient = new QueryClient();
     // e.g. "signed out", cached by the log-in page's check or by logging out.
     queryClient.setQueryData(ACCOUNT_QUERY_KEY, null);
+    // Someone else's, whose session ran out without logging out.
+    queryClient.setQueryData(['bookings'], 'private');
+    // The emailed link being opened right now.
+    queryClient.setQueryData(['sign-in-link', 'token'], 'opening');
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
@@ -29,5 +33,7 @@ describe('useStartSession', () => {
 
     expect(getAccessToken()).toBe('token-1');
     expect(queryClient.getQueryState(ACCOUNT_QUERY_KEY)).toBeUndefined();
+    expect(queryClient.getQueryState(['bookings'])).toBeUndefined();
+    expect(queryClient.getQueryData(['sign-in-link', 'token'])).toBe('opening');
   });
 });

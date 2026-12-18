@@ -22,8 +22,11 @@ type PayCardProps = {
   /** "Pay securely" or "Payment declined". */
   title: string;
   subtitle: string;
-  /** The held time or place: "Time held" / "Place held", and its countdown (null: ended). */
-  hold: { label: string; secondsLeft: number | null };
+  /**
+   * The held time or place: "Time held" / "Place held", and its countdown (null: ended). None when
+   * nothing is held (a course).
+   */
+  hold?: { label: string; secondsLeft: number | null };
   isDeclined: boolean;
   /** The order summary (or its skeleton or error). */
   summary: ReactNode;
@@ -68,7 +71,7 @@ export function PayCard({
           <h1 className="text-h2 text-heading md:text-h1">{title}</h1>
           <p className="mt-2 text-body-md text-muted">{subtitle}</p>
         </div>
-        <HoldChip secondsLeft={hold.secondsLeft} label={hold.label} className="h-8" />
+        {hold && <HoldChip secondsLeft={hold.secondsLeft} label={hold.label} className="h-8" />}
       </div>
 
       {isDeclined && <DeclinedNotice />}

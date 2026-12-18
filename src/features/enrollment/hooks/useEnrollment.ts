@@ -1,16 +1,30 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { buyerCountry, getQuote, useProducts } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
 import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 
-import { getCoachingMe, getCohorts, getEnrolment, getProgramDates } from '../api';
+import {
+  getAssignments,
+  getCoachingMe,
+  getCohorts,
+  getEnrolment,
+  getProgramDates,
+  getQuizzes,
+  getReplays,
+  getSchedule,
+  getWaitlist,
+  joinWaitlist,
+  leaveWaitlist,
+} from '../api';
 import { PROGRAM_SLUG } from '../content';
 
 export const COHORTS_QUERY_KEY = ['coaching', 'cohorts'] as const;
 export const COACHING_ME_QUERY_KEY = ['coaching', 'me'] as const;
+export const WAITLIST_QUERY_KEY = ['coaching', 'waitlist'] as const;
+const enrolmentKey = (id: string | undefined) => ['coaching', 'enrolment', id ?? ''] as const;
 
 export function useCohorts(isEnabled = true) {
   return useQuery({ queryKey: COHORTS_QUERY_KEY, queryFn: getCohorts, enabled: isEnabled });
@@ -30,10 +44,72 @@ export function useCoachingMe(
 /** The program dashboard for one enrolment; waits until there is one. */
 export function useEnrolment(id: string | undefined) {
   return useQuery({
-    queryKey: ['coaching', 'enrolment', id ?? ''],
+    queryKey: enrolmentKey(id),
     queryFn: () => getEnrolment(id ?? ''),
     enabled: Boolean(id),
   });
+}
+
+/** The Schedule tab; waits until there's an enrolment. */
+export function useSchedule(id: string | undefined) {
+  return useQuery({
+    queryKey: [...enrolmentKey(id), 'schedule'],
+    queryFn: () => getSchedule(id ?? ''),
+    enabled: Boolean(id),
+  });
+}
+
+/** The Assignments tab. */
+export function useAssignments(id: string | undefined) {
+  return useQuery({
+    queryKey: [...enrolmentKey(id), 'assignments'],
+    queryFn: () => getAssignments(id ?? ''),
+    enabled: Boolean(id),
+  });
+}
+
+/** The Quizzes tab. */
+export function useQuizzes(id: string | undefined) {
+  return useQuery({
+    queryKey: [...enrolmentKey(id), 'quizzes'],
+    queryFn: () => getQuizzes(id ?? ''),
+    enabled: Boolean(id),
+  });
+}
+
+/** The Replays tab. */
+export function useReplays(id: string | undefined) {
+  return useQuery({
+    queryKey: [...enrolmentKey(id), 'replays'],
+    queryFn: () => getReplays(id ?? ''),
+    enabled: Boolean(id),
+  });
+}
+
+/** Their place on the waitlist (CE·06). */
+export function useWaitlist(isEnabled = true) {
+  return useQuery({ queryKey: WAITLIST_QUERY_KEY, queryFn: getWaitlist, enabled: isEnabled });
+}
+
+/** "Join the waitlist" / "Leave the waitlist": the answer replaces their place. */
+export function useWaitlistChange() {
+  const queryClient = useQueryClient();
+  const settle = () => queryClient.invalidateQueries({ queryKey: COACHING_ME_QUERY_KEY });
+  const join = useMutation({
+    mutationFn: joinWaitlist,
+    onSuccess: (waitlist) => {
+      queryClient.setQueryData(WAITLIST_QUERY_KEY, waitlist);
+      return settle();
+    },
+  });
+  const leave = useMutation({
+    mutationFn: leaveWaitlist,
+    onSuccess: () => {
+      queryClient.setQueryData(WAITLIST_QUERY_KEY, { onWaitlist: false });
+      return settle();
+    },
+  });
+  return { join, leave };
 }
 
 /** The program's classes and deadlines, for the calendar; waits until there's an enrolment. */

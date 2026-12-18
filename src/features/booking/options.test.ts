@@ -139,6 +139,6 @@ describe('helpers', () => {
     jest.mocked(api).mockResolvedValue({ types: TEST_TYPES });
 
     await expect(getConsultationTypes()).resolves.toEqual(TEST_TYPES);
-    expect(api).toHaveBeenCalledWith('/consultations/types');
+    expect(api).toHaveBeenCalledWith('/consultations/types', { auth: false });
   });
 });

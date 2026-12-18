@@ -13,6 +13,7 @@ import { useBooking } from '../hooks/useBookingData';
 import { useHoldSeconds } from '@/hooks/useHoldSeconds';
 import { BOOKING_PARAM, BOOKING_ROUTES, LEGAL_LINKS, TYPE_PARAM, bookingStepHref } from '../links';
 
+import { BookingNotFound, isBookingNotFound } from './BookingNotFound';
 import { BookingSummaryBar } from './BookingSummaryBar';
 import { DetailsForm } from './DetailsForm';
 
@@ -82,6 +83,17 @@ export function DetailsScreen() {
     }
     // The account answers fast for guests (no session), so both are awaited for the prefill.
     if (booking.isPending || account.isPending) return <DetailsSkeleton />;
+    if (isBookingNotFound(booking.error)) {
+      return (
+        <BookingNotFound
+          returnTo={bookingStepHref(
+            BOOKING_ROUTES.details,
+            { [BOOKING_PARAM]: bookingId },
+            isFromProfile,
+          )}
+        />
+      );
+    }
     if (booking.isLoadingError) {
       return (
         <Alert tone="error" title="We couldn't load your booking">

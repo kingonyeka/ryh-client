@@ -34,6 +34,7 @@ describe('booking api', () => {
 
     expect(mockApi).toHaveBeenCalledWith(
       '/consultations/availability?visitType=fit&from=2026-11-23&days=7&timeZone=America%2FNew_York',
+      { auth: false },
     );
   });
 

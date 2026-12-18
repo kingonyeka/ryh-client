@@ -50,6 +50,19 @@ describe('pageAfterPayment', () => {
     expect(pageAfterPayment({ ...active, status: 'overdue' }, 'paid')).toBe('/orders/order-1');
   });
 
+  it('sends a course to "You\'re in" or back to unlocking it', () => {
+    const course = makeOrder({
+      lines: [{ name: 'Strength at Home', kind: 'course', refId: 'strength-at-home' }],
+    });
+    expect(pageAfterPayment(course, 'paid')).toBe('/learn/strength-at-home/unlocked?order=order-1');
+    expect(pageAfterPayment(course, 'declined')).toBe(
+      '/learn/strength-at-home/unlock?order=order-1&declined=1',
+    );
+    expect(pageAfterPayment({ ...course, pendingPayment: null }, 'back')).toBe(
+      '/learn/strength-at-home/unlock',
+    );
+  });
+
   it('has nowhere to send an order for anything else', () => {
     expect(
       pageAfterPayment(makeOrder({ lines: [{ name: 'Course', kind: 'video' }] }), 'paid'),
