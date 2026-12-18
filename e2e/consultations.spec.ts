@@ -8,9 +8,22 @@ import { mockPortalApi } from './support/mock-portal-api';
 
 // Consultations and My calendar (references/dashboard/plan.md, slice 2), against a faked API.
 
+/**
+ * Midday today in New York (playwright.config's time zone). The answers put this week's class two
+ * hours after "now": from 10 PM there it fell on tomorrow and the calendar's Today was empty.
+ */
+function middayInNewYork() {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  // 17:00 UTC: noon in winter, 1 PM in summer.
+  return new Date(`${day}T17:00:00Z`);
+}
+
 async function openHome(page: Page) {
+  const now = middayInNewYork();
+  // The page's clock and the answers agree on the time, whatever the hour the tests run.
+  await page.clock.install({ time: now });
   await mockIdentityApi(page);
-  await mockPortalApi(page, consultationAnswers(new Date()));
+  await mockPortalApi(page, consultationAnswers(now));
   await page.goto('/login');
   await logIn(page);
   await expect(page).toHaveURL('/home');
