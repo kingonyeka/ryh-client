@@ -85,6 +85,32 @@ describe('PaymentProcessingScreen', () => {
     expect(screen.queryByText("We couldn't find your payment")).not.toBeInTheDocument();
   });
 
+  it('unlocks a course once it is paid', async () => {
+    const course = makeOrder({
+      total: 4_900,
+      lines: [{ name: 'Strength at Home', kind: 'course', refId: 'strength-at-home' }],
+    });
+    jest.mocked(syncOrder).mockResolvedValue(course);
+    jest.mocked(getOrder).mockResolvedValue({
+      ...course,
+      status: 'paid',
+      pendingPayment: null,
+      payments: [{ id: 'pay-1', amount: 4_900 }],
+    });
+    renderWithClient(<PaymentProcessingScreen />);
+
+    expect(await screen.findByText('Unlocking your course')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Your order' })).toHaveTextContent(
+      'Strength at Home · $49',
+    );
+    expect(screen.queryByText(/stays held/)).not.toBeInTheDocument();
+    await waitFor(
+      () =>
+        expect(mockReplace).toHaveBeenCalledWith('/learn/strength-at-home/unlocked?order=order-1'),
+      { timeout: 10_000 },
+    );
+  });
+
   it('goes back to the payment page when the bank declined (50)', async () => {
     jest.mocked(syncOrder).mockResolvedValue(makeOrder({ pendingPayment: null }));
     renderWithClient(<PaymentProcessingScreen />);

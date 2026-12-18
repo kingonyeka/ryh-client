@@ -81,9 +81,10 @@ describe('CourseScreen', () => {
     const side = screen.getByRole('complementary');
     expect(side).toHaveTextContent("You're watching a free preview");
     expect(side).toHaveTextContent('$297one-time');
-    expect(
-      within(side).getByRole('button', { name: /Unlock full course · \$297/ }),
-    ).toHaveAttribute('aria-disabled', 'true');
+    expect(within(side).getByRole('link', { name: 'Unlock full course · $297' })).toHaveAttribute(
+      'href',
+      `/learn/${SLUG}/unlock`,
+    );
     expect(side).toHaveTextContent('48 video and reading lessons');
     expect(side).toHaveTextContent('Downloadable workbook');
     expect(side).toHaveTextContent('Counts toward the 12-Week Program if you join later');

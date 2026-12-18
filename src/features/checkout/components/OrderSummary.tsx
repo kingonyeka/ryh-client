@@ -1,8 +1,8 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useState, type ComponentType } from 'react';
 
-import { CalendarIcon, ChevronDownIcon } from '@/components/ui/icons';
+import { CalendarIcon, ChevronDownIcon, type IconProps } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 import { formatPrice } from '../products';
@@ -19,6 +19,8 @@ type OrderSummaryProps = {
   tone?: 'peach' | 'grey';
   /** The price lines under "Details" (none: no Details button). */
   details?: { lines: OrderLine[]; credit: number; dueToday: number; footnote?: string };
+  /** Beside the title: a calendar for visits and the program (default), a play mark for a course. */
+  icon?: ComponentType<IconProps>;
   className?: string;
 };
 
@@ -29,6 +31,7 @@ export function OrderSummary({
   currency,
   tone = 'peach',
   details,
+  icon: Icon = CalendarIcon,
   className,
 }: OrderSummaryProps) {
   const detailsId = useId();
@@ -46,7 +49,7 @@ export function OrderSummary({
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-background text-primary">
-          <CalendarIcon className="size-4" />
+          <Icon className="size-4" />
         </span>
         <div className="min-w-0 flex-1 basis-28">
           <p className="text-body-compact font-bold text-heading">{title}</p>

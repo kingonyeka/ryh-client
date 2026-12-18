@@ -105,6 +105,8 @@ export const orderSchema = z.object({
     z.object({
       name: z.string(),
       kind: z.string(),
+      /** What the line sells, e.g. a course's slug. */
+      refId: z.string().nullish(),
       unitAmount: z.number().nullish(),
       /** What the selling service passed in, e.g. `bookingId`. */
       metadata: z.record(z.string(), z.unknown()).nullish(),

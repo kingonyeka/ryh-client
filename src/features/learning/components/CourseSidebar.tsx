@@ -1,12 +1,12 @@
 'use client';
 
 import { Button } from '@/components/ui/Button';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CheckIcon, LockIcon } from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { useToast } from '@/components/ui/ToastProvider';
 
-import { formatMinutes } from '../course-format';
+import { formatMinutes, unlockHref } from '../course-format';
 import { useDownloadCertificate } from '../hooks/useLearning';
 import type { Certificate, CourseDetail } from '../schemas';
 
@@ -137,10 +137,9 @@ export function CourseSidebar({
         </p>
       )}
       <p className="mt-4 text-body text-muted">Lifetime access. Learn at your own pace.</p>
-      {/* Paying for a course is the next slice (references/learn/plan.md). */}
-      <ComingSoonButton className="mt-5 w-full">
+      <ButtonLink href={unlockHref(course.slug)} isFullWidth className="mt-5">
         {price ? `Unlock full course · ${price}` : 'Unlock full course'}
-      </ComingSoonButton>
+      </ButtonLink>
       {onNextPreview && (
         <Button variant="secondary" isFullWidth className="mt-4" onClick={onNextPreview}>
           Watch next free preview

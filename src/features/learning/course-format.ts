@@ -58,6 +58,12 @@ export const lessonKindLabel = (kind: string) => (kind === 'reading' ? 'Reading'
 /** Where a course lives. */
 export const courseHref = (slug: string) => `/learn/${encodeURIComponent(slug)}`;
 
+/** L·A3: paying for a course. */
+export const unlockHref = (slug: string) => `${courseHref(slug)}/unlock`;
+
+/** L·A4: paid, and waiting for the course to open. */
+export const unlockedHref = (slug: string) => `${courseHref(slug)}/unlocked`;
+
 /** The course page, playing one of its lessons (the player page comes with slice 3). */
 export const lessonHref = (slug: string, lessonId: string) =>
   `${courseHref(slug)}?lesson=${encodeURIComponent(lessonId)}`;

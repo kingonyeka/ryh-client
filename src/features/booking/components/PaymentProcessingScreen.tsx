@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
-import { ClockIcon, LockIcon, ShieldIcon } from '@/components/ui/icons';
+import { ClockIcon, LockIcon, PlayCircleIcon, ShieldIcon } from '@/components/ui/icons';
 import {
   currentAmount,
   formatPrice,
@@ -16,10 +16,11 @@ import {
   type StepState,
 } from '@/features/checkout';
 import { ENROLL_ROUTES } from '@/features/enrollment';
+import { courseHref } from '@/features/learning';
 
 import { usePaymentProgress, type PaymentPhase } from '../hooks/usePaymentProgress';
 import { BOOKING_ROUTES, ORDER_PARAM, TYPE_PARAM } from '../links';
-import { orderHref, pageAfterPayment } from '../payment-routes';
+import { courseOf, orderHref, pageAfterPayment } from '../payment-routes';
 
 /** Past this, say it's taking longer (still polling). */
 export const SLOW_AFTER_MS = 60_000;
@@ -51,9 +52,12 @@ export function PaymentProcessingScreen() {
 
   const [paidStep, paymentStep, reserveStep] = stepStates(phase);
   const amount = order.data ? formatPrice(currentAmount(order.data), order.data.currency) : '';
-  const pickAgainHref = place
-    ? ENROLL_ROUTES.cohort
-    : `${BOOKING_ROUTES.time}?${TYPE_PARAM}=${booking.data?.visitType.key ?? 'fit'}`;
+  const course = order.data ? courseOf(order.data) : undefined;
+  const pickAgainHref = course
+    ? courseHref(course)
+    : place
+      ? ENROLL_ROUTES.cohort
+      : `${BOOKING_ROUTES.time}?${TYPE_PARAM}=${booking.data?.visitType.key ?? 'fit'}`;
 
   return (
     <PaymentFrame>
@@ -82,9 +86,9 @@ export function PaymentProcessingScreen() {
         <Alert tone="warning" title="This payment wasn't finished">
           Nothing was charged.{' '}
           <Link href={pickAgainHref} className="font-bold underline">
-            Pick a time again
-          </Link>{' '}
-          to book.
+            {course ? 'Back to the course' : 'Pick a time again'}
+          </Link>
+          {course ? '.' : ' to book.'}
         </Alert>
       )}
       {phase === 'conflict' && (
@@ -98,11 +102,20 @@ export function PaymentProcessingScreen() {
       )}
       {isSlow && (phase === 'confirming' || phase === 'reserving') && (
         <Alert tone="info" title="This is taking longer than usual">
-          You can close this page: we&apos;ll email you as soon as your booking is confirmed.
+          You can close this page: we&apos;ll email you as soon as your{' '}
+          {course ? 'course is unlocked' : 'booking is confirmed'}.
         </Alert>
       )}
 
-      {order.data && place ? (
+      {order.data && course ? (
+        <OrderSummary
+          title={`${order.data.lines[0]?.name ?? 'Your course'} · ${amount}`}
+          subtitle="Lifetime access · learn at your own pace"
+          icon={PlayCircleIcon}
+          currency={order.data.currency}
+          tone="grey"
+        />
+      ) : order.data && place ? (
         <OrderSummary
           title={`${order.data.lines[0]?.name ?? '12-Week Metabolic Reset'} · ${amount}`}
           subtitle="Live group coaching with Dr. Dieter"
@@ -128,9 +141,11 @@ export function PaymentProcessingScreen() {
             state: paymentStep,
           },
           {
-            label: place
-              ? 'Reserving your place in the cohort'
-              : 'Reserving your time with Dr. Dieter',
+            label: course
+              ? 'Unlocking your course'
+              : place
+                ? 'Reserving your place in the cohort'
+                : 'Reserving your time with Dr. Dieter',
             state: reserveStep,
           },
         ]}
@@ -142,10 +157,14 @@ export function PaymentProcessingScreen() {
       </p>
 
       <div className="flex flex-col gap-3 text-caption text-muted md:flex-row md:justify-between">
-        <p className="flex items-center gap-2">
-          <ClockIcon className="size-4" />
-          Your {place ? 'place' : 'time'} stays held while we confirm
-        </p>
+        {course ? (
+          <span />
+        ) : (
+          <p className="flex items-center gap-2">
+            <ClockIcon className="size-4" />
+            Your {place ? 'place' : 'time'} stays held while we confirm
+          </p>
+        )}
         <p className="flex items-center gap-2">
           <ShieldIcon className="size-4 text-success-500" />
           Processed securely · encrypted end to end
