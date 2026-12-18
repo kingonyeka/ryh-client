@@ -100,8 +100,10 @@ export function GoogleSignInButton({ clientId, verb }: GoogleSignInButtonProps) 
       client_id: clientId,
       ux_mode: 'popup',
       context: verb === 'Sign up' ? 'signup' : 'signin',
+      // Google has no "keep me logged in" box. Remember the member, as email log-in does by
+      // default: without it the session ends whenever the browser closes.
       callback: ({ credential }) =>
-        mutate({ idToken: credential, rememberMe: false }, { onSuccess: handleSignedIn }),
+        mutate({ idToken: credential, rememberMe: true }, { onSuccess: handleSignedIn }),
     });
     identity.renderButton(slot, {
       type: 'standard',

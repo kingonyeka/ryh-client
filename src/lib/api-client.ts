@@ -208,13 +208,28 @@ export function apiBlob(
 
 let refreshing: Promise<string | null> | null = null;
 
+/** The name other tabs of the app wait on while one of them refreshes. */
+export const REFRESH_LOCK = 'ryh-session-refresh';
+
 /**
- * Gets a new access token from the refresh cookie. Only one refresh runs at a time: the cookie
- * is rotated on every refresh, and two in parallel would look like token reuse and end the
- * session. Resolves to null when there is no valid session.
+ * Tabs share the refresh cookie. If two refreshed at once, the second would send the cookie the
+ * first had just replaced, and the server would take that for a stolen one and end the session.
+ * So tabs take turns; the later one sends the new cookie. Browsers without Web Locks just go.
+ */
+async function oneTabAtATime<T>(task: () => Promise<T>): Promise<T> {
+  if (typeof navigator === 'undefined' || !('locks' in navigator)) return task();
+  return await navigator.locks.request(REFRESH_LOCK, task);
+}
+
+/**
+ * Gets a new access token from the refresh cookie. Only one refresh runs at a time, in this tab
+ * and across tabs: the cookie is rotated on every refresh, and two in parallel would look like
+ * token reuse and end the session. Resolves to null when there is no valid session.
  */
 export function refreshAccessToken(): Promise<string | null> {
-  refreshing ??= api<RefreshResponse>(REFRESH_PATH, { method: 'POST', auth: false })
+  refreshing ??= oneTabAtATime(() =>
+    api<RefreshResponse>(REFRESH_PATH, { method: 'POST', auth: false }),
+  )
     .then(({ accessToken }) => {
       setAccessToken(accessToken);
       return accessToken;

@@ -5,6 +5,7 @@ import {
   getErrorCode,
   RATE_LIMITED,
   refreshAccessToken,
+  REFRESH_LOCK,
 } from './api-client';
 import { forgetSession, getAccessToken, setAccessToken } from './auth/token-store';
 
@@ -310,6 +311,43 @@ describe('refreshAccessToken', () => {
 
     await expect(refreshAccessToken()).rejects.toThrow('Failed to fetch');
     expect(getAccessToken()).toBe('still-valid');
+  });
+});
+
+describe('refreshAccessToken across tabs', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(navigator, 'locks');
+  });
+
+  it('waits while another tab refreshes, then refreshes with the new cookie', async () => {
+    let releaseOtherTab = () => {};
+    const otherTab = new Promise<void>((resolve) => {
+      releaseOtherTab = resolve;
+    });
+    const request = jest.fn((_name: string, task: () => Promise<unknown>) => otherTab.then(task));
+    Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true });
+    reply(200, { accessToken: 'new-token', accessTokenExpiresAt: '2026-12-01T10:00:00.000Z' });
+
+    const refreshed = refreshAccessToken();
+    await Promise.resolve();
+
+    expect(request).toHaveBeenCalledWith(REFRESH_LOCK, expect.any(Function));
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    releaseOtherTab();
+
+    await expect(refreshed).resolves.toBe('new-token');
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('still signs the tab out when the session has ended', async () => {
+    const request = jest.fn((_name: string, task: () => Promise<unknown>) => task());
+    Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true });
+    setAccessToken('stale');
+    reply(401, { status: 401, code: 'session_expired' });
+
+    await expect(refreshAccessToken()).resolves.toBeNull();
+    expect(getAccessToken()).toBeNull();
   });
 });
 

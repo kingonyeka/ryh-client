@@ -66,7 +66,7 @@ describe('GoogleSignInButton', () => {
     await act(async () => googleCallback()({ credential: 'google-id-token' }));
 
     expect(mockSignIn).toHaveBeenCalledWith(
-      { idToken: 'google-id-token', rememberMe: false },
+      { idToken: 'google-id-token', rememberMe: true },
       expect.anything(),
     );
     expect(mockPush).toHaveBeenCalledWith('/home');
