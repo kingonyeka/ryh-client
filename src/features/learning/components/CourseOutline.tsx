@@ -2,107 +2,34 @@
 
 import { useId, useState } from 'react';
 
-import {
-  CheckIcon,
-  ChevronDownIcon,
-  DocumentIcon,
-  LockIcon,
-  PlayIcon,
-} from '@/components/ui/icons';
+import { ChevronDownIcon, LockIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
-import { courseMeta, formatMinutes, lessonKindLabel, outlineCounts } from '../course-format';
-import type { CourseDetail, OutlineLesson } from '../schemas';
+import { courseMeta, formatMinutes, lessonHref, outlineCounts } from '../course-format';
+import type { CourseDetail } from '../schemas';
+import { OutlineLessonRow } from './OutlineLessonRow';
 
 /** Modules shown to someone who hasn't got the course; the rest are summed up. */
 const PREVIEW_MODULES = 4;
 
-/** A video they may open: it plays at the top of the page (readings open in the lesson player). */
-export const isPlayable = (lesson: OutlineLesson) => !lesson.locked && lesson.kind === 'video';
-
-type LessonRowProps = { lesson: OutlineLesson; isPlaying: boolean; onPlay: () => void };
-
-function LessonRow({ lesson, isPlaying, onPlay }: LessonRowProps) {
-  const canPlay = isPlayable(lesson);
-  const meta = [lessonKindLabel(lesson.kind), lesson.freePreview && 'Free preview']
-    .filter(Boolean)
-    .join(' · ');
-  const icon = lesson.locked ? (
-    <LockIcon className="size-5 text-heading" />
-  ) : lesson.completed && !isPlaying ? (
-    <span className="flex size-6 items-center justify-center rounded-full bg-success-800 text-on-brand">
-      <CheckIcon className="size-4" />
-    </span>
-  ) : lesson.kind === 'reading' ? (
-    <DocumentIcon className="size-5 text-heading" />
-  ) : (
-    <span
-      className={cn(
-        'flex size-6 items-center justify-center rounded-full text-on-brand',
-        isPlaying ? 'bg-primary' : 'bg-brand-deep',
-      )}
-    >
-      <PlayIcon className="size-3" fill="currentColor" />
-    </span>
-  );
-  const body = (
-    <>
-      <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center">
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-body text-heading">
-          {lesson.number} {lesson.title}
-        </span>
-        <span className={cn('block text-caption', isPlaying ? 'text-accent' : 'text-muted')}>
-          {isPlaying ? `${meta} · Now playing` : meta}
-          {lesson.locked && <span className="sr-only"> · Locked</span>}
-          {lesson.completed && <span className="sr-only"> · Watched</span>}
-        </span>
-      </span>
-      {lesson.freePreview && !isPlaying && !lesson.completed && (
-        <span className="rounded-md bg-orange-100 px-2 py-1 text-caption font-semibold text-accent">
-          Preview
-        </span>
-      )}
-      <span className="shrink-0 text-caption text-muted">{formatMinutes(lesson.minutes)}</span>
-    </>
-  );
-  const classes = cn(
-    'flex w-full items-center gap-4 rounded-lg px-4 py-3 text-left',
-    isPlaying && 'border border-primary bg-orange-50',
-  );
-
-  return (
-    <li>
-      {canPlay && !isPlaying ? (
-        <button
-          type="button"
-          onClick={onPlay}
-          className={cn(
-            classes,
-            'hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus',
-          )}
-        >
-          {body}
-        </button>
-      ) : (
-        <div className={classes} aria-current={isPlaying || undefined}>
-          {body}
-        </div>
-      )}
-    </li>
-  );
-}
-
 type CourseOutlineProps = {
   course: CourseDetail;
   playingId: string | undefined;
-  onPlay: (lessonId: string) => void;
+  /** The course page plays previews where it is; the player page leaves this out. */
+  onPlay?: (lessonId: string) => void;
+  /** The player's side panel: a smaller heading, and no top margin. */
+  isCompact?: boolean;
+  className?: string;
 };
 
 /** L·A2 "Course content": modules and their lessons; previews play, the rest are locked. */
-export function CourseOutline({ course, playingId, onPlay }: CourseOutlineProps) {
+export function CourseOutline({
+  course,
+  playingId,
+  onPlay,
+  isCompact = false,
+  className,
+}: CourseOutlineProps) {
   const id = useId();
   const hasAccess = course.access.hasAccess;
   const modules = hasAccess ? course.modules : course.modules.slice(0, PREVIEW_MODULES);
@@ -122,10 +49,13 @@ export function CourseOutline({ course, playingId, onPlay }: CourseOutlineProps)
   }
 
   return (
-    <section aria-labelledby={`${id}-title`} className="mt-10">
+    <section aria-labelledby={`${id}-title`} className={cn(!isCompact && 'mt-10', className)}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id={`${id}-title`} className="text-h2 text-heading">
+          <h2
+            id={`${id}-title`}
+            className={isCompact ? 'text-h3 text-heading' : 'text-h2 text-heading'}
+          >
             Course content
           </h2>
           <p className="mt-1 text-caption text-muted">
@@ -183,11 +113,12 @@ export function CourseOutline({ course, playingId, onPlay }: CourseOutlineProps)
               <div id={panelId} hidden={!isOpen}>
                 <ul className="flex flex-col gap-1 px-3 pb-3">
                   {module.lessons.map((lesson) => (
-                    <LessonRow
+                    <OutlineLessonRow
                       key={lesson.id}
                       lesson={lesson}
                       isPlaying={lesson.id === playingId}
-                      onPlay={() => onPlay(lesson.id)}
+                      href={lessonHref(course.slug, lesson.id)}
+                      onPlay={onPlay && (() => onPlay(lesson.id))}
                     />
                   ))}
                 </ul>

@@ -64,6 +64,23 @@ export const unlockHref = (slug: string) => `${courseHref(slug)}/unlock`;
 /** L·A4: paid, and waiting for the course to open. */
 export const unlockedHref = (slug: string) => `${courseHref(slug)}/unlocked`;
 
-/** The course page, playing one of its lessons (the player page comes with slice 3). */
+/** The lesson player (L·A5, L·A6). */
 export const lessonHref = (slug: string, lessonId: string) =>
-  `${courseHref(slug)}?lesson=${encodeURIComponent(lessonId)}`;
+  `${courseHref(slug)}/lessons/${encodeURIComponent(lessonId)}`;
+
+const SECONDS_PER_MINUTE = 60;
+
+/** 134 → "2:14", the player's own clock. */
+export function clock(seconds: number) {
+  const whole = Math.max(0, Math.floor(seconds));
+  const rest = whole % SECONDS_PER_MINUTE;
+  return `${Math.floor(whole / SECONDS_PER_MINUTE)}:${String(rest).padStart(2, '0')}`;
+}
+
+const KB = 1024;
+
+/** "840 KB", "2.4 MB" */
+export function formatBytes(bytes: number) {
+  if (bytes < KB * KB) return `${Math.max(1, Math.round(bytes / KB))} KB`;
+  return `${(bytes / (KB * KB)).toFixed(1)} MB`;
+}

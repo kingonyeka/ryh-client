@@ -1,5 +1,6 @@
 export { CourseScreen } from './components/CourseScreen';
 export { LearnScreen } from './components/LearnScreen';
+export { LessonScreen } from './components/player/LessonScreen';
 export { UnlockedScreen } from './components/UnlockedScreen';
 export { UnlockScreen } from './components/UnlockScreen';
 export { courseHref, lessonHref, unlockedHref, unlockHref } from './course-format';

@@ -63,7 +63,7 @@ describe('UnlockedScreen', () => {
     expect(screen.getByText('2 of 48 · 4%')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Start lesson 1.3' })).toHaveAttribute(
       'href',
-      `/learn/${SLUG}?lesson=lesson-13`,
+      `/learn/${SLUG}/lessons/lesson-13`,
     );
     expect(screen.getByRole('link', { name: 'Go to my learning' })).toHaveAttribute(
       'href',

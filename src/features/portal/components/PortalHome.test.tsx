@@ -295,7 +295,7 @@ describe('PortalHome', () => {
       expect(course).toHaveTextContent('Lesson 6.2 · Video · 8 min');
       expect(within(course).getByRole('link', { name: 'Resume' })).toHaveAttribute(
         'href',
-        '/learn/complete-metabolic-reset-course?lesson=lesson-62',
+        '/learn/complete-metabolic-reset-course/lessons/lesson-62',
       );
 
       const week = screen.getByRole('region', { name: 'Movement that fits your life' });

@@ -12,26 +12,37 @@ import { PROGRAM_SLUG } from '@/features/enrollment';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { getErrorCode } from '@/lib/api-client';
 
-import { courseHref, courseKindLabel, courseMeta, outlineCounts } from '../course-format';
+import {
+  courseHref,
+  courseKindLabel,
+  courseMeta,
+  lessonHref,
+  outlineCounts,
+} from '../course-format';
 import { courseProduct, coursePrice } from '../course-price';
 import { useCourse, useLesson } from '../hooks/useLearning';
+import { useProgressSaver } from '../hooks/useLessonWork';
+import { useVimeoPlayer } from '../hooks/useVimeoPlayer';
 import type { CourseDetail } from '../schemas';
-import { CourseOutline, isPlayable } from './CourseOutline';
+import { CourseOutline } from './CourseOutline';
+import { isPlayable } from './OutlineLessonRow';
 import { CourseSidebar } from './CourseSidebar';
 import { CourseSkeleton } from './CourseSkeleton';
+import { ContinuePanel } from './ContinuePanel';
 import { CourseVideo } from './CourseVideo';
 
 const LESSON_PARAM = 'lesson';
 const NOT_FOUND = 'course_not_found';
 
-/** The lesson to play: the one asked for if they may, else where they are, else the first preview. */
-function pickLesson(course: CourseDetail, asked: string | null) {
-  const lessons = course.modules.flatMap((module) => module.lessons);
-  const playable = lessons.filter(isPlayable);
-  const byId = (id: string | null | undefined) => playable.find((lesson) => lesson.id === id);
+/**
+ * The preview to play at the top: the one asked for, else the first not yet watched. Someone who
+ * has the course gets the lesson player instead.
+ */
+function pickPreview(course: CourseDetail, asked: string | null) {
+  if (course.access.hasAccess) return undefined;
+  const playable = course.modules.flatMap((module) => module.lessons).filter(isPlayable);
   return (
-    byId(asked) ??
-    (course.access.hasAccess ? byId(course.progress?.nextLessonId) : undefined) ??
+    playable.find((lesson) => lesson.id === asked) ??
     playable.find((lesson) => !lesson.completed) ??
     playable[0]
   );
@@ -46,8 +57,14 @@ export function CourseScreen({ slug }: { slug: string }) {
   const products = useProducts();
   const currency = useDisplayCurrency();
   const playerRef = useRef<HTMLDivElement>(null);
-  const playing = course.data ? pickLesson(course.data, asked) : undefined;
+  const playing = course.data ? pickPreview(course.data, asked) : undefined;
   const lesson = useLesson(slug, playing?.id);
+  // Watching a preview counts too ("Your 2 preview lessons are already marked as watched").
+  const saver = useProgressSaver(slug, playing?.id ?? '', {
+    isEnabled: Boolean(playing) && lesson.data?.saveProgress !== false,
+    onCertificate: () => undefined,
+  });
+  const control = useVimeoPlayer(saver);
 
   function play(lessonId: string) {
     router.replace(`?${LESSON_PARAM}=${encodeURIComponent(lessonId)}`, { scroll: false });
@@ -105,7 +122,16 @@ export function CourseScreen({ slug }: { slug: string }) {
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <div ref={playerRef} className="scroll-mt-24">
-            <CourseVideo lesson={lesson.data} isLoading={lesson.isLoading} error={lesson.error} />
+            {data.access.hasAccess ? (
+              <ContinuePanel course={data} href={resume ? lessonHref(slug, resume) : undefined} />
+            ) : (
+              <CourseVideo
+                lesson={lesson.data}
+                isLoading={lesson.isLoading}
+                error={lesson.error}
+                control={control}
+              />
+            )}
           </div>
           <p className="mt-8 text-overline text-accent uppercase">{courseKindLabel(data)}</p>
           <h1 className="mt-2 text-h1-mobile text-heading md:text-h1">{data.title}</h1>
@@ -131,7 +157,7 @@ export function CourseScreen({ slug }: { slug: string }) {
             onNextPreview={
               nextPreview && nextPreview.id !== playing?.id ? () => play(nextPreview.id) : undefined
             }
-            onContinue={resume ? () => play(resume) : undefined}
+            continueHref={resume ? lessonHref(slug, resume) : undefined}
             creditNote={
               product?.creditFor?.includes(PROGRAM_SLUG)
                 ? 'Counts toward the 12-Week Program if you join later'
@@ -158,7 +184,11 @@ export function CourseScreen({ slug }: { slug: string }) {
               </ul>
             </section>
           )}
-          <CourseOutline course={data} playingId={playing?.id} onPlay={play} />
+          <CourseOutline
+            course={data}
+            playingId={playing?.id}
+            onPlay={data.access.hasAccess ? undefined : play}
+          />
         </div>
       </div>
     );

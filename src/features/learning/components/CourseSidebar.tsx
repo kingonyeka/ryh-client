@@ -71,8 +71,8 @@ type CourseSidebarProps = {
   isPlayingPreview: boolean;
   /** The next free preview after the one playing; plays it. */
   onNextPreview: (() => void) | undefined;
-  /** Plays the lesson to carry on with. */
-  onContinue: (() => void) | undefined;
+  /** The lesson player, at the lesson to carry on with. */
+  continueHref: string | undefined;
   /** "Counts toward the 12-Week Program" when the course's product says so. */
   creditNote: string | undefined;
 };
@@ -83,7 +83,7 @@ export function CourseSidebar({
   price,
   isPlayingPreview,
   onNextPreview,
-  onContinue,
+  continueHref,
   creditNote,
 }: CourseSidebarProps) {
   const { access, progress, certificate } = course;
@@ -112,10 +112,10 @@ export function CourseSidebar({
             </p>
           </>
         )}
-        {onContinue && (
-          <Button isFullWidth className="mt-5" onClick={onContinue}>
+        {continueHref && (
+          <ButtonLink href={continueHref} isFullWidth className="mt-5">
             {progress?.completedLessons ? 'Continue lesson' : 'Start the course'}
-          </Button>
+          </ButtonLink>
         )}
         {certificate && <CertificateButton certificate={certificate} />}
         <Includes course={course} />

@@ -83,7 +83,7 @@ describe('course text', () => {
     expect(courseKindLabel(STRENGTH)).toBe('Mini course');
     expect(courseKindLabel({ kind: 'webinar' })).toBe('Course');
     expect(courseKindLabel(makeCourse(), true)).toBe('Included with coaching');
-    expect(lessonHref('a b', 'l/1')).toBe('/learn/a%20b?lesson=l%2F1');
+    expect(lessonHref('a b', 'l/1')).toBe('/learn/a%20b/lessons/l%2F1');
   });
 
   it('prices a course in the local currency, never a free one or one not on sale', () => {

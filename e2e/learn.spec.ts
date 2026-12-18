@@ -100,7 +100,81 @@ test('a member carries on with their course from Learn', async ({ page }) => {
 
   await expect(page).toHaveURL('/learn/complete-metabolic-reset-course');
   await expect(page.getByRole('complementary')).toContainText('You have this course');
-  await expect(page.getByTitle(/^1\.1 /)).toHaveAttribute('src', /lesson-12$/);
+  await expect(page.getByRole('link', { name: 'Continue the course' })).toHaveAttribute(
+    'href',
+    '/learn/complete-metabolic-reset-course/lessons/lesson-12',
+  );
+});
+
+test('a member watches a lesson, keeps a note and marks it watched', async ({ page }) => {
+  await openLearn(page, {
+    ...ANSWERS,
+    [`${RESET_PATH}/notes`]: { notes: [] },
+    [`${RESET_PATH}/lessons/lesson-12`]: makeLesson('lesson-12', {
+      freePreview: false,
+      body: 'Walk **after** your biggest meal.',
+      completed: false,
+      next: null,
+      tabs: { transcriptLines: 0, resources: 0, notes: 0 },
+      saveProgress: true,
+    }),
+  });
+  const sent: { path: string; body: unknown }[] = [];
+  await page.route('**/v1/courses/**', async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname.replace(/^\/v1/, '');
+    if (request.method() === 'GET') return route.fallback();
+    sent.push({ path, body: request.postData() ? request.postDataJSON() : null });
+    const json = (body: unknown, status = 200) =>
+      route.fulfill({
+        status,
+        headers: {
+          'access-control-allow-origin': 'http://localhost:3100',
+          'access-control-allow-credentials': 'true',
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+    if (path.endsWith('/notes')) {
+      return json(
+        {
+          id: 'n1',
+          lessonId: 'lesson-12',
+          atSeconds: 0,
+          at: '0:00',
+          body: 'Walk after dinner',
+          createdAt: new Date().toISOString(),
+        },
+        201,
+      );
+    }
+    if (path.endsWith('/complete'))
+      return json({ completed: true, nextLessonId: null, certificate: null });
+    return json({ positionSeconds: 0, completed: false, certificate: null });
+  });
+  await page.goto('/learn/complete-metabolic-reset-course');
+  await page.getByRole('link', { name: 'Continue the course' }).click();
+
+  await expect(page).toHaveURL('/learn/complete-metabolic-reset-course/lessons/lesson-12');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Welcome: finding your why' }),
+  ).toBeVisible();
+  await expect(page.getByTitle('1.1 Welcome: finding your why')).toBeVisible();
+  await expect(page.getByRole('tabpanel')).toContainText('Walk after your biggest meal.');
+
+  await page.getByRole('tab', { name: 'Notes' }).click();
+  await page.getByRole('textbox', { name: 'Add a note' }).fill('Walk after dinner');
+  await page.getByRole('button', { name: 'Save note' }).click();
+  await expect
+    .poll(() => sent.map((item) => item.path))
+    .toContain(`${RESET_PATH}/lessons/lesson-12/notes`);
+
+  await page.getByRole('button', { name: 'Mark as watched' }).click();
+  await expect
+    .poll(() => sent.map((item) => item.path))
+    .toContain(`${RESET_PATH}/lessons/lesson-12/complete`);
+  await page.getByRole('link', { name: 'Leave course' }).click();
+  await expect(page).toHaveURL('/learn/complete-metabolic-reset-course');
 });
 
 test('on a phone, Learn and a course page fit the screen', async ({ page }) => {
@@ -260,6 +334,6 @@ test('a member buys a course and lands in it', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: "You're in, Jane!" })).toBeVisible();
   await expect(page.getByText('Payment received · $49')).toBeVisible();
   await page.getByRole('link', { name: 'Start lesson 1.2' }).click();
-  await expect(page).toHaveURL('/learn/strength-at-home?lesson=lesson-12');
-  await expect(page.getByRole('complementary')).toContainText('You have this course');
+  await expect(page).toHaveURL('/learn/strength-at-home/lessons/lesson-12');
+  await expect(page.getByRole('heading', { level: 1, name: 'How metabolism works' })).toBeVisible();
 });

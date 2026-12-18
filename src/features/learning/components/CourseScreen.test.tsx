@@ -113,7 +113,7 @@ describe('CourseScreen', () => {
     expect(screen.getByRole('button', { name: 'Collapse all' })).toBeVisible();
   });
 
-  it('shows their progress and plays where they are when the course is theirs', async () => {
+  it('shows their progress and opens the lesson player when the course is theirs', async () => {
     const owned = makeCourseDetail({
       access: { hasAccess: true, source: 'program' },
       modules: makeCourseDetail().modules.map((module) => ({
@@ -131,10 +131,8 @@ describe('CourseScreen', () => {
       },
       certificate: makeCertificate(),
     });
-    const user = userEvent.setup();
     await renderCourse(owned);
 
-    await waitFor(() => expect(mockApi).toHaveBeenCalledWith(`${COURSE_PATH}/lessons/lesson-22`));
     const side = await screen.findByRole('complementary');
     expect(side).toHaveTextContent('Included with your coaching');
     expect(side).toHaveTextContent('38% complete');
@@ -143,8 +141,22 @@ describe('CourseScreen', () => {
     expect(within(side).getByRole('button', { name: 'Download certificate' })).toBeVisible();
     expect(screen.queryByText(/more modules/)).not.toBeInTheDocument();
 
-    await user.click(within(side).getByRole('button', { name: 'Continue lesson' }));
-    expect(mockReplace).toHaveBeenCalledWith('?lesson=lesson-22', { scroll: false });
+    const player = `/learn/${SLUG}/lessons/lesson-22`;
+    expect(within(side).getByRole('link', { name: 'Continue lesson' })).toHaveAttribute(
+      'href',
+      player,
+    );
+    expect(screen.getByRole('link', { name: 'Continue the course' })).toHaveAttribute(
+      'href',
+      player,
+    );
+    // Nothing plays here: progress is saved in the player.
+    expect(mockApi).not.toHaveBeenCalledWith(expect.stringContaining('/lessons/'));
+    // Every lesson opens in the player.
+    expect(screen.getByRole('link', { name: /1\.3 Lesson 1\.3/ })).toHaveAttribute(
+      'href',
+      `/learn/${SLUG}/lessons/lesson-13`,
+    );
   });
 
   it("says when a lesson's video isn't ready", async () => {

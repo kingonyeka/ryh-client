@@ -137,13 +137,13 @@ describe('LearnScreen', () => {
     expect(hero).toHaveTextContent('38% · 18 of 48 watched');
     expect(within(hero).getByRole('link', { name: 'Continue lesson' })).toHaveAttribute(
       'href',
-      '/learn/complete-metabolic-reset-course?lesson=lesson-62',
+      '/learn/complete-metabolic-reset-course/lessons/lesson-62',
     );
 
     const going = screen.getByRole('region', { name: 'In progress' });
     expect(
       within(going).getByRole('link', { name: 'Continue Complete Metabolic Reset Course' }),
-    ).toHaveAttribute('href', '/learn/complete-metabolic-reset-course?lesson=lesson-62');
+    ).toHaveAttribute('href', '/learn/complete-metabolic-reset-course/lessons/lesson-62');
     const pairs = within(going).getByRole('listitem', { name: 'Metabolic Masterclass' });
     expect(pairs).toHaveTextContent('Pairs well');
     expect(pairs).toHaveTextContent('$97');
