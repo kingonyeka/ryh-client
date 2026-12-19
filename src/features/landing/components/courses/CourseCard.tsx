@@ -9,7 +9,7 @@ import type { CourseCard as Course } from '../../types';
 
 const BUTTON_CLASSES = 'h-10 w-full border-subtle text-label';
 
-/** One course or program in "All courses & programs" (04). */
+/** One course in "All courses" (04). */
 export function CourseCard({ course }: { course: Course }) {
   const label = course.action.label;
 

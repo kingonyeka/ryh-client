@@ -56,7 +56,7 @@ export function WhileYouWait({ program }: { program: Program }) {
       title: 'Free metabolic assessment',
       detail: '4 minutes · see what may be driving your weight',
       price: 'Free',
-      action: 'Take assessment',
+      action: 'Take the free assessment',
       href: COACHING_HREFS.assessment,
     },
     {

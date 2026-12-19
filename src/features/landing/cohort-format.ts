@@ -25,7 +25,7 @@ export function cohortPriceText(cohort: Cohort) {
   return `{program} or ${cohort.instalments} × {programInstalment}`;
 }
 
-/** "15 places per cohort" (places taken are hidden until the catalogue API gives real numbers). */
+/** "12 places per cohort" (places taken are hidden until the catalogue API gives real numbers). */
 export function formatCapacity(cohort: Cohort) {
   return `${cohort.capacity} places per cohort`;
 }

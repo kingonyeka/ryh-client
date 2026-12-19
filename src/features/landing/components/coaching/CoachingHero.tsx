@@ -39,8 +39,9 @@ function NextCohortCard({ cohort }: { cohort: Cohort }) {
       <p className="mt-3 flex h-8 items-center rounded-md bg-orange-100 px-3 text-caption font-bold text-orange-700">
         {formatCapacity(cohort)}
       </p>
+      {/* Same wording as the hero's button (user, feedback round 5). */}
       <ButtonLink href={CTA_ROUTES.program} size="md" className="mt-3 h-14 w-full text-label">
-        {COACHING_HERO.reserveCta}
+        Join the {formatCohortMonth(cohort)} cohort
       </ButtonLink>
       <p className="mt-3 text-caption text-muted">{COACHING_HERO.creditNote}</p>
     </aside>

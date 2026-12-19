@@ -4,8 +4,8 @@ import { formatCapacity } from '../../cohort-format';
 import type { Cohort } from '../../types';
 
 /**
- * One dot per place in the cohort. Read out as "15 places per cohort". Smaller dots on phones, so
- * 15 fit the card at 320px.
+ * One dot per place in the cohort. Read out as "12 places per cohort". Smaller dots on phones, so
+ * a full cohort fits the card at 320px.
  */
 export function CohortDots({ cohort, className }: { cohort: Cohort; className?: string }) {
   return (

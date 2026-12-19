@@ -6,7 +6,7 @@ export const HERO = {
   title: 'Feel lighter. Live fuller.',
   intro:
     'Reclaim finds what is really holding your weight in place, from blood sugar to sleep and stress, then helps you change it with a doctor, a small group and lessons that fit real life.',
-  assessmentCta: 'Take the free 2-min assessment',
+  assessmentCta: 'Take the free assessment',
   signupCta: 'Create an Account',
   imageAlt:
     'Four smiling women of different ages walking together outdoors, carrying yoga mats and water bottles',

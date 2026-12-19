@@ -1,11 +1,8 @@
-import coachingHeroImage from '@/assets/marketing/coaching/hero.jpg';
-import coachingTeaserImage from '@/assets/marketing/coaching-teaser.jpg';
 import coursesCompleteCourseImage from '@/assets/marketing/courses/complete-course.jpg';
 import coursesFeaturedImage from '@/assets/marketing/courses/featured.jpg';
 import coursesMasterclassImage from '@/assets/marketing/courses/masterclass.jpg';
 import coursesWatchFreeImage from '@/assets/marketing/courses/watch-free.jpg';
 
-import { MARKETING_ROUTES } from '../constants';
 import type { ComparisonValue, CourseCard } from '../types';
 
 // TODO(catalogue): courses, prices and lesson counts from the catalogue API once it exists.
@@ -36,21 +33,8 @@ export const FEATURED_COURSE = {
   },
 } as const;
 
+/** Video courses only: consultations and the 12-week program have their own pages (feedback round 5). */
 export const COURSE_CARDS: readonly CourseCard[] = [
-  {
-    id: 'coaching',
-    eyebrow: 'Program · Live coaching',
-    title: '12-Week Metabolic Reset',
-    meta: 'Weekly group coaching · course included',
-    price: 'program',
-    priceNote: 'or 3 × {programInstalment}',
-    badge: { label: 'Live coaching', isAccent: true },
-    action: { label: 'See program', href: MARKETING_ROUTES.coaching },
-    image: {
-      src: coachingHeroImage,
-      alt: 'A smiling man with his arms around two friends, outdoors among trees',
-    },
-  },
   {
     id: 'complete-course',
     eyebrow: 'Self-paced',
@@ -79,20 +63,6 @@ export const COURSE_CARDS: readonly CourseCard[] = [
       alt: 'Two friends in running jackets hugging and laughing on a park path',
     },
   },
-  {
-    id: 'fit-consultation',
-    eyebrow: 'Consultation',
-    title: 'Fit Consultation',
-    meta: '30 minutes with Dr. Dieter',
-    price: 'fit',
-    priceNote: 'Credited within 90 days',
-    badge: { label: '30 min' },
-    action: { label: 'Book' },
-    image: {
-      src: coachingTeaserImage,
-      alt: 'Three women sitting together outdoors after a workout, talking',
-    },
-  },
 ];
 
 export const COMPARISON = {
@@ -108,7 +78,7 @@ export const COMPARISON = {
     },
     { label: 'Learn at your own pace', values: [{ kind: 'check' }, { kind: 'check' }] },
     { label: 'Live group coaching with Dr. Dieter', values: [{ kind: 'none' }, 'Every week'] },
-    { label: 'Small cohort of 15', values: [{ kind: 'none' }, { kind: 'check' }] },
+    { label: 'Small cohort of 12', values: [{ kind: 'none' }, { kind: 'check' }] },
     { label: 'Weekly experiments & check-ins', values: [{ kind: 'none' }, { kind: 'check' }] },
     { label: 'Workbook', values: ['Companion workbook', 'Full-color Participant Workbook'] },
     { label: 'Price', values: ['From {masterclass}', '{program} or 3 × {programInstalment}'] },

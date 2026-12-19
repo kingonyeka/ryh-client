@@ -16,8 +16,8 @@ export const DRIVERS_SECTION = {
   title: 'Six things that decide your weight.',
   intro:
     'Calories matter, but they are not the whole story. These six drivers decide how your body uses what you eat, and most people have two or three working together.',
-  assessmentCta: 'Check if this is you',
-  assessmentNote: '2-minute free assessment',
+  assessmentCta: 'Take the free assessment',
+  assessmentNote: 'About 2 minutes',
 } as const;
 
 // TODO(content): 2× photos. The supplied files are 400×500, the size they show at on desktop.

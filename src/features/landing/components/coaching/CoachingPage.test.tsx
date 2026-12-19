@@ -18,16 +18,17 @@ describe('CoachingPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'The 12-Week Metabolic Reset' }),
     ).toBeVisible();
-    ['12 weeks', 'Weekly live coaching', '15 per cohort', 'Course included'].forEach((tag) =>
+    ['12 weeks', 'Weekly live coaching', '12 per cohort', 'Course included'].forEach((tag) =>
       expect(screen.getByText(tag)).toBeVisible(),
     );
-    [
-      ['Join the January cohort', '/enroll/cohort'],
-      ['Book a Fit Consultation · $149', '/book/time?type=fit'],
-      ['Reserve my place', '/enroll/cohort'],
-    ].forEach(([name = '', href]) =>
-      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href),
+    expect(screen.getByRole('link', { name: 'Book a Fit Consultation · $149' })).toHaveAttribute(
+      'href',
+      '/book/time?type=fit',
     );
+    // The hero and the "Next cohort" card both say "Join the January cohort".
+    const joins = screen.getAllByRole('link', { name: 'Join the January cohort' });
+    expect(joins).toHaveLength(2);
+    joins.forEach((link) => expect(link).toHaveAttribute('href', '/enroll/cohort'));
   });
 
   it('shows the next cohort from the shared cohort data', () => {
@@ -37,8 +38,8 @@ describe('CoachingPage', () => {
     expect(card.getByText('Begins Monday, January 11')).toBeVisible();
     expect(card.getByText('$1,497')).toBeVisible();
     expect(card.getByText('or 3 monthly payments of $549')).toBeVisible();
-    expect(card.getByText('15 places per cohort')).toBeVisible();
-    expect(screen.getByRole('img', { name: '15 places per cohort' })).toBeVisible();
+    expect(card.getByText('12 places per cohort')).toBeVisible();
+    expect(screen.getByRole('img', { name: '12 places per cohort' })).toBeVisible();
   });
 
   it('says who it is for and who should look elsewhere', () => {
@@ -60,7 +61,7 @@ describe('CoachingPage', () => {
     renderWithClient(<CoachingPage cohort={COHORT} />);
 
     const places = within(
-      screen.getByRole('region', { name: '15 places. 12 weeks. One physician.' }),
+      screen.getByRole('region', { name: '12 places. 12 weeks. One physician.' }),
     );
     expect(places.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Understand',
@@ -70,7 +71,7 @@ describe('CoachingPage', () => {
     ]);
     expect(places.getByText('$1,497 or 3 × $549')).toBeVisible();
     expect(
-      places.getByText(/Next cohort begins Monday, January 11 · 15 places per cohort/),
+      places.getByText(/Next cohort begins Monday, January 11 · 12 places per cohort/),
     ).toBeVisible();
     expect(places.getByRole('link', { name: 'See the 12-week program' })).toHaveAttribute(
       'href',
@@ -110,13 +111,13 @@ describe('CoachingPage', () => {
     expect(screen.getByText('No specific result is promised.', { exact: false })).toBeVisible();
   });
 
-  it('ends with the coaching questions, the first answered', async () => {
+  it('ends with the coaching questions, all closed', async () => {
     const user = userEvent.setup();
     renderWithClient(<CoachingPage cohort={COHORT} />);
 
     expect(screen.getByRole('button', { name: 'What results should I expect?' })).toHaveAttribute(
       'aria-expanded',
-      'true',
+      'false',
     );
     await user.click(screen.getByRole('button', { name: 'Is the Fit Consultation fee credited?' }));
     expect(screen.getByText(/the \$149 comes off the price/)).toBeVisible();
