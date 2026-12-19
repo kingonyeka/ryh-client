@@ -117,4 +117,21 @@ describe('ReviewsCard', () => {
     waitOneReview();
     expect(screen.getByText('James O.')).toBeVisible();
   });
+
+  it("shows the admin app's testimonials, with stars only when they're rated", () => {
+    render(
+      <ReviewsCard
+        reviews={[
+          { quote: 'It worked.', name: 'Jane T.' },
+          { quote: 'Clear plan.', name: 'Sam T.', rating: 4 },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('“It worked.”')).toBeVisible();
+    expect(screen.queryByRole('img', { name: /out of 5/ })).not.toBeInTheDocument();
+    waitOneReview();
+    expect(screen.getByText('Sam T.')).toBeVisible();
+    expect(screen.getByRole('img', { name: /4 out of 5/ })).toBeInTheDocument();
+  });
 });

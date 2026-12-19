@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 
-import { TERMS_OF_USE, LegalPage, MARKETING_ROUTES } from '@/features/landing';
+import { LegalPage, loadLegalDoc, MARKETING_ROUTES } from '@/features/landing';
 
-export const metadata: Metadata = {
-  title: TERMS_OF_USE.title,
-  description: TERMS_OF_USE.intro,
-};
+// The admin app's page when it's published there, our own copy otherwise.
+export async function generateMetadata(): Promise<Metadata> {
+  const doc = await loadLegalDoc('terms');
+  return { title: doc.title, description: doc.intro };
+}
 
-export default function TermsPage() {
-  return <LegalPage doc={TERMS_OF_USE} currentHref={MARKETING_ROUTES.terms} />;
+export default async function TermsPage() {
+  const doc = await loadLegalDoc('terms');
+  return <LegalPage doc={doc} currentHref={MARKETING_ROUTES.terms} />;
 }

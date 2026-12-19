@@ -5,8 +5,8 @@ import type { ListPrice } from '@/features/checkout';
 export type MemberReview = {
   quote: string;
   name: string;
-  /** Whole stars out of 5. */
-  rating: number;
+  /** Whole stars out of 5; the admin app's testimonials may have none. */
+  rating?: number;
 };
 
 export type DriverId = 'blood-sugar' | 'belly-fat' | 'hunger' | 'sleep' | 'muscle' | 'life-stage';
@@ -37,10 +37,18 @@ export type MemberStory = {
   image: { src: StaticImageData; alt: string };
 };
 
-export type FaqEntry = { id: string; question: string; answer: string };
+export type FaqEntry = {
+  id: string;
+  question: string;
+  /** Our own copy, with price placeholders ("{program}"). */
+  answer: string;
+  /** From the admin app (Markdown, already read); shown instead of `answer`. */
+  blocks?: readonly LegalBlock[];
+};
 
-/** A run of text, or a link inside it (an email address, another page). */
-export type LegalInline = string | { text: string; href: string };
+/** A run of text, a link inside it (an email address, another page), or bold or italic words. */
+export type LegalInline =
+  string | { text: string; href: string } | { text: string; emphasis: 'strong' | 'em' };
 
 export type LegalBlock =
   | { type: 'paragraph'; content: readonly LegalInline[] }

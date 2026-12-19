@@ -11,6 +11,7 @@ import { HERO, TRUST_ITEMS, type TrustItem } from '../../content/home';
 
 import { entrance } from '../shared/hero-entrance';
 
+import type { MemberReview } from '../../types';
 import { ReviewsCard } from './ReviewsCard';
 
 const TRUST_ICONS: Record<TrustItem, ComponentType<IconProps>> = {
@@ -23,7 +24,7 @@ const TRUST_ICONS: Record<TrustItem, ComponentType<IconProps>> = {
  * A1 hero: photo under a navy gradient, the promise, the two ways in, trust points, and the
  * rotating member reviews (pinned bottom-right from 1200px, under the text below that).
  */
-export function LandingHero() {
+export function LandingHero({ reviews }: { reviews?: readonly MemberReview[] }) {
   return (
     <section className="relative isolate overflow-hidden">
       <Image
@@ -94,7 +95,7 @@ export function LandingHero() {
           style={entrance(5)}
           className="mt-12 max-w-90 motion-safe:animate-rise lg:absolute lg:right-20 lg:bottom-22 lg:mt-0 lg:w-90"
         >
-          <ReviewsCard />
+          <ReviewsCard reviews={reviews} />
         </div>
       </div>
     </section>

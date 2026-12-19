@@ -96,4 +96,36 @@ describe('LegalPage', () => {
       'mailto:legal@reclaim.example',
     );
   });
+
+  it('shows bold and italic words from the admin app', () => {
+    render(
+      <LegalPage
+        doc={{
+          ...PRIVACY_POLICY,
+          sections: [
+            {
+              id: 'selling',
+              title: 'Selling',
+              blocks: [
+                {
+                  type: 'paragraph',
+                  content: [
+                    'We ',
+                    { text: 'never', emphasis: 'strong' },
+                    ' sell it, ',
+                    { text: 'ever', emphasis: 'em' },
+                    '.',
+                  ],
+                },
+              ],
+            },
+          ],
+        }}
+        currentHref="/privacy"
+      />,
+    );
+
+    expect(screen.getByText('never', { selector: 'strong' })).toBeVisible();
+    expect(screen.getByText('ever', { selector: 'em' })).toBeVisible();
+  });
 });

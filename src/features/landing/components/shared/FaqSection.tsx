@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 
 import { FAQ_SECTION } from '../../content/faq';
 import type { FaqEntry } from '../../types';
+import { RichBlocks } from './RichBlocks';
 
 const TITLE_ID = 'faq-title';
 
@@ -47,7 +48,10 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
   const items = entries.map((entry) => ({
     id: entry.id,
     title: entry.question,
-    content: (
+    // The admin app's answers come as Markdown; ours have price placeholders.
+    content: entry.blocks ? (
+      <RichBlocks blocks={entry.blocks} />
+    ) : (
       <p>
         <PriceText text={entry.answer} />
       </p>

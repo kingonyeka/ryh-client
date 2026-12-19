@@ -32,4 +32,26 @@ describe('ContactPage', () => {
     ).toBeVisible();
     expect(screen.getByRole('heading', { level: 2, name: 'Send us a request' })).toBeVisible();
   });
+
+  it("shows the practice's contact details from the admin app", () => {
+    renderWithClient(
+      <ContactPage
+        details={[
+          {
+            id: 'email',
+            label: 'Email',
+            value: 'hello@example.com',
+            note: 'We reply within one working day',
+            action: { label: 'Send an email', href: 'mailto:hello@example.com' },
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText('hello@example.com')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Send an email' })).toHaveAttribute(
+      'href',
+      'mailto:hello@example.com',
+    );
+  });
 });

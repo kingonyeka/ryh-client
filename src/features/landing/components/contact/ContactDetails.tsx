@@ -3,12 +3,12 @@ import Image from 'next/image';
 import contactImage from '@/assets/marketing/courses/masterclass.jpg';
 import { cn } from '@/lib/utils';
 
-import { CONTACT_HERO } from '../../content/contact';
+import { CONTACT_HERO, type ContactDetail } from '../../content/contact';
 import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
 import { ContactCards } from './ContactCards';
 
 /** Frame 05, left column: the promise, how to reach us, and a photo. */
-export function ContactDetails() {
+export function ContactDetails({ details }: { details?: readonly ContactDetail[] }) {
   return (
     <div className="flex min-w-0 flex-col">
       <p style={entrance(0)} className={cn('text-overline text-primary uppercase', ENTRANCE_CLASS)}>
@@ -30,7 +30,7 @@ export function ContactDetails() {
         {CONTACT_HERO.intro}
       </p>
       <div style={entrance(3)} className={cn('mt-7', ENTRANCE_CLASS)}>
-        <ContactCards />
+        <ContactCards details={details} />
       </div>
       <div
         style={entrance(4)}

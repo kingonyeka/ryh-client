@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 
-import { LegalPage, MARKETING_ROUTES, PRIVACY_POLICY } from '@/features/landing';
+import { LegalPage, loadLegalDoc, MARKETING_ROUTES } from '@/features/landing';
 
-export const metadata: Metadata = {
-  title: PRIVACY_POLICY.title,
-  description: PRIVACY_POLICY.intro,
-};
+// The admin app's page when it's published there, our own copy otherwise.
+export async function generateMetadata(): Promise<Metadata> {
+  const doc = await loadLegalDoc('privacy');
+  return { title: doc.title, description: doc.intro };
+}
 
-export default function PrivacyPage() {
-  return <LegalPage doc={PRIVACY_POLICY} currentHref={MARKETING_ROUTES.privacy} />;
+export default async function PrivacyPage() {
+  const doc = await loadLegalDoc('privacy');
+  return <LegalPage doc={doc} currentHref={MARKETING_ROUTES.privacy} />;
 }

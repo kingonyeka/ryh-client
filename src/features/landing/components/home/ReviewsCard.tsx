@@ -6,6 +6,7 @@ import { StarRating } from '@/components/ui/StarRating';
 import { cn } from '@/lib/utils';
 
 import { MEMBER_REVIEWS, REVIEW_INTERVAL_MS } from '../../content/home';
+import type { MemberReview } from '../../types';
 import { useAutoAdvance } from '../../hooks/useAutoAdvance';
 
 const FOCUS_CLASSES =
@@ -17,10 +18,17 @@ const TITLE = 'What members are saying';
  * "What members are saying" on the A1 hero: one review at a time, moving on every few seconds.
  * The dashes pick a review; hovering or focusing the card holds it, and the pause button stops it.
  */
-export function ReviewsCard({ className }: { className?: string }) {
-  const count = MEMBER_REVIEWS.length;
+export function ReviewsCard({
+  reviews = MEMBER_REVIEWS,
+  className,
+}: {
+  /** The admin app's testimonials, or ours. */
+  reviews?: readonly MemberReview[];
+  className?: string;
+}) {
+  const count = reviews.length;
   const carousel = useAutoAdvance({ count, intervalMs: REVIEW_INTERVAL_MS, holdOnFocus: false });
-  const review = MEMBER_REVIEWS[carousel.index];
+  const review = reviews[carousel.index];
 
   /* istanbul ignore next -- the index always points at a review */
   if (!review) return null;
@@ -35,7 +43,9 @@ export function ReviewsCard({ className }: { className?: string }) {
       <h2 className="text-label text-action-text">{TITLE}</h2>
       {/* Screen readers hear a new review only when the visitor changed it, not every few seconds. */}
       <div aria-live={carousel.isRunning ? 'off' : 'polite'} aria-atomic="true">
-        <StarRating rating={review.rating} className="mt-3 text-primary" />
+        {review.rating !== undefined && (
+          <StarRating rating={review.rating} className="mt-3 text-primary" />
+        )}
         <blockquote className="mt-3 text-body-compact text-action-text">
           <p>&ldquo;{review.quote}&rdquo;</p>
         </blockquote>
@@ -71,7 +81,7 @@ export function ReviewsCard({ className }: { className?: string }) {
         </div>
       </div>
       <div className="mt-1 flex">
-        {MEMBER_REVIEWS.map((item, index) => {
+        {reviews.map((item, index) => {
           const isCurrent = index === carousel.index;
 
           return (
