@@ -112,22 +112,17 @@ describe('the safety check', () => {
   });
 
   it('sends every answer and reads what comes next', async () => {
-    // POST /coaching/screening → 201, as the API reference shows it (a "yes" to surgery).
+    // POST /coaching/screening → 201, as the API reference shows it (a "yes" to surgery is
+    // flagged, and still goes on to choose a cohort).
+    const answers = { under18: false, eatingDisorder: false, recentSurgery: true };
     const result = {
       id: 'scr-2',
-      eligible: false,
-      reasons: ['recentSurgery'],
+      answers,
+      flags: ['recentSurgery'],
       answeredAt: '2026-12-14T12:00:00.000Z',
-      validUntil: null,
-      next: 'book_consultation',
+      next: 'choose_cohort',
     };
     jest.mocked(api).mockResolvedValue(result);
-    const answers = {
-      pregnantOrBreastfeeding: false,
-      under18: false,
-      eatingDisorder: false,
-      recentSurgery: true,
-    };
 
     await expect(submitScreening(answers)).resolves.toEqual(result);
     expect(api).toHaveBeenCalledWith('/coaching/screening', {

@@ -35,9 +35,8 @@ export function CourseOutline({
   const modules = hasAccess ? course.modules : course.modules.slice(0, PREVIEW_MODULES);
   const hidden = course.modules.length - modules.length;
   const playingModule = course.modules.find((m) => m.lessons.some((l) => l.id === playingId));
-  const [openIds, setOpenIds] = useState(
-    () => new Set([playingModule?.id ?? course.modules[0]?.id]),
-  );
+  // Modules start closed (feedback round 5), except the one playing in the lesson player.
+  const [openIds, setOpenIds] = useState(() => new Set(playingModule ? [playingModule.id] : []));
   const isAllOpen = modules.every((module) => openIds.has(module.id));
 
   function toggle(moduleId: string) {

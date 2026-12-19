@@ -1,10 +1,10 @@
 import type { Certificate, CourseCard, MyCourse, MyCourses } from './schemas';
 
-/** The top of Learn: the program (L·M1/M2), or a course to carry on with, just finished, or none. */
-export type LearnTop = 'coaching' | 'continue' | 'completed' | 'start';
+/** The top of Learn: a course to carry on with, one just finished, or none (coaching has its own place). */
+export type LearnTop = 'continue' | 'completed' | 'start';
 
-/** "Pick where to start": the courses' kinds, and the program. */
-export type KindFilter = 'all' | 'programs' | 'self_paced' | 'short';
+/** "Pick where to start": the courses' kinds. */
+export type KindFilter = 'all' | 'self_paced' | 'short';
 
 export type LearnView = {
   top: LearnTop;
@@ -21,7 +21,6 @@ export type LearnView = {
 type LearnInput = {
   catalogue: readonly CourseCard[];
   mine: MyCourses;
-  isInProgram: boolean;
 };
 
 function latestCertificate(completed: readonly MyCourse[]) {
@@ -30,21 +29,12 @@ function latestCertificate(completed: readonly MyCourse[]) {
     .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))[0];
 }
 
-function pickTop(
-  { mine, isInProgram }: LearnInput,
-  certificate: Certificate | undefined,
-): LearnTop {
-  if (isInProgram) return 'coaching';
+function pickTop({ mine }: LearnInput, certificate: Certificate | undefined): LearnTop {
   if (mine.continue) return 'continue';
   return certificate ? 'completed' : 'start';
 }
 
 function yoursFor(top: LearnTop, mine: MyCourses): LearnView['yours'] {
-  if (top === 'coaching') {
-    return mine.inProgress.length > 0
-      ? { title: 'Continue learning', courses: mine.inProgress }
-      : undefined;
-  }
   if (top === 'continue')
     return { eyebrow: 'Your courses', title: 'In progress', courses: mine.inProgress };
   if (top === 'completed')
@@ -54,7 +44,6 @@ function yoursFor(top: LearnTop, mine: MyCourses): LearnView['yours'] {
 
 function exploreTitle(top: LearnTop) {
   if (top === 'start') return { eyebrow: 'All courses', title: 'Pick where to start' };
-  if (top === 'coaching') return { title: 'Explore courses' };
   return { eyebrow: 'Explore more', title: 'Other courses' };
 }
 
@@ -77,7 +66,7 @@ export function learnView(input: LearnInput): LearnView {
     explore: {
       ...exploreTitle(top),
       courses: others.filter((course) => course.id !== pairsWell?.id),
-      hasFilters: top !== 'coaching',
+      hasFilters: true,
     },
     certificate,
   };

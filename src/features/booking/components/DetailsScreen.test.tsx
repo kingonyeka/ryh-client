@@ -92,14 +92,14 @@ describe('DetailsScreen', () => {
     const user = userEvent.setup();
     await renderDetails();
 
-    await user.type(field('Mobile phone'), '555 014 2290');
+    await user.type(field('Mobile phone'), '555 01');
     await user.click(submit());
 
     expect(field('Full name')).toHaveAccessibleDescription('Enter your full name.');
     expect(field('Full name')).toHaveFocus();
     expect(field('Email')).toHaveAccessibleDescription('Enter your email address.');
     expect(field('Mobile phone')).toHaveAccessibleDescription(
-      'For your sign-in code and appointment reminders. Start with + and your country code, e.g. +1 555 014 2290.',
+      /^Your country code, then the number\. For your sign-in code and appointment reminders\. Enter a valid mobile number, including the country code\.$/,
     );
     expect(mockSave).not.toHaveBeenCalled();
 
@@ -185,7 +185,8 @@ describe('DetailsScreen', () => {
 
     expect(field('Full name')).toHaveValue('Jane Test');
     expect(field('Email')).toHaveValue('test@example.com');
-    expect(field('Mobile phone')).toHaveValue('+15550142290');
+    // The "+" is part of the field, not its text.
+    expect(field('Mobile phone')).toHaveValue('15550142290');
     expect(screen.queryByText(/No password needed/)).not.toBeInTheDocument();
   });
 
@@ -199,7 +200,7 @@ describe('DetailsScreen', () => {
     await renderDetails();
 
     expect(field('Full name')).toHaveValue('Jane Booked');
-    expect(field('Mobile phone')).toHaveValue('+2348031234567');
+    expect(field('Mobile phone')).toHaveValue('2348031234567');
   });
 
   it('lets people try again when the booking fails to load', async () => {

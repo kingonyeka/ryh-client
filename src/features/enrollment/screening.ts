@@ -1,17 +1,13 @@
 import type { ScreeningAnswer } from './schemas';
 
-/** `passed`: may hold a place. `not_eligible`: a consultation first. `missing`: ask the questions. */
-export type ScreeningStatus = 'passed' | 'not_eligible' | 'missing';
+/**
+ * `passed`: answered, so they go on to pick a start date. `missing`: ask the questions. A "yes"
+ * never stops anyone: the answers are for Dr. Dieter and the care team (feedback round 5; the API
+ * agrees since 2026-12-18 and no longer expires answers).
+ */
+export type ScreeningStatus = 'passed' | 'missing';
 
-// The API counts the latest answer for 90 days, pass or not; after that it asks again
-// (ryh-api coaching ScreeningService: SCREENING_VALID_DAYS).
-const ANSWER_VALID_DAYS = 90;
-const DAY_MS = 86_400_000;
-
-/** Where the member stands, the way the API decides it when they hold a place. */
-export function screeningStatus(latest: ScreeningAnswer | null, now: Date): ScreeningStatus {
-  if (!latest) return 'missing';
-  const age = now.getTime() - Date.parse(latest.answeredAt);
-  if (age >= ANSWER_VALID_DAYS * DAY_MS) return 'missing';
-  return latest.eligible ? 'passed' : 'not_eligible';
+/** Whether the member has answered the health questions. */
+export function screeningStatus(latest: ScreeningAnswer | null): ScreeningStatus {
+  return latest ? 'passed' : 'missing';
 }

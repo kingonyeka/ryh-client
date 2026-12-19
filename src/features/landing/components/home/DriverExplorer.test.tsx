@@ -26,7 +26,7 @@ describe('DriverExplorer', () => {
     expect(content.getByRole('heading', { level: 4, name: 'You might notice' })).toBeVisible();
     expect(content.getByText('Tired or foggy after lunch')).toBeVisible();
     expect(content.getByText('Protein first at each meal')).toBeVisible();
-    expect(content.getByRole('link', { name: 'Check if this is you' })).toHaveAttribute(
+    expect(content.getByRole('link', { name: 'Take the free assessment' })).toHaveAttribute(
       'href',
       '/assessment',
     );

@@ -1,8 +1,16 @@
 import Link from 'next/link';
 
+import type { ComponentType } from 'react';
+
+import type { IconProps } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
-export type SegmentedLink = { label: string; href: string };
+export type SegmentedLink = {
+  label: string;
+  href: string;
+  /** A small icon before the label (Learn's Courses and Coaching). */
+  icon?: ComponentType<IconProps>;
+};
 
 // `pill`: legal pages' tall pills. `solid`: the size of Learn's filters (SegmentedControl solid).
 const TONES = {
@@ -38,7 +46,7 @@ export function SegmentedLinks({
   return (
     <nav aria-label={label} className={cn('scrollbar-none max-w-full overflow-x-auto', className)}>
       <ul className={cn('inline-flex bg-background p-1', TONES[tone].track)}>
-        {items.map(({ label: itemLabel, href }) => {
+        {items.map(({ label: itemLabel, href, icon: Icon }) => {
           const isCurrent = href === currentHref;
 
           return (
@@ -47,7 +55,7 @@ export function SegmentedLinks({
                 href={href}
                 aria-current={isCurrent ? 'page' : undefined}
                 className={cn(
-                  'flex press items-center whitespace-nowrap',
+                  'flex press items-center gap-2 whitespace-nowrap',
                   TONES[tone].item,
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                   isCurrent
@@ -55,6 +63,7 @@ export function SegmentedLinks({
                     : cn(TONES[tone].rest, 'hover:bg-action-hover active:bg-action-pressed'),
                 )}
               >
+                {Icon && <Icon className="size-4" />}
                 {itemLabel}
               </Link>
             </li>

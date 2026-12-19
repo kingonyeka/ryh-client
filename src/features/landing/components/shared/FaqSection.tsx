@@ -53,7 +53,6 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
       </p>
     ),
   }));
-  const firstId = entries[0]?.id;
 
   return (
     <section aria-labelledby={TITLE_ID} className="bg-surface">
@@ -72,7 +71,7 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
             items={items}
             mode="single"
             isHeightReserved
-            defaultOpenIds={firstId ? [firstId] : []}
+            // All answers start closed (feedback round 5).
             icon={style.icon}
             className={cn('w-full', style.list)}
             classNames={style.classNames}

@@ -99,6 +99,14 @@ test('the FAQ opens answers and the closing band leads to the program', async ({
   await expect(question).toHaveAttribute('aria-expanded', 'false');
   const faq = page.getByRole('region', { name: "Questions? We've got answers." });
   await faq.scrollIntoViewIfNeeded();
+  // All answers start closed, so the list reserves room for the tallest one once the page runs.
+  await expect
+    .poll(() =>
+      faq.evaluate(
+        (el) => el.querySelector('[data-accordion-item]')?.parentElement?.style.minHeight,
+      ),
+    )
+    .toMatch(/px$/);
   const heightBefore = (await faq.boundingBox())?.height;
   await question.click();
   await expect(page.getByText(/works alongside the care you already have/)).toBeVisible();

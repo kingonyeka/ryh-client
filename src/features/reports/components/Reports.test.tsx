@@ -170,7 +170,7 @@ describe('ReportScreen', () => {
     expect(screen.queryByText('Your Metabolic-Weight Profile')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Your plan/ })).toHaveAttribute(
       'aria-expanded',
-      'true',
+      'false',
     );
     const steps = screen.getByRole('button', { name: /^Your next steps/ });
     expect(steps).toHaveAttribute('aria-expanded', 'false');

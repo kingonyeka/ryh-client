@@ -79,14 +79,15 @@ export async function getCohorts() {
   return cohortListSchema.parse(await api<unknown>('/coaching/cohorts')).cohorts;
 }
 
-/** "Before you start": the safety check's questions and the member's latest answer. */
+/** "Before you start": the health questions and the member's latest answers. */
 export async function getScreening() {
   return screeningSchema.parse(await api<unknown>('/coaching/screening'));
 }
 
 /**
- * Sends every answer (true = "yes"). Any "yes" means a consultation first. No Idempotency-Key:
- * the API takes one only on checkout, and a repeat simply records a newer answer.
+ * Sends every answer (true = "yes"). A "yes" is flagged for the care team and never blocks. Sex
+ * is only asked on the page and never sent (the API wouldn't keep it). No Idempotency-Key: the API
+ * takes one only on checkout, and a repeat simply records newer answers.
  */
 export async function submitScreening(answers: Record<string, boolean>) {
   return screeningResultSchema.parse(
@@ -94,10 +95,7 @@ export async function submitScreening(answers: Record<string, boolean>) {
   );
 }
 
-/**
- * Continue on S3: holds a place for 15 minutes (a new hold replaces the old one). Needs a passed
- * safety check (`409 screening_required`, `403 screening_not_eligible`).
- */
+/** Continue on S3: holds a place for 15 minutes (a new hold replaces the old one). */
 export async function holdPlace(cohortId: string) {
   return holdSchema.parse(
     await api<unknown>(`/coaching/cohorts/${encodeURIComponent(cohortId)}/holds`, {

@@ -13,7 +13,7 @@ const HOURS_PER_DAY = 24;
 /** Learn / Coaching / Week 3 / Assignment (MT·08). */
 export function Breadcrumbs({ week }: { week: number }) {
   const crumbs = [
-    ['Learn', LEARN_HREFS.all],
+    ['Learn', LEARN_HREFS.courses],
     ['Coaching', COACHING_HREFS.overview],
     [`Week ${week}`, COACHING_HREFS.overview],
   ] as const;

@@ -9,7 +9,8 @@ const MONDAY = 1;
 const DAYS_IN_WEEK = 7;
 
 const COHORT_TERMS = {
-  capacity: 15,
+  // 12 places per cohort (feedback round 5).
+  capacity: 12,
   instalments: 3,
 } as const;
 

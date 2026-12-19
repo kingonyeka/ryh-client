@@ -8,7 +8,7 @@ import { LANDING_FAQ } from '../../content/faq';
 import { FaqSection } from './FaqSection';
 
 describe('FaqSection', () => {
-  it('opens with the first answer showing and the rest closed', () => {
+  it('opens with every answer closed', () => {
     renderWithClient(<FaqSection entries={LANDING_FAQ} />);
 
     expect(
@@ -17,9 +17,8 @@ describe('FaqSection', () => {
     expect(screen.getByText(/The \$149 is credited/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Is this a diagnosis?' })).toHaveAttribute(
       'aria-expanded',
-      'true',
+      'false',
     );
-    expect(screen.getByText(/educational metabolic-weight profile/)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Does insurance cover this?' })).toHaveAttribute(
       'aria-expanded',
       'false',

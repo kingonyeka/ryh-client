@@ -3,7 +3,6 @@ import Image from 'next/image';
 import placesImage from '@/assets/marketing/coaching/hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { PriceText } from '@/features/checkout';
-import { cn } from '@/lib/utils';
 
 import { cohortPriceText, formatCapacity, formatCohortStartLong } from '../../cohort-format';
 import { COACHING_PLACES, MODULES_SECTION_ID } from '../../content/coaching';
@@ -11,10 +10,11 @@ import type { Cohort } from '../../types';
 import { CountUpText } from '../shared/CountUp';
 
 import { CohortDots } from './CohortDots';
+import { PlacesSteps } from './PlacesSteps';
 
 const TITLE_ID = 'places-title';
 
-/** "15 places. 12 weeks. One physician.": the photo with the cohort, the 4 steps and the price. */
+/** "12 places. 12 weeks. One physician.": the photo with the cohort, the 4 steps and the price. */
 export function PlacesSection({ cohort }: { cohort: Cohort }) {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
@@ -46,25 +46,7 @@ export function PlacesSection({ cohort }: { cohort: Cohort }) {
             <CountUpText text={COACHING_PLACES.title} />
           </h2>
           <p className="mt-8 max-w-140 text-body-md text-action-text">{COACHING_PLACES.intro}</p>
-          <ol className="mt-10 divide-y divide-border">
-            {COACHING_PLACES.steps.map((step, index) => (
-              <li key={step.title} className="flex gap-5 pt-4 pb-5 first:pt-0 last:pb-0">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'flex size-11 shrink-0 items-center justify-center rounded-full text-body-md font-semibold text-on-brand',
-                    index === 0 ? 'bg-primary' : 'bg-brand-deep',
-                  )}
-                >
-                  {index + 1}
-                </span>
-                <div>
-                  <h3 className="text-subheading font-semibold text-action-text">{step.title}</h3>
-                  <p className="max-w-128 text-body-compact text-action-text">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <PlacesSteps steps={COACHING_PLACES.steps} />
           <div className="mt-10 flex flex-col gap-4 rounded-xl bg-surface p-6 md:flex-row md:items-center md:justify-between">
             <div>
               <p className="text-caption font-medium text-primary">

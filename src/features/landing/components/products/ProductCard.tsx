@@ -45,7 +45,7 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <div className="flex flex-1 flex-col px-5 pt-5 pb-5">
         <p className="text-eyebrow text-muted uppercase">{category}</p>
-        <h3 className="mt-1 text-body-md font-medium text-foreground">{product.name}</h3>
+        <h2 className="mt-1 text-body-md font-medium text-foreground">{product.name}</h2>
         <p className="mt-2 text-caption text-muted">{product.size}</p>
         <div className="mt-auto pt-3">
           <p className="text-caption text-muted">

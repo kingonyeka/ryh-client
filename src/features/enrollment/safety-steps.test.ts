@@ -4,31 +4,30 @@ import { TEST_SCREENING_QUESTIONS } from './test-data';
 const ids = (steps: { id: string }[]) => steps.map(({ id }) => id);
 
 describe('safetySteps', () => {
-  it('asks women about pregnancy, and men not', () => {
-    expect(ids(safetySteps('female'))).toEqual([
+  it('asks sex, then the three questions', () => {
+    expect(ids(safetySteps())).toEqual(['sex', 'age', 'eating-history', 'surgery']);
+    expect(ids(safetySteps(TEST_SCREENING_QUESTIONS))).toEqual([
       'sex',
-      'pregnancy',
       'age',
       'eating-history',
       'surgery',
     ]);
-    expect(ids(safetySteps('male'))).toEqual(['sex', 'age', 'eating-history', 'surgery']);
   });
 
   it("follows the API's list, asking a question we don't know in its own words", () => {
     const [first] = TEST_SCREENING_QUESTIONS;
-    const steps = safetySteps('male', [
+    const steps = safetySteps([
       ...(first ? [first] : []),
       { key: 'kidneyDisease', text: 'Do you have kidney disease?' },
     ]);
-    expect(ids(steps)).toEqual(['sex', 'kidneyDisease']);
-    expect(steps[1]?.title).toBe('Do you have kidney disease?');
+    expect(ids(steps)).toEqual(['sex', 'age', 'kidneyDisease']);
+    expect(steps[2]?.title).toBe('Do you have kidney disease?');
   });
 });
 
 describe('canOpen', () => {
   it('needs every question before it answered', () => {
-    const steps = safetySteps('male');
+    const steps = safetySteps();
     expect(canOpen(steps, 0, undefined, {})).toBe(true);
     expect(canOpen(steps, 1, undefined, {})).toBe(false);
     expect(canOpen(steps, 1, 'male', {})).toBe(true);
@@ -39,14 +38,10 @@ describe('canOpen', () => {
 });
 
 describe('answersToSend', () => {
-  it('answers every API question, with pregnancy "no" for men', () => {
+  it('answers every API question, and nothing else', () => {
     const answers = { pregnantOrBreastfeeding: true, under18: false, recentSurgery: true };
-    const others = { under18: false, eatingDisorder: false, recentSurgery: true };
-    // "Yes" to pregnancy, then changed to male.
-    expect(answersToSend('male', answers)).toEqual({ pregnantOrBreastfeeding: false, ...others });
-    expect(answersToSend('female', answers, TEST_SCREENING_QUESTIONS)).toEqual({
-      pregnantOrBreastfeeding: true,
-      ...others,
-    });
+    const expected = { under18: false, eatingDisorder: false, recentSurgery: true };
+    expect(answersToSend(answers)).toEqual(expected);
+    expect(answersToSend(answers, TEST_SCREENING_QUESTIONS)).toEqual(expected);
   });
 });

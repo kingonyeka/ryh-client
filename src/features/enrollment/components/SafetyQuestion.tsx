@@ -55,7 +55,7 @@ export function SafetyQuestion({
       titleId={titleId}
       position={position}
       total={total}
-      progressLabel="Safety check progress"
+      progressLabel="Questions progress"
       progressText={progressText}
       timeLeft={step.timeLeft}
       sectionNumber={position}

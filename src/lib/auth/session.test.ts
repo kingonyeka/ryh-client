@@ -3,6 +3,7 @@ import { TEST_USER } from '@/test/account';
 import { logout, startSession } from './session';
 import { getAccessToken, setAccessToken, subscribeToAccessToken } from './token-store';
 import type { SessionResponse } from './types';
+import { useMockFetch } from '@/test/fetch';
 
 const mockFetch = jest.fn();
 
@@ -14,7 +15,7 @@ const SESSION: SessionResponse = {
 
 beforeEach(() => {
   mockFetch.mockReset();
-  globalThis.fetch = mockFetch as unknown as typeof fetch;
+  useMockFetch(mockFetch);
   setAccessToken(null);
 });
 

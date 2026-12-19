@@ -14,30 +14,22 @@ import {
 
 describe('learnView', () => {
   it('starts someone new with every course (L·A1)', () => {
-    const view = learnView({ catalogue: CATALOGUE, mine: NO_COURSES, isInProgram: false });
+    const view = learnView({ catalogue: CATALOGUE, mine: NO_COURSES });
     expect(view.top).toBe('start');
     expect(view.yours).toBeUndefined();
     expect(view.explore).toMatchObject({ title: 'Pick where to start', hasFilters: true });
     expect(view.explore.courses).toHaveLength(3);
   });
 
-  it('puts the program first for its members, whatever else they have (L·M1)', () => {
-    const view = learnView({ catalogue: CATALOGUE, mine: COURSE_COMPLETED, isInProgram: true });
-    expect(view.top).toBe('coaching');
-    // Nothing going: no "Continue learning".
-    expect(view.yours).toBeUndefined();
-    expect(view.explore).toMatchObject({ title: 'Explore courses', hasFilters: false });
-  });
-
   it('pairs their one course with one they do not have, and leaves it out of the rest', () => {
-    const view = learnView({ catalogue: CATALOGUE, mine: COURSES_IN_PROGRESS, isInProgram: false });
+    const view = learnView({ catalogue: CATALOGUE, mine: COURSES_IN_PROGRESS });
     expect(view.top).toBe('continue');
     expect(view.pairsWell?.slug).toBe(MASTERCLASS.slug);
     expect(view.explore.courses.map((course) => course.slug)).toEqual([STRENGTH.slug]);
   });
 
   it('shows the latest certificate once a course is finished (L·A8)', () => {
-    const view = learnView({ catalogue: CATALOGUE, mine: COURSE_COMPLETED, isInProgram: false });
+    const view = learnView({ catalogue: CATALOGUE, mine: COURSE_COMPLETED });
     expect(view.top).toBe('completed');
     expect(view.certificate?.number).toBe('RYH-CR-0417');
     expect(view.yours?.title).toBe('Completed');
@@ -45,7 +37,7 @@ describe('learnView', () => {
 
   it('has nothing to pair when they already have the others', () => {
     const owned = CATALOGUE.map((course) => ({ ...course, hasAccess: true }));
-    const view = learnView({ catalogue: owned, mine: COURSES_IN_PROGRESS, isInProgram: false });
+    const view = learnView({ catalogue: owned, mine: COURSES_IN_PROGRESS });
     expect(view.pairsWell).toBeUndefined();
   });
 });
@@ -56,7 +48,6 @@ describe('filters', () => {
     expect(matchesKind(MASTERCLASS, 'short')).toBe(true);
     expect(matchesKind(makeCourse(), 'short')).toBe(false);
     expect(matchesKind(makeCourse(), 'self_paced')).toBe(true);
-    expect(matchesKind(makeCourse(), 'programs')).toBe(false);
     expect(matchesSearch(STRENGTH, '  MUSCLE ')).toBe(true);
     expect(matchesSearch({ title: 'Sleep', subtitle: null }, 'sleep')).toBe(true);
     expect(matchesSearch(STRENGTH, 'sleep')).toBe(false);

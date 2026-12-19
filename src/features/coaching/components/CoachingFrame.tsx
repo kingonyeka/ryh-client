@@ -1,12 +1,12 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { LearnHeader, learnSearchHref } from '@/features/learning';
+import { LearnHeader } from '@/features/learning';
 
 import { useCoaching } from '../hooks/useCoaching';
 import { COACHING_HREFS } from '../links';
@@ -36,7 +36,6 @@ export function CoachingFrame({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const coaching = useCoaching();
-  const [search, setSearch] = useState('');
   const enrolment = coaching.enrolment.data;
   const isOutsider = !coaching.isLoading && !coaching.hasFailed && !coaching.enrolmentId;
   const isTab = pathname !== COACHING_HREFS.overview;
@@ -69,15 +68,15 @@ export function CoachingFrame({ children }: { children: ReactNode }) {
   }
 
   return (
-    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
-      <div className="mx-auto w-full max-w-7xl">
-        <LearnHeader
-          current="coaching"
-          search={search}
-          onSearch={setSearch}
-          onSubmit={() => router.push(learnSearchHref(search))}
-        />
-        {content()}
+    <main className="flex-1">
+      {/* Coaching sits on a navy band, so it reads apart from the courses (feedback round 5). */}
+      <div className="bg-brand-deep px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
+        <div className="mx-auto w-full max-w-7xl">
+          <LearnHeader current="coaching" isOnBrand />
+        </div>
+      </div>
+      <div className="px-6 pb-10 md:px-8 lg:px-20">
+        <div className="mx-auto w-full max-w-7xl">{content()}</div>
       </div>
     </main>
   );

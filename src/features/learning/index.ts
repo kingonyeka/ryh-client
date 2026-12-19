@@ -14,7 +14,6 @@ export {
   LEARN_HREFS,
   learnSearchHref,
   SEARCH_PARAM,
-  SHOW_PARAM,
   type LearnPlace,
 } from './learn-links';
 export {

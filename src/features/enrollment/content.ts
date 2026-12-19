@@ -40,11 +40,12 @@ export const safetyStepHref = (step: string) =>
 /** Members who already have an account come back to the check. */
 export const LOG_IN_FIRST = `/login?next=${encodeURIComponent(ENROLL_ROUTES.check)}`;
 
-// The safety check (SC2·01–08).
+// "A few things about you" (SC2·01–08). Renamed from the safety check, and a "yes" no longer stops
+// anyone: Dr. Dieter reads the answers to tailor the program (feedback round 5).
 export const SAFETY_CHECK = {
   badge: 'About 1 minute',
-  title: 'Before you start: a quick safety check',
-  lead: 'Your answers help Dr. Dieter check the 12-week program is safe for you.',
+  title: 'Before you start: a few things about you',
+  lead: 'Your answers help Dr. Dieter tailor the 12-week program to you.',
   points: [
     {
       id: 'questions',
@@ -59,32 +60,28 @@ export const SAFETY_CHECK = {
     },
     {
       id: 'doctor',
-      title: "A yes doesn't close the door",
-      detail: "If something needs a chat, we'll set up a short call first.",
+      title: 'Nothing here stops you joining',
+      detail: 'Dr. Dieter reads your answers before your first class, to shape it around you.',
     },
   ],
-  start: 'Start safety check',
+  start: 'Answer the questions',
   sexHint: 'Answer with your sex assigned at birth, so we ask the right health questions.',
   unsureHint: 'Not sure? Pick "Yes". Dr. Dieter will go through it with you.',
   yesTitle: 'Thanks for telling us',
   yesMore:
-    'A yes means Dr. Dieter needs to talk with you before you join a cohort. Please answer the other questions too, so he has the full picture.',
+    'Dr. Dieter will take this into account when he plans your weeks. Please answer the other questions too, so he has the full picture.',
   yesLast:
-    'A yes means Dr. Dieter needs to talk with you before you join a cohort. Continue to see what happens next.',
+    'Dr. Dieter will take this into account when he plans your weeks. Continue to pick your start date.',
   talkFirst: 'Rather talk first? Book a consultation',
-  submitting: 'Checking your answers…',
-  loading: 'Loading the safety check',
-  loadError: "We couldn't load the safety check",
+  submitting: 'Saving your answers…',
+  loading: 'Loading the questions',
+  loadError: "We couldn't load the questions",
   submitError: "Your answers weren't sent",
   tryAgainHint: 'Please check your connection and try again.',
-  passedTitle: "You're good to go",
-  passedBody: 'Nothing in your answers stops you joining. Next, pick your start date.',
+  passedTitle: "You're all set",
+  passedBody:
+    'Thanks. Dr. Dieter will read your answers before your first class. Next, pick your start date.',
   pickDate: 'Pick your start date',
   signUpNote: "You'll create your account first. It takes a minute.",
-  notEligibleTitle: "Let's talk first",
-  notEligibleBody:
-    'You answered yes to a safety question. Dr. Dieter needs to speak with you before you join a cohort.',
-  creditNote: 'If you join within 90 days, what you pay for the call comes off the program.',
-  book: 'Book a consultation',
   change: 'Change my answers',
 } as const;

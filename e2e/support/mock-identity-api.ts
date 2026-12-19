@@ -215,6 +215,15 @@ export async function mockIdentityApi(page: Page) {
     });
   }
 
+  // The sign-in service's public keys: the app asks for them to wake it before renewing.
+  await page.route('**/.well-known/jwks.json', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
+      body: JSON.stringify({ keys: [] }),
+    }),
+  );
+
   await page.route('**/v1/**', async (route) => {
     const request = route.request();
     if (request.method() === 'OPTIONS') {

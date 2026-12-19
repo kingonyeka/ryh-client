@@ -4,8 +4,9 @@ test('searching the courses narrows the list', async ({ page }) => {
   await page.goto('/courses');
   await expect(page).toHaveTitle('Courses | Reclaim Your Health');
 
-  const grid = page.getByRole('region', { name: 'All courses & programs' });
-  await expect(grid.getByRole('heading', { level: 3 })).toHaveCount(4);
+  // Video courses only (feedback round 5).
+  const grid = page.getByRole('region', { name: 'All courses' });
+  await expect(grid.getByRole('heading', { level: 3 })).toHaveCount(2);
 
   await page.getByRole('searchbox', { name: 'Search courses' }).fill('masterclass');
   await expect(grid.getByRole('heading', { level: 3 })).toHaveCount(1);
@@ -14,6 +15,5 @@ test('searching the courses narrows the list', async ({ page }) => {
   ).toBeVisible();
 
   await page.getByRole('searchbox', { name: 'Search courses' }).fill('');
-  await grid.getByRole('link', { name: 'See program' }).click();
-  await expect(page).toHaveURL('/coaching');
+  await expect(grid.getByRole('heading', { level: 3 })).toHaveCount(2);
 });

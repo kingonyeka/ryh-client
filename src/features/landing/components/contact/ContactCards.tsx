@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { ArrowRightIcon, ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from '@/components/ui/icons';
+import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from '@/components/ui/icons';
 
 import { CONTACT_DETAILS } from '../../content/contact';
 
@@ -35,7 +35,6 @@ export function ContactCards() {
                   className="mt-auto inline-flex items-center gap-2 rounded-sm pt-3 text-body-sm font-semibold text-orange-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   {action.label}
-                  <ArrowRightIcon className="size-4" />
                 </Link>
               )}
             </li>

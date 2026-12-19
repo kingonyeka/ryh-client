@@ -14,7 +14,6 @@ import { CORS_HEADERS } from './mock-identity-api';
 const PROGRAM_PRICE = 149_700;
 const MONTHLY_PRICE = 54_900;
 const MONTHLY_COUNT = 3;
-const ANSWER_VALID_MS = 90 * 86_400_000;
 
 /** Payments → GET /v1/products: the program (and the Fit Consultation it credits). */
 const PRODUCTS = {
@@ -76,10 +75,9 @@ function programQuote(installments: number) {
 
 type ScreeningAnswer = {
   id: string;
-  eligible: boolean;
-  reasons: string[];
+  answers: Record<string, boolean>;
+  flags: string[];
   answeredAt: string;
-  validUntil: string | null;
 };
 
 /** Fakes the program's sign-up; the member hasn't answered the safety check yet. */
@@ -104,25 +102,21 @@ export async function mockCoachingApi(page: Page) {
       // The 12-week program → GET /v1/coaching/screening.
       case 'GET /coaching/screening':
         return json(route, 200, { questions: TEST_SCREENING_QUESTIONS, latest });
-      // The 12-week program → POST /v1/coaching/screening → 201 (any "yes" isn't eligible).
+      // The 12-week program → POST /v1/coaching/screening → 201. A "yes" is flagged, never
+      // blocking.
       case 'POST /coaching/screening': {
-        const answers = (request.postDataJSON() as { answers: Record<string, boolean> }).answers;
-        const reasons = TEST_SCREENING_QUESTIONS.filter((q) => answers[q.key]).map((q) => q.key);
-        const eligible = reasons.length === 0;
+        const given = (request.postDataJSON() as { answers: Record<string, boolean> }).answers;
+        const answers = Object.fromEntries(
+          TEST_SCREENING_QUESTIONS.map(({ key }) => [key, given[key] === true]),
+        );
         const answeredAt = new Date();
         latest = {
           id: `scr-${answeredAt.getTime()}`,
-          eligible,
-          reasons,
+          answers,
+          flags: Object.keys(answers).filter((key) => answers[key]),
           answeredAt: answeredAt.toISOString(),
-          validUntil: eligible
-            ? new Date(answeredAt.getTime() + ANSWER_VALID_MS).toISOString()
-            : null,
         };
-        return json(route, 201, {
-          ...latest,
-          next: eligible ? 'choose_cohort' : 'book_consultation',
-        });
+        return json(route, 201, { ...latest, next: 'choose_cohort' });
       }
       // The 12-week program → GET /v1/coaching/program.
       case 'GET /coaching/program':

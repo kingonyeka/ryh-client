@@ -34,7 +34,8 @@ export function AccountReadyStep() {
       </Alert>
       <h2 className="mt-5 text-subheading font-bold text-heading">What&apos;s next</h2>
       <p className="mt-5 text-base text-muted">
-        Take the free 2-minute assessment, book a consultation with Dr. Dieter or start a course.
+        Take the free assessment (about 2 minutes), book a consultation with Dr. Dieter or start a
+        course.
       </p>
       {/* Sent here from a page that needs an account (`?next=`): carry on there. */}
       <ButtonLink

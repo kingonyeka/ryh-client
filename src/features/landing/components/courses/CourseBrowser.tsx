@@ -64,7 +64,7 @@ export function CourseBrowser({ featured }: { featured: ReactNode }) {
           data-reveal
           className={cn('text-h2 text-foreground', isSearching ? 'mt-8' : 'mt-20 lg:mt-28')}
         >
-          All courses &amp; programs
+          All courses
         </h2>
         <p role="status" className={cn('mt-2 text-body-sm text-muted', !isSearching && 'sr-only')}>
           {isSearching &&

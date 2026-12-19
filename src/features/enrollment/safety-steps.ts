@@ -1,7 +1,8 @@
 import type { Screening } from './schemas';
 
-// The safety check's screens (SC2·02–06). The API takes four yes/no answers at once; sex is only
-// asked here, to leave out the pregnancy question, and is never sent.
+// The health questions' screens (SC2·02–05). The API takes three yes/no answers at once. Sex is
+// asked first, as designed, but never sent: the API wouldn't keep it (ryh-api, 2026-12-18), and
+// the pregnancy question it once left out for men is retired.
 
 export type Sex = 'male' | 'female';
 /** By question key, as the API takes them. */
@@ -9,7 +10,6 @@ export type SafetyAnswers = Record<string, boolean>;
 
 export const SEX_STEP = 'sex';
 export const RESULT_STEP = 'result';
-const PREGNANCY = 'pregnantOrBreastfeeding';
 
 export type SafetyStep = {
   /** In the URL (`?step=`). Names the question, never the answer. */
@@ -27,19 +27,10 @@ const SEX: SafetyStep = {
   id: SEX_STEP,
   section: 'Sex',
   title: 'What is your sex?',
-  help: 'We use this to ask only the safety questions that apply to you.',
   timeLeft: 'About 1 min left',
 };
 
 const QUESTIONS: readonly (SafetyStep & { key: string })[] = [
-  {
-    id: 'pregnancy',
-    key: PREGNANCY,
-    section: 'Pregnancy',
-    title: 'Are you pregnant or breastfeeding?',
-    help: 'The program changes what and when you eat, so we check this first.',
-    timeLeft: 'Under a minute left',
-  },
   {
     id: 'age',
     key: 'under18',
@@ -83,10 +74,9 @@ function askedQuestions(apiQuestions: ApiQuestions | undefined) {
   );
 }
 
-/** The screens for this person. Guests can't load the API's list, so they get the four we know. */
-export function safetySteps(sex: Sex | undefined, apiQuestions?: ApiQuestions): SafetyStep[] {
-  const questions = askedQuestions(apiQuestions);
-  return [SEX, ...questions.filter(({ key }) => sex !== 'male' || key !== PREGNANCY)];
+/** The screens. Guests can't load the API's list, so they get the three we know. */
+export function safetySteps(apiQuestions?: ApiQuestions): SafetyStep[] {
+  return [SEX, ...askedQuestions(apiQuestions)];
 }
 
 export const isAnswered = (step: SafetyStep, sex: Sex | undefined, answers: SafetyAnswers) =>
@@ -102,16 +92,9 @@ export function canOpen(
   return index >= 0 && steps.slice(0, index).every((step) => isAnswered(step, sex, answers));
 }
 
-/** What the API gets: an answer to each of its questions. Pregnancy is "no" for men. */
-export function answersToSend(
-  sex: Sex | undefined,
-  answers: SafetyAnswers,
-  apiQuestions?: ApiQuestions,
-): SafetyAnswers {
+/** What the API gets: an answer to each of its questions. */
+export function answersToSend(answers: SafetyAnswers, apiQuestions?: ApiQuestions): SafetyAnswers {
   return Object.fromEntries(
-    askedQuestions(apiQuestions).map(({ key }) => [
-      key,
-      sex === 'male' && key === PREGNANCY ? false : answers[key] === true,
-    ]),
+    askedQuestions(apiQuestions).map(({ key }) => [key, answers[key] === true]),
   );
 }

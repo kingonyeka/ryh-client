@@ -6,7 +6,7 @@ import type { Product } from '../../types';
 import { ProductCatalogue } from './ProductCatalogue';
 
 function productNames() {
-  return screen.queryAllByRole('heading', { level: 3 }).map((heading) => heading.textContent);
+  return screen.queryAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
 }
 
 function chip(name: string) {

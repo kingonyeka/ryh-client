@@ -6,7 +6,8 @@ import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/Button';
-import { MailIcon, PhoneIcon } from '@/components/ui/icons';
+import { MailIcon } from '@/components/ui/icons';
+import { PhoneField } from '@/components/ui/PhoneField';
 import { TextField } from '@/components/ui/TextField';
 import { useNextPath } from '@/hooks/useNextPath';
 
@@ -52,14 +53,16 @@ export function DetailsForm() {
   const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID());
 
   function handleChange(name: FieldName) {
-    return (event: ChangeEvent<HTMLInputElement>) => {
-      setValues((previous) => ({ ...previous, [name]: event.target.value }));
-      setErrors((previous) => ({ ...previous, [name]: undefined }));
-      if (startSignup.isError) {
-        startSignup.reset();
-        setIdempotencyKey(crypto.randomUUID());
-      }
-    };
+    return (event: ChangeEvent<HTMLInputElement>) => setValue(name, event.target.value);
+  }
+
+  function setValue(name: FieldName, value: string) {
+    setValues((previous) => ({ ...previous, [name]: value }));
+    setErrors((previous) => ({ ...previous, [name]: undefined }));
+    if (startSignup.isError) {
+      startSignup.reset();
+      setIdempotencyKey(crypto.randomUUID());
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -139,15 +142,16 @@ export function DetailsForm() {
         leadingIcon={<MailIcon />}
         {...fieldProps('email')}
       />
-      <TextField
+      <PhoneField
         label="Mobile number (optional)"
-        type="tel"
         autoComplete="tel"
-        placeholder="+1 (555) 000-0000"
-        leadingIcon={<PhoneIcon />}
-        hint="We'll email you a 6-digit code, and text it to this number too if you add one."
+        placeholder="1 555 000 0000"
+        hint="Your country code, then the number. We'll email you a 6-digit code, and text it to this number too if you add one."
         hintClassName="mt-5"
-        {...fieldProps('phone')}
+        name="phone"
+        value={values.phone}
+        error={errors.phone}
+        onValueChange={(phone) => setValue('phone', phone)}
       />
       {startSignup.isError && !hasServerFieldErrors && (
         <SignupErrorAlert error={startSignup.error} />

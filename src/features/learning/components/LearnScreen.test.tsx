@@ -2,12 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TEST_PRODUCTS } from '@/features/checkout/test-data';
-import {
-  COURSE_ONLY,
-  liveClassAnswers,
-  NEW_MEMBER,
-  type HomeAnswers,
-} from '@/features/portal/test-data';
+import { COURSE_ONLY, NEW_MEMBER, type HomeAnswers } from '@/features/portal/test-data';
 import { api, apiBlob, ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { saveFile } from '@/lib/save-file';
@@ -86,8 +81,9 @@ describe('LearnScreen', () => {
     expect(screen.getByText('One payment, lifetime access')).toBeVisible();
 
     const list = screen.getByRole('region', { name: 'Pick where to start' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(4);
-    expect(card('12-Week Metabolic Reset')).toHaveTextContent(/^Program \+ live coaching.*\$1,497/);
+    // Courses only: coaching has its own place (feedback round 5).
+    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.queryByText('12-Week Metabolic Reset')).not.toBeInTheDocument();
     expect(card('Complete Metabolic Reset Course')).toHaveTextContent(
       /Self-paced course.*13 modules · 48 lessons · 6h 40m\$297/,
     );
@@ -110,19 +106,21 @@ describe('LearnScreen', () => {
 
     await user.click(within(list()).getByRole('radio', { name: 'Short courses' }));
     expect(titles()).toEqual(['Metabolic Masterclass', 'Strength at Home']);
-    await user.click(within(list()).getByRole('radio', { name: 'Programs' }));
-    expect(titles()).toEqual(['12-Week Metabolic Reset']);
-    await user.click(within(list()).getByRole('radio', { name: 'All · 4' }));
+    expect(within(list()).queryByRole('radio', { name: 'Programs' })).not.toBeInTheDocument();
+    await user.click(within(list()).getByRole('radio', { name: 'All · 3' }));
 
     const places = screen.getByRole('navigation', { name: 'Learn' });
-    expect(within(places).getByRole('link', { name: 'All' })).toHaveAttribute(
+    expect(
+      within(places)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Courses', 'Coaching']);
+    expect(within(places).getByRole('link', { name: 'Courses' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    expect(within(places).getByRole('link', { name: 'Courses' })).toHaveAttribute(
-      'href',
-      '/learn?show=courses',
-    );
+    expect(within(places).getByRole('link', { name: 'Courses' })).toHaveAttribute('href', '/learn');
+    expect(screen.getByText(/Self-paced video courses/)).toBeVisible();
     expect(within(places).getByRole('link', { name: 'Coaching' })).toHaveAttribute(
       'href',
       '/learn/coaching',
@@ -134,7 +132,7 @@ describe('LearnScreen', () => {
     await user.type(screen.getByRole('searchbox'), 'zzz');
     expect(screen.getByText('No courses match “strengthzzz”')).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
-    expect(titles()).toHaveLength(4);
+    expect(titles()).toHaveLength(3);
   });
 
   it('picks up the lesson they stopped at, with a course that pairs well (L·A7)', async () => {
@@ -185,7 +183,7 @@ describe('LearnScreen', () => {
     expect(await screen.findByText('Link copied')).toBeVisible();
   });
 
-  it('puts the program first for its members, with a link to coaching (L·M1)', async () => {
+  it('shows a member of the program their courses, without coaching on Learn', async () => {
     await renderLearn({
       ...BASE,
       ...COURSE_ONLY,
@@ -203,65 +201,21 @@ describe('LearnScreen', () => {
       },
     });
 
-    const coaching = screen.getByRole('region', { name: '12-Week Metabolic Reset' });
-    expect(coaching).toHaveTextContent('Coaching · Week 6 of 12');
-    // No class this week: nothing to join.
+    // Coaching lives under its own chip now, not as a card on Learn.
     expect(
-      within(coaching).queryByRole('link', { name: 'Join live class' }),
+      screen.queryByRole('region', { name: '12-Week Metabolic Reset' }),
     ).not.toBeInTheDocument();
-    expect(within(coaching).getByRole('link', { name: 'Open coaching' })).toHaveAttribute(
-      'href',
-      '/learn/coaching',
-    );
-    expect(
-      within(coaching)
-        .getAllByRole('listitem')
-        .map((item) => item.textContent),
-    ).toEqual([
-      'Lessons4 lessons',
-      expect.stringMatching(/^AssignmentDue /),
-      'QuizCloses Sat 28 Nov',
-    ]);
-
-    const going = screen.getByRole('region', { name: 'Continue learning' });
+    const going = screen.getByRole('region', { name: 'In progress' });
     expect(going).toHaveTextContent('Included with coaching');
     expect(going).toHaveTextContent('50% · 3 of 6 watched');
-    expect(within(going).queryByText('Pairs well')).not.toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Explore courses' })).not.toHaveTextContent(
-      'Program + live coaching',
-    );
-  });
-
-  it("says when this week's class is, and when it opens", async () => {
-    await renderLearn({
-      ...BASE,
-      ...liveClassAnswers(NOW),
-      '/courses': { courses: CATALOGUE },
-      '/products': { products: [...TEST_PRODUCTS, ...COURSE_PRODUCTS] },
-    });
-
-    const coaching = screen.getByRole('region', { name: '12-Week Metabolic Reset' });
-    expect(coaching).toHaveTextContent(
-      /Next live class today · 11:14 AM [^·]+ · Movement that fits/,
-    );
-    expect(coaching).toHaveTextContent('Join opens at 11:04 AM');
   });
 
   it('says when no course is published yet', async () => {
     await renderLearn({ ...BASE, '/courses': { courses: [] } });
-    // The program is still there.
-    expect(screen.getByRole('region', { name: 'Pick where to start' })).toHaveTextContent(
-      '12-Week Metabolic Reset',
-    );
+    expect(screen.getByText('Courses are on their way')).toBeVisible();
   });
 
-  it('lists the courses only, and starts with a search from another page', async () => {
-    answerWith({ ...BASE, '/courses': { courses: [] } });
-    const { unmount } = renderWithClient(<LearnScreen isCoursesOnly />);
-    expect(await screen.findByText('Courses are on their way')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute('aria-current', 'page');
-    unmount();
-
+  it('starts with a search from another page', async () => {
     answerWith(BASE);
     renderWithClient(<LearnScreen initialSearch="strength" />);
     expect(await screen.findByRole('searchbox', { name: 'Search for courses' })).toHaveValue(

@@ -17,10 +17,10 @@ describe('LandingPage', () => {
       screen.getByRole('heading', { level: 1, name: 'Feel lighter. Live fuller.' }),
     );
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Take the free 2-min assessment' })).toHaveAttribute(
-      'href',
-      '/assessment',
-    );
+    // The same words on every assessment button (feedback round 5): the hero's comes first.
+    const assessment = screen.getAllByRole('link', { name: 'Take the free assessment' });
+    expect(assessment[0]).toHaveAttribute('href', '/assessment');
+    expect(assessment.length).toBeGreaterThan(1);
     expect(screen.getByRole('link', { name: 'Create an Account' })).toHaveAttribute(
       'href',
       '/signup',

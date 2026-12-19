@@ -7,7 +7,6 @@ import { mockIdentityApi } from './support/mock-identity-api';
 // Joining the 12-week program: the safety check (references/Security Check/plan.md), one question
 // at a time, before picking a start date. Against a faked API.
 
-const PREGNANT = 'Are you pregnant or breastfeeding?';
 const QUESTIONS = [
   'Are you under 18?',
   'Have you ever had an eating disorder?',
@@ -27,8 +26,8 @@ async function openCheck(page: Page, { isMember }: { isMember: boolean }) {
   }
   await page.goto('/enroll/cohort');
   await expect(page).toHaveURL('/enroll/check');
-  await expect(heading(page, 'Before you start: a quick safety check')).toBeVisible();
-  await page.getByRole('link', { name: 'Start safety check' }).click();
+  await expect(heading(page, 'Before you start: a few things about you')).toBeVisible();
+  await page.getByRole('link', { name: 'Answer the questions' }).click();
 }
 
 async function answer(page: Page, title: string, option: string) {
@@ -40,12 +39,9 @@ async function answer(page: Page, title: string, option: string) {
 test('a member answers one question at a time, then picks a start date', async ({ page }) => {
   await openCheck(page, { isMember: true });
   await answer(page, 'What is your sex?', 'Female');
-  await answer(page, PREGNANT, 'No');
   await expect(heading(page, QUESTIONS[0] ?? '')).toBeVisible();
 
-  // The browser's Back keeps the answers; changing to "Male" drops the pregnancy question.
-  await page.goBack();
-  await expect(heading(page, PREGNANT)).toBeVisible();
+  // The browser's Back keeps the answers, and they can be changed.
   await page.goBack();
   await expect(page.getByRole('radio', { name: 'Female' })).toBeChecked();
   await answer(page, 'What is your sex?', 'Male');
@@ -56,38 +52,35 @@ test('a member answers one question at a time, then picks a start date', async (
   for (const title of QUESTIONS) await answer(page, title, 'No');
   expect((await sent).postDataJSON()).toEqual({
     answers: {
-      pregnantOrBreastfeeding: false,
       under18: false,
       eatingDisorder: false,
       recentSurgery: false,
     },
   });
 
-  await expect(heading(page, "You're good to go")).toBeVisible();
+  await expect(heading(page, "You're all set")).toBeVisible();
   await page.getByRole('link', { name: 'Pick your start date' }).click();
   await expect(page).toHaveURL('/enroll/cohort');
   await expect(page.getByRole('radio', { name: /Mon, Jan 11, 2027/ })).toBeChecked();
 });
 
-test('a "yes" still asks the rest, then offers a consultation first', async ({ page }) => {
+test('a "yes" still asks the rest, then goes on to the start dates', async ({ page }) => {
   await openCheck(page, { isMember: true });
   await answer(page, 'What is your sex?', 'Male');
   await answer(page, QUESTIONS[0] ?? '', 'Yes');
   await answer(page, QUESTIONS[1] ?? '', 'No');
   await answer(page, QUESTIONS[2] ?? '', 'No');
 
-  await expect(heading(page, "Let's talk first")).toBeVisible();
-  await expect(page.getByText('30 min · $149')).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: 'Book a consultation', exact: true }),
-  ).toHaveAttribute('href', '/book/time?type=fit');
+  // A "yes" no longer stops anyone: Dr. Dieter reads it to tailor the program (feedback round 5).
+  await expect(heading(page, "You're all set")).toBeVisible();
+  await expect(page.getByText("Let's talk first")).toHaveCount(0);
 });
 
 test('a guest answers first, then logs in without answering again', async ({ page }) => {
   await openCheck(page, { isMember: false });
   await answer(page, 'What is your sex?', 'Male');
   for (const title of QUESTIONS) await answer(page, title, 'No');
-  await expect(heading(page, "You're good to go")).toBeVisible();
+  await expect(heading(page, "You're all set")).toBeVisible();
   expect(page.url()).not.toMatch(/male|yes|no\b/);
 
   await page.getByRole('link', { name: 'Pick your start date' }).click();

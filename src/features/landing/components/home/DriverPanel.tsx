@@ -143,9 +143,8 @@ export function DriverPanel({
         </div>
 
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-8">
-          <ButtonLink href={CTA_ROUTES.assessment} size="md" className="gap-2 text-label">
+          <ButtonLink href={CTA_ROUTES.assessment} size="md" className="text-label">
             {DRIVERS_SECTION.assessmentCta}
-            <ArrowRightIcon className="size-4" />
           </ButtonLink>
           <p className="text-caption font-medium text-navy-700">{DRIVERS_SECTION.assessmentNote}</p>
         </div>

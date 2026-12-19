@@ -53,16 +53,18 @@ describe('ReviewScreen', () => {
     jest.mocked(getAssessment).mockResolvedValue(ANSWERED);
   });
 
-  it('shows the answered count and the sections, the first one open', async () => {
+  it('shows the answered count and the sections, all closed until chosen', async () => {
+    const user = userEvent.setup();
     renderWithClient(<ReviewScreen />);
     expect(screen.getByRole('status', { name: 'Loading your answers' })).toBeInTheDocument();
     await screen.findByRole('heading', { level: 1, name: 'Review your answers' });
 
     expect(screen.getByText('5 of 6 answered')).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3);
-    expect(sectionButton(/Goals & body/)).toHaveAttribute('aria-expanded', 'true');
+    expect(sectionButton(/Goals & body/)).toHaveAttribute('aria-expanded', 'false');
     expect(sectionButton(/History & health/)).toHaveAttribute('aria-expanded', 'false');
 
+    await user.click(sectionButton(/Goals & body/));
     const goals = screen.getByRole('region', { name: /Goals & body/ });
     expect(within(goals).getByText('170 cm · 105 kg')).toBeInTheDocument();
     expect(within(goals).getByText('BMI 36.3')).toBeInTheDocument();
@@ -100,8 +102,8 @@ describe('ReviewScreen', () => {
       ),
     ).toBeInTheDocument();
 
-    await user.click(sectionButton(/Goals & body/));
-    expect(sectionButton(/Goals & body/)).toHaveAttribute('aria-expanded', 'false');
+    await user.click(sectionButton(/History & health/));
+    expect(sectionButton(/History & health/)).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('goes back to "All done" or on to the profile', async () => {

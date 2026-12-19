@@ -4,7 +4,7 @@ test('the category chips and search narrow the products', async ({ page }) => {
   await page.goto('/products');
   await expect(page).toHaveTitle('Products | Reclaim Your Health');
 
-  const products = page.getByRole('heading', { level: 3 });
+  const products = page.getByRole('main').getByRole('listitem').getByRole('heading', { level: 2 });
   // 34 products, 16 to a page.
   await expect(products).toHaveCount(16);
 

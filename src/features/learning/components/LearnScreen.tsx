@@ -4,8 +4,8 @@ import { useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { formatPrice, priceOf, useDisplayCurrency, useProducts } from '@/features/checkout';
-import { PROGRAM_SLUG, useCoachingMe, useEnrolment, useProgram } from '@/features/enrollment';
+import { useDisplayCurrency, useProducts } from '@/features/checkout';
+import { useCoachingMe } from '@/features/enrollment';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 
@@ -13,37 +13,32 @@ import { coursePrice } from '../course-price';
 import { useCourses, useMyCourses } from '../hooks/useLearning';
 import { featuredCourse, learnView, matchesSearch } from '../learn-view';
 import type { CourseCard } from '../schemas';
-import { CoachingCard } from './CoachingCard';
 import { CompletedHero } from './CompletedHero';
 import { ContinueHero } from './ContinueHero';
-import { ExploreSection, type ProgramOffer } from './ExploreSection';
+import { ExploreSection } from './ExploreSection';
 import { LearnSkeleton } from './LearnSkeleton';
 import { HowItWorks, StartHero, COURSE_LIST_ID } from './StartHero';
 import { LearnHeader } from './LearnHeader';
 import { YourCourses } from './YourCourses';
 
 type LearnScreenProps = {
-  /** `?show=courses`: the courses only, without the program. */
-  isCoursesOnly?: boolean;
-  /** `?q=`: a search typed on another Learn page. */
+  /** `?q=`: a search typed on another page. */
   initialSearch?: string;
 };
 
-/** Learn (L·A1, L·A7, L·A8, L·M1, L·M2): the member's courses and coaching, and the catalogue. */
-export function LearnScreen({ isCoursesOnly = false, initialSearch = '' }: LearnScreenProps) {
+/** Learn's Courses (L·A1, L·A7, L·A8): the member's courses, and the catalogue. Coaching has its own place. */
+export function LearnScreen({ initialSearch = '' }: LearnScreenProps) {
   const account = useRequireAccount();
   const isSignedIn = Boolean(account.data);
   const catalogue = useCourses(isSignedIn);
   const mine = useMyCourses(isSignedIn);
   const coaching = useCoachingMe({ isEnabled: isSignedIn });
-  const enrolment = useEnrolment(coaching.data?.currentEnrolmentId ?? undefined);
   const products = useProducts();
-  const program = useProgram();
   const currency = useDisplayCurrency();
   const now = useNow();
   const [search, setSearch] = useState(initialSearch);
 
-  const queries = [catalogue, mine, coaching, enrolment];
+  const queries = [catalogue, mine, coaching];
   const hasFailed = queries.some((query) => query.isLoadingError);
   const isLoading = account.isPending || queries.some((query) => query.isLoading) || !now;
 
@@ -65,22 +60,14 @@ export function LearnScreen({ isCoursesOnly = false, initialSearch = '' }: Learn
     }
     if (isLoading || !catalogue.data || !mine.data || !now) return <LearnSkeleton />;
 
-    const isInProgram = Boolean(enrolment.data);
-    const view = learnView({ catalogue: catalogue.data, mine: mine.data, isInProgram });
+    // Members of the program get the Complete Course with it ("Included with coaching").
+    const isInProgram = Boolean(coaching.data?.currentEnrolmentId);
+    const view = learnView({ catalogue: catalogue.data, mine: mine.data });
     const priceFor = (course: CourseCard) => coursePrice(products.data, course, currency);
-    const programPrice = priceOf(products.data, PROGRAM_SLUG, currency);
-    const offer: ProgramOffer | undefined =
-      isInProgram || !program.data
-        ? undefined
-        : {
-            title: program.data.title,
-            meta: '12 weeks · live classes with Dr. Dieter',
-            price: programPrice && formatPrice(programPrice.unitAmount, programPrice.currency),
-          };
     const isSearching = search.trim() !== '';
     const found = <T extends CourseCard>(courses: T[]) =>
       courses.filter((course) => matchesSearch(course, search));
-    const showsTop = !isSearching && !(view.top === 'coaching' && isCoursesOnly);
+    const showsTop = !isSearching;
     const current = mine.data.continue;
     const yours = view.yours ? found(view.yours.courses) : [];
 
@@ -88,15 +75,6 @@ export function LearnScreen({ isCoursesOnly = false, initialSearch = '' }: Learn
       <>
         {showsTop && (
           <div className="mt-8">
-            {view.top === 'coaching' && enrolment.data && (
-              <>
-                <p className="text-overline text-accent uppercase">Your coaching</p>
-                <h2 className="mt-2 mb-8 text-h2 text-heading">
-                  Your live coaching with Dr. Dieter
-                </h2>
-                <CoachingCard enrolment={enrolment.data} now={now} />
-              </>
-            )}
             {view.top === 'continue' && current && (
               <ContinueHero
                 current={current}
@@ -132,7 +110,6 @@ export function LearnScreen({ isCoursesOnly = false, initialSearch = '' }: Learn
           eyebrow={view.explore.eyebrow}
           title={view.explore.title}
           courses={found(view.explore.courses)}
-          program={!isCoursesOnly && !isSearching ? offer : undefined}
           hasFilters={view.explore.hasFilters}
           isInProgram={isInProgram}
           priceOf={priceFor}
@@ -147,11 +124,7 @@ export function LearnScreen({ isCoursesOnly = false, initialSearch = '' }: Learn
   return (
     <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
       <div className="mx-auto w-full max-w-7xl">
-        <LearnHeader
-          current={isCoursesOnly ? 'courses' : 'all'}
-          search={search}
-          onSearch={setSearch}
-        />
+        <LearnHeader current="courses" search={{ value: search, onChange: setSearch }} />
         {content()}
       </div>
     </main>

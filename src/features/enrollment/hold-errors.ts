@@ -18,11 +18,6 @@ export function holdErrorMessage(error: unknown) {
         : 'People on the waitlist choose first. Sign-ups open to everyone soon.';
     case 'signups_closed':
       return "That start date isn't taking sign-ups any more. Please pick another one.";
-    // The page sends them to the safety check for these two; the words are a fallback.
-    case 'screening_required':
-      return 'Please answer the four safety questions first.';
-    case 'screening_not_eligible':
-      return 'From your safety answers, Dr. Dieter would like to see you on a call first.';
     case 'already_enrolled':
       return "You're already in that cohort. Your dashboard has everything.";
     default:

@@ -10,7 +10,8 @@ test('the landing page starts the free assessment and saves the first answer', a
   await mockCheckoutApi(page);
   await page.goto('/');
 
-  await page.getByRole('link', { name: 'Take the free 2-min assessment' }).click();
+  // The hero's: every assessment button now has the same words (feedback round 5).
+  await page.getByRole('link', { name: 'Take the free assessment' }).first().click();
   await expect(page).toHaveURL('/assessment');
 
   await page.getByRole('button', { name: /^Start assessment/ }).click();

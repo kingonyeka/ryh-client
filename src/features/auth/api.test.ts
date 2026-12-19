@@ -10,12 +10,13 @@ import {
   verifySignInLink,
 } from './api';
 import { SESSION } from './test-data';
+import { useMockFetch } from '@/test/fetch';
 
 const mockFetch = jest.fn();
 
 beforeEach(() => {
   mockFetch.mockReset();
-  globalThis.fetch = mockFetch as unknown as typeof fetch;
+  useMockFetch(mockFetch);
 });
 
 describe('log-in api', () => {

@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 
 import { SafetyCheckScreen } from '@/features/enrollment';
 
-export const metadata: Metadata = { title: 'Safety check' };
+export const metadata: Metadata = { title: 'A few things about you' };
 
 export default function Page() {
   return (
