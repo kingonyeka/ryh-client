@@ -1,13 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ArrowLeftIcon } from '@/components/ui/icons';
-import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { OPTION_PARAM, useDisplayCurrency, useProducts } from '@/features/checkout';
 import { useProgram } from '@/features/enrollment';
 import { useAccount } from '@/hooks/useAccount';
@@ -22,11 +19,9 @@ import {
   type OptionView,
 } from '../options';
 
+import { ASSESSMENT_HREF, OptionsSkeleton } from './ChooseParts';
 import { OptionCard } from './OptionCard';
 import { SelectionSidebar } from './SelectionSidebar';
-
-const ASSESSMENT_HREF = '/assessment';
-const SKELETON_CARDS = 3;
 
 const GROUPS: { key: OptionGroup; title: string; note: (maxPeople?: number) => string }[] = [
   { key: 'consultations', title: '1-to-1 consultations', note: () => 'video call with Dr. Dieter' },
@@ -72,7 +67,10 @@ function MobileSelectionBar({ option, href }: { option: OptionView; href: string
   );
 }
 
-/** S1–S1d: how would you like to start? The pick lives in `?option=`, so the stepper follows it. */
+/**
+ * S1–S1d: the options, under ChooseFrame's heading. The pick lives in `?option=`, so the stepper
+ * follows it.
+ */
 export function ChooseScreen() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -103,97 +101,62 @@ export function ChooseScreen() {
   const hasFailed = types.isLoadingError || products.isLoadingError;
 
   return (
-    <div className="px-6 pt-8 pb-32 md:px-8 md:pt-10 lg:pb-16">
-      <div className="mx-auto max-w-280">
-        <Link
-          href={ASSESSMENT_HREF}
-          className="inline-flex items-center gap-2 rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          <ArrowLeftIcon className="size-5" />
-          Back to assessment
-        </Link>
-        <h1 className="mt-3 text-h2 text-heading md:text-tagline">How would you like to start?</h1>
-        <p className="mt-2 text-body-lg text-muted">
-          Book a consultation with Dr. Dieter, join the live program or start a course. No
-          assessment needed.
-        </p>
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,45rem)_minmax(0,23.5rem)] lg:gap-6">
-          <div role="radiogroup" aria-label="How would you like to start?" className="min-w-0">
-            {hasFailed ? (
-              <Alert tone="error" title="We couldn't load the options">
-                Please check your connection and try again.{' '}
-                <Button
-                  variant="tertiary"
-                  size="sm"
-                  onClick={() => {
-                    void types.refetch();
-                    void products.refetch();
-                  }}
-                >
-                  Try again
-                </Button>
-              </Alert>
-            ) : isLoading ? (
-              <SkeletonGroup label="Loading the options" className="flex flex-col gap-3">
-                <Skeleton tone="page" className="h-4 w-56 rounded-sm" />
-                {Array.from({ length: SKELETON_CARDS }, (_, index) => (
-                  <div
-                    key={index}
-                    className="flex gap-4 rounded-lg border border-border bg-background p-5 md:px-6"
-                  >
-                    <Skeleton className="size-6 shrink-0 rounded-full md:mt-3" />
-                    <Skeleton className="hidden size-12 shrink-0 sm:block" />
-                    <div className="flex-1">
-                      <Skeleton className="h-6 w-1/2" />
-                      <div className="mt-2 flex gap-2">
-                        <Skeleton className="h-6 w-20 rounded-full" />
-                        <Skeleton className="h-6 w-24 rounded-full" />
-                      </div>
-                      <Skeleton className="mt-3 h-4 w-full rounded-sm" />
-                      <Skeleton className="mt-2 h-4 w-3/5 rounded-sm" />
+    <>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,45rem)_minmax(0,23.5rem)] lg:gap-6">
+        <div role="radiogroup" aria-label="How would you like to start?" className="min-w-0">
+          {hasFailed ? (
+            <Alert tone="error" title="We couldn't load the options">
+              Please check your connection and try again.{' '}
+              <Button
+                variant="tertiary"
+                size="sm"
+                onClick={() => {
+                  void types.refetch();
+                  void products.refetch();
+                }}
+              >
+                Try again
+              </Button>
+            </Alert>
+          ) : isLoading ? (
+            <OptionsSkeleton />
+          ) : (
+            <div className="flex flex-col gap-8">
+              {GROUPS.map((group) => {
+                const inGroup = options.filter((option) => option.group === group.key);
+                if (inGroup.length === 0) return null;
+                return (
+                  <section key={group.key} aria-label={group.title}>
+                    <h2 className="text-overline text-muted uppercase">
+                      {group.title}
+                      <span className="text-caption font-normal tracking-normal text-muted normal-case">
+                        {' '}
+                        · {group.note(program.data?.maxPeople)}
+                      </span>
+                    </h2>
+                    <div className="mt-3 flex flex-col gap-3">
+                      {inGroup.map((option) => (
+                        <OptionCard
+                          key={option.key}
+                          option={option}
+                          isSelected={option.key === selected?.key}
+                          onSelect={() => select(option.key)}
+                        />
+                      ))}
                     </div>
-                  </div>
-                ))}
-              </SkeletonGroup>
-            ) : (
-              <div className="flex flex-col gap-8">
-                {GROUPS.map((group) => {
-                  const inGroup = options.filter((option) => option.group === group.key);
-                  if (inGroup.length === 0) return null;
-                  return (
-                    <section key={group.key} aria-label={group.title}>
-                      <h2 className="text-overline text-muted uppercase">
-                        {group.title}
-                        <span className="text-caption font-normal tracking-normal text-muted normal-case">
-                          {' '}
-                          · {group.note(program.data?.maxPeople)}
-                        </span>
-                      </h2>
-                      <div className="mt-3 flex flex-col gap-3">
-                        {inGroup.map((option) => (
-                          <OptionCard
-                            key={option.key}
-                            option={option}
-                            isSelected={option.key === selected?.key}
-                            onSelect={() => select(option.key)}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <aside className="flex flex-col gap-10 lg:sticky lg:top-24 lg:self-start">
-            {selected && <SelectionSidebar option={selected} continueHref={href} />}
-            <NotSure />
-          </aside>
+                  </section>
+                );
+              })}
+            </div>
+          )}
         </div>
+
+        <aside className="flex flex-col gap-10 lg:sticky lg:top-24 lg:self-start">
+          {selected && <SelectionSidebar option={selected} continueHref={href} />}
+          <NotSure />
+        </aside>
       </div>
       {selected && <MobileSelectionBar option={selected} href={href} />}
-    </div>
+    </>
   );
 }

@@ -1,4 +1,5 @@
 export { ChooseScreen } from './components/ChooseScreen';
+export { ChooseFrame, ChooseOptionsFallback } from './components/ChooseParts';
 export { DetailsScreen } from './components/DetailsScreen';
 export { PickTimeScreen } from './components/PickTimeScreen';
 export { PaymentCancelledScreen } from './components/PaymentCancelledScreen';

@@ -222,7 +222,6 @@
 
   @keyframes rise {
     from {
-      opacity: 0;
       translate: 0 1.5rem;
     }
   }
@@ -252,7 +251,6 @@
 
   @keyframes page-in {
     from {
-      opacity: 0;
       translate: 0 0.5rem;
     }
   }
