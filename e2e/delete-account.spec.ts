@@ -1,7 +1,14 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
 
 import { logIn } from './support/log-in';
 import { mockIdentityApi, VALID_CODE } from './support/mock-identity-api';
+
+/**
+ * The site's status (announcements, maintenance) is asked again for visitors after signing out.
+ * It's public and nothing of the member's when it goes without their token; with one, it counts.
+ */
+const isPublicStatus = (sent: Request) =>
+  sent.url().endsWith('/v1/platform/status') && sent.headers().authorization === undefined;
 
 // Delete my account (references/delete account, DA·01–06) against the mocked identity API, whose
 // answers follow references/api-reference.md → "Delete my account".
@@ -55,7 +62,7 @@ test('a member deletes their account, logs back in and keeps it', async ({ page 
   await expect(page).toHaveURL('/account-closing');
   const asked: string[] = [];
   page.on('request', (sent) => {
-    if (sent.url().includes('/v1/')) asked.push(sent.url());
+    if (sent.url().includes('/v1/') && !isPublicStatus(sent)) asked.push(sent.url());
   });
   await expect(page.getByRole('heading', { level: 1, name: CLOSING })).toBeVisible();
   await expect(page.getByText(/HIPAA/i)).toHaveCount(0);
@@ -105,7 +112,9 @@ test('after logging out, nothing of the member is asked for or left behind', asy
 
   const asked: string[] = [];
   page.on('request', (sent) => {
-    if (sent.url().includes('/v1/')) asked.push(new URL(sent.url()).pathname);
+    if (sent.url().includes('/v1/') && !isPublicStatus(sent)) {
+      asked.push(new URL(sent.url()).pathname);
+    }
   });
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL('/login');

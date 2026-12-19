@@ -9,6 +9,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { BellIcon, CalendarIcon, CheckCircleIcon, type IconProps } from '@/components/ui/icons';
 import { type Program, useWaitlistChange, type Waitlist } from '@/features/enrollment';
 import { LEARN_HREFS } from '@/features/learning';
+import { FLAGS, useFlag } from '@/features/platform';
 import { formatDayWithYear } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
@@ -58,6 +59,8 @@ const dayOf = (iso: string) => formatDayWithYear(iso);
 /** CE·05: no cohort takes sign-ups; join the waitlist. */
 export function NoCohortOpen({ program }: { program: Program }) {
   const { join } = useWaitlistChange();
+  // The admin app can switch the waitlist off (flag `coaching.waitlist`).
+  const hasWaitlist = useFlag(FLAGS.coachingWaitlist);
   const opensAt = program.nextSignupsOpenAt;
 
   return (
@@ -82,20 +85,24 @@ export function NoCohortOpen({ program }: { program: Program }) {
         </Alert>
       )}
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-        <Button
-          variant="primary"
-          size="md"
-          isLoading={join.isPending}
-          onClick={() => join.mutate()}
-        >
-          Join the waitlist
-        </Button>
+        {hasWaitlist && (
+          <Button
+            variant="primary"
+            size="md"
+            isLoading={join.isPending}
+            onClick={() => join.mutate()}
+          >
+            Join the waitlist
+          </Button>
+        )}
         {BROWSE}
       </div>
-      <p className="mt-6 flex items-center justify-center gap-2 text-caption text-muted">
-        <BellIcon className="size-4" />
-        We&apos;ll email you the moment sign-ups open. No payment needed to join the waitlist.
-      </p>
+      {hasWaitlist && (
+        <p className="mt-6 flex items-center justify-center gap-2 text-caption text-muted">
+          <BellIcon className="size-4" />
+          We&apos;ll email you the moment sign-ups open. No payment needed to join the waitlist.
+        </p>
+      )}
     </StateCard>
   );
 }
