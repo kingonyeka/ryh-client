@@ -7,15 +7,27 @@ import {
   refreshAccessToken,
   REFRESH_LOCK,
 } from './api-client';
-import { forgetSession, getAccessToken, setAccessToken } from './auth/token-store';
+import {
+  forgetSession,
+  getAccessToken,
+  setAccessToken,
+  SIGNED_IN_HINT_KEY,
+} from './auth/token-store';
+import { useMockFetch } from '@/test/fetch';
 
 const API = 'http://localhost:8000/v1';
 const mockFetch = jest.fn();
 
+/** Someone signed in on this browser before, so a page load renews the session. */
+function rememberSignIn() {
+  localStorage.setItem(SIGNED_IN_HINT_KEY, '1');
+}
+
 beforeEach(() => {
   mockFetch.mockReset();
-  globalThis.fetch = mockFetch as unknown as typeof fetch;
+  useMockFetch(mockFetch);
   setAccessToken(null);
+  rememberSignIn();
 });
 
 function reply(status: number, body?: unknown, headers: Record<string, string> = {}) {
@@ -247,6 +259,27 @@ describe('api after a page load', () => {
     expect(call(1).headers['X-Booking-Token']).toBe('guest');
   });
 
+  it('does not ask to renew when nobody has signed in on this browser', async () => {
+    localStorage.removeItem(SIGNED_IN_HINT_KEY);
+    reply(200, { id: 'booking-1' });
+
+    await api('/bookings/1', { headers: { 'X-Booking-Token': 'guest' } });
+
+    expect(paths()).toEqual(['/bookings/1']);
+    expect(call(0).headers.Authorization).toBeUndefined();
+  });
+
+  it('remembers a sign-in on this browser until the session is refused', async () => {
+    localStorage.removeItem(SIGNED_IN_HINT_KEY);
+    setAccessToken('token-1');
+    expect(localStorage.getItem(SIGNED_IN_HINT_KEY)).toBe('1');
+
+    forgetSession();
+    reply(401, NO_SESSION);
+    await expect(refreshAccessToken()).resolves.toBeNull();
+    expect(localStorage.getItem(SIGNED_IN_HINT_KEY)).toBeNull();
+  });
+
   it('does not make public requests wait for the session', async () => {
     reply(200, { products: [] });
 
@@ -390,5 +423,80 @@ describe('apiBlob', () => {
     const error: unknown = await apiBlob('/file').catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(getErrorCode(error)).toBe('assessment_not_submitted');
+  });
+});
+
+describe('waking the sign-in service before renewing', () => {
+  const calls: string[] = [];
+  const answer = (status: number, body?: unknown) =>
+    Promise.resolve({
+      ok: status >= 200 && status < 300,
+      status,
+      headers: new Headers(),
+      json: () => Promise.resolve(body),
+    } as Response);
+
+  beforeEach(() => {
+    calls.length = 0;
+    jest.useFakeTimers();
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('asks its public keys first, waits while it is still starting, then renews', async () => {
+    const wake = [504, 503, 200];
+    globalThis.fetch = ((url: string) => {
+      calls.push(String(url));
+      if (String(url).endsWith('/.well-known/jwks.json')) return answer(wake.shift() ?? 200);
+      return answer(200, {
+        accessToken: 'new-token',
+        accessTokenExpiresAt: '2026-12-01T10:00:00.000Z',
+      });
+    }) as typeof fetch;
+
+    const renewed = refreshAccessToken();
+    await jest.advanceTimersByTimeAsync(3000);
+    await expect(renewed).resolves.toBe('new-token');
+
+    expect(calls).toEqual([
+      'http://localhost:8000/.well-known/jwks.json',
+      'http://localhost:8000/.well-known/jwks.json',
+      'http://localhost:8000/.well-known/jwks.json',
+      `${API}/auth/refresh`,
+    ]);
+  });
+
+  it('goes on to renew after the last try, or at once without a connection', async () => {
+    let wakes = 0;
+    globalThis.fetch = ((url: string) => {
+      if (String(url).endsWith('/.well-known/jwks.json')) {
+        wakes += 1;
+        return answer(504);
+      }
+      calls.push(String(url));
+      return answer(200, {
+        accessToken: 'later-token',
+        accessTokenExpiresAt: '2026-12-01T10:00:00.000Z',
+      });
+    }) as typeof fetch;
+
+    const renewed = refreshAccessToken();
+    await jest.advanceTimersByTimeAsync(6000);
+    await expect(renewed).resolves.toBe('later-token');
+    expect(wakes).toBe(6);
+    expect(calls).toEqual([`${API}/auth/refresh`]);
+
+    wakes = 0;
+    globalThis.fetch = ((url: string) => {
+      if (String(url).endsWith('/.well-known/jwks.json')) {
+        wakes += 1;
+        return Promise.reject(new TypeError('Failed to fetch'));
+      }
+      return answer(200, {
+        accessToken: 'offline-token',
+        accessTokenExpiresAt: '2026-12-01T10:00:00.000Z',
+      });
+    }) as typeof fetch;
+    await expect(refreshAccessToken()).resolves.toBe('offline-token');
+    expect(wakes).toBe(1);
   });
 });

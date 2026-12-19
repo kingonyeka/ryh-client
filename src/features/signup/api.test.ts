@@ -1,11 +1,12 @@
 import { completeSignup, resendCode, startSignup, verifyCode } from './api';
 import { REGISTRATION, SESSION } from './test-data';
+import { useMockFetch } from '@/test/fetch';
 
 const mockFetch = jest.fn();
 
 beforeEach(() => {
   mockFetch.mockReset();
-  globalThis.fetch = mockFetch as unknown as typeof fetch;
+  useMockFetch(mockFetch);
 });
 
 function reply(status: number, body: unknown) {

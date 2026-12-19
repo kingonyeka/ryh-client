@@ -2,6 +2,7 @@ import type { Page, Route } from '@playwright/test';
 
 import { TEST_QUESTIONS } from '../../src/features/assessment/test-data';
 import { makeProgramAnswer } from '../../src/features/enrollment/test-data';
+import { SIGNED_IN_HINT_KEY } from '../../src/lib/auth/token-store';
 import { TEST_ACCOUNT } from '../../src/test/account';
 import { CORS_HEADERS } from './mock-identity-api';
 
@@ -279,6 +280,10 @@ export async function mockCheckoutApi(
   }: { provider?: 'fake' | 'stripe'; isMember?: boolean } = {},
 ) {
   const isStripe = provider === 'stripe';
+  // A member signed in on this browser before (the app's flag; the cookie itself is faked below).
+  if (isMember) {
+    await page.addInitScript((key) => localStorage.setItem(key, '1'), SIGNED_IN_HINT_KEY);
+  }
   const state: State = {
     bookingStatus: 'held',
     startsAt: null,

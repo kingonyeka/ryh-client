@@ -1,12 +1,15 @@
 import { getCurrentAccount } from './account';
-import { setAccessToken } from './token-store';
+import { setAccessToken, SIGNED_IN_HINT_KEY } from './token-store';
+import { useMockFetch } from '@/test/fetch';
 
 const mockFetch = jest.fn();
 
 beforeEach(() => {
   mockFetch.mockReset();
-  globalThis.fetch = mockFetch as unknown as typeof fetch;
+  useMockFetch(mockFetch);
   setAccessToken(null);
+  // Someone signed in on this browser before (otherwise a reload doesn't try to renew).
+  localStorage.setItem(SIGNED_IN_HINT_KEY, '1');
 });
 
 function reply(status: number, body: unknown) {
@@ -43,5 +46,12 @@ describe('getCurrentAccount', () => {
 
     await expect(getCurrentAccount()).resolves.toBeNull();
     expect(calledPaths()).toEqual(['/v1/auth/refresh']);
+  });
+
+  it('is null without asking when nobody has signed in on this browser', async () => {
+    localStorage.removeItem(SIGNED_IN_HINT_KEY);
+
+    await expect(getCurrentAccount()).resolves.toBeNull();
+    expect(calledPaths()).toEqual([]);
   });
 });

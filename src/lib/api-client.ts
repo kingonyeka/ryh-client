@@ -1,6 +1,11 @@
 import { env } from '@/env';
 
-import { getAccessToken, isSessionKnown, setAccessToken } from './auth/token-store';
+import {
+  getAccessToken,
+  isSessionKnown,
+  mightHaveSession,
+  setAccessToken,
+} from './auth/token-store';
 import type { RefreshResponse } from './auth/types';
 
 /** A field the API rejected, from a `400 validation_failed` response. */
@@ -208,6 +213,35 @@ export function apiBlob(
 
 let refreshing: Promise<string | null> | null = null;
 
+/** A public route the sign-in service answers (its keys): asking it changes nothing. */
+const WAKE_PATH = '/.well-known/jwks.json';
+/** The gateway waits 15 s for a service; a sleeping one can take a minute to start. */
+const WAKE_TRIES = 6;
+const WAKE_PAUSE_MS = 1000;
+/** A gateway that timed out, or a service still starting (as retry.ts counts them). */
+const STILL_STARTING = new Set([408, 502, 503, 504]);
+
+/**
+ * Wakes the sign-in service before renewing (feedback round 5). If renewing reached it while it
+ * was asleep, the gateway would give up first, but the service would still renew: the new cookie
+ * never reaches the browser, the next try sends the old one, and the server ends the session as
+ * stolen. Members were signed out coming back from paying. Only "still starting" answers are
+ * worth waiting out; anything else (or no connection) goes straight on to renewing.
+ */
+async function wakeSignIn() {
+  const url = `${new URL(env.NEXT_PUBLIC_API_URL).origin}${WAKE_PATH}`;
+  for (let attempt = 1; attempt <= WAKE_TRIES; attempt += 1) {
+    try {
+      const res = await fetch(url, { cache: 'no-store', credentials: 'omit' });
+      if (!STILL_STARTING.has(res.status)) return;
+    } catch {
+      // No connection: waiting won't help, and renewing will say so.
+      return;
+    }
+    if (attempt < WAKE_TRIES) await new Promise((done) => setTimeout(done, WAKE_PAUSE_MS));
+  }
+}
+
 /** The name other tabs of the app wait on while one of them refreshes. */
 export const REFRESH_LOCK = 'ryh-session-refresh';
 
@@ -227,9 +261,15 @@ async function oneTabAtATime<T>(task: () => Promise<T>): Promise<T> {
  * token reuse and end the session. Resolves to null when there is no valid session.
  */
 export function refreshAccessToken(): Promise<string | null> {
-  refreshing ??= oneTabAtATime(() =>
-    api<RefreshResponse>(REFRESH_PATH, { method: 'POST', auth: false }),
-  )
+  // Nobody has signed in on this browser: there's no cookie to renew, so don't ask.
+  if (!refreshing && !mightHaveSession()) {
+    setAccessToken(null);
+    return Promise.resolve(null);
+  }
+  refreshing ??= oneTabAtATime(async () => {
+    await wakeSignIn();
+    return api<RefreshResponse>(REFRESH_PATH, { method: 'POST', auth: false });
+  })
     .then(({ accessToken }) => {
       setAccessToken(accessToken);
       return accessToken;
