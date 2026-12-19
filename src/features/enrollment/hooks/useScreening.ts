@@ -16,7 +16,7 @@ export function useScreening(isEnabled = true) {
     enabled: isEnabled,
     // Only ever fetched in the browser (it needs the member's token), so reading the clock here
     // can't upset hydration.
-    select: (data) => ({ ...data, status: screeningStatus(data.latest, new Date()) }),
+    select: (data) => ({ ...data, status: screeningStatus(data.latest) }),
   });
 }
 

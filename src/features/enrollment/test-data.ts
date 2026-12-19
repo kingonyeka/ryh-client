@@ -82,23 +82,20 @@ export function makeMe(overrides: Partial<CoachingMe> = {}): CoachingMe {
   };
 }
 
-/** GET /coaching/screening's questions, as the coaching service asks them. */
+/** GET /coaching/screening's questions, as the coaching service asks them (ryh-api 2026-12-18). */
 export const TEST_SCREENING_QUESTIONS: Screening['questions'] = [
-  { key: 'pregnantOrBreastfeeding', text: 'Are you pregnant or breastfeeding?' },
   { key: 'under18', text: 'Are you under 18?' },
   { key: 'eatingDisorder', text: 'Have you ever had an eating disorder?' },
   { key: 'recentSurgery', text: 'Have you had surgery in the last 3 months?' },
 ];
 
-/** A safety-check answer: a pass from today by default. */
+/** The health answers: all "no", from today, by default. */
 export function makeScreeningAnswer(overrides: Partial<ScreeningAnswer> = {}): ScreeningAnswer {
-  const answeredAt = new Date();
   return {
     id: 'scr-1',
-    eligible: true,
-    reasons: [],
-    answeredAt: answeredAt.toISOString(),
-    validUntil: new Date(answeredAt.getTime() + 90 * 86_400_000).toISOString(),
+    answers: { under18: false, eatingDisorder: false, recentSurgery: false },
+    flags: [],
+    answeredAt: new Date().toISOString(),
     ...overrides,
   };
 }

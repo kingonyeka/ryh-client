@@ -6,7 +6,7 @@ import type { SafetyAnswers } from './safety-steps';
  * sign-up. Health data: kept in memory only, never in storage or the URL. A reload (Google
  * sign-in, an emailed link) forgets them, and the questions are asked again.
  */
-export type PendingAnswers = { answers: SafetyAnswers; eligible: boolean };
+export type PendingAnswers = { answers: SafetyAnswers };
 
 let pending: PendingAnswers | null = null;
 

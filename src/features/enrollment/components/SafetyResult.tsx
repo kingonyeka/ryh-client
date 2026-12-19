@@ -10,23 +10,12 @@ import {
   ArrowRightIcon,
   CalendarIcon,
   CheckCircleIcon,
-  MessageIcon,
-  VideoIcon,
 } from '@/components/ui/icons';
-import { formatPrice, priceOf, useDisplayCurrency, useProducts } from '@/features/checkout';
 
-import {
-  CONSULTATION_FIRST_HREF,
-  ENROLL_ROUTES,
-  SAFETY_CHECK,
-  safetyStepHref,
-  SIGN_UP_FIRST,
-} from '../content';
+import { ENROLL_ROUTES, SAFETY_CHECK, safetyStepHref, SIGN_UP_FIRST } from '../content';
 import { useCohorts } from '../hooks/useEnrollment';
 import { SEX_STEP } from '../safety-steps';
 import { isPickable } from './CohortChoice';
-
-const FIT_SLUG = 'fit-consultation';
 
 type ResultCardProps = {
   picture: ReactNode;
@@ -148,33 +137,5 @@ export function SafetyPassed({ sections, isGuest, backHref }: SafetyPassedProps)
         </ul>
       )}
     </ResultCard>
-  );
-}
-
-/** SC2·08: any "yes" means a consultation first. */
-export function TalkFirst({ backHref }: { backHref: string }) {
-  const products = useProducts();
-  const currency = useDisplayCurrency();
-  const price = priceOf(products.data, FIT_SLUG, currency);
-
-  return (
-    <ResultCard
-      picture={
-        <span className="flex size-16 items-center justify-center rounded-md bg-orange-100 text-orange-700">
-          <MessageIcon className="size-8" />
-        </span>
-      }
-      title={SAFETY_CHECK.notEligibleTitle}
-      body={SAFETY_CHECK.notEligibleBody}
-      next={{
-        icon: <VideoIcon className="size-7" />,
-        eyebrow: 'Recommended',
-        title: 'Metabolic Reset Fit Consultation',
-        detail: SAFETY_CHECK.creditNote,
-        chip: price ? `30 min · ${formatPrice(price.unitAmount, price.currency)}` : '30 min',
-      }}
-      backHref={backHref}
-      action={{ label: SAFETY_CHECK.book, href: CONSULTATION_FIRST_HREF }}
-    />
   );
 }

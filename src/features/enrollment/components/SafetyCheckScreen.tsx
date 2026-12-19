@@ -28,7 +28,7 @@ import {
 } from '../safety-steps';
 import { SafetyIntro } from './SafetyIntro';
 import { SafetyQuestion } from './SafetyQuestion';
-import { SafetyPassed, TalkFirst } from './SafetyResult';
+import { SafetyPassed } from './SafetyResult';
 
 const POINT_SKELETONS = 3;
 
@@ -96,11 +96,11 @@ export function SafetyCheckScreen() {
   const [pending, setPending] = useState(getPendingAnswers);
   const [sex, setSex] = useState<Sex>();
   const [answers, setAnswers] = useState<SafetyAnswers>({});
-  const [isEligible, setIsEligible] = useState(pending?.eligible);
+  const [isAnswered, setIsAnswered] = useState(pending !== null);
 
   const status = screening.data?.status;
   const apiQuestions = screening.data?.questions;
-  const steps = safetySteps(sex, apiQuestions);
+  const steps = safetySteps(apiQuestions);
 
   // Back from signing up: what they answered as a guest now counts for their account.
   const toResend = isMember && status === 'missing' && submit.isIdle ? pending : null;
@@ -149,7 +149,8 @@ export function SafetyCheckScreen() {
 
   // Guests who come back to the check in the same tab see how it went.
   const showsResult = stepId === RESULT_STEP || (!stepId && isGuest && pending !== null);
-  if (showsResult && isEligible) {
+  // Every answer goes on to the start dates: a "yes" is for Dr. Dieter to know (feedback round 5).
+  if (showsResult && isAnswered) {
     return (
       <SafetyPassed
         sections={canReview ? steps.map(({ section }) => section) : []}
@@ -157,9 +158,6 @@ export function SafetyCheckScreen() {
         backHref={resultBack}
       />
     );
-  }
-  if ((showsResult && isEligible === false) || (status === 'not_eligible' && !stepId)) {
-    return <TalkFirst backHref={resultBack} />;
   }
 
   const index = steps.findIndex(({ id }) => id === stepId);
@@ -183,12 +181,12 @@ export function SafetyCheckScreen() {
       router.push(safetyStepHref(next.id));
       return;
     }
-    const sent = answersToSend(sex, answers, apiQuestions);
+    const sent = answersToSend(answers, apiQuestions);
     submit.mutate(sent, {
-      onSuccess: ({ eligible }) => {
-        setIsEligible(eligible);
+      onSuccess: () => {
+        setIsAnswered(true);
         if (isGuest) {
-          const kept = { answers: sent, eligible };
+          const kept = { answers: sent };
           setPendingAnswers(kept);
           setPending(kept);
         }

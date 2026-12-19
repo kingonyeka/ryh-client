@@ -10,7 +10,6 @@ import { Button } from '@/components/ui/Button';
 import { ArrowLeftIcon, CheckCircleIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useAccount } from '@/hooks/useAccount';
-import { getErrorCode } from '@/lib/api-client';
 
 import { holdPlace } from '../api';
 import { BACK_TO_OPTIONS, ENROLL_ROUTES, INCLUDED } from '../content';
@@ -23,7 +22,7 @@ import {
   useCohorts,
   useProgramQuote,
 } from '../hooks/useEnrollment';
-import { SCREENING_QUERY_KEY, useScreening } from '../hooks/useScreening';
+import { useScreening } from '../hooks/useScreening';
 import { CohortChoice, isPickable } from './CohortChoice';
 import { PLANS, PlanChoice, savingOf, type Plan } from './PlanChoice';
 import { ProgramSelection } from './ProgramSelection';
@@ -31,9 +30,6 @@ import { WaitlistCard } from './WaitlistCard';
 
 // Start dates shown while the list loads (usually two or three are open).
 const COHORT_SKELETONS = 2;
-
-// Holds the API refuses until the safety check is passed: answer it (again) first.
-const NEEDS_SAFETY_CHECK = new Set(['screening_required', 'screening_not_eligible']);
 
 /**
  * S3 `/enroll/cohort`: pick a start date and how to pay, then hold the place. Members only, and
@@ -76,12 +72,7 @@ export function CohortScreen() {
       void queryClient.invalidateQueries({ queryKey: COACHING_ME_QUERY_KEY });
       router.push(`${ENROLL_ROUTES.payment}?hold=${held.holdId}&plan=${plan}`);
     },
-    onError: (error) => {
-      if (NEEDS_SAFETY_CHECK.has(getErrorCode(error) ?? '')) {
-        void queryClient.invalidateQueries({ queryKey: SCREENING_QUERY_KEY });
-        router.replace(ENROLL_ROUTES.check);
-        return;
-      }
+    onError: () => {
       // A full or closed date changes the list: show the latest places.
       void queryClient.invalidateQueries({ queryKey: COHORTS_QUERY_KEY });
     },

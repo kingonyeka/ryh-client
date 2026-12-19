@@ -420,18 +420,17 @@ export const calendarLinksSchema = z.object({
 });
 
 /**
- * A safety-check answer (GET / POST /coaching/screening). `reasons` are the keys answered "yes";
- * `validUntil` is when a pass runs out (90 days), null when it isn't a pass.
+ * The health answers (GET / POST /coaching/screening). `flags` are the keys answered "yes", for
+ * the care team; they never stop anyone joining (ryh-api, 2026-12-18).
  */
 const screeningAnswerSchema = z.object({
   id: z.string(),
-  eligible: z.boolean(),
-  reasons: z.array(z.string()),
+  answers: z.record(z.string(), z.boolean()),
+  flags: z.array(z.string()),
   answeredAt: z.string(),
-  validUntil: z.string().nullable(),
 });
 
-/** GET /coaching/screening: the four questions, in order, and their latest answer. */
+/** GET /coaching/screening: the yes/no questions, in order, and their latest answers. */
 export const screeningSchema = z.object({
   questions: z.array(z.object({ key: z.string(), text: z.string() })),
   latest: screeningAnswerSchema.nullable(),
@@ -439,7 +438,7 @@ export const screeningSchema = z.object({
 
 /** POST /coaching/screening → 201: the answer, and what to show next. */
 export const screeningResultSchema = screeningAnswerSchema.extend({
-  next: z.enum(['choose_cohort', 'book_consultation']),
+  next: z.literal('choose_cohort'),
 });
 
 export type Cohort = z.infer<typeof cohortSchema>;

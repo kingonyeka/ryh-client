@@ -55,18 +55,11 @@ jest.mock('../api', () => ({
   getCohorts: jest.fn(),
 }));
 
-const NOT_ELIGIBLE = makeScreeningAnswer({
-  eligible: false,
-  reasons: ['recentSurgery'],
-  validUntil: null,
+const ANSWERED_YES = makeScreeningAnswer({
+  answers: { under18: false, eatingDisorder: false, recentSurgery: true },
+  flags: ['recentSurgery'],
 });
-const ALL_NO = {
-  pregnantOrBreastfeeding: false,
-  under18: false,
-  eatingDisorder: false,
-  recentSurgery: false,
-};
-const PREGNANT = 'Are you pregnant or breastfeeding?';
+const ALL_NO = { under18: false, eatingDisorder: false, recentSurgery: false };
 const UNDER_18 = 'Are you under 18?';
 const EATING = 'Have you ever had an eating disorder?';
 const SURGERY = 'Have you had surgery in the last 3 months?';
@@ -74,7 +67,7 @@ const SURGERY = 'Have you had surgery in the last 3 months?';
 const user = userEvent.setup();
 const heading = (name: string | RegExp) => screen.findByRole('heading', { level: 1, name });
 /** The intro, once loaded (its skeleton has the same heading). */
-const intro = () => screen.findByRole('link', { name: 'Start safety check' });
+const intro = () => screen.findByRole('link', { name: 'Answer the questions' });
 const continueButton = () => screen.getByRole('button', { name: 'Continue' });
 /** Follows a link on the page (links aren't navigated in these tests). */
 const follow = (name: string) =>
@@ -88,7 +81,7 @@ async function answer(title: string, option: string) {
 
 async function start(sex: 'Male' | 'Female') {
   await intro();
-  follow('Start safety check');
+  follow('Answer the questions');
   await answer('What is your sex?', sex);
 }
 
@@ -107,10 +100,10 @@ describe('SafetyCheckScreen', () => {
     });
   });
 
-  it('explains the check first, without a HIPAA claim (user)', async () => {
+  it('explains the questions first, without a HIPAA claim (user)', async () => {
     renderWithClient(<SafetyCheckScreen />);
 
-    expect(screen.getByRole('status', { name: 'Loading the safety check' })).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'Loading the questions' })).toBeInTheDocument();
     expect(await intro()).toBeVisible();
     expect(screen.getByText('Private & secure')).toBeVisible();
     expect(screen.queryByText(/HIPAA/)).not.toBeInTheDocument();
@@ -121,28 +114,27 @@ describe('SafetyCheckScreen', () => {
     );
   });
 
-  it('asks a woman five questions, one at a time, and passes her', async () => {
+  it('asks four questions, one at a time, and sends the three the API takes', async () => {
     renderWithClient(<SafetyCheckScreen />);
     await intro();
-    follow('Start safety check');
+    follow('Answer the questions');
 
     expect(await screen.findByText('Question 1 · About 1 min left')).toBeVisible();
     expect(continueButton()).toBeDisabled();
     await answer('What is your sex?', 'Female');
-    expect(screen.getByText('Question 2 of 5 · Under a minute left')).toBeVisible();
-    await answer(PREGNANT, 'No');
+    expect(screen.getByText('Question 2 of 4 · About 45 sec left')).toBeVisible();
     await answer(UNDER_18, 'No');
     await answer(EATING, 'No');
-    expect(screen.getByText('Question 5 of 5 · Last one')).toBeVisible();
+    expect(screen.getByText('Question 4 of 4 · Last one')).toBeVisible();
     expect(submitScreening).not.toHaveBeenCalled();
     await answer(SURGERY, 'No');
 
-    expect(await heading("You're good to go")).toBeVisible();
+    expect(await heading("You're all set")).toBeVisible();
     expect(submitScreening).toHaveBeenCalledWith(ALL_NO);
     expect(mockUrl.query).toBe('step=result');
     expect(
       within(screen.getByRole('list', { name: 'What you answered' })).getAllByRole('listitem'),
-    ).toHaveLength(5);
+    ).toHaveLength(4);
     expect(screen.getByRole('link', { name: 'Pick your start date' })).toHaveAttribute(
       'href',
       '/enroll/cohort',
@@ -151,52 +143,30 @@ describe('SafetyCheckScreen', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it('leaves pregnancy out for a man', async () => {
-    renderWithClient(<SafetyCheckScreen />);
-    await start('Male');
-    expect(screen.getByText('Question 2 of 4 · About 45 sec left')).toBeVisible();
-    await answer(UNDER_18, 'No');
-    await answer(EATING, 'No');
-    await answer(SURGERY, 'No');
-
-    expect(await heading("You're good to go")).toBeVisible();
-    expect(submitScreening).toHaveBeenCalledWith(ALL_NO);
-  });
-
-  it('asks the rest after a "yes", then offers a consultation', async () => {
-    jest.mocked(submitScreening).mockResolvedValue({ ...NOT_ELIGIBLE, next: 'book_consultation' });
+  it('asks the rest after a "yes", then goes on to the start dates (feedback round 5)', async () => {
+    jest.mocked(submitScreening).mockResolvedValue({ ...ANSWERED_YES, next: 'choose_cohort' });
     renderWithClient(<SafetyCheckScreen />);
     await start('Male');
 
     const group = await screen.findByRole('radiogroup', { name: UNDER_18 });
     await user.click(within(group).getByRole('radio', { name: 'Yes' }));
     expect(screen.getByText('Thanks for telling us')).toBeVisible();
-    expect(screen.getByText(/Please answer the other questions too/)).toBeVisible();
+    expect(screen.getByText(/Dr. Dieter will take this into account/)).toBeVisible();
     await user.click(continueButton());
     await answer(EATING, 'No');
     await answer(SURGERY, 'No');
 
-    expect(await heading("Let's talk first")).toBeVisible();
+    // A "yes" no longer stops anyone: same result as everyone else.
+    expect(await heading("You're all set")).toBeVisible();
     expect(submitScreening).toHaveBeenCalledWith({ ...ALL_NO, under18: true });
-    expect(screen.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
-      'href',
-      '/book/time?type=fit',
-    );
-
-    // Their answers are still there to change.
-    follow('Change my answers');
-    expect(await screen.findByRole('radio', { name: 'Male' })).toBeChecked();
+    expect(screen.queryByText("Let's talk first")).not.toBeInTheDocument();
   });
 
-  it('shows the consultation to a member who already answered "yes"', async () => {
-    jest.mocked(getScreening).mockResolvedValue(makeScreening(NOT_ELIGIBLE));
+  it('sends a member who already answered "yes" straight on too', async () => {
+    jest.mocked(getScreening).mockResolvedValue(makeScreening(ANSWERED_YES));
     renderWithClient(<SafetyCheckScreen />);
 
-    expect(await heading("Let's talk first")).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
-      'href',
-      '/book?option=reset',
-    );
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/cohort'));
   });
 
   it('sends a member who already passed straight on', async () => {
@@ -231,7 +201,7 @@ describe('SafetyCheckScreen', () => {
     jest.mocked(getScreening).mockRejectedValueOnce(new ApiError(500, {}));
     renderWithClient(<SafetyCheckScreen />);
 
-    expect(await screen.findByText("We couldn't load the safety check")).toBeVisible();
+    expect(await screen.findByText("We couldn't load the questions")).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await intro()).toBeVisible();
   });
@@ -251,25 +221,25 @@ describe('SafetyCheckScreen', () => {
       await answer(EATING, 'No');
       await answer(SURGERY, 'No');
 
-      expect(await heading("You're good to go")).toBeVisible();
+      expect(await heading("You're all set")).toBeVisible();
       expect(getScreening).not.toHaveBeenCalled();
       expect(screen.getByRole('link', { name: 'Pick your start date' })).toHaveAttribute(
         'href',
         '/signup?next=%2Fenroll%2Fcohort',
       );
-      expect(getPendingAnswers()).toEqual({ answers: ALL_NO, eligible: true });
+      expect(getPendingAnswers()).toEqual({ answers: ALL_NO });
       expect(JSON.stringify({ ...sessionStorage, ...localStorage })).not.toMatch(/under18/);
 
       // Back on the page in the same tab: how it went, not the questions again.
       unmount();
       mockUrl.query = '';
       renderWithClient(<SafetyCheckScreen />);
-      expect(await heading("You're good to go")).toBeVisible();
+      expect(await heading("You're all set")).toBeVisible();
     });
   });
 
   describe('after a guest signs up', () => {
-    beforeEach(() => setPendingAnswers({ answers: ALL_NO, eligible: true }));
+    beforeEach(() => setPendingAnswers({ answers: ALL_NO }));
 
     it('sends the answers again for their account, then goes on', async () => {
       renderWithClient(<SafetyCheckScreen />);

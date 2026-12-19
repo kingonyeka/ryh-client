@@ -9,8 +9,6 @@ describe('holdErrorMessage', () => {
     ['already_enrolled', "You're already in that cohort"],
     ['signups_not_open', "Sign-ups for that date aren't open yet"],
     ['waitlist_priority', 'People on the waitlist choose first'],
-    ['screening_required', 'Please answer the four safety questions first'],
-    ['screening_not_eligible', 'Dr. Dieter would like to see you on a call first'],
   ])('explains %s', (code, words) => {
     expect(holdErrorMessage(new ApiError(409, { code }))).toContain(words);
   });

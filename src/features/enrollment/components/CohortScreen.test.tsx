@@ -157,21 +157,6 @@ describe('CohortScreen', () => {
     expect(screen.queryByRole('radio', { name: /Mon, Jan 11, 2027/ })).not.toBeInTheDocument();
   });
 
-  it.each(['screening_required', 'screening_not_eligible'])(
-    'goes back to the safety check when the hold is refused with %s',
-    async (code) => {
-      const user = userEvent.setup();
-      jest
-        .mocked(holdPlace)
-        .mockRejectedValue(new ApiError(code === 'screening_required' ? 409 : 403, { code }));
-      await renderCohorts();
-
-      await user.click(screen.getByRole('button', { name: 'Continue' }));
-
-      await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/check'));
-    },
-  );
-
   it('offers the waitlist when no start date is open', async () => {
     const user = userEvent.setup();
     jest.mocked(getCohorts).mockResolvedValue([makeCohort({ signupsOpen: false })]);

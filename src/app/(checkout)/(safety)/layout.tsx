@@ -9,7 +9,7 @@ export default function SafetyLayout({ children }: Readonly<{ children: ReactNod
   return (
     <div className="flex min-h-dvh flex-col bg-surface">
       <QuestionHeader
-        title="Safety check · 12-Week Metabolic Reset"
+        title="A few things about you · 12-Week Metabolic Reset"
         exit={{ label: 'Exit', href: PROGRAM_HREF }}
       />
       <main className="flex-1">
