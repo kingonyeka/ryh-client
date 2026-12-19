@@ -7,10 +7,12 @@ import { Alert } from '@/components/ui/Alert';
 import { Button, type ButtonVariant } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Dialog } from '@/components/ui/Dialog';
-import { CloseIcon } from '@/components/ui/icons';
+import { CheckCircleIcon, CloseIcon } from '@/components/ui/icons';
 import { getCalendarLinks } from '@/features/enrollment';
+import { formatDate } from '@/lib/dates';
 
 import { createVisitsFeed } from '../api';
+import { useCalendarAdded } from '../calendar-added';
 
 /** The calendars the API gives: every consultation, or every class and deadline of the program. */
 export type CalendarFeed = 'consultations' | 'program';
@@ -41,6 +43,8 @@ const CALENDARS = [
 function FeedSection({ feed }: { feed: CalendarFeed }) {
   const { title, detail, create } = FEEDS[feed];
   const link = useMutation({ mutationFn: () => create() });
+  const calendar = useCalendarAdded();
+  const addedAt = calendar.addedAt(feed);
 
   return (
     <section aria-label={title} className="rounded-lg border border-border p-5">
@@ -65,6 +69,7 @@ function FeedSection({ feed }: { feed: CalendarFeed }) {
                 rel="noopener noreferrer"
                 variant="secondary"
                 size="sm"
+                onClick={() => calendar.markAdded(feed)}
               >
                 {label}
                 <span className="sr-only"> Calendar (opens in a new tab)</span>
@@ -73,16 +78,25 @@ function FeedSection({ feed }: { feed: CalendarFeed }) {
           </div>
         </div>
       ) : (
-        <Button
-          size="sm"
-          className="mt-4"
-          isLoading={link.isPending}
-          loadingLabel="Making your calendar link…"
-          onClick={() => link.mutate()}
-        >
-          Get the link
-          <span className="sr-only"> for {title.toLowerCase()}</span>
-        </Button>
+        <>
+          {addedAt && (
+            <p className="mt-4 flex items-center gap-2 text-body-sm font-semibold text-success-strong">
+              <CheckCircleIcon className="size-4" />
+              Added to your calendar on {formatDate(addedAt)}
+            </p>
+          )}
+          <Button
+            size="sm"
+            variant={addedAt ? 'secondary' : 'primary'}
+            className="mt-4"
+            isLoading={link.isPending}
+            loadingLabel="Making your calendar link…"
+            onClick={() => link.mutate()}
+          >
+            {addedAt ? 'Get a new link' : 'Get the link'}
+            <span className="sr-only"> for {title.toLowerCase()}</span>
+          </Button>
+        </>
       )}
     </section>
   );
@@ -132,6 +146,8 @@ type AddToCalendarButtonProps = {
   size?: 'sm' | 'md';
   className?: string;
   children?: ReactNode;
+  /** Once added on this browser (default "Added to calendar"). */
+  addedChildren?: ReactNode;
 };
 
 /** "Add to calendar": opens the dialog above. */
@@ -141,13 +157,23 @@ export function AddToCalendarButton({
   size = 'md',
   className,
   children = 'Add to calendar',
+  addedChildren = 'Added to calendar',
 }: AddToCalendarButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
+  // After it's been added it says so, and still opens to get a new link (feedback round 5).
+  const isAdded = useCalendarAdded().isAdded(feeds);
 
   return (
     <>
       <Button variant={variant} size={size} className={className} onClick={() => setIsOpen(true)}>
-        {children}
+        {isAdded ? (
+          <>
+            <CheckCircleIcon className="size-4" />
+            {addedChildren}
+          </>
+        ) : (
+          children
+        )}
       </Button>
       <CalendarSyncDialog isOpen={isOpen} onClose={() => setIsOpen(false)} feeds={feeds} />
     </>

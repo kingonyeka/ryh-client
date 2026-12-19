@@ -149,6 +149,7 @@ function ScheduleView({ schedule, coach }: { schedule: Schedule; coach: string }
                 feeds={['program']}
                 variant="secondary"
                 className="w-full"
+                addedChildren={name}
               >
                 {name}
               </AddToCalendarButton>
