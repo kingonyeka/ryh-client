@@ -63,11 +63,8 @@ function ReviewSkeleton() {
 
 function Review({ questionList, assessment }: LoadedAssessment) {
   const sections = buildReview(questionList, assessment);
-  const firstSection = sections[0];
-  // No reserved height here, so the list needs no ref.
-  const { isOpen, toggle, buttonId, panelId } = useAccordion<HTMLDivElement>({
-    defaultOpenIds: firstSection ? [firstSection.key] : [],
-  });
+  // No reserved height here, so the list needs no ref. Every section starts closed (feedback round 5).
+  const { isOpen, toggle, buttonId, panelId } = useAccordion<HTMLDivElement>({});
   const nothingAnsweredId = useId();
   const { answered, total } = assessment.progress;
   const isNothingAnswered = answered === 0;

@@ -108,7 +108,8 @@ test('going back to edit keeps the details already entered', async ({ page }) =>
   await expect(page).toHaveURL('/signup');
   await expect(page.getByLabel('Full name')).toHaveValue(DETAILS.fullName);
   await expect(page.getByLabel('Email address')).toHaveValue(DETAILS.email);
-  await expect(page.getByLabel('Mobile number')).toHaveValue(DETAILS.phone);
+  // The "+" is part of the field, not its text (feedback round 5).
+  await expect(page.getByLabel('Mobile number')).toHaveValue(DETAILS.phone.replace(/^\+/, ''));
 });
 
 for (const step of ['/signup/verify', '/signup/password', '/signup/done']) {

@@ -5,7 +5,6 @@ import doctorImage from '@/assets/marketing/about/dr-dieter.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ContentImage } from '@/components/ui/ContentImage';
 import {
-  ArrowRightIcon,
   CalendarIcon,
   CompassIcon,
   PhoneIcon,
@@ -66,7 +65,6 @@ function ServiceCard({ service, onNavigate }: ServiceCardProps) {
           className={`mt-2 inline-flex items-center gap-2 rounded-sm text-body-sm font-semibold text-orange-700 after:absolute after:inset-0 after:rounded-2xl hover:underline ${FOCUS_CLASSES}`}
         >
           {action}
-          <ArrowRightIcon className="size-4" />
         </Link>
       </div>
     </li>
@@ -144,7 +142,6 @@ export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
             className={`inline-flex items-center gap-2 rounded-sm font-semibold text-orange-700 hover:underline ${FOCUS_CLASSES}`}
           >
             {contact}
-            <ArrowRightIcon className="size-4" />
           </Link>
         </div>
       </div>

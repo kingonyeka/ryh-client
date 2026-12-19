@@ -63,7 +63,7 @@ describe('DetailsForm', () => {
     );
     expect(screen.getByLabelText('Mobile number (optional)')).toHaveAttribute(
       'placeholder',
-      '+1 (555) 000-0000',
+      '1 555 000 0000',
     );
   });
 
@@ -204,17 +204,17 @@ describe('DetailsForm', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('asks for the country code before calling the API', async () => {
+  it('puts the "+" in for them, and checks the number before calling the API', async () => {
     const user = userEvent.setup();
     renderForm();
 
     await user.type(screen.getByLabelText('Full name'), DETAILS.fullName);
     await user.type(screen.getByLabelText('Email address'), DETAILS.email);
-    await user.type(screen.getByLabelText('Mobile number (optional)'), '555 014 2290');
+    await user.type(screen.getByLabelText('Mobile number (optional)'), '555 01');
     await submit(user);
 
     expect(screen.getByLabelText('Mobile number (optional)')).toHaveAccessibleDescription(
-      /Start with \+ and your country code/,
+      /Enter a valid mobile number, including the country code/,
     );
     expect(mockStartSignup).not.toHaveBeenCalled();
   });
@@ -231,6 +231,7 @@ describe('DetailsForm', () => {
 
     expect(screen.getByLabelText('Full name')).toHaveValue(DETAILS.fullName);
     expect(screen.getByLabelText('Email address')).toHaveValue(DETAILS.email);
-    expect(screen.getByLabelText('Mobile number (optional)')).toHaveValue(DETAILS.phone);
+    // The "+" is part of the field, not typed.
+    expect(screen.getByLabelText('Mobile number (optional)')).toHaveValue('1 555 014 2290');
   });
 });

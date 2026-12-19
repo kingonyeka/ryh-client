@@ -1,5 +1,4 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ArrowRightIcon } from '@/components/ui/icons';
 import { Logo } from '@/components/ui/Logo';
 
 import { CTA_ROUTES, BOOK_CONSULTATION_LABEL } from '../constants';
@@ -26,10 +25,9 @@ export function MarketingHeader() {
           <ButtonLink
             href={CTA_ROUTES.book}
             size="md"
-            className="gap-2 px-6 text-label whitespace-nowrap"
+            className="px-6 text-label whitespace-nowrap"
           >
             {BOOK_CONSULTATION_LABEL}
-            <ArrowRightIcon />
           </ButtonLink>
         </div>
         <MobileMenu />

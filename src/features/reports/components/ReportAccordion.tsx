@@ -17,11 +17,9 @@ export type AccordionSection = {
   content: ReactNode;
 };
 
-/** P2·32: the parts of a report, each opening under its title; the first starts open. */
+/** P2·32: the parts of a report, each opening under its title; all start closed (feedback round 5). */
 export function ReportAccordion({ sections }: { sections: readonly AccordionSection[] }) {
-  const { isOpen, toggle, buttonId, panelId, listRef } = useAccordion<HTMLDivElement>({
-    defaultOpenIds: sections.slice(0, 1).map(({ id }) => id),
-  });
+  const { isOpen, toggle, buttonId, panelId, listRef } = useAccordion<HTMLDivElement>({});
 
   return (
     <div

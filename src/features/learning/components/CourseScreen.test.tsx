@@ -152,7 +152,8 @@ describe('CourseScreen', () => {
     );
     // Nothing plays here: progress is saved in the player.
     expect(mockApi).not.toHaveBeenCalledWith(expect.stringContaining('/lessons/'));
-    // Every lesson opens in the player.
+    // Modules start closed; every lesson opens in the player.
+    await userEvent.setup().click(screen.getByRole('button', { name: /^Module 1/ }));
     expect(screen.getByRole('link', { name: /1\.3 Lesson 1\.3/ })).toHaveAttribute(
       'href',
       `/learn/${SLUG}/lessons/lesson-13`,

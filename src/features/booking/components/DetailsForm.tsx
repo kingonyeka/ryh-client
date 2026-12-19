@@ -9,6 +9,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ArrowLeftIcon, ArrowRightIcon, MailIcon } from '@/components/ui/icons';
+import { PhoneField } from '@/components/ui/PhoneField';
 import { TextField } from '@/components/ui/TextField';
 import { getErrorCode, getFieldErrors } from '@/lib/api-client';
 
@@ -61,10 +62,12 @@ export function DetailsForm({
   const [errors, setErrors] = useState<FieldErrors>({});
 
   function handleChange(name: FieldName) {
-    return (event: ChangeEvent<HTMLInputElement>) => {
-      setValues((previous) => ({ ...previous, [name]: event.target.value }));
-      setErrors((previous) => ({ ...previous, [name]: undefined }));
-    };
+    return (event: ChangeEvent<HTMLInputElement>) => setValue(name, event.target.value);
+  }
+
+  function setValue(name: FieldName, value: string) {
+    setValues((previous) => ({ ...previous, [name]: value }));
+    setErrors((previous) => ({ ...previous, [name]: undefined }));
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -114,13 +117,16 @@ export function DetailsForm({
       <div className="flex flex-col gap-5">
         <TextField label="Full name" autoComplete="name" {...fieldProps('fullName')} />
         <TextField label="Email" type="email" autoComplete="email" {...fieldProps('email')} />
-        <TextField
+        <PhoneField
           label="Mobile phone"
-          type="tel"
           autoComplete="tel"
-          placeholder="+1 (555) 014-2290"
-          hint="For your sign-in code and appointment reminders."
-          {...fieldProps('phone')}
+          placeholder="1 555 014 2290"
+          hint="Your country code, then the number. For your sign-in code and appointment reminders."
+          name="phone"
+          value={values.phone}
+          error={errors.phone}
+          required
+          onValueChange={(phone) => setValue('phone', phone)}
         />
       </div>
 

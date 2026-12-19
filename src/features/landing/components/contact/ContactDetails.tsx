@@ -35,7 +35,8 @@ export function ContactDetails() {
       <div
         style={entrance(4)}
         className={cn(
-          'relative mt-7 aspect-3/2 w-full overflow-hidden rounded-lg md:aspect-77/30',
+          // Hidden on phones (feedback round 5).
+          'relative mt-7 hidden aspect-3/2 w-full overflow-hidden rounded-lg md:block md:aspect-77/30',
           ENTRANCE_CLASS,
         )}
       >
@@ -45,7 +46,8 @@ export function ContactDetails() {
           alt={CONTACT_HERO.imageAlt}
           fill
           loading="eager"
-          sizes="(min-width: 90rem) 38.5rem, (min-width: 64rem) 45vw, 100vw"
+          // 1px below 768px, where it's hidden: phones don't download the photo.
+          sizes="(min-width: 90rem) 38.5rem, (min-width: 64rem) 45vw, (min-width: 48rem) 100vw, 1px"
           className="object-cover object-[50%_30%]"
         />
       </div>
