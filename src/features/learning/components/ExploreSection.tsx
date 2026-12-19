@@ -3,22 +3,16 @@
 import { useId, useState, type ReactNode } from 'react';
 
 import { SegmentedControl, type SegmentedOption } from '@/components/ui/SegmentedControl';
-import { cn } from '@/lib/utils';
 
 import { matchesKind, type KindFilter } from '../learn-view';
 import type { CourseCard } from '../schemas';
 import { ExploreTile } from './CourseTile';
-import { ProgramTile } from './ProgramTile';
-
-export type ProgramOffer = { title: string; meta: string; price: string | undefined };
 
 type ExploreSectionProps = {
   id?: string;
   eyebrow?: string;
   title: string;
   courses: CourseCard[];
-  /** The 12-week program's card, for people who aren't in it. */
-  program: ProgramOffer | undefined;
   hasFilters: boolean;
   isInProgram: boolean;
   priceOf: (course: CourseCard) => string | undefined;
@@ -32,7 +26,6 @@ export function ExploreSection({
   eyebrow,
   title,
   courses,
-  program,
   hasFilters,
   isInProgram,
   priceOf,
@@ -41,15 +34,12 @@ export function ExploreSection({
   const titleId = useId();
   const [filter, setFilter] = useState<KindFilter>('all');
   const shown = courses.filter((course) => matchesKind(course, filter));
-  const showsProgram = program && (filter === 'all' || filter === 'programs');
-  const count = courses.length + (program ? 1 : 0);
   const options: SegmentedOption<KindFilter>[] = [
-    { value: 'all', label: `All · ${count}` },
-    ...(program ? [{ value: 'programs' as const, label: 'Programs' }] : []),
+    { value: 'all', label: `All · ${courses.length}` },
     { value: 'self_paced', label: 'Self-paced' },
     { value: 'short', label: 'Short courses' },
   ];
-  const isEmpty = shown.length === 0 && !showsProgram;
+  const isEmpty = shown.length === 0;
 
   return (
     <section id={id} aria-labelledby={titleId} className="mt-10 scroll-mt-24">
@@ -60,7 +50,7 @@ export function ExploreSection({
             {title}
           </h2>
         </div>
-        {hasFilters && count > 1 && (
+        {hasFilters && courses.length > 1 && (
           <div className="max-w-full overflow-x-auto">
             <SegmentedControl
               name={`${titleId}-kind`}
@@ -76,13 +66,7 @@ export function ExploreSection({
       {isEmpty ? (
         <div className="mt-6">{empty}</div>
       ) : (
-        <ul
-          className={cn(
-            'mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3',
-            showsProgram && shown.length >= 3 && 'xl:grid-cols-4',
-          )}
-        >
-          {showsProgram && <ProgramTile {...program} />}
+        <ul className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {shown.map((course) => (
             <ExploreTile
               key={course.id}

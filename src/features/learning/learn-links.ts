@@ -1,14 +1,11 @@
-/** Learn's three places: everything, the courses only, and coaching (L·A1, CE·01). */
-export type LearnPlace = 'all' | 'courses' | 'coaching';
+/** Learn's two places: the self-paced courses and live coaching (feedback round 5: no "All"). */
+export type LearnPlace = 'courses' | 'coaching';
 
-/** `?show=courses` lists the courses only. */
-export const SHOW_PARAM = 'show';
-/** `?q=` starts Learn with a search, e.g. one typed on a coaching page. */
+/** `?q=` starts Learn with a search. */
 export const SEARCH_PARAM = 'q';
 
 export const LEARN_HREFS: Record<LearnPlace, string> = {
-  all: '/learn',
-  courses: `/learn?${SHOW_PARAM}=courses`,
+  courses: '/learn',
   coaching: '/learn/coaching',
 };
 
@@ -20,6 +17,6 @@ export const classHref = (sessionId: string) =>
 export function learnSearchHref(search: string) {
   const query = search.trim();
   return query
-    ? `${LEARN_HREFS.all}?${SEARCH_PARAM}=${encodeURIComponent(query)}`
-    : LEARN_HREFS.all;
+    ? `${LEARN_HREFS.courses}?${SEARCH_PARAM}=${encodeURIComponent(query)}`
+    : LEARN_HREFS.courses;
 }
