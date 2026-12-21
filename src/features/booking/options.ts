@@ -76,7 +76,7 @@ type OptionData = {
   types?: readonly ConsultationType[];
   products?: readonly Product[];
   program?: Program;
-  /** What to show prices in (useDisplayCurrency). */
+  /** What to show prices in (CHECKOUT_CURRENCY). */
   currency: string;
 };
 

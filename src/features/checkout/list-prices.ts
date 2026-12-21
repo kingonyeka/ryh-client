@@ -1,34 +1,30 @@
-import { DEFAULT_CURRENCY } from './country';
+import { CHECKOUT_CURRENCY } from './country';
 import { formatPrice } from './products';
 
 // TODO(catalogue): the public pages are built ahead of time, so they can't wait for the API.
-// Copied from the live GET /products on 2026-12-17, in cents and kobo: change both together.
+// Copied from the live GET /products on 2026-12-17, in cents.
 const LIST_PRICES = {
-  fit: { USD: 14_900, NGN: 7_500_000 },
-  strategy: { USD: 39_700, NGN: 20_000_000 },
-  program: { USD: 149_700, NGN: 75_000_000 },
-  programInstalment: { USD: 54_900, NGN: 27_500_000 },
-  course: { USD: 29_700, NGN: 15_000_000 },
-  masterclass: { USD: 9_700, NGN: 5_000_000 },
+  fit: 14_900,
+  strategy: 39_700,
+  program: 149_700,
+  programInstalment: 54_900,
+  course: 29_700,
+  masterclass: 9_700,
 } as const;
 
 export type ListPrice = keyof typeof LIST_PRICES;
 
-/** "₦75,000" for NGN, "$149" for dollars and for currencies we have no price in. */
-export function listPrice(key: ListPrice, currency: string) {
-  const prices: Record<string, number | undefined> = LIST_PRICES[key];
-  const local = prices[currency];
-  return local === undefined
-    ? formatPrice(LIST_PRICES[key][DEFAULT_CURRENCY], DEFAULT_CURRENCY)
-    : formatPrice(local, currency);
+/** "$149" */
+export function listPrice(key: ListPrice) {
+  return formatPrice(LIST_PRICES[key], CHECKOUT_CURRENCY);
 }
 
 const PRICE_PATTERN = /\{(\w+)\}/g;
 const isListPrice = (key: string): key is ListPrice => key in LIST_PRICES;
 
 /** Fills in copy like "{program} or 3 × {programInstalment}". */
-export function fillPrices(text: string, currency: string) {
+export function fillPrices(text: string) {
   return text.replace(PRICE_PATTERN, (match, key: string) =>
-    isListPrice(key) ? listPrice(key, currency) : match,
+    isListPrice(key) ? listPrice(key) : match,
   );
 }

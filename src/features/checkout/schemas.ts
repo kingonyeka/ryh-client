@@ -50,7 +50,7 @@ export type Credit = z.infer<typeof creditListSchema>['credits'][number];
 export const quoteSchema = z.object({
   currency: z.string(),
   country: z.string(),
-  /** stripe, paystack (or fake on staging) */
+  /** Always stripe now (user, 2026-12-21). */
   provider: z.string(),
   checkoutMode: z.string(),
   items: z.array(
@@ -65,14 +65,13 @@ export const quoteSchema = z.object({
   schedule: z.array(z.object({ number: z.number(), amount: z.number() })).nullish(),
 });
 
-/** A payment to finish: mount Stripe's form (`embedded`) or open the provider's page. */
+/** A payment to finish: Stripe's form on our page (`embedded`, the only kind the app opens). */
 export const paymentSchema = z.object({
   id: z.string(),
   provider: z.string(),
   amount: z.number(),
   currency: z.string(),
-  mode: z.enum(['embedded', 'redirect']),
-  checkoutUrl: z.string().nullish(),
+  mode: z.string(),
   clientSecret: z.string().nullish(),
   publishableKey: z.string().nullish(),
 });

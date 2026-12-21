@@ -204,7 +204,6 @@ export function PaymentScreen({
         )
       }
       price={price}
-      provider={charge?.provider ?? quote.data?.provider}
       payment={payment}
       canPay={isHeld && Boolean(checkout) && Boolean(charge)}
       back={isStaffBooked ? undefined : { href: detailsHref }}

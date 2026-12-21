@@ -6,10 +6,11 @@ import { logIn } from './support/log-in';
 import { CORS_HEADERS, mockIdentityApi, mockImageOptimizer } from './support/mock-identity-api';
 import { mockPortalApi } from './support/mock-portal-api';
 
-// Coming back from Paystack is a full page load: the access token in memory is gone. The return
-// page must restore the member's session (or send the guest's X-Order-Token) before it asks for the
-// order, and ask the provider (`/sync`) before polling. Without that the API answers 404 and the
-// page says "We couldn't find your payment" (references/api-reference.md → Payments).
+// Coming back from Stripe (its return page, e.g. after a bank check) is a full page load: the
+// access token in memory is gone. The return page must restore the member's session (or send the
+// guest's X-Order-Token) before it asks for the order, and ask Stripe (`/sync`) before polling.
+// Without that the API answers 404 and the page says "We couldn't find your payment"
+// (references/api-reference.md → Payments).
 
 type Seen = { method: string; path: string; auth?: string; orderToken?: string };
 
@@ -60,7 +61,7 @@ test("a guest back from paying sends the order's token", async ({ page }) => {
   await mockIdentityApi(page);
   await mockImageOptimizer(page);
   const seen = await watchOrder(page);
-  // What checkout saved for this tab before sending them to Paystack (guest-tokens.ts).
+  // What checkout saved for this tab before Stripe's form (guest-tokens.ts).
   await page.goto('/');
   await page.evaluate(() =>
     sessionStorage.setItem('ryh.checkout', JSON.stringify({ orderToken: 'guest-order-token' })),

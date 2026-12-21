@@ -10,14 +10,13 @@ import {
 } from '@/features/checkout/api';
 import {
   EMBEDDED_PAYMENT,
+  NOT_STRIPE_PAYMENT,
   makeOrder,
-  REDIRECT_PAYMENT,
   TEST_PRODUCTS,
   TEST_QUOTE,
 } from '@/features/checkout/test-data';
 import { ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
-import { openExternalPage } from '@/lib/navigate';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
@@ -37,7 +36,6 @@ jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
   getCurrentAccount: jest.fn(),
 }));
-jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
 jest.mock('@/features/checkout/api', () => ({
   getProducts: jest.fn(),
   getQuote: jest.fn(),
@@ -73,7 +71,7 @@ describe('PaymentScreen', () => {
     jest.mocked(getOrder).mockResolvedValue(makeOrder({ pendingPayment: null }));
     jest.mocked(getProducts).mockResolvedValue(TEST_PRODUCTS);
     jest.mocked(getQuote).mockResolvedValue(TEST_QUOTE);
-    mockCreate.mockResolvedValue({ order: makeOrder(), payment: REDIRECT_PAYMENT });
+    mockCreate.mockResolvedValue({ order: makeOrder(), payment: EMBEDDED_PAYMENT });
   });
 
   it('shows what is paid for, the held time and the credit, ready to pay', async () => {
@@ -101,7 +99,7 @@ describe('PaymentScreen', () => {
     expect(order).toHaveTextContent('Due today$149');
   });
 
-  it('pays through the provider page, sending the booking and the guest details', async () => {
+  it("opens Stripe's card form, sending the booking and the guest details", async () => {
     const user = userEvent.setup();
     await renderPayment();
 
@@ -115,21 +113,18 @@ describe('PaymentScreen', () => {
       },
       expect.any(String),
     );
-    await waitFor(() =>
-      expect(openExternalPage).toHaveBeenCalledWith(REDIRECT_PAYMENT.checkoutUrl),
-    );
+    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
   });
 
-  it("shows Stripe's card form when the payment is embedded", async () => {
+  it('refuses to open anything but Stripe, and says so', async () => {
     const user = userEvent.setup();
-    mockCreate.mockResolvedValue({ order: makeOrder(), payment: EMBEDDED_PAYMENT });
+    mockCreate.mockResolvedValue({ order: makeOrder(), payment: NOT_STRIPE_PAYMENT });
     await renderPayment();
 
     await user.click(payButton());
 
-    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument();
-    expect(openExternalPage).not.toHaveBeenCalled();
+    expect(await screen.findByText(/We couldn't open the card form/)).toBeVisible();
+    expect(screen.queryByText('Stripe card form')).not.toBeInTheDocument();
   });
 
   it("keeps Stripe's form when the hold ends, and says paying still works", async () => {
@@ -152,22 +147,15 @@ describe('PaymentScreen', () => {
     expect(screen.queryByText(/You weren't charged/)).not.toBeInTheDocument();
   });
 
-  it('quotes in the local currency for a booking made in Lagos', async () => {
+  it('quotes a guest in dollars wherever the booking was made, paid through Stripe', async () => {
     jest
       .mocked(getBooking)
       .mockResolvedValue(makeBooking({ checkout: READY_CHECKOUT, timeZone: 'Africa/Lagos' }));
-    jest.mocked(getQuote).mockResolvedValue({
-      ...TEST_QUOTE,
-      currency: 'NGN',
-      country: 'NG',
-      provider: 'paystack',
-      dueToday: 22_500_000,
-    });
     await renderPayment();
 
-    expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'NG' });
-    expect(screen.getByRole('button', { name: /^Pay ₦225,000/ })).toBeInTheDocument();
-    expect(screen.getByText('Processed by Paystack · encrypted end to end')).toBeInTheDocument();
+    expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'US' });
+    expect(screen.getByRole('button', { name: /^Pay \$149/ })).toBeInTheDocument();
+    expect(screen.getByText('Processed by Stripe · encrypted end to end')).toBeInTheDocument();
   });
 
   it("quotes a member by their address, wherever the booking's time zone is", async () => {
@@ -206,7 +194,7 @@ describe('PaymentScreen', () => {
         lines: [{ name: 'Fit Consultation', kind: 'consultation', unitAmount: 14_900 }],
       }),
     );
-    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    jest.mocked(payInstallment).mockResolvedValue(EMBEDDED_PAYMENT);
     await renderPayment();
 
     expect(screen.getByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
@@ -289,7 +277,7 @@ describe('PaymentScreen', () => {
   it('retries a declined card on the same order (50)', async () => {
     const user = userEvent.setup();
     mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1&declined=1&from=profile`;
-    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    jest.mocked(payInstallment).mockResolvedValue(EMBEDDED_PAYMENT);
     await renderPayment();
 
     expect(screen.getByRole('heading', { name: 'Payment declined' })).toBeInTheDocument();
@@ -300,7 +288,7 @@ describe('PaymentScreen', () => {
 
     expect(payInstallment).toHaveBeenCalledWith('order-1', 1, expect.any(String));
     expect(mockCreate).not.toHaveBeenCalled();
-    await waitFor(() => expect(openExternalPage).toHaveBeenCalled());
+    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
   });
 
   it('lets people try again when the price fails to load', async () => {

@@ -10,7 +10,7 @@ import {
   VideoIcon,
   type IconProps,
 } from '@/components/ui/icons';
-import { formatPrice, priceOf, useDisplayCurrency, useProducts } from '@/features/checkout';
+import { formatPrice, priceOf, CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
 import type { Program } from '@/features/enrollment';
 import { courseHref, coursePrice, featuredCourse, useCourses } from '@/features/learning';
 import { cn } from '@/lib/utils';
@@ -33,7 +33,7 @@ type Offer = {
 export function WhileYouWait({ program }: { program: Program }) {
   const courses = useCourses(true);
   const products = useProducts();
-  const currency = useDisplayCurrency();
+  const currency = CHECKOUT_CURRENCY;
   const course = courses.data && featuredCourse(courses.data);
   const fit = priceOf(products.data, FIT_SLUG, currency);
   const offers: Offer[] = [

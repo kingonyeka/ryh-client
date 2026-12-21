@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { useDisplayCurrency, useProducts } from '@/features/checkout';
+import { CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
 import { useCoachingMe } from '@/features/enrollment';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
@@ -34,7 +34,7 @@ export function LearnScreen({ initialSearch = '' }: LearnScreenProps) {
   const mine = useMyCourses(isSignedIn);
   const coaching = useCoachingMe({ isEnabled: isSignedIn });
   const products = useProducts();
-  const currency = useDisplayCurrency();
+  const currency = CHECKOUT_CURRENCY;
   const now = useNow();
   const [search, setSearch] = useState(initialSearch);
 

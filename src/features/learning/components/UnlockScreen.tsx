@@ -28,7 +28,6 @@ import {
   useRememberOrder,
 } from '@/features/checkout';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
-import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 import { getErrorCode } from '@/lib/api-client';
 
 import { courseHref, unlockHref } from '../course-format';
@@ -48,7 +47,7 @@ function previewNote(watched: number) {
 
 /**
  * L·A3 `/learn/:slug/unlock`: pay for a course, on the same payment card as everything else
- * (Stripe's form, or Paystack's page). `?order=&declined=1` comes back after a declined card.
+ * (Stripe's form). `?order=&declined=1` comes back after a declined card.
  */
 export function UnlockScreen({ slug }: { slug: string }) {
   const router = useRouter();
@@ -60,13 +59,12 @@ export function UnlockScreen({ slug }: { slug: string }) {
   const account = useRequireAccount(unlockHref(slug));
   const course = useCourse(slug, Boolean(account.data));
   const products = useProducts();
-  const viewerZone = useViewerTimeZone();
-  const country = buyerCountry(account.data, viewerZone);
+  const country = buyerCountry(account.data);
   const product = course.data ? courseProduct(products.data, course.data) : undefined;
   const quote = useQuery({
     queryKey: ['checkout-quote', product?.id, country],
     queryFn: () => getQuote({ productId: product?.id ?? '', country }),
-    // Waits for the account, so the price never changes currency on screen.
+    // Waits for the account, so the country is known.
     enabled: Boolean(product) && !account.isPending,
   });
   const hasIt = course.data?.access.hasAccess === true;
@@ -145,7 +143,6 @@ export function UnlockScreen({ slug }: { slug: string }) {
       }
       note={!isDeclined && previewNote(data.progress?.completedLessons ?? 0)}
       price={price}
-      provider={charge?.provider ?? quote.data?.provider}
       payment={payment}
       canPay={Boolean(charge)}
       back={{ href: courseHref(slug) }}

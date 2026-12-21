@@ -9,7 +9,7 @@ const INSTALMENTS = 3;
 
 type AlreadySureProps = {
   products?: readonly Product[];
-  /** What to show prices in (useDisplayCurrency). */
+  /** What to show prices in (CHECKOUT_CURRENCY). */
   currency: string;
   /** Places per cohort, from the program (15 today). */
   maxPeople?: number;

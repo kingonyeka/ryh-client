@@ -3,14 +3,13 @@ import { getErrorCode } from '@/lib/api-client';
 import { PaymentNotOpenableError } from './hooks/usePayment';
 
 const MESSAGES: Record<string, string> = {
-  product_unavailable: "This can't be bought in your currency right now. Please contact us.",
-  currency_not_supported:
-    'Payments in your currency are switched off right now. Please contact us.',
+  product_unavailable: "This can't be bought right now. Please contact us.",
+  currency_not_supported: 'Payments are switched off right now. Please contact us.',
   payment_provider_unavailable: "The payment provider didn't answer. Please try again.",
   token_outdated: 'Please sign in again, then pay.',
   installment_paid: 'This payment has already gone through.',
   installments_not_allowed:
-    'Monthly payments are not available in your currency. Please go back and pay in full.',
+    'Monthly payments are not available for this. Please go back and pay in full.',
   installment_out_of_order: 'An earlier payment is still due. Please pay that one first.',
   order_not_payable: 'This order was cancelled. Please pick a time again.',
 };
@@ -18,7 +17,7 @@ const MESSAGES: Record<string, string> = {
 /** Friendly words for a payment that couldn't start. Never the raw error. */
 export function paymentErrorMessage(error: unknown) {
   if (error instanceof PaymentNotOpenableError) {
-    return "We couldn't open the payment page. Please try again.";
+    return "We couldn't open the card form. Please try again, or contact us if it keeps happening.";
   }
   return (
     MESSAGES[getErrorCode(error) ?? ''] ??

@@ -37,13 +37,12 @@ export { OrderSummarySkeleton, PaymentCardSkeleton } from './components/PaymentS
 export { PaymentSteps, type StepState } from './components/PaymentSteps';
 export { StripeCheckout } from './components/StripeCheckout';
 export { PriceText } from './components/PriceText';
-export { buyerCountry, countryFromTimeZone } from './country';
+export { buyerCountry, CHECKOUT_CURRENCY } from './country';
 export { listPrice, type ListPrice } from './list-prices';
 export { PaymentNotOpenableError, usePayment } from './hooks/usePayment';
 export { useOpenOrder, useRememberOrder } from './hooks/useOpenOrder';
 export { paymentErrorMessage } from './payment-errors';
 export { useCredits } from './hooks/useCredits';
-export { useDisplayCurrency } from './hooks/useDisplayCurrency';
 export { PRODUCTS_QUERY_KEY, useProducts } from './hooks/useProducts';
 export { creditFor, formatPrice, priceCurrency, priceOf } from './products';
 export type { Credit, Installment, Order, Payment, Product, ProductPrice, Quote } from './schemas';

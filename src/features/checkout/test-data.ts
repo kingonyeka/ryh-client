@@ -81,26 +81,24 @@ export const TEST_QUOTE: Quote = {
   dueToday: 14900,
 };
 
-/** The staging test page (or Paystack): open checkoutUrl. */
-export const REDIRECT_PAYMENT: Payment = {
+/** Stripe: mount its form with the client secret (the only kind of payment the app opens). */
+export const EMBEDDED_PAYMENT: Payment = {
   id: 'pay-1',
-  provider: 'fake',
+  provider: 'stripe',
   amount: 14900,
   currency: 'USD',
-  mode: 'redirect',
-  checkoutUrl: 'https://api.example.com/v1/dev/checkout/PAY-1',
-  clientSecret: null,
-  publishableKey: null,
-};
-
-/** Stripe: mount its form with the client secret. */
-export const EMBEDDED_PAYMENT: Payment = {
-  ...REDIRECT_PAYMENT,
-  provider: 'stripe',
   mode: 'embedded',
-  checkoutUrl: null,
   clientSecret: 'cs_test_secret',
   publishableKey: 'pk_test_key',
+};
+
+/** Anything but Stripe's form (another provider's page): the app refuses to open it. */
+export const NOT_STRIPE_PAYMENT: Payment = {
+  ...EMBEDDED_PAYMENT,
+  provider: 'paystack',
+  mode: 'redirect',
+  clientSecret: null,
+  publishableKey: null,
 };
 
 export const TEST_BOOKING_ID = '11111111-1111-4111-8111-111111111111';

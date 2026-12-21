@@ -2,14 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 import type { Order } from '../src/features/checkout/schemas';
 import { logIn } from './support/log-in';
+import { mockStripeJs, STRIPE_SECRET } from './support/mock-checkout-api';
 import { CORS_HEADERS, mockIdentityApi } from './support/mock-identity-api';
 
 // A plan's second payment, from the "Your installment is overdue" email (comms: /orders/:id),
 // against a faked API. Shapes: references/api-reference.md → Payments.
 
-const APP_ORIGIN = 'http://localhost:3100';
 const ORDER_ID = '22222222-2222-4222-8222-222222222222';
-const REFERENCE = 'PAY-E2E2';
 const AMOUNT = 54_900;
 
 function makeOrder(isPaid: boolean): Order {
@@ -96,31 +95,22 @@ async function mockPlan(page: Page) {
       json({
         payment: {
           id: 'pay-2',
-          provider: 'fake',
+          provider: 'stripe',
           amount: AMOUNT,
           currency: 'USD',
-          mode: 'redirect',
-          checkoutUrl: `${new URL(request.url()).origin}/v1/dev/checkout/${REFERENCE}`,
-          clientSecret: null,
-          publishableKey: null,
+          mode: 'embedded',
+          clientSecret: STRIPE_SECRET,
+          publishableKey: 'pk_test_e2e',
         },
       }),
     );
   });
-  // Staging's test checkout page: paying sends the browser back to the app.
-  await page.route(`**/v1/dev/checkout/${REFERENCE}`, (route) =>
-    route.fulfill({
-      status: 200,
-      headers: { 'content-type': 'text/html' },
-      body: `<!DOCTYPE html><title>Test checkout</title><form method="post" action="${REFERENCE}/pay"><button>Pay $549.00</button></form>`,
-    }),
-  );
-  await page.route(`**/v1/dev/checkout/${REFERENCE}/pay`, (route) => {
+  // Stripe's card form "paid" (mockStripeJs).
+  await mockStripeJs(page, ORDER_ID);
+  await page.route('**/v1/dev/stripe-paid', (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fallback();
     isPaid = true;
-    return route.fulfill({
-      status: 303,
-      headers: { location: `${APP_ORIGIN}/checkout/complete?order=${ORDER_ID}` },
-    });
+    return route.fulfill(json({}));
   });
 }
 
@@ -137,7 +127,7 @@ test('the overdue email leads to the payment, through log in, and back to the or
   await expect(page.getByText('A payment is overdue')).toBeVisible();
 
   await page.getByRole('button', { name: 'Pay $549.00' }).click();
-  await page.getByRole('button', { name: 'Pay $549.00' }).click();
+  await page.getByRole('button', { name: `Pay with Stripe pk_test_e2e ${STRIPE_SECRET}` }).click();
 
   await expect(page).toHaveURL(`/orders/${ORDER_ID}`);
   await expect(page.getByText('Payments under way')).toBeVisible();

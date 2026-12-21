@@ -10,11 +10,9 @@ import { CORS_HEADERS } from './mock-identity-api';
 // references/api-reference.md (the section is named next to each one); where the doc only
 // sketches a shape, the backend source was checked (staging's test payment page).
 
-const APP_ORIGIN = 'http://localhost:3100';
 const ASSESSMENT_ID = '7b0f0c8e-1d2a-4c3b-9e4f-5a6b7c8d9e01';
 const BOOKING_ID = '11111111-1111-4111-8111-111111111111';
 const ORDER_ID = '22222222-2222-4222-8222-222222222222';
-const PAYMENT_REFERENCE = 'PAY-E2E1';
 const FIT_PRICE = 14_900;
 const BOOKING_TOKEN = 'guest-booking-token';
 const ORDER_TOKEN = 'guest-order-token';
@@ -26,7 +24,11 @@ export const MEMBER_PAYMENT_PATH = `/book/payment?booking=${BOOKING_ID}`;
 export const STRIPE_SECRET = 'cs_test_e2e_secret_e2e';
 
 /** The part of Stripe.js the app uses: createEmbeddedCheckoutPage (@stripe/stripe-js 10). */
-const STRIPE_STUB = `
+/**
+ * Plays js.stripe.com: a card form whose button "pays" (POST /v1/dev/stripe-paid, which each
+ * spec's mock answers by marking its order paid) and goes where the API told Stripe to return.
+ */
+const stripeStub = (orderId: string) => `
 window.Stripe = Object.assign(function (key) {
   return {
     elements() {}, createToken() {}, createPaymentMethod() {}, confirmCardPayment() {},
@@ -40,7 +42,7 @@ window.Stripe = Object.assign(function (key) {
           button.textContent = 'Pay with Stripe ' + key + ' ' + clientSecret;
           button.onclick = async () => {
             await fetch('/v1/dev/stripe-paid', { method: 'POST' });
-            location.href = '/checkout/complete?order=${ORDER_ID}';
+            location.href = '/checkout/complete?order=' + ${JSON.stringify(orderId)};
           };
           box.append(button);
         },
@@ -50,6 +52,13 @@ window.Stripe = Object.assign(function (key) {
     },
   };
 }, { version: 'endive' });`;
+
+/** Everything is paid through Stripe's form on our page (user, 2026-12-21). */
+export async function mockStripeJs(page: Page, orderId: string) {
+  await page.route('https://js.stripe.com/**', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: stripeStub(orderId) }),
+  );
+}
 
 type State = {
   bookingStatus: 'held' | 'confirmed';
@@ -209,7 +218,7 @@ function booking(state: State) {
 }
 
 /** Payments → the order (POST /v1/checkout, GET /v1/orders/:id, POST …/sync). */
-function order(state: State, apiOrigin: string) {
+function order(state: State) {
   return {
     id: ORDER_ID,
     reference: 'ORD-E2E12345',
@@ -243,10 +252,9 @@ function order(state: State, apiOrigin: string) {
       ? null
       : {
           id: 'pay-1',
-          provider: 'fake',
-          mode: 'redirect',
-          checkoutUrl: `${apiOrigin}/v1/dev/checkout/${PAYMENT_REFERENCE}`,
-          clientSecret: null,
+          provider: 'stripe',
+          mode: 'embedded',
+          clientSecret: STRIPE_SECRET,
           expiresAt: new Date(Date.now() + 1_800_000).toISOString(),
         },
     payments: state.isPaid
@@ -274,12 +282,8 @@ function order(state: State, apiOrigin: string) {
  */
 export async function mockCheckoutApi(
   page: Page,
-  {
-    provider = 'fake',
-    isMember = false,
-  }: { provider?: 'fake' | 'stripe'; isMember?: boolean } = {},
+  { isMember = false }: { isMember?: boolean } = {},
 ) {
-  const isStripe = provider === 'stripe';
   // A member signed in on this browser before (the app's flag; the cookie itself is faked below).
   if (isMember) {
     await page.addInitScript((key) => localStorage.setItem(key, '1'), SIGNED_IN_HINT_KEY);
@@ -302,11 +306,7 @@ export async function mockCheckoutApi(
     });
   }
 
-  // Plays js.stripe.com: a card form that pays, then goes where the API told Stripe to return.
-  // A path under /v1, so the mock below marks the order paid.
-  await page.route('https://js.stripe.com/**', (route) =>
-    route.fulfill({ contentType: 'text/javascript', body: STRIPE_STUB }),
-  );
+  await mockStripeJs(page, ORDER_ID);
 
   await page.route('**/v1/**', async (route) => {
     const request = route.request();
@@ -317,28 +317,10 @@ export async function mockCheckoutApi(
     const method = request.method();
     const body = (request.postData() ? request.postDataJSON() : {}) as Record<string, unknown>;
 
-    // Staging's test checkout page (commerce: modules/dev/fake-checkout.routes.ts): Pay marks the
-    // payment paid and sends the browser back to the app.
-    if (path === `/dev/checkout/${PAYMENT_REFERENCE}`) {
-      return route.fulfill({
-        status: 200,
-        headers: { 'content-type': 'text/html' },
-        body: `<!DOCTYPE html><title>Test checkout</title><h2>Test checkout</h2>
-<form method="post" action="${PAYMENT_REFERENCE}/pay"><button>Pay $149.00</button></form>`,
-      });
-    }
     if (path === '/dev/stripe-paid') {
       state.isPaid = true;
       state.bookingStatus = 'confirmed';
       return json(route, 200, {});
-    }
-    if (path === `/dev/checkout/${PAYMENT_REFERENCE}/pay`) {
-      state.isPaid = true;
-      state.bookingStatus = 'confirmed';
-      return route.fulfill({
-        status: 303,
-        headers: { location: `${APP_ORIGIN}/checkout/complete?order=${ORDER_ID}` },
-      });
     }
 
     // Bookings and orders open only for their owner; anyone else gets a 404, as if they weren't
@@ -431,8 +413,8 @@ export async function mockCheckoutApi(
         return json(route, 200, {
           currency: 'USD',
           country: url.searchParams.get('country') ?? 'US',
-          provider,
-          checkoutMode: isStripe ? 'embedded' : 'redirect',
+          provider: 'stripe',
+          checkoutMode: 'embedded',
           items: [
             {
               productId: 'id-fit-consultation',
@@ -448,28 +430,18 @@ export async function mockCheckoutApi(
           dueToday: FIT_PRICE,
           schedule: [{ number: 1, amount: FIT_PRICE }],
         });
-      // Payments → POST /v1/checkout → 201: a redirect payment to the test checkout page.
+      // Payments → POST /v1/checkout → 201: Stripe's form on our page.
       case 'POST /checkout':
         return json(route, 201, {
-          order: order(state, url.origin),
+          order: order(state),
           payment: {
             id: 'pay-1',
-            provider,
+            provider: 'stripe',
             amount: FIT_PRICE,
             currency: 'USD',
-            ...(isStripe
-              ? {
-                  mode: 'embedded',
-                  checkoutUrl: null,
-                  clientSecret: STRIPE_SECRET,
-                  publishableKey: 'pk_test_e2e',
-                }
-              : {
-                  mode: 'redirect',
-                  checkoutUrl: `${url.origin}/v1/dev/checkout/${PAYMENT_REFERENCE}`,
-                  clientSecret: null,
-                  publishableKey: null,
-                }),
+            mode: 'embedded',
+            clientSecret: STRIPE_SECRET,
+            publishableKey: 'pk_test_e2e',
             expiresAt: new Date(Date.now() + 1_800_000).toISOString(),
           },
           credit: null,
@@ -478,7 +450,7 @@ export async function mockCheckoutApi(
       // Payments → GET /v1/orders/:id and POST /v1/orders/:id/sync: the order.
       case `GET /orders/${ORDER_ID}`:
       case `POST /orders/${ORDER_ID}/sync`:
-        return json(route, 200, order(state, url.origin));
+        return json(route, 200, order(state));
       default:
         return json(route, 404, {
           status: 404,

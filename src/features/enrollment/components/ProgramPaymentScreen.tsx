@@ -177,7 +177,6 @@ export function ProgramPaymentScreen() {
       }
       note={!isDeclined && 'Full refund up to 7 days before your cohort starts.'}
       price={price}
-      provider={charge?.provider ?? quote.data?.provider}
       payment={payment}
       canPay={isHeld && Boolean(charge)}
       back={{ onClick: () => void goBack() }}

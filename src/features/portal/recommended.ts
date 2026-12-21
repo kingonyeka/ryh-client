@@ -77,7 +77,7 @@ type RecommendedData = {
   credits?: readonly Credit[];
   profile?: Profile;
   maxPeople?: number;
-  /** What to show prices in (useDisplayCurrency). */
+  /** What to show prices in (CHECKOUT_CURRENCY). */
   currency: string;
 };
 

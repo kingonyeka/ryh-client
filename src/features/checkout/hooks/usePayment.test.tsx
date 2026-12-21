@@ -2,53 +2,46 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
-import { openExternalPage } from '@/lib/navigate';
+import { ApiError } from '@/lib/api-client';
 
-import type { Payment } from '../schemas';
-import { usePayment } from './usePayment';
-
-jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
-
-// The staging test page, as POST /checkout answers for the fake provider (api-reference →
-// Checkout: `mode: "redirect"` with a `checkoutUrl`).
-const TEST_PAGE_PAYMENT: Payment = {
-  id: 'pay-1',
-  provider: 'fake',
-  amount: 14_900,
-  currency: 'USD',
-  mode: 'redirect',
-  checkoutUrl: 'https://api.example.com/v1/dev/checkout/PAY-REF',
-  clientSecret: null,
-  publishableKey: null,
-};
+import { EMBEDDED_PAYMENT, NOT_STRIPE_PAYMENT } from '../test-data';
+import { PaymentNotOpenableError, usePayment } from './usePayment';
 
 function wrapper({ children }: { children: ReactNode }) {
   const client = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-function pageShow(persisted: boolean) {
-  const event = new Event('pageshow') as PageTransitionEvent;
-  Object.defineProperty(event, 'persisted', { value: persisted });
-  window.dispatchEvent(event);
-}
-
 describe('usePayment', () => {
-  it('stays busy while the browser leaves for the payment page', async () => {
-    const { result } = renderHook(() => usePayment(() => Promise.resolve(TEST_PAGE_PAYMENT)), {
+  it("gives Stripe's card form its secret and key", async () => {
+    const { result } = renderHook(() => usePayment(() => Promise.resolve(EMBEDDED_PAYMENT)), {
       wrapper,
     });
 
     act(() => result.current.mutate());
 
     await waitFor(() =>
-      expect(openExternalPage).toHaveBeenCalledWith(TEST_PAGE_PAYMENT.checkoutUrl),
+      expect(result.current.embedded).toEqual({
+        clientSecret: 'cs_test_secret',
+        publishableKey: 'pk_test_key',
+      }),
     );
-    expect(result.current.isBusy).toBe(true);
+    expect(result.current.isBusy).toBe(false);
+  });
+
+  it('refuses anything but Stripe (user: Stripe only)', async () => {
+    const { result } = renderHook(() => usePayment(() => Promise.resolve(NOT_STRIPE_PAYMENT)), {
+      wrapper,
+    });
+
+    act(() => result.current.mutate());
+
+    await waitFor(() => expect(result.current.error).toBeInstanceOf(PaymentNotOpenableError));
+    expect(result.current.embedded).toBeNull();
   });
 
   it('uses a new key once the API has answered, so a later click is a new payment', async () => {
-    const start = jest.fn().mockResolvedValue(TEST_PAGE_PAYMENT);
+    const start = jest.fn().mockResolvedValue(EMBEDDED_PAYMENT);
     const { result } = renderHook(() => usePayment(start), { wrapper });
 
     act(() => result.current.mutate());
@@ -59,17 +52,16 @@ describe('usePayment', () => {
     expect(start.mock.calls[1]?.[0]).not.toBe(start.mock.calls[0]?.[0]);
   });
 
-  it('is ready again when Back restores the page from the browser cache', async () => {
-    const { result } = renderHook(() => usePayment(() => Promise.resolve(TEST_PAGE_PAYMENT)), {
-      wrapper,
-    });
+  it('asks again with the same key while the API is still processing (409)', async () => {
+    const start = jest
+      .fn()
+      .mockRejectedValueOnce(new ApiError(409, { code: 'idempotency_in_progress' }))
+      .mockResolvedValue(EMBEDDED_PAYMENT);
+    const { result } = renderHook(() => usePayment(start), { wrapper });
+
     act(() => result.current.mutate());
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    act(() => pageShow(false));
-    expect(result.current.isBusy).toBe(true);
-
-    act(() => pageShow(true));
-    expect(result.current.isBusy).toBe(false);
+    await waitFor(() => expect(result.current.isSuccess).toBe(true), { timeout: 3000 });
+    expect(start.mock.calls[1]?.[0]).toBe(start.mock.calls[0]?.[0]);
   });
 });

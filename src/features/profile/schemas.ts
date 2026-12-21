@@ -68,7 +68,7 @@ export const receiptSchema = z.object({
   currency: z.string(),
   amount: z.number(),
   refunded: z.number(),
-  /** "Paystack", "Stripe". */
+  /** "Stripe" (older payments may say "Paystack"). */
   paymentMethod: z.string(),
   installment: z.object({ number: z.number(), count: z.number() }).nullish(),
   lines: z.array(z.object({ name: z.string(), amount: z.number() })),

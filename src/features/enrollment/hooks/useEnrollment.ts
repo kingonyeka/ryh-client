@@ -4,7 +4,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { buyerCountry, getQuote, useProducts } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
-import { useViewerTimeZone } from '@/hooks/useViewerTimeZone';
 
 import {
   getAssignments,
@@ -122,15 +121,14 @@ export function useProgramDates(id: string | undefined) {
 }
 
 /**
- * The program's product and its price for a plan (1 = in full, 3 = monthly), in the currency the
- * member pays in: their address's country, else a guess from their time zone.
+ * The program's product and its price for a plan (1 = in full, 3 = monthly), in US dollars. The
+ * quote still takes a country: the member's address, else the US.
  */
 export function useProgramQuote(installments: number) {
   const account = useAccount();
-  const viewerZone = useViewerTimeZone();
   const products = useProducts();
   const product = products.data?.find((item) => item.slug === PROGRAM_SLUG);
-  const country = buyerCountry(account.data, viewerZone);
+  const country = buyerCountry(account.data);
   const quote = useQuery({
     queryKey: ['checkout-quote', product?.id, country, installments],
     queryFn: () => {

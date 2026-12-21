@@ -17,7 +17,7 @@ type OtherWaysProps = {
   alternatives: readonly Offer[];
   primarySlug: string;
   products?: readonly Product[];
-  /** What to show prices in (useDisplayCurrency). */
+  /** What to show prices in (CHECKOUT_CURRENCY). */
   currency: string;
 };
 

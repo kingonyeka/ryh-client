@@ -7,7 +7,7 @@ import { useRef } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { CheckIcon } from '@/components/ui/icons';
-import { useDisplayCurrency, useProducts } from '@/features/checkout';
+import { CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
 import { PROGRAM_SLUG } from '@/features/enrollment';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { getErrorCode } from '@/lib/api-client';
@@ -55,7 +55,7 @@ export function CourseScreen({ slug }: { slug: string }) {
   const account = useRequireAccount(courseHref(slug));
   const course = useCourse(slug, Boolean(account.data));
   const products = useProducts();
-  const currency = useDisplayCurrency();
+  const currency = CHECKOUT_CURRENCY;
   const playerRef = useRef<HTMLDivElement>(null);
   const playing = course.data ? pickPreview(course.data, asked) : undefined;
   const lesson = useLesson(slug, playing?.id);

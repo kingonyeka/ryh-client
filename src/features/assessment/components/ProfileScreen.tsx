@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { priceOf, useDisplayCurrency, useProducts } from '@/features/checkout';
+import { priceOf, CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
 import { useProgram } from '@/features/enrollment';
 import { useAccount } from '@/hooks/useAccount';
 import { getErrorCode } from '@/lib/api-client';
@@ -48,7 +48,7 @@ type ProfileViewProps = {
 function ProfileView({ profile, assessmentId, firstName, isMember }: ProfileViewProps) {
   const isLocked = profile.drivers.some((driver) => driver.score === null);
   const products = useProducts();
-  const currency = useDisplayCurrency();
+  const currency = CHECKOUT_CURRENCY;
   const program = useProgram();
   const { primary, alternatives } = profile.recommendation;
 
