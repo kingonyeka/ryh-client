@@ -63,18 +63,18 @@ is missing or invalid). Both are public and inlined at build time, so set them b
 
 ## 2. Status at a glance
 
-| Area                                                           | Status                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Marketing site (9 pages)                                       | **Built** to the Figma frames at 1440 and 393, responsive 320–2880+. Content is typed constants                                                                                                                                                                                                                                                                                                                                                 |
-| Sign-up (3 steps + done)                                       | **Built**, wired to the identity API                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Log in (password, sign-in link), forgot / reset password       | **Built**, wired to the identity API                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Google / Apple sign-in                                         | Google **built** (Google's own button + `POST /auth/google`), live once `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple "coming soon"                                                                                                                                                                                                                                                                                                              |
-| Session handling                                               | **Built**: access token in memory, refresh token in an httpOnly cookie, silent refresh                                                                                                                                                                                                                                                                                                                                                          |
-| Portal home                                                    | **Built** for a new member with nothing booked (D·00); real dashboard to come                                                                                                                                                                                                                                                                                                                                                                   |
-| Profile & settings (4 pages)                                   | **Built**, wired to the account API; billing history and receipts on the orders API (commerce)                                                                                                                                                                                                                                                                                                                                                  |
-| Contact form                                                   | **Built**, sends to `POST /contact` (signed-in members send their token)                                                                                                                                                                                                                                                                                                                                                                        |
-| Assessment, profile, booking and checkout                      | **Built** on the API: questions, profile, choose, pick a time (holds), details, pay (Stripe embedded / Paystack redirect), processing, declined, confirmation, and the booking email's sign-in link (`/auth/booking-link`). the 12-week program (start date and plan, payment, you're in, waitlist); sign-up and log-in return to ?next=. Linked from the landing pages and the portal; care-team bookings are paid at `/consultations/:id/pay` |
-| Courses, messaging, video, real-time (Socket.IO), CSP, hosting | Not started                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Area                                                     | Status                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Marketing site (9 pages)                                 | **Built** to the Figma frames at 1440 and 393, responsive 320–2880+. Content is typed constants                                                                                                                                                                                                                                                                                                                                                   |
+| Sign-up (3 steps + done)                                 | **Built**, wired to the identity API                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Log in (password, sign-in link), forgot / reset password | **Built**, wired to the identity API                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Google / Apple sign-in                                   | Google **built** (Google's own button + `POST /auth/google`), live once `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set; Apple "coming soon"                                                                                                                                                                                                                                                                                                                |
+| Session handling                                         | **Built**: access token in memory, refresh token in an httpOnly cookie, silent refresh                                                                                                                                                                                                                                                                                                                                                            |
+| Portal home                                              | **Built** for a new member with nothing booked (D·00); real dashboard to come                                                                                                                                                                                                                                                                                                                                                                     |
+| Profile & settings (4 pages)                             | **Built**, wired to the account API; billing history and receipts on the orders API (commerce)                                                                                                                                                                                                                                                                                                                                                    |
+| Contact form                                             | **Built**, sends to `POST /contact` (signed-in members send their token)                                                                                                                                                                                                                                                                                                                                                                          |
+| Assessment, profile, booking and checkout                | **Built** on the API: questions, profile, choose, pick a time (holds), details, pay (Stripe embedded / Paystack redirect), processing, declined, confirmation, and the booking email's sign-in link (`/auth/booking-link`); the 12-week program (start date and plan, payment, you're in, waitlist); sign-up and log-in return to `?next=`. Linked from the landing pages and the portal; care-team bookings are paid at `/consultations/:id/pay` |
+| Courses, messaging, video, real-time (Socket.IO), CSP    | Not started                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ---
 
@@ -82,25 +82,28 @@ is missing or invalid). Both are public and inlined at build time, so set them b
 
 Route groups (folders in brackets) share a layout and don't appear in the URL.
 
-| Group         | Layout                                                                                                                   | Access                                                                               |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `(marketing)` | `MarketingHeader` (pinned to the top) + `MarketingFooter`                                                                | Public; `/` sends logged-in members to `/home`                                       |
-| `(auth)`      | `AuthFrame` (split screen that fits one laptop viewport); sign-up and log-in each keep their state in a context provider | Public; `/login`, `/signup` and `/forgot-password` send signed-in members to `/home` |
-| `(portal)`    | `PortalShell` (portal header); `/profile/*` adds the settings side menu                                                  | Signed in; signed-out visitors are sent to `/login`                                  |
-| `(dev)`       | None                                                                                                                     | Development and test builds only; **404 in production**                              |
+| Group         | Layout                                                                                                                                          | Access                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `(marketing)` | `MarketingHeader` (pinned to the top) + `MarketingFooter`                                                                                       | Public; `/` sends logged-in members to `/home`                                                                     |
+| `(auth)`      | `AuthFrame` (split screen that fits one laptop viewport); sign-up and log-in each keep their state in a context provider                        | Public; `/login`, `/signup` and `/forgot-password` send signed-in members to `/home`                               |
+| `(portal)`    | `PortalShell` (portal header); `/profile/*` adds the settings side menu                                                                         | Signed in; signed-out visitors are sent to `/login`                                                                |
+| `(checkout)`  | `(questions)`: assessment header + footer; `(steps)`: `CheckoutHeader` (stepper, Secure checkout, Help); `(confirmation)`: logo + Help + footer | Public; the 12-week program (`/enroll/*`) needs an account (signed-out people go to `/signup?next=/enroll/cohort`) |
+| `(dev)`       | None                                                                                                                                            | Development and test builds only; **404 in production**                                                            |
 
 Every page exports `metadata`; titles use the template `"%s | Reclaim Your Health"`.
 
 ### 3.1 Marketing (public)
 
 All copy, prices and images are typed constants in `src/features/landing/content/` until the
-catalogue API exists. Buttons for features that aren't built (assessment, booking, checkout,
-course player) are `ComingSoonButton`s: drawn as designed, announced as
+catalogue API exists. The calls to action go into the flows below ("Take the free assessment" →
+`/assessment`, "Book a Consultation" → `/book`, the consultation cards → their times, the
+program → `/enroll/cohort`; `CTA_ROUTES` in `src/features/landing/constants.ts`). Only the
+course player's buttons are still `ComingSoonButton`s: drawn as designed, announced as
 "coming soon" and inert.
 
 | Route                 | Page                           | What's on it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | --------------------- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                   | Landing                        | Hero with rotating member reviews; "six drivers" explorer (tabs, ←/→ arrows; no auto-advance); consultations (`#consultations`: 30-min Fit and 75-min Strategy, booking coming soon); 12-week teaser with the next cohort on a patterned navy background; courses (two course cards, "Every course includes", "Browse all courses" → `/courses`); member stories carousel; FAQ; closing band. "Create an Account" → `/signup`                                                                                                                                               |
+| `/`                   | Landing                        | Hero with rotating member reviews; "six drivers" explorer (tabs, ←/→ arrows; no auto-advance); consultations (`#consultations`: 30-min Fit and 75-min Strategy, each → its times at `/book/time`); 12-week teaser with the next cohort on a patterned navy background; courses (two course cards, "Every course includes", "Browse all courses" → `/courses`); member stories carousel; FAQ; closing band. "Create an Account" → `/signup`                                                                                                                                  |
 | `/about`              | About                          | Values, Dr. Dieter's story timeline, physician section (`#physician`), how we work, contact band                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `/coaching`           | The 12-Week Metabolic Reset    | Hero + next-cohort card (cohorts start the 2nd Monday of Jan / Apr / Jul / Oct; the site moves on to the next one when a cohort's month arrives), fit check, "15 places" steps, 12 modules (`#modules`), a typical week, coach and quote, FAQ                                                                                                                                                                                                                                                                                                                               |
 | `/courses`            | Courses                        | Featured course, search over the course cards (with empty state), comparison table, free video                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -113,7 +116,7 @@ course player) are `ComingSoonButton`s: drawn as designed, announced as
 Header (pinned to the top while scrolling; full width with the portal header's padding): Home,
 About, Coaching, Courses, Products, Contact (the current page is marked `aria-current`), then an
 outline "Sign in" → `/login`, or "Dashboard" → `/home` for a signed-in member (`HeaderAccountLink`),
-and "Book a Consultation" (coming soon). Signed-in members can read the marketing pages; the logo
+and "Book a Consultation" → `/book`. Signed-in members can read the marketing pages; the logo
 always goes to `/`. Below 1200px the links move into a menu
 panel (Esc closes it). Footer columns: Services (both consultations → `/#consultations`, 12-Week
 Metabolic Reset → `/coaching`), Courses (all → `/courses`), Company (About, Our physician →
@@ -140,7 +143,39 @@ The in-between steps (`/signup/verify`, `/signup/password`, `/login/link-sent`,
 they send the visitor back to the flow's first step. The email-link routes use the identity
 service's link format (`?token=…`).
 
-### 3.3 Portal (signed in)
+### 3.3 Assessment, booking and checkout (public)
+
+The assessment and booking work for guests: their assessment, booking and order tokens live in
+sessionStorage through `src/features/checkout/guest-tokens.ts` only (the approved exception; no
+answers or health data), and are cleared once the booking is confirmed. Members send their access
+token. Pages that come from the URL (`?booking=`, `?order=`) read it in the browser.
+
+| Route                                    | Screen                                                   | Backend calls                                                                                                                    |
+| ---------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `/assessment`                            | Intro                                                    | `POST /assessments` (creates or resumes)                                                                                         |
+| `/assessment/[question]`                 | The 6 questions (`main-goal` … `emotional-eating`)       | `GET /assessment/questions`, `PUT /assessments/:id/answers/:key` (saved as they change)                                          |
+| `/assessment/done`, `/assessment/review` | All done, review the answers                             | `GET /assessments/:id`, `POST …/submit`                                                                                          |
+| `/assessment/profile`                    | Profile, radar, recommendation                           | `GET …/profile`, `GET …/profile/pdf`, `POST …/profile/email`, `GET /products`                                                    |
+| `/book`                                  | Choose how to start (`?option=`)                         | `GET /consultations/types`, `GET /products`, `GET /coaching/program`                                                             |
+| `/book/time?type=`                       | Pick a time (10-minute hold)                             | `GET /consultations/availability`, `POST` / `PATCH /bookings`, `DELETE /bookings/:id/hold`                                       |
+| `/book/details?booking=`                 | Your details                                             | `GET /bookings/:id`, `PUT /bookings/:id/details`                                                                                 |
+| `/book/payment?booking=`                 | Pay securely; Payment declined (`&declined=1`)           | `GET /checkout/quote`, `POST /checkout`, `POST /orders/:id/installments/1/pay` (Retry)                                           |
+| `/checkout/complete?order=`              | Processing (the provider's return page)                  | `POST /orders/:id/sync`, `GET /orders/:id`, then the booking or `GET /coaching/me`                                               |
+| `/checkout/cancelled?order=`             | Back from the provider without paying                    | `GET /orders/:id` → the payment page, or Payment declined                                                                        |
+| `/book/confirmed?booking=`               | You're booked                                            | `GET /bookings/:id`, `GET /orders/:id`                                                                                           |
+| `/auth/booking-link?token=`              | Sign in from the booking email (code, optional password) | `POST /auth/booking-link`, `…/resend`, `…/confirm`; expired → `POST /auth/magic-link`                                            |
+| `/consultations/:id/pay?token=`          | Pay for a call the care team booked                      | As `/book/payment` (the guest's `token` is the booking token)                                                                    |
+| `/enroll/cohort`                         | Start date and payment plan (members)                    | `GET /coaching/cohorts`, `GET /checkout/quote` (1 and 3 payments), `POST /coaching/cohorts/:id/holds`, `POST /coaching/waitlist` |
+| `/enroll/payment?hold=&plan=`            | Pay for the program (15-minute place hold)               | `GET /coaching/me`, `POST /checkout` (with `installments`), `DELETE /coaching/holds/:id`                                         |
+| `/enroll/confirmed?order=`               | You're in                                                | `GET /orders/:id`, `GET /coaching/cohorts`, `POST /coaching/calendar`                                                            |
+
+**Payments:** the country (guessed from the booking's time zone, or the member's address) picks
+the currency. Nigeria, Ghana, Kenya and South Africa pay through Paystack (a redirect); everyone
+else pays USD through Stripe, whose card form is embedded on the page (`@stripe/react-stripe-js`;
+Stripe.js loads only when the form is shown). On staging, every payment goes to the API's test
+checkout page.
+
+### 3.4 Portal (signed in)
 
 | Route                    | Screen                | Backend calls                                                                                                          |
 | ------------------------ | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -152,7 +187,7 @@ service's link format (`?token=…`).
 
 Log out (portal header menu) calls `POST /auth/logout` and clears the in-memory token.
 
-### 3.4 Other
+### 3.5 Other
 
 | Route            | What                                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------------ |
@@ -186,33 +221,43 @@ Decided and built (`src/lib/auth`):
   sessionStorage.
 - The **refresh token is an httpOnly cookie** set by the API. On `token_expired`, `api()` calls
   `POST /auth/refresh` once (shared by concurrent requests) and retries.
-- Sign-up step 3, password log-in and the sign-in link all start a session with
-  `startSession()`. A page reload restores it through the refresh cookie.
+- Sign-up step 3, password log-in, Google, the sign-in link and the booking email's link all start
+  a session through `useStartSession()`. A page reload restores it through the refresh cookie.
+  Starting a session also moves an assessment taken as a guest in this tab onto the account
+  (`POST /assessments/:id/claim`).
+- Pages that need an account send people to `/signup?next=…` (or `/login?next=…`); sign-up,
+  log-in, Google and `RedirectIfSignedIn` come back to `next` when it's a path on this site
+  (`src/lib/next-path.ts`).
 - `useRequireAccount()` guards portal pages; `RedirectIfSignedIn` keeps signed-in members off the
   auth pages (log in, sign-up, forgot password), not off the marketing pages.
 
 ### 4.3 Endpoints in use
 
-| Endpoint                                                    | Used by                                     |
-| ----------------------------------------------------------- | ------------------------------------------- |
-| `POST /auth/register`                                       | `/signup`                                   |
-| `POST /auth/register/verify`                                | `/signup/verify`                            |
-| `POST /auth/register/resend`                                | `/signup/verify`                            |
-| `POST /auth/register/complete`                              | `/signup/password`                          |
-| `POST /auth/login`                                          | `/login`                                    |
-| `POST /auth/magic-link`                                     | `/login`, `/login/link-sent`                |
-| `POST /auth/magic-link/verify`                              | `/auth/sign-in-link`                        |
-| `POST /auth/google`                                         | `/login`, `/signup` (Google's button)       |
-| `POST /auth/password/forgot`                                | `/forgot-password`, `/forgot-password/sent` |
-| `POST /auth/password/reset/check`                           | `/auth/reset-password`                      |
-| `POST /auth/password/reset`                                 | `/auth/reset-password`                      |
-| `POST /auth/refresh`                                        | `api()` (silent refresh)                    |
-| `POST /auth/logout`                                         | Portal header                               |
-| `GET /account/me`                                           | Every portal page                           |
-| `PATCH /account/profile`                                    | `/profile`                                  |
-| `PUT` / `DELETE /account/photo`, `POST /account/photo/undo` | `/profile`                                  |
-| `POST /account/password`                                    | `/profile/security`                         |
-| `GET` / `PUT` / `DELETE /account/notification-preferences`  | `/profile/notifications`                    |
+| Endpoint                                                        | Used by                                                        |
+| --------------------------------------------------------------- | -------------------------------------------------------------- |
+| `POST /auth/register`                                           | `/signup`                                                      |
+| `POST /auth/register/verify`                                    | `/signup/verify`                                               |
+| `POST /auth/register/resend`                                    | `/signup/verify`                                               |
+| `POST /auth/register/complete`                                  | `/signup/password`                                             |
+| `POST /auth/login`                                              | `/login`                                                       |
+| `POST /auth/magic-link`                                         | `/login`, `/login/link-sent`                                   |
+| `POST /auth/magic-link/verify`                                  | `/auth/sign-in-link`                                           |
+| `POST /auth/google`                                             | `/login`, `/signup` (Google's button)                          |
+| `POST /auth/password/forgot`                                    | `/forgot-password`, `/forgot-password/sent`                    |
+| `POST /auth/password/reset/check`                               | `/auth/reset-password`                                         |
+| `POST /auth/password/reset`                                     | `/auth/reset-password`                                         |
+| `POST /auth/refresh`                                            | `api()` (silent refresh)                                       |
+| `POST /auth/logout`                                             | Portal header                                                  |
+| `GET /account/me`                                               | Every portal page                                              |
+| `PATCH /account/profile`                                        | `/profile`                                                     |
+| `PUT` / `DELETE /account/photo`, `POST /account/photo/undo`     | `/profile`                                                     |
+| `POST /account/password`                                        | `/profile/security`                                            |
+| `GET` / `PUT` / `DELETE /account/notification-preferences`      | `/profile/notifications`                                       |
+| `GET /orders`, `GET` / `POST …/payments/:id/receipt[/email]`    | `/profile/payments`                                            |
+| `POST /contact`                                                 | `/contact`                                                     |
+| `POST /assessments/:id/claim`                                   | Any sign-in, with a guest assessment                           |
+| Assessment, consultations, bookings, checkout, orders, coaching | The pages in [3.3](#33-assessment-booking-and-checkout-public) |
+| `POST /auth/booking-link`, `…/resend`, `…/confirm`              | `/auth/booking-link`                                           |
 
 Profile photos are served from `res.cloudinary.com` (allowed in `next.config.ts` →
 `images.remotePatterns`).
@@ -221,10 +266,10 @@ Profile photos are served from `res.cloudinary.com` (allowed in `next.config.ts`
 
 These screens are built against a typed stand-in and switch over by changing one function:
 
-| Needed endpoint                                                  | Where it plugs in                                                                               |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Catalogue: cohorts, course and consultation prices               | `src/features/landing/content/{cohort,courses,coaching}.ts`, `src/features/portal/constants.ts` |
-| `POST /auth/google`, Apple (`503 provider_not_configured` today) | `SocialButtons` (`src/components/ui/SocialButtons.tsx`)                                         |
+| Needed endpoint                                                                                                                                | Where it plugs in                                                                               |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Catalogue on the marketing pages: cohorts, course and consultation prices (the flows in 3.3 already use `GET /products` and `GET /coaching/*`) | `src/features/landing/content/{cohort,courses,coaching}.ts`, `src/features/portal/constants.ts` |
+| Apple sign-in (`503 provider_not_configured` today)                                                                                            | `SocialButtons` (`src/components/ui/SocialButtons.tsx`)                                         |
 
 ---
 
@@ -238,6 +283,7 @@ src/
 │   ├── (marketing)/        9 public pages
 │   ├── (auth)/             sign-up, log-in, password reset
 │   ├── (portal)/           home, profile & settings
+│   ├── (checkout)/         assessment, booking, payment, confirmation, the 12-week program
 │   ├── (dev)/design-system
 │   ├── api/health/
 │   ├── globals.css         Tailwind v4 @theme: every colour, type, shadow and breakpoint token
@@ -249,14 +295,18 @@ src/
 │   ├── auth/               log in, sign-in link, forgot / reset password
 │   ├── portal/             portal shell and home
 │   ├── profile/            profile & settings, photo crop/upload, security, notifications, billing
+│   ├── assessment/         the questions, review, profile and recommendation
+│   ├── booking/            choose, pick a time, details, pay, processing, booked
+│   ├── checkout/           quotes, checkout, orders, guest tokens, the shared payment card (Stripe)
+│   ├── enrollment/         the 12-week program: start date, plan, payment, waitlist, you're in
 │   └── design-system/      the /design-system preview
 ├── components/ui/          Generic UI with no domain knowledge (+ icons/)
 ├── assets/marketing/       Content photos, imported in code for blur-up placeholders
-├── hooks/                  Hooks shared by 2+ features (account, session, countdown, logout, accordion)
-├── lib/                    api-client, auth/ (session), money, schemas, utils (cn, FONT_SIZES)
+├── hooks/                  Hooks shared by 2+ features (account, session, countdown, hold timer, next path, logout, accordion)
+├── lib/                    api-client, auth/ (session), money, schemas, next-path, save-file, utils (cn, FONT_SIZES)
 ├── test/render.tsx         renderWithClient(): fresh QueryClient + ToastProvider for tests
 └── env.ts                  Validated env vars (import { env } from '@/env')
-e2e/                        Playwright specs + support/ (identity API mock, log-in helper)
+e2e/                        Playwright specs + support/ (identity and checkout API mocks, log-in helper)
 public/                     Static files served as they are (logos, icons)
 docs/ONBOARDING.md          Onboarding guide for new developers
 ```
@@ -343,9 +393,12 @@ decisions and open questions for the designer, per flow. Ask for a copy if you n
   `fetch` is mocked as in `src/lib/api-client.test.ts`.
 - **E2E tests** (`e2e/`) use role-based locators. Auth and portal specs run against a mocked
   identity API (`e2e/support/mock-identity-api.ts`), so they need no backend.
-  `e2e/marketing.spec.ts` checks every marketing page's title and h1, that every internal link
-  and `#section` exists, header / footer / mobile-menu click-throughs, coming-soon actions and no
-  horizontal scroll at 320px.
+  `e2e/assessment.spec.ts` and `e2e/booking.spec.ts` click through as a guest against a faked
+  assessment, booking and checkout API (`e2e/support/mock-checkout-api.ts`, shaped like the API
+  reference), paying on the staging test checkout page. `e2e/marketing.spec.ts` checks every
+  marketing page's title and h1, that every internal link and `#section` exists, header / footer /
+  mobile-menu click-throughs, the course player's coming-soon actions and no horizontal scroll at
+  320px.
 
 ---
 
@@ -360,8 +413,9 @@ decisions and open questions for the designer, per flow. Ask for a copy if you n
   `docker compose up --build` runs it on 3100.
 - **Hosting:** Render (`render.yaml`), live at `https://ryh-client.onrender.com`, against the
   staging API. GitHub Actions deploys it after CI passes on `main`.
-- **No Content Security Policy yet:** add one once the payment, video and analytics scripts are
-  known.
+- **No Content Security Policy yet:** add one once the video and analytics scripts are known. It
+  must allow Stripe (`js.stripe.com` for scripts and frames, `api.stripe.com` for requests), the
+  only third-party script today, loaded on the payment pages only.
 
 ---
 
@@ -376,7 +430,7 @@ Search the code for the tag to find each spot.
 | `TODO(content)`   | Client           | Real contact, privacy and legal addresses and phone; social profile URLs (footer icons shown, not linked); Unicity prices and products re-checked when Unicity changes them; photos for 3 reviewers and 2× driver photos |
 | `TODO(copy)`      | Client           | Draft FAQ answers (landing 2–4, coaching 2–5); cookie wording in the privacy policy                                                                                                                                      |
 | Google origins    | Backend          | `http://localhost:3100` and `https://ryh-client.onrender.com` in the Google console's "Authorized JavaScript origins" (staging CORS already allows both)                                                                 |
-| Not started       | Planning         | Course player, messaging and notifications (Socket.IO), video consultations, CSP (Stripe needs js.stripe.com), hosting                                                                                                   |
+| Not started       | Planning         | Course player, messaging and notifications (Socket.IO), video consultations, CSP (Stripe needs js.stripe.com)                                                                                                            |
 
 ---
 
