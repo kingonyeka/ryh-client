@@ -58,7 +58,7 @@ test.describe('with the identity API', () => {
     await expect(page.getByRole('heading', { name: 'No consultations booked yet' })).toBeVisible();
   });
 
-  test('home has the portal header: its tabs, the bell to come and the member menu', async ({
+  test('home has the portal header: its tabs, the notifications bell and the member menu', async ({
     page,
   }) => {
     await logIn(page, 'test@example.com', VALID_PASSWORD);
@@ -73,7 +73,7 @@ test.describe('with the identity API', () => {
     );
     await expect(nav.getByRole('link', { name: 'Messages' })).toHaveAttribute('href', '/messages');
     await expect(nav.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/learn');
-    await expect(page.getByRole('button', { name: 'Notifications' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: /^Notifications/ })).toBeEnabled();
 
     await page.getByRole('button', { name: 'Jane, account menu' }).click();
     await expect(page.getByRole('menuitem', { name: 'Profile & Settings' })).toBeFocused();

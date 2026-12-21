@@ -1,17 +1,17 @@
 'use client';
 
-import { BellIcon } from '@/components/ui/icons';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Logo } from '@/components/ui/Logo';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { NotificationBell } from '@/features/notifications';
 import { useAccount } from '@/hooks/useAccount';
 
 import { PortalTabs } from './PortalTabs';
 import { UserMenu } from './UserMenu';
 
 /**
- * D·00 top bar: logo, tabs (from 1200px; below that they sit in the bottom bar), a bell that
- * isn't live yet, and the member's menu once their account has loaded.
+ * D·00 top bar: logo, tabs (from 1200px; below that they sit in the bottom bar), and once the
+ * account has loaded, the notifications bell and the member's menu.
  */
 export function PortalHeader() {
   const account = useAccount();
@@ -21,15 +21,7 @@ export function PortalHeader() {
       <Logo className="h-8 lg:h-10" />
       <PortalTabs variant="top" />
       <div className="flex items-center gap-3">
-        {/* Notifications aren't built yet. */}
-        <button
-          type="button"
-          disabled
-          aria-label="Notifications"
-          className="flex size-10 items-center justify-center rounded-lg text-on-brand-muted lg:size-11 lg:border lg:border-on-brand/20 lg:bg-on-brand/5"
-        >
-          <BellIcon className="size-5" />
-        </button>
+        {account.data && <NotificationBell />}
         {account.data ? (
           <UserMenu account={account.data} />
         ) : account.isSuccess ? (

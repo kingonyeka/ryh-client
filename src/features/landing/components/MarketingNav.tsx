@@ -7,7 +7,7 @@ import { ChevronDownIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 import { NAV_LINKS } from '../constants';
-import { useHeaderMenu } from '../hooks/useHeaderMenu';
+import { useHeaderMenu } from '@/hooks/useHeaderMenu';
 
 import { ServicesPanel } from './ServicesPanel';
 

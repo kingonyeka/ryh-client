@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { BOOK_CONSULTATION_LABEL, CTA_ROUTES, NAV_LINKS } from '../constants';
 import { getNextCohort } from '../content/cohort';
 import { getServices, SERVICES_MENU } from '../content/services';
-import { useHeaderMenu } from '../hooks/useHeaderMenu';
+import { useHeaderMenu } from '@/hooks/useHeaderMenu';
 import { HeaderAccountLink } from './HeaderAccountLink';
 
 const FOCUS_CLASSES =

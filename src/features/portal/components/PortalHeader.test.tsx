@@ -27,14 +27,16 @@ jest.mock('@/lib/auth', () => ({
 const mockGetCurrentAccount = jest.mocked(getCurrentAccount);
 
 describe('PortalHeader', () => {
-  it('shows the logo, a bell that is not live yet and, once loaded, the member menu', async () => {
+  it('shows the logo and, once loaded, the notifications bell and the member menu', async () => {
     mockGetCurrentAccount.mockResolvedValue(TEST_ACCOUNT);
+    jest.mocked(api).mockResolvedValue({ notifications: [], unreadCount: 0, nextBefore: null });
     renderWithClient(<PortalHeader />);
 
     expect(screen.getByRole('link', { name: 'Reclaim Your Health' })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('button', { name: 'Notifications' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Notifications/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /account menu/ })).not.toBeInTheDocument();
     expect(await screen.findByRole('button', { name: 'Jane, account menu' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Notifications' })).toBeEnabled();
   });
 
   it('offers to log in to someone without an account (a shared certificate)', async () => {
