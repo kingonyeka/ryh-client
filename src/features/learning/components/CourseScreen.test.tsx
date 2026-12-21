@@ -5,6 +5,7 @@ import { TEST_PRODUCTS } from '@/features/checkout/test-data';
 import { api, ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
+import { recordPage, resetPageHistory } from '@/hooks/usePageHistory';
 import { renderWithClient } from '@/test/render';
 
 import type { CourseDetail } from '../schemas';
@@ -183,6 +184,25 @@ describe('CourseScreen', () => {
         "This lesson's video is still being prepared. Please try again later.",
       ),
     ).toBeVisible();
+  });
+
+  it('goes back to where the course was opened from, else to Learn (newest fixes)', async () => {
+    resetPageHistory();
+    const { unmount } = await renderCourse();
+    expect(await screen.findByRole('link', { name: 'Back to Learn' })).toHaveAttribute(
+      'href',
+      '/learn',
+    );
+    unmount();
+
+    recordPage('/home');
+    recordPage('/learn/complete-metabolic-reset-course');
+    await renderCourse();
+    expect(await screen.findByRole('link', { name: 'Back to Home' })).toHaveAttribute(
+      'href',
+      '/home',
+    );
+    resetPageHistory();
   });
 
   it('says when the course is gone', async () => {

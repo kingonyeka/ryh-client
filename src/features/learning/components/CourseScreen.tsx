@@ -11,6 +11,8 @@ import { CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
 import { PROGRAM_SLUG } from '@/features/enrollment';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { getErrorCode } from '@/lib/api-client';
+import { BackLink } from '@/components/ui/BackLink';
+import { useBackTarget } from '@/hooks/usePageHistory';
 
 import {
   courseHref,
@@ -50,6 +52,8 @@ function pickPreview(course: CourseDetail, asked: string | null) {
 
 /** L·A2: a course, its free previews playing at the top, and what it takes to unlock it. */
 export function CourseScreen({ slug }: { slug: string }) {
+  // Learn, Home, a certificate or a report can open a course: Back returns there (newest fixes).
+  const back = useBackTarget({ href: '/learn', label: 'Learn' });
   const router = useRouter();
   const asked = useSearchParams().get(LESSON_PARAM);
   const account = useRequireAccount(courseHref(slug));
@@ -197,6 +201,7 @@ export function CourseScreen({ slug }: { slug: string }) {
   return (
     <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
       <div className="mx-auto w-full max-w-7xl">
+        <BackLink {...back} className="mb-4" />
         <nav aria-label="Breadcrumb" className="text-body-sm text-muted">
           <Link
             href="/learn"

@@ -132,6 +132,37 @@ describe('ClassScreen', () => {
     );
   });
 
+  it('has a way out before and during the class, asking first in the call (newest fixes)', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await renderClass({
+      'GET /coaching/sessions/ses-3': makeClassLobby(in6Minutes),
+      'POST /coaching/sessions/ses-3/join': TEST_ROOM,
+    });
+
+    // The lobby: the logo goes home, Exit back to coaching (opened directly here).
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/home');
+    expect(screen.getByRole('link', { name: 'Exit to Coaching' })).toHaveAttribute(
+      'href',
+      '/learn/coaching',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Join class' }));
+    await screen.findByText(/Test room:/);
+    await user.click(screen.getByRole('button', { name: 'Exit to Coaching' }));
+    const dialog = screen.getByRole('dialog', { name: 'Leave the class?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Stay in class' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mockPush).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Home' }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Leave the class?' })).getByRole('button', {
+        name: 'Leave class',
+      }),
+    );
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/home'));
+  });
+
   it('waits until joining opens', async () => {
     const later = new Date(NOW.getTime() + 2 * 3_600_000).toISOString();
     await renderClass({

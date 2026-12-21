@@ -3,19 +3,17 @@
 import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/Button';
-import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ArrowLeftIcon, DownloadIcon, SendIcon, ShieldIcon } from '@/components/ui/icons';
+import { DownloadIcon, SendIcon, ShieldIcon } from '@/components/ui/icons';
+import { BackLink } from '@/components/ui/BackLink';
+import { useBackTarget } from '@/hooks/usePageHistory';
 
 import type { ReportFile } from '../hooks/useReportFile';
 import { REPORTS_HREF } from '../links';
 
+/** Back to where they came from (a visit, Home), else "My reports". */
 export function BackToReports() {
-  return (
-    <ButtonLink href={REPORTS_HREF} variant="secondary" size="sm" className="gap-2 text-label">
-      <ArrowLeftIcon className="size-4" />
-      My reports
-    </ButtonLink>
-  );
+  const back = useBackTarget({ href: REPORTS_HREF, label: 'My reports' });
+  return <BackLink {...back} />;
 }
 
 /** Whether Dr. Dieter has been through it. */

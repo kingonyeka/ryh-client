@@ -1,13 +1,13 @@
 'use client';
 
-import Link from 'next/link';
-
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { ArrowLeftIcon, ClockIcon, LockIcon } from '@/components/ui/icons';
+import { ClockIcon, LockIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
+import { BackLink } from '@/components/ui/BackLink';
+import { useBackTarget } from '@/hooks/usePageHistory';
 
 import { useInbox } from '../hooks/useInbox';
 import { useLiveMessages } from '../hooks/useLiveMessages';
@@ -16,6 +16,7 @@ import { ConversationPane } from './ConversationPane';
 
 /** P2·33 `/messages/:id`: one conversation on its own page, where the API's emails lead. */
 export function ConversationScreen({ conversationId }: { conversationId: string }) {
+  const back = useBackTarget({ href: MESSAGES_HREF, label: 'Messages' });
   const account = useRequireAccount(conversationHref(conversationId));
   const isMember = Boolean(account.data);
   const live = useLiveMessages({ isEnabled: isMember, openId: conversationId });
@@ -26,13 +27,7 @@ export function ConversationScreen({ conversationId }: { conversationId: string 
   return (
     <main className="flex-1 px-4 pt-4 pb-4 md:px-8 md:pt-8 lg:pb-10">
       <div className="mx-auto w-full max-w-220">
-        <Link
-          href={MESSAGES_HREF}
-          className="inline-flex h-9 press items-center gap-2 rounded-md border border-border bg-background px-3 text-body font-semibold text-heading hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          <ArrowLeftIcon className="size-5" />
-          Messages
-        </Link>
+        <BackLink {...back} />
         <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div>
             <h1 className="text-h3 text-heading md:text-h1">Ask a follow-up question</h1>

@@ -414,7 +414,7 @@ describe('ConsultationScreen', () => {
     renderWithClient(<ConsultationScreen bookingId="bk-x" />);
 
     expect(await screen.findByText("We couldn't find this consultation")).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Consultations' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Back to Consultations' })).toHaveAttribute(
       'href',
       '/consultations',
     );

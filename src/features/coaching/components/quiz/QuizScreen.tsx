@@ -14,6 +14,7 @@ import { ApiError, getErrorCode } from '@/lib/api-client';
 import { useCoaching } from '../../hooks/useCoaching';
 import { useQuiz } from '../../hooks/useQuiz';
 import { COACHING_HREFS, quizHref } from '../../links';
+import { ExitLink } from '../shared/ExitLink';
 import { PlayerBar } from '../shared/PlayerBar';
 import { QuizQuestion } from './QuizQuestion';
 import { QuizResults } from './QuizResults';
@@ -189,14 +190,10 @@ export function QuizScreen({ week, attemptId }: { week: number; attemptId?: stri
         title={`Week ${week} check-in quiz`}
         subtitle={coaching.enrolment.data?.program.title ?? 'Coaching'}
         action={
-          <ButtonLink
-            href={COACHING_HREFS.quizzes}
-            variant="tertiary"
-            size="sm"
-            className="text-on-brand"
-          >
-            {result ? 'Close' : 'Save & exit'}
-          </ButtonLink>
+          <ExitLink
+            fallback={{ href: COACHING_HREFS.quizzes, label: 'Quizzes' }}
+            label={result ? 'Exit' : 'Save & exit'}
+          />
         }
       />
       <main className="flex flex-1 flex-col">{content()}</main>

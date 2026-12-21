@@ -5,9 +5,12 @@ import { useState, type ReactNode } from 'react';
 
 import { ToastProvider } from '@/components/ui/ToastProvider';
 import { MaintenanceGate } from '@/features/platform';
+import { useRecordPageHistory } from '@/hooks/usePageHistory';
 import { retryQuery } from '@/lib/retry';
 
 export function Providers({ children }: { children: ReactNode }) {
+  // Back links return to where the member came from.
+  useRecordPageHistory();
   const [queryClient] = useState(
     () =>
       new QueryClient({

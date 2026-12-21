@@ -197,7 +197,7 @@ describe('LessonScreen', () => {
     expect(screen.getByRole('banner')).toHaveTextContent('Complete Metabolic Reset Course');
     expect(screen.getByRole('banner')).toHaveTextContent('Module 6 · Movement that fits your life');
     expect(screen.getByRole('banner')).toHaveTextContent('38% complete · 18 of 48');
-    expect(screen.getByRole('link', { name: 'Leave course' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Exit to Course' })).toHaveAttribute(
       'href',
       `/learn/${SLUG}`,
     );

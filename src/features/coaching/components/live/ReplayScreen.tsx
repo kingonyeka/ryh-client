@@ -19,6 +19,7 @@ import { useClassTranscript, useReplay, useReplayProgress } from '../../hooks/us
 import { useCoaching } from '../../hooks/useCoaching';
 import { COACHING_HREFS } from '../../links';
 import { Card } from '../shared/parts';
+import { ExitLink } from '../shared/ExitLink';
 import { PlayerBar } from '../shared/PlayerBar';
 
 const PROBLEMS: Record<string, { title: string; detail: string }> = {
@@ -192,16 +193,7 @@ export function ReplayScreen({ sessionId }: { sessionId: string }) {
       <PlayerBar
         title={replay.data ? `Week ${replay.data.week} replay` : 'Class replay'}
         subtitle={coaching.enrolment.data?.program.title ?? 'Coaching'}
-        action={
-          <ButtonLink
-            href={COACHING_HREFS.replays}
-            variant="secondary"
-            size="sm"
-            className="shrink-0"
-          >
-            Back to replays
-          </ButtonLink>
-        }
+        action={<ExitLink fallback={{ href: COACHING_HREFS.replays, label: 'Replays' }} />}
       />
       {content()}
     </>

@@ -79,7 +79,7 @@ describe('QuizScreen', () => {
     });
 
     expect(screen.getByText('Week 3 check-in quiz')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Save & exit' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Save & exit to Quizzes' })).toHaveAttribute(
       'href',
       '/learn/coaching/quizzes',
     );
@@ -114,7 +114,7 @@ describe('QuizScreen', () => {
     expect(within(review).getAllByRole('listitem')).toHaveLength(5);
     expect(review).toHaveTextContent('Wrong. Your answer: Fruit juice');
     expect(review).toHaveTextContent('Correct answer: Water or herbal tea');
-    expect(screen.getByRole('link', { name: 'Close' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Exit to Quizzes' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Back to Week 3' })).toHaveAttribute(
       'href',
       '/learn/coaching',

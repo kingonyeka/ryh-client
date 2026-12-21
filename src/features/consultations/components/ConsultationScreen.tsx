@@ -1,8 +1,5 @@
 'use client';
 
-import Link from 'next/link';
-
-import { ArrowLeftIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useReports } from '@/features/reports';
 import { useNow } from '@/hooks/useNow';
@@ -10,6 +7,8 @@ import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { getErrorCode } from '@/lib/api-client';
 import { formatDay, formatTime } from '@/lib/dates';
 import { cn } from '@/lib/utils';
+import { BackLink } from '@/components/ui/BackLink';
+import { useBackTarget } from '@/hooks/usePageHistory';
 
 import { useMemberBooking } from '../hooks/useBookings';
 import type { MemberBooking } from '../schemas';
@@ -86,6 +85,7 @@ function DetailsSkeleton() {
 
 /** C·A1 and C·A4 `/consultations/:id`: one consultation, before or after the call. */
 export function ConsultationScreen({ bookingId }: { bookingId: string }) {
+  const back = useBackTarget({ href: CONSULTATIONS_HREF, label: 'Consultations' });
   const account = useRequireAccount(consultationHref(bookingId));
   const isMember = Boolean(account.data);
   const query = useMemberBooking(bookingId, isMember);
@@ -136,13 +136,7 @@ export function ConsultationScreen({ bookingId }: { bookingId: string }) {
   return (
     <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
       <div className="mx-auto w-full max-w-7xl">
-        <Link
-          href={CONSULTATIONS_HREF}
-          className="inline-flex h-9 press items-center gap-2 rounded-md border border-border bg-background px-3 text-body font-semibold text-heading hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          <ArrowLeftIcon className="size-5" />
-          Consultations
-        </Link>
+        <BackLink {...back} />
         {(!booking || !now || reports.isLoading) && <h1 className="sr-only">Your consultation</h1>}
         <div className="@container mt-6 rounded-lg border border-border bg-background">
           <div className="flex flex-col gap-6 p-5 md:p-8">{renderBody()}</div>
