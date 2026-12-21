@@ -175,7 +175,7 @@ test('a member watches a lesson, keeps a note and marks it watched', async ({ pa
   await expect
     .poll(() => sent.map((item) => item.path))
     .toContain(`${RESET_PATH}/lessons/lesson-12/complete`);
-  await page.getByRole('link', { name: 'Leave course' }).click();
+  await page.getByRole('link', { name: /^Exit to/ }).click();
   await expect(page).toHaveURL('/learn/complete-metabolic-reset-course');
 });
 

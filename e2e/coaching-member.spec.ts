@@ -401,6 +401,6 @@ test('a member watches a replay with its transcript', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Transcript' })).toContainText(
     'Dr. Dieter: Welcome back.',
   );
-  await page.getByRole('link', { name: 'Back to replays' }).click();
+  await page.getByRole('link', { name: /^Exit to/ }).click();
   await expect(page).toHaveURL('/learn/coaching/replays');
 });

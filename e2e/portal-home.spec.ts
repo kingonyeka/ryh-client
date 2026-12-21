@@ -47,7 +47,7 @@ test('a member in the program sees their week and can book a consultation', asyn
     .getByRole('region', { name: /^Halfway there/ })
     .getByRole('link', { name: 'Book a consultation' })
     .click();
-  await expect(page).toHaveURL('/book');
+  await expect(page).toHaveURL('/book?only=consultations');
 });
 
 test('a member who finished the program downloads their certificate', async ({ page }) => {
