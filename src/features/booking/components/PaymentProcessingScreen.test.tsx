@@ -9,7 +9,11 @@ import { renderWithClient } from '@/test/render';
 import { getBooking } from '../api';
 import { makeBooking, TEST_BOOKING_ID } from '../test-data';
 
-import { PaymentProcessingScreen, SLOW_AFTER_MS } from './PaymentProcessingScreen';
+import {
+  HAND_OVER_AFTER_MS,
+  PaymentProcessingScreen,
+  SLOW_AFTER_MS,
+} from './PaymentProcessingScreen';
 
 const mockReplace = jest.fn();
 let mockSearch = 'order=order-1';
@@ -188,6 +192,21 @@ describe('PaymentProcessingScreen', () => {
 
     expect(await screen.findByText('This is taking longer than usual')).toBeInTheDocument();
     expect(getOrder).toHaveBeenCalledWith('order-1');
+  });
+
+  it('hands a paid booking to the confirmation page instead of spinning on', async () => {
+    jest.mocked(syncOrder).mockResolvedValue(PAID);
+    // The consultation service hasn't confirmed the time yet.
+    jest.mocked(getBooking).mockResolvedValue(makeBooking());
+    renderWithClient(<PaymentProcessingScreen />);
+    await waitFor(() =>
+      expect(step(/Reserving your time/)).toHaveAttribute('aria-current', 'step'),
+    );
+    expect(mockReplace).not.toHaveBeenCalled();
+
+    act(() => jest.advanceTimersByTime(HAND_OVER_AFTER_MS));
+
+    expect(mockReplace).toHaveBeenCalledWith(`/book/confirmed?booking=${TEST_BOOKING_ID}`);
   });
 
   it("takes a plan's second payment back to its order, once it is in", async () => {

@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { clearGuestSession, getGuestSession, setGuestSession } from '@/features/checkout';
@@ -9,6 +9,7 @@ import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
 import { getBooking } from '../api';
+import { CONFIRM_POLL_MS } from '../hooks/useConfirmedBooking';
 import { makeBooking, TEST_BOOKING_ID } from '../test-data';
 
 import { BookedScreen, MAIL_LINKS } from './BookedScreen';
@@ -64,6 +65,43 @@ describe('BookedScreen', () => {
     );
     expect(screen.getByRole('link', { name: /Open Outlook/ })).toHaveAttribute('target', '_blank');
     expect(screen.getByRole('link', { name: 'contact us' })).toHaveAttribute('href', '/contact');
+  });
+
+  it('says the time is being confirmed, and updates once it is', async () => {
+    jest.useFakeTimers({ advanceTimers: true });
+    try {
+      setGuestSession({ assessmentId: 'asm-1', bookingToken: 'b-token', orderToken: 'o-token' });
+      jest
+        .mocked(getBooking)
+        .mockResolvedValueOnce({ ...CONFIRMED, status: 'held' })
+        .mockResolvedValue(CONFIRMED);
+      await renderBooked();
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Confirming your time');
+      expect(screen.getByText(/this page updates by itself/)).toBeVisible();
+      // A guest still needs their token while it's checked again.
+      expect(getGuestSession().bookingToken).toBe('b-token');
+
+      await act(() => jest.advanceTimersByTimeAsync(CONFIRM_POLL_MS));
+      await waitFor(() =>
+        expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent("You're booked."),
+      );
+      expect(getBooking).toHaveBeenCalledTimes(2);
+      await waitFor(() => expect(getGuestSession().bookingToken).toBeUndefined());
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('offers another time when it was taken while they paid', async () => {
+    jest.mocked(getBooking).mockResolvedValue({ ...CONFIRMED, status: 'conflict' });
+    renderWithClient(<BookedScreen />);
+
+    expect(await screen.findByText('That time was taken while you paid')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Pick another time' })).toHaveAttribute(
+      'href',
+      `/book/time?type=${CONFIRMED.visitType.key}`,
+    );
   });
 
   it('clears the guest tokens once the booking has loaded', async () => {
