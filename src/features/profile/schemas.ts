@@ -78,3 +78,13 @@ export const receiptEmailSchema = z.object({ sentTo: z.string() });
 
 export type Order = z.infer<typeof orderSchema>;
 export type Receipt = z.infer<typeof receiptSchema>;
+
+/** POST /account/email/change or /account/phone/change → 202: where the code went, and when another can be sent. */
+export const contactCodeSentSchema = z.object({
+  kind: z.string().nullish(),
+  sentTo: z.string(),
+  expiresAt: z.string().nullish(),
+  resendAvailableAt: z.string().nullish(),
+});
+
+export type ContactCodeSent = z.infer<typeof contactCodeSentSchema>;

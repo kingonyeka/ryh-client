@@ -4,7 +4,7 @@ import { SelectField } from '@/components/ui/SelectField';
 
 import { DAYS_TO_CHANGE_MIND, REASON_OPTIONS, type DeletionReason } from '../constants';
 import { describeDeletionError } from '../deletion-errors';
-import { DialogHeading } from './DialogHeading';
+import { DialogHeading } from '@/components/ui/DialogHeading';
 
 type DeleteReasonStepProps = {
   reason: DeletionReason | undefined;

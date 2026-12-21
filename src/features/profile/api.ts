@@ -2,6 +2,7 @@ import { api, apiBlob } from '@/lib/api-client';
 import type { Account } from '@/lib/auth';
 
 import {
+  contactCodeSentSchema,
   notificationPreferencesSchema,
   ordersSchema,
   receiptEmailSchema,
@@ -97,4 +98,22 @@ export async function emailReceipt(orderId: string, paymentId: string) {
   return receiptEmailSchema.parse(
     await api<unknown>(`${receiptPath(orderId, paymentId)}/email`, { method: 'POST' }),
   );
+}
+
+/** Which contact detail is being changed; the API's path and body use the same word. */
+export type ContactKind = 'email' | 'phone';
+
+/**
+ * "Send code": a 6-digit code goes to the new email (or by text to the new number). Nothing
+ * changes until the code is entered. Asking again sends a new code (after 30 seconds).
+ */
+export async function requestContactChange(kind: ContactKind, value: string) {
+  return contactCodeSentSchema.parse(
+    await api<unknown>(`/account/${kind}/change`, { method: 'POST', body: { [kind]: value } }),
+  );
+}
+
+/** "Confirm": the code from the new address; the account comes back with it. */
+export function verifyContactChange(kind: ContactKind, code: string) {
+  return api<Account>(`/account/${kind}/verify`, { method: 'POST', body: { code } });
 }

@@ -165,6 +165,29 @@ export async function mockIdentityApi(page: Page) {
     preferences: defaultPreferences(),
     /** Delete my account: the open code (ms it was sent, wrong tries), and the date once confirmed. */
     deletionCode: null as { sentAt: number; attempts: number } | null,
+    /** Profile → Change email: the address waiting for its code. */
+    pendingEmail: null as string | null,
+    /** The bell (GET /v1/notifications): one unread, one read. */
+    notifications: [
+      {
+        id: 'note-photo',
+        category: null,
+        title: 'Add a photo to your profile',
+        body: 'It helps Dr. Dieter recognise you on video visits.',
+        link: '/profile',
+        readAt: null as string | null,
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: 'note-welcome',
+        category: null,
+        title: 'Welcome to Reclaim',
+        body: null,
+        link: null,
+        readAt: new Date(Date.now() - 3 * 86_400_000).toISOString() as string | null,
+        createdAt: new Date(Date.now() - 3 * 86_400_000).toISOString(),
+      },
+    ],
     deletionScheduledFor: null as string | null,
   };
 
@@ -238,7 +261,53 @@ export async function mockIdentityApi(page: Page) {
       string
     >;
 
+    const unreadCount = () => state.notifications.filter(({ readAt }) => !readAt).length;
+    // POST /v1/notifications/:id/read → the notification and what's still unread.
+    const readMatch = /^\/notifications\/([^/]+)\/read$/.exec(path);
+    if (method === 'POST' && readMatch) {
+      const note = state.notifications.find(({ id }) => id === readMatch[1]);
+      if (!note) return problem(route, 404, 'notification_not_found', 'No such notification');
+      note.readAt ??= new Date().toISOString();
+      return json(route, 200, { ...note, unreadCount: unreadCount() });
+    }
+
     switch (`${method} ${path}`) {
+      // The bell (references/api-reference.md → Notifications), newest first.
+      case 'GET /notifications':
+        return json(route, 200, {
+          notifications: state.notifications,
+          unreadCount: unreadCount(),
+          nextBefore: null,
+        });
+      case 'POST /notifications/read-all': {
+        const updated = unreadCount();
+        for (const note of state.notifications) note.readAt ??= new Date().toISOString();
+        return json(route, 200, { updated, unreadCount: 0 });
+      }
+      // Changing email (references/api-reference.md → Changing email or mobile number).
+      case 'POST /account/email/change':
+        if (body.email === state.details.email) {
+          return problem(route, 400, 'unchanged', 'That is already your email');
+        }
+        state.pendingEmail = body.email ?? null;
+        return json(route, 202, {
+          kind: 'email',
+          sentTo: body.email,
+          expiresAt: inFuture(10 * 60_000),
+          resendAvailableAt: inFuture(30_000),
+        });
+      case 'POST /account/email/verify':
+        if (!state.pendingEmail) {
+          return problem(route, 404, 'no_pending_change', 'No change is waiting');
+        }
+        if (body.code !== VALID_CODE) {
+          return problem(route, 400, 'code_invalid', 'That code is wrong', {
+            attemptsRemaining: 4,
+          });
+        }
+        state.details = { ...state.details, email: state.pendingEmail };
+        state.pendingEmail = null;
+        return json(route, 200, account());
       // What Home asks for; mockPortalApi answers these for members who have something.
       case 'GET /bookings':
         return json(route, 200, { upcoming: [], past: [] });
