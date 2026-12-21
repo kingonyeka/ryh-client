@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CalendarIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
-import { BOOK_HREF } from '@/features/checkout';
+import { BOOK_CONSULTATION_HREF } from '@/features/checkout';
 import { useReports } from '@/features/reports';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
@@ -72,7 +72,7 @@ function Empty() {
         Book a video call with Dr. Dieter. He reads your profile before the call and sends a written
         report after it.
       </p>
-      <ButtonLink href={BOOK_HREF} size="md" className="mt-6">
+      <ButtonLink href={BOOK_CONSULTATION_HREF} size="md" className="mt-6">
         Book your first consultation
       </ButtonLink>
     </div>
@@ -127,7 +127,7 @@ export function ConsultationsScreen() {
               Your video visits with Dr. Dieter, reports and recommendations in one place.
             </p>
           </div>
-          <ButtonLink href={BOOK_HREF} size="md" className="shrink-0 md:px-5">
+          <ButtonLink href={BOOK_CONSULTATION_HREF} size="md" className="shrink-0 md:px-5">
             Book a consultation
           </ButtonLink>
         </div>

@@ -110,6 +110,10 @@ describe('RescheduleScreen (RS·01)', () => {
       { auth: false },
     );
     expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    // The rules before they pick, not only as an error afterwards.
+    expect(screen.getByText(/You can move this visit until/)).toHaveTextContent(
+      /until .+\. Each visit can be moved twice\./,
+    );
 
     await user.click(screen.getByRole('button', { name: 'Fri 27, 3 open' }));
     await user.click(screen.getByRole('button', { name: '9:00 AM' }));
@@ -431,7 +435,7 @@ describe('CancelledScreen (RS·05)', () => {
     expect(meaning).toHaveTextContent('Your report from Fri 30 Oct');
     expect(screen.getByRole('link', { name: 'Book a new time' })).toHaveAttribute(
       'href',
-      '/book?option=fit',
+      '/book?only=consultations&option=fit',
     );
   });
 

@@ -7,8 +7,8 @@ import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 export const ASSESSMENT_HREF = '/assessment';
 const SKELETON_CARDS = 3;
 
-/** The back link, heading and lead. */
-function ChooseIntro() {
+/** The back link, heading and lead; with `isConsultationsOnly`, for "Book a consultation". */
+function ChooseIntro({ isConsultationsOnly }: { isConsultationsOnly: boolean }) {
   return (
     <>
       <Link
@@ -18,10 +18,13 @@ function ChooseIntro() {
         <ArrowLeftIcon className="size-5" />
         Back to assessment
       </Link>
-      <h1 className="mt-3 text-h2 text-heading md:text-tagline">How would you like to start?</h1>
+      <h1 className="mt-3 text-h2 text-heading md:text-tagline">
+        {isConsultationsOnly ? 'Choose your consultation' : 'How would you like to start?'}
+      </h1>
       <p className="mt-2 text-body-lg text-muted">
-        Book a consultation with Dr. Dieter, join the live program or start a course. No assessment
-        needed.
+        {isConsultationsOnly
+          ? 'A 1-to-1 video call with Dr. Dieter. Pick the one that fits, then a time.'
+          : 'Book a consultation with Dr. Dieter, join the live program or start a course. No assessment needed.'}
       </p>
     </>
   );
@@ -59,11 +62,17 @@ export function OptionsSkeleton() {
  * while the options load in the browser (`?option=`). PageSpeed times the main text when it is
  * painted, so swapping it for a new copy after the scripts ran made the page look slow.
  */
-export function ChooseFrame({ children }: { children: ReactNode }) {
+export function ChooseFrame({
+  isConsultationsOnly = false,
+  children,
+}: {
+  isConsultationsOnly?: boolean;
+  children: ReactNode;
+}) {
   return (
     <div className="px-6 pt-8 pb-32 md:px-8 md:pt-10 lg:pb-16">
       <div className="mx-auto max-w-280">
-        <ChooseIntro />
+        <ChooseIntro isConsultationsOnly={isConsultationsOnly} />
         {children}
       </div>
     </div>

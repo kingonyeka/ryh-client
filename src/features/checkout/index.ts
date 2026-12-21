@@ -5,7 +5,15 @@ export { HeaderBar } from './components/HeaderBar';
 export { HelpLink } from './components/HelpLink';
 export { QuestionHeader } from './components/QuestionHeader';
 export { SiteFooter } from './components/SiteFooter';
-export { BOOK_HREF, OPTION_PARAM, ORIGIN_PARAM, PROFILE_ORIGIN } from './constants';
+export {
+  BOOK_CONSULTATION_HREF,
+  BOOK_HREF,
+  CONSULTATIONS_ONLY,
+  ONLY_PARAM,
+  OPTION_PARAM,
+  ORIGIN_PARAM,
+  PROFILE_ORIGIN,
+} from './constants';
 export {
   clearGuestSession,
   getGuestSession,

@@ -1,3 +1,5 @@
+import { BOOK_CONSULTATION_HREF } from '@/features/checkout';
+
 import type { ComponentType } from 'react';
 
 import {
@@ -47,7 +49,8 @@ export const ASSESSMENT_STEPS = [
 /** Where the home page's actions go. */
 export const PORTAL_ACTIONS = {
   assessment: '/assessment',
-  book: '/book',
+  /** Consultations alone, not the program or courses (newest fixes). */
+  book: BOOK_CONSULTATION_HREF,
   courses: '/learn',
   program: '/coaching',
   payments: '/profile/payments',

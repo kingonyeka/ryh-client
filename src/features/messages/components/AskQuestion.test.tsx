@@ -121,7 +121,7 @@ describe('AskQuestion', () => {
 
     expect(await screen.findByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
       'href',
-      '/book',
+      '/book?only=consultations',
     );
   });
 });

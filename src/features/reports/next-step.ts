@@ -1,4 +1,10 @@
-import { creditFor, formatPrice, type Credit } from '@/features/checkout';
+import {
+  BOOK_CONSULTATION_HREF,
+  creditFor,
+  formatPrice,
+  OPTION_PARAM,
+  type Credit,
+} from '@/features/checkout';
 import { PROGRAM_SLUG } from '@/features/enrollment';
 import { formatDay } from '@/lib/dates';
 
@@ -31,14 +37,14 @@ const NEXT_STEPS: Record<string, NextStepCopy> = {
     offer: 'Fit Consultation',
     title: 'Book your next call',
     text: 'Dr. Dieter suggests a 30-minute Fit Consultation.',
-    href: '/book',
+    href: `${BOOK_CONSULTATION_HREF}&${OPTION_PARAM}=fit`,
     action: 'Book a consultation',
   },
   'strategy-consultation': {
     offer: 'Strategy Consultation',
     title: 'Book your next call',
     text: 'Dr. Dieter suggests a 75-minute Strategy Consultation.',
-    href: '/book',
+    href: `${BOOK_CONSULTATION_HREF}&${OPTION_PARAM}=strategy`,
     action: 'Book a consultation',
   },
 };

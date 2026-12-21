@@ -5,7 +5,13 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { OPTION_PARAM, CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
+import {
+  CHECKOUT_CURRENCY,
+  CONSULTATIONS_ONLY,
+  ONLY_PARAM,
+  OPTION_PARAM,
+  useProducts,
+} from '@/features/checkout';
 import { useProgram } from '@/features/enrollment';
 import { useAccount } from '@/hooks/useAccount';
 
@@ -80,6 +86,9 @@ export function ChooseScreen() {
   const program = useProgram();
   const currency = CHECKOUT_CURRENCY;
 
+  // "Book a consultation" shows the consultations alone (newest fixes).
+  const isConsultationsOnly = searchParams.get(ONLY_PARAM) === CONSULTATIONS_ONLY;
+  const groups = isConsultationsOnly ? GROUPS.filter(({ key }) => key === 'consultations') : GROUPS;
   const requested = searchParams.get(OPTION_PARAM);
   const selectedKey = isOptionKey(requested) ? requested : DEFAULT_OPTION;
   const options = buildOptions({
@@ -87,7 +96,7 @@ export function ChooseScreen() {
     products: products.data,
     program: program.data,
     currency,
-  });
+  }).filter(({ group }) => groups.some(({ key }) => key === group));
   const selected = options.find((option) => option.key === selectedKey) ?? options[0];
   const href = selected ? continueHref(selected.key, Boolean(account.data)) : ASSESSMENT_HREF;
 
@@ -103,7 +112,13 @@ export function ChooseScreen() {
   return (
     <>
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,45rem)_minmax(0,23.5rem)] lg:gap-6">
-        <div role="radiogroup" aria-label="How would you like to start?" className="min-w-0">
+        <div
+          role="radiogroup"
+          aria-label={
+            isConsultationsOnly ? 'Choose your consultation' : 'How would you like to start?'
+          }
+          className="min-w-0"
+        >
           {hasFailed ? (
             <Alert tone="error" title="We couldn't load the options">
               Please check your connection and try again.{' '}
@@ -122,7 +137,7 @@ export function ChooseScreen() {
             <OptionsSkeleton />
           ) : (
             <div className="flex flex-col gap-8">
-              {GROUPS.map((group) => {
+              {groups.map((group) => {
                 const inGroup = options.filter((option) => option.group === group.key);
                 if (inGroup.length === 0) return null;
                 return (

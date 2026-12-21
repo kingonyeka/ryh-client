@@ -38,7 +38,7 @@ describe('MarketingHeader', () => {
 
     expect(screen.getAllByRole('link', { name: 'Book a Consultation' })[0]).toHaveAttribute(
       'href',
-      '/book',
+      '/book?only=consultations',
     );
   });
 

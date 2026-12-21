@@ -65,7 +65,7 @@ describe('ConsultationsScreen', () => {
     expect(screen.getByRole('region', { name: 'Cancelled' })).toHaveTextContent('30 min');
     expect(screen.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
       'href',
-      '/book',
+      '/book?only=consultations',
     );
   });
 
@@ -138,7 +138,7 @@ describe('ConsultationsScreen', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Book your first consultation' })).toHaveAttribute(
       'href',
-      '/book',
+      '/book?only=consultations',
     );
   });
 

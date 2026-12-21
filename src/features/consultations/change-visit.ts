@@ -1,4 +1,4 @@
-import { BOOK_HREF, OPTION_PARAM } from '@/features/checkout';
+import { BOOK_CONSULTATION_HREF, OPTION_PARAM } from '@/features/checkout';
 import { formatDay, formatTime } from '@/lib/dates';
 
 import type { MemberBooking } from './schemas';
@@ -53,7 +53,7 @@ export const slotTypeOf = ({ visitType }: MemberBooking) =>
 
 /** The same consultation, preselected on "Choose". */
 export const bookAgainHref = ({ visitType }: MemberBooking) =>
-  `${BOOK_HREF}?${OPTION_PARAM}=${encodeURIComponent(visitType.key)}`;
+  `${BOOK_CONSULTATION_HREF}&${OPTION_PARAM}=${encodeURIComponent(visitType.key)}`;
 
 /** "Thu 10 Dec · 10:30 AM ET" */
 export const formatWhen = (iso: string, timeZone?: string) =>
