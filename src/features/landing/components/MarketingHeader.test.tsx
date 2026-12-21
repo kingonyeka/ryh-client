@@ -81,6 +81,7 @@ describe('MarketingHeader', () => {
         ['Book a 30-min call', '/book/time?type=fit'],
         ['Book a 75-min session', '/book/time?type=strategy'],
         ['See the program', '/coaching'],
+        ['Join the program', '/enroll/cohort'],
         ['Take the free assessment', '/assessment'],
         ['Questions? Contact the care team', '/contact'],
       ];

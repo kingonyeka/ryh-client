@@ -52,10 +52,11 @@ function ServicesItem({ label, isCurrent, onNavigate }: ServicesItemProps) {
         />
       </button>
       <ul id={listId} hidden={!isOpen} className="pb-2 pl-3.5">
-        {services.map(({ id, title, meta, price, href }) => (
+        {services.map(({ id, title, meta, price, href, more }) => (
           <li key={id}>
+            {/* One link per row here: the program's page, to read before joining. */}
             <Link
-              href={href}
+              href={more?.href ?? href}
               onClick={onNavigate}
               className={cn(
                 'mt-2 flex items-center justify-between gap-4 rounded-lg border border-border bg-background px-4 py-3',
