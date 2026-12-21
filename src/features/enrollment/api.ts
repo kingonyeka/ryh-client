@@ -295,7 +295,7 @@ export async function leaveWaitlist() {
   await api<void>('/coaching/waitlist', { method: 'DELETE' });
 }
 
-/** "Add to calendar": a subscription with every class (a new link retires the old one). */
+/** "Sync calendar": a subscription with every class, deadline and quiz; always the same link. */
 export async function getCalendarLinks() {
   return calendarLinksSchema.parse(await api<unknown>('/coaching/calendar', { method: 'POST' }));
 }

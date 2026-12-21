@@ -51,7 +51,7 @@ export function NextVisitHero({ booking, now }: { booking: MemberBooking; now: D
         </p>
       </div>
       <div className="mt-6 flex w-full flex-col gap-2 @md:flex-row">
-        <AddToCalendarButton feeds={['consultations']} className="@md:px-5" />
+        <AddToCalendarButton className="@md:px-5" />
         <RescheduleAction booking={booking} now={now} className="@md:px-5" />
       </div>
     </HeroPanel>

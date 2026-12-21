@@ -66,9 +66,7 @@ function Legend() {
 /** MT·04 `/calendar`: consultations and the program's dates, by month, week or list. */
 export function CalendarScreen() {
   const account = useRequireAccount(CALENDAR_HREF);
-  const { events, isInProgram, isLoading, hasFailed, isRetrying, retry } = useCalendar(
-    Boolean(account.data),
-  );
+  const { events, isLoading, hasFailed, isRetrying, retry } = useCalendar(Boolean(account.data));
   const now = useNow();
   const router = useRouter();
   const pathname = usePathname();
@@ -173,12 +171,7 @@ export function CalendarScreen() {
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 md:flex-row">
-            <AddToCalendarButton
-              feeds={isInProgram ? ['consultations', 'program'] : ['consultations']}
-              variant="secondary"
-            >
-              Sync to my calendar
-            </AddToCalendarButton>
+            <AddToCalendarButton variant="secondary" />
             <ButtonLink href={BOOK_HREF} size="md">
               Book a consultation
             </ButtonLink>

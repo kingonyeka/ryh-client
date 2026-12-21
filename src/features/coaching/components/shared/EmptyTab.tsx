@@ -89,9 +89,7 @@ export function StartsSoonCard({ enrolment, first }: StartsSoonCardProps) {
       <div className="mt-2">
         <FactRows rows={rows} />
       </div>
-      <AddToCalendarButton feeds={['program']} variant="secondary" className="mt-2 w-full">
-        Add all classes to calendar
-      </AddToCalendarButton>
+      <AddToCalendarButton first="program" variant="secondary" className="mt-2 w-full" />
     </SideCard>
   );
 }

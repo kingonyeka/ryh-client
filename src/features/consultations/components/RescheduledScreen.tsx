@@ -121,7 +121,7 @@ export function RescheduledScreen({ bookingId }: { bookingId: string }) {
                     Google, Apple or Outlook. Already synced? It updates by itself.
                   </p>
                 </div>
-                <AddToCalendarButton feeds={['consultations']} variant="secondary" size="sm" />
+                <AddToCalendarButton variant="secondary" size="sm" />
               </section>
               <div className="flex items-center gap-4 rounded-lg border border-border bg-background p-5 md:px-6">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-navy-100 text-heading">

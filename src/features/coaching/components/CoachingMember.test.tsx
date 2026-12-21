@@ -212,7 +212,7 @@ describe('Coaching for members', () => {
     expect(tonight).toHaveTextContent('Tonight');
 
     const calendar = screen.getByRole('region', { name: 'Add all 12 classes to your calendar' });
-    await user.click(within(calendar).getByRole('button', { name: 'Google Calendar' }));
+    await user.click(within(calendar).getByRole('button', { name: 'Sync calendar' }));
     expect(await screen.findByRole('dialog')).toBeVisible();
   });
 
@@ -262,7 +262,7 @@ describe('Coaching for members', () => {
     expect(soon).toHaveTextContent('Welcome callFri 27 Nov · 12:00 AM GMT+0');
     expect(soon).toHaveTextContent('Week 1 live classTue 1 Dec · 12:00 AM GMT+0');
     expect(soon).toHaveTextContent('First assignment due');
-    expect(within(soon).getByRole('button', { name: 'Add all classes to calendar' })).toBeVisible();
+    expect(within(soon).getByRole('button', { name: 'Sync calendar' })).toBeVisible();
   });
 
   it('shows open, taken and coming quizzes with the scores (MT·14)', async () => {

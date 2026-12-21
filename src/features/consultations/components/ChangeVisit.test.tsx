@@ -293,7 +293,7 @@ describe('RescheduledScreen (RS·03)', () => {
     expect(screen.getByRole('heading', { level: 1, name: "You're rescheduled" })).toBeVisible();
     expect(screen.getByText(/^Was Tue 24 Nov/)).toBeVisible();
     expect(screen.getByText('t•••@example.com')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Add to calendar' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Sync calendar' })).toBeVisible();
   });
 
   it('goes to the visit when it is not booked any more', async () => {
