@@ -1,8 +1,8 @@
-import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { ArrowLeftIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
+
+import { ChooseBack } from './ChooseBack';
 
 export const ASSESSMENT_HREF = '/assessment';
 const SKELETON_CARDS = 3;
@@ -11,13 +11,7 @@ const SKELETON_CARDS = 3;
 function ChooseIntro({ isConsultationsOnly }: { isConsultationsOnly: boolean }) {
   return (
     <>
-      <Link
-        href={ASSESSMENT_HREF}
-        className="inline-flex items-center gap-2 rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        <ArrowLeftIcon className="size-5" />
-        Back to assessment
-      </Link>
+      <ChooseBack />
       <h1 className="mt-3 text-h2 text-heading md:text-tagline">
         {isConsultationsOnly ? 'Choose your consultation' : 'How would you like to start?'}
       </h1>
