@@ -38,6 +38,30 @@ export function QuietChip({ className, children }: { className?: string; childre
 }
 
 /** The rule, under every step. */
+/**
+ * The rules, before they pick (newest fixes): until when it can be moved, and how often. The API
+ * doesn't say how many moves are left (backend request), only when none are (`canReschedule`).
+ */
+export function MoveRules({
+  changeBy,
+  timeZone,
+  className,
+}: {
+  changeBy: string;
+  timeZone?: string;
+  className?: string;
+}) {
+  return (
+    <p className={cn('flex items-start gap-2 text-body-sm text-foreground', className)}>
+      <CalendarIcon className="mt-0.5 size-4 shrink-0 text-muted" />
+      <span>
+        You can move this visit until <strong>{formatWhen(changeBy, timeZone)}</strong>. Each visit
+        can be moved twice.
+      </span>
+    </p>
+  );
+}
+
 export function FreeChangeNote({ className }: { className?: string }) {
   return (
     <p className={cn('flex items-center gap-2 text-caption text-muted', className)}>

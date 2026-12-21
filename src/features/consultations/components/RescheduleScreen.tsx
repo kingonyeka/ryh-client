@@ -41,7 +41,7 @@ import { consultationHref } from '../visit-state';
 import { CancelAction } from './ChangeActions';
 import { ChangeClosed, closedTitle } from './ChangeClosed';
 import { ChangePage } from './ChangePage';
-import { CurrentBooking, FreeChangeNote, QuietChip } from './ChangeParts';
+import { CurrentBooking, FreeChangeNote, MoveRules, QuietChip } from './ChangeParts';
 
 const TITLE = 'Pick a new time';
 const DAYS_PER_WEEK = 7;
@@ -124,6 +124,9 @@ function PickTime({ booking, now }: { booking: MemberBooking; now: Date }) {
           <p className="mt-1 text-body-lg text-muted">
             {visitType.minutes}-min video call with {clinician.name}
           </p>
+          {booking.visit && (
+            <MoveRules changeBy={booking.visit.changeBy} timeZone={timeZone} className="mt-3" />
+          )}
         </div>
         <SelectField
           label="Time zone"

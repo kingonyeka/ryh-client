@@ -29,6 +29,7 @@ import {
   STARTS_AT_PARAM,
 } from '../change-visit';
 import { useRescheduleBooking } from '../hooks/useChangeBooking';
+import { useKeptWhile } from '../hooks/useKeptWhile';
 import type { MemberBooking } from '../schemas';
 import { ChangeClosed, closedTitle } from './ChangeClosed';
 import { ChangePage, GoTo } from './ChangePage';
@@ -62,9 +63,9 @@ function ConfirmSkeleton() {
 
 type ConfirmProps = { booking: MemberBooking; now: Date; startsAt: string; timeZone?: string };
 
-function Confirm({ booking, now, startsAt, timeZone }: ConfirmProps) {
+function Confirm({ booking: current, now, startsAt, timeZone }: ConfirmProps) {
   const router = useRouter();
-  const { id, visitType, clinician, orderId } = booking;
+  const { id } = current;
   const move = useRescheduleBooking(id, {
     onMoved: () => router.push(rescheduledHref(id, { was: booking.startsAt, zone: timeZone })),
     onRefused: (error, taken) => {
@@ -75,6 +76,9 @@ function Confirm({ booking, now, startsAt, timeZone }: ConfirmProps) {
     },
   });
 
+  // Moved: the cache already has the new time; this page keeps "From" as it was until it's gone.
+  const booking = useKeptWhile(current, move.isSuccess);
+  const { visitType, clinician, orderId } = booking;
   const errorCode = getErrorCode(move.error) ?? '';
   const refusedAs = CLOSED_BY_ERROR[errorCode];
   const state = refusedAs ?? rescheduleState(booking, now);

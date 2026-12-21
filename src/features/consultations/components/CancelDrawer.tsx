@@ -28,6 +28,7 @@ import {
   visitNoun,
 } from '../change-visit';
 import { useCancelBooking } from '../hooks/useChangeBooking';
+import { useKeptWhile } from '../hooks/useKeptWhile';
 import type { MemberBooking } from '../schemas';
 import { ChangeClosed, closedTitle } from './ChangeClosed';
 import { CurrentBooking, FreeChangeNote, QuietChip } from './ChangeParts';
@@ -68,12 +69,14 @@ type CancelDrawerProps = {
 };
 
 /** RS·04: cancel a visit, or move it instead. Inside 24 hours it's RS·06. */
-export function CancelDrawer({ booking, now, isOpen, onClose }: CancelDrawerProps) {
+export function CancelDrawer({ booking: current, now, isOpen, onClose }: CancelDrawerProps) {
   const router = useRouter();
   const reasonName = useId();
   const [reason, setReason] = useState<string>();
   const [note, setNote] = useState('');
-  const cancel = useCancelBooking(booking.id, () => router.push(cancelledHref(booking.id)));
+  const cancel = useCancelBooking(current.id, () => router.push(cancelledHref(current.id)));
+  // Cancelled: the cache already says so; the drawer stays as it was until the next page shows.
+  const booking = useKeptWhile(current, cancel.isSuccess);
 
   const { visitType, visit, orderId, startsAt } = booking;
   const refusedAs = CLOSED_BY_ERROR[getErrorCode(cancel.error) ?? ''];
