@@ -76,7 +76,7 @@ export function CancelDrawer({ booking: current, now, isOpen, onClose }: CancelD
   const [note, setNote] = useState('');
   const cancel = useCancelBooking(current.id, () => router.push(cancelledHref(current.id)));
   // Cancelled: the cache already says so; the drawer stays as it was until the next page shows.
-  const booking = useKeptWhile(current, cancel.isSuccess);
+  const booking = useKeptWhile(current, cancel.isPending || cancel.isSuccess);
 
   const { visitType, visit, orderId, startsAt } = booking;
   const refusedAs = CLOSED_BY_ERROR[getErrorCode(cancel.error) ?? ''];

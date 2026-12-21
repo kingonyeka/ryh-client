@@ -233,6 +233,10 @@ describe('ConfirmRescheduleScreen (RS·02)', () => {
     expect(postsTo(`${PATH}/reschedule`)).toEqual([
       [`${PATH}/reschedule`, { method: 'POST', body: { startsAt: NEW_TIME } }],
     ]);
+    // The moved booking is already cached at the new time: this page must not take that as an old
+    // link and send them back to the times.
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(screen.getByText(/Released when you confirm/)).toBeVisible();
   });
 
   it('goes back to the times when someone else just booked it', async () => {
