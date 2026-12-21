@@ -148,6 +148,17 @@ export const courseDetailSchema = courseCardSchema.extend({
 
 const lessonLinkSchema = z.object({ id: z.string(), title: z.string(), locked: z.boolean() });
 
+/**
+ * A video's real watching time (references/api-reference.md → Lessons): skipping ahead, 2x speed
+ * and pauses add nothing. "Mark as watched" stays off until `canMarkWatched`.
+ */
+export const watchSchema = z.object({
+  watchedSeconds: z.number(),
+  requiredSeconds: z.number(),
+  remainingSeconds: z.number(),
+  canMarkWatched: z.boolean(),
+});
+
 /** GET /courses/:slug/lessons/:id: the lesson player (L·A5, L·A6), or a reading. */
 export const lessonSchema = z.object({
   course: z.object({ id: z.string(), slug: z.string(), title: z.string() }).optional(),
@@ -164,6 +175,8 @@ export const lessonSchema = z.object({
     })
     .nullable(),
   completed: z.boolean().optional(),
+  /** Video lessons only. */
+  watch: watchSchema.nullish(),
   previous: lessonLinkSchema.nullish(),
   next: lessonLinkSchema.nullish(),
   /** How many of each the tabs have. */
@@ -174,10 +187,14 @@ export const lessonSchema = z.object({
   saveProgress: z.boolean().optional(),
 });
 
-/** PUT …/progress: 90% of the video counts as watched; the last lesson brings the certificate. */
+/**
+ * PUT …/progress: only real playing time counts; once the whole video has been watched it's done by
+ * itself. The last lesson brings the certificate.
+ */
 export const progressResultSchema = z.object({
   positionSeconds: z.number(),
   completed: z.boolean(),
+  watch: watchSchema.nullish(),
   certificate: certificateSchema.nullish(),
 });
 
@@ -229,6 +246,7 @@ export type ContinueLesson = NonNullable<MyCourses['continue']>;
 export type CourseDetail = z.infer<typeof courseDetailSchema>;
 export type OutlineLesson = z.infer<typeof outlineLessonSchema>;
 export type Lesson = z.infer<typeof lessonSchema>;
+export type Watch = z.infer<typeof watchSchema>;
 export type Note = z.infer<typeof noteSchema>;
 export type Transcript = z.infer<typeof transcriptSchema>;
 export type Resource = z.infer<typeof fileSchema>;

@@ -3,19 +3,18 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { Button } from '@/components/ui/Button';
-import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/icons';
 import { Markdown } from '@/components/ui/Markdown';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 
-import { lessonHref, lessonKindLabel, unlockHref } from '../../course-format';
+import { lessonHref, unlockHref } from '../../course-format';
 import { useCourse, useLesson } from '../../hooks/useLearning';
 import { useCompleteLesson, useProgressSaver } from '../../hooks/useLessonWork';
 import { useVimeoPlayer } from '../../hooks/useVimeoPlayer';
-import type { Certificate, Lesson } from '../../schemas';
+import type { Certificate, Watch } from '../../schemas';
+import { watchFromError, watchHint } from '../../watch-gate';
 import { CourseOutline } from '../CourseOutline';
+import { LessonHeading } from './LessonHeading';
 import { LessonProblem } from './LessonProblem';
 import { LessonTabs, type LessonTab } from './LessonTabs';
 import { LessonVideo } from './LessonVideo';
@@ -26,18 +25,6 @@ import { ProgressPanel } from './ProgressPanel';
 import { ResourcesTab } from './ResourcesTab';
 import { TranscriptTab } from './TranscriptTab';
 
-/**
- * "Mark as watched · Next", "Next lesson", "Unlock the course" (a watched preview whose next lesson
- * is locked) or, on the last one, "Mark as done".
- */
-function nextLabel(data: Lesson) {
-  const isReading = data.player === null;
-  const next = data.next && !data.next.locked ? data.next : null;
-  if (data.completed) return next ? 'Next lesson' : data.next ? 'Unlock the course' : undefined;
-  const mark = isReading ? 'Mark as done' : 'Mark as watched';
-  return next || data.next ? `${mark} · Next` : mark;
-}
-
 /** L·A5 / L·A6 `/learn/:slug/lessons/:id`: one lesson, its notes, transcript and files. */
 export function LessonScreen({ slug, lessonId }: { slug: string; lessonId: string }) {
   const router = useRouter();
@@ -47,15 +34,20 @@ export function LessonScreen({ slug, lessonId }: { slug: string; lessonId: strin
   const course = useCourse(slug, isSignedIn);
   const lesson = useLesson(slug, isSignedIn ? lessonId : undefined);
   const [newCertificate, setNewCertificate] = useState<Certificate>();
+  // The server's count from the latest save, kept per lesson so the next one starts fresh.
+  const [saved, setSaved] = useState<{ lessonId: string; watch: Watch }>();
+  const keepWatch = (watch: Watch) => setSaved({ lessonId, watch });
   const saver = useProgressSaver(slug, lessonId, {
     isEnabled: lesson.data?.saveProgress !== false,
     onCertificate: setNewCertificate,
+    onWatch: keepWatch,
   });
   const control = useVimeoPlayer(saver);
   const complete = useCompleteLesson(slug, lessonId);
 
   const data = lesson.data;
   const detail = course.data;
+  const watch = saved?.lessonId === lessonId ? saved.watch : data?.watch;
   const certificate = newCertificate ?? detail?.certificate;
 
   function goNext() {
@@ -74,11 +66,18 @@ export function LessonScreen({ slug, lessonId }: { slug: string; lessonId: strin
         }
         go();
       },
-      onError: () =>
+      onError: (error) => {
+        const left = watchFromError(error);
+        if (left) {
+          keepWatch(left);
+          toast.show({ title: 'Keep watching to finish', description: watchHint(left) });
+          return;
+        }
         toast.show({
           title: "That lesson wasn't marked as done",
           description: 'Please check your connection and try again.',
-        }),
+        });
+      },
     });
   }
 
@@ -89,7 +88,6 @@ export function LessonScreen({ slug, lessonId }: { slug: string; lessonId: strin
       );
     if (!data) return <PlayerSkeleton />;
     const header = data.lesson;
-    const label = nextLabel(data);
     const isVideo = data.player !== null;
     const tabs: LessonTab[] = [
       ...(isVideo && data.body
@@ -150,33 +148,13 @@ export function LessonScreen({ slug, lessonId }: { slug: string; lessonId: strin
               )}
             </article>
           )}
-          <div className="mt-6 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-overline text-accent uppercase">
-                Lesson {header.number} · {lessonKindLabel(header.kind)} · {header.minutes} min
-              </p>
-              <h1 className="mt-2 text-h2 text-heading md:text-h1">{header.title}</h1>
-            </div>
-            <div className="flex shrink-0 flex-col-reverse gap-3 md:flex-row">
-              {data.previous && !data.previous.locked && (
-                <ButtonLink href={lessonHref(slug, data.previous.id)} variant="secondary" size="sm">
-                  <ArrowLeftIcon className="size-4" />
-                  Previous
-                </ButtonLink>
-              )}
-              {label && (
-                <Button
-                  size="sm"
-                  onClick={goNext}
-                  isLoading={complete.isPending}
-                  loadingLabel="Saving…"
-                >
-                  {label}
-                  {(data.next || !data.completed) && <ArrowRightIcon className="size-4" />}
-                </Button>
-              )}
-            </div>
-          </div>
+          <LessonHeading
+            slug={slug}
+            data={data}
+            watch={watch}
+            isSaving={complete.isPending}
+            onNext={goNext}
+          />
           <LessonTabs tabs={tabs} label="Lesson" />
         </div>
         <aside className="flex flex-col gap-6 lg:sticky lg:top-6">
