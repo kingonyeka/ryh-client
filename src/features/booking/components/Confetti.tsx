@@ -1,7 +1,8 @@
 import { cn } from '@/lib/utils';
 
-// 14's confetti, as drawn: still pieces around the card (no animation, so nothing to switch off
-// for reduced motion). Positions are a percentage of the area; colours are tokens.
+// 14's confetti, as drawn: pieces around the card. They fall into place once when the page opens
+// (newest fixes); with reduced motion they're simply there. Positions are a percentage of the area;
+// colours are tokens.
 const PIECES = [
   { top: 2, left: 23, color: 'bg-primary', isBar: true, turn: 'rotate-12' },
   { top: 6, left: 30, color: 'bg-navy-900', isBar: true, turn: 'rotate-45' },
@@ -39,17 +40,30 @@ type ConfettiProps = {
   isAtEdges?: boolean;
 };
 
+/** Each piece starts a little after the one before, in waves, so they don't land together. */
+const STAGGER_MS = 60;
+const WAVE = 8;
+
 /** Decorative confetti behind 14's card, from the tablet size up (the mobile frame has none). */
 export function Confetti({ isAtEdges = false }: ConfettiProps) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
-      {PIECES.map(({ color, isBar, turn, ...place }) => {
+      {PIECES.map(({ color, isBar, turn, ...place }, index) => {
         const { top, left } = isAtEdges ? toEdge(place) : place;
         return (
           <span
             key={`${top}-${left}`}
-            style={{ top: `${top}%`, left: `${left}%` }}
-            className={cn('absolute rounded-full', isBar ? 'h-4 w-1' : 'size-3', color, turn)}
+            style={{
+              top: `${top}%`,
+              left: `${left}%`,
+              animationDelay: `${(index % WAVE) * STAGGER_MS}ms`,
+            }}
+            className={cn(
+              'absolute rounded-full motion-safe:animate-confetti',
+              isBar ? 'h-4 w-1' : 'size-3',
+              color,
+              turn,
+            )}
           />
         );
       })}

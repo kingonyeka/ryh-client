@@ -212,6 +212,10 @@
   /* Every page fades and rises in (PageEntrance, in each layout). "backwards" leaves no transform
      behind afterwards, so fixed and sticky children aren't affected once it's done. */
   --animate-page-in: page-in 300ms ease-out backwards;
+  /* "You're booked" and "You're rescheduled" (newest fixes): the confetti falls into place once
+     (each piece sets its own delay) and the icon pops in. Used with motion-safe: only. */
+  --animate-confetti: confetti 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms both;
 
   @keyframes toast-in {
     from {
@@ -258,6 +262,24 @@
   @keyframes progress {
     from {
       scale: 0 1;
+    }
+  }
+
+  @keyframes confetti {
+    from {
+      opacity: 0;
+      translate: 0 -12rem;
+      rotate: -180deg;
+    }
+    60% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.4;
     }
   }
 

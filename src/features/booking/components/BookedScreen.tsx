@@ -19,6 +19,7 @@ import { useAccount } from '@/hooks/useAccount';
 import { CONFIRMING_STATUSES, useConfirmedBooking } from '../hooks/useConfirmedBooking';
 import { BOOKING_PARAM, BOOKING_ROUTES, TYPE_PARAM } from '../links';
 import { maskEmail } from '@/lib/mask-email';
+import { cn } from '@/lib/utils';
 import { BookingSummaryAccordion } from './BookingSummaryAccordion';
 import { Confetti } from './Confetti';
 
@@ -83,7 +84,12 @@ export function BookedScreen() {
     const isConfirming = CONFIRMING_STATUSES.has(data.status);
     return (
       <>
-        <span className="flex size-18 items-center justify-center rounded-full bg-navy-100 text-navy-900 md:mx-auto">
+        <span
+          className={cn(
+            'flex size-18 items-center justify-center rounded-full bg-navy-100 text-navy-900 md:mx-auto',
+            !isConfirming && 'motion-safe:animate-pop',
+          )}
+        >
           {isConfirming ? <ClockIcon className="size-9" /> : <PartyPopperIcon className="size-9" />}
         </span>
         {paid && (
