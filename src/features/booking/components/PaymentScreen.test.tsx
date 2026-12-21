@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import {
@@ -15,6 +15,7 @@ import {
   TEST_PRODUCTS,
   TEST_QUOTE,
 } from '@/features/checkout/test-data';
+import { countDecline } from '@/features/checkout/decline-count';
 import { ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
@@ -289,6 +290,29 @@ describe('PaymentScreen', () => {
     expect(payInstallment).toHaveBeenCalledWith('order-1', 1, expect.any(String));
     expect(mockCreate).not.toHaveBeenCalled();
     expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
+  });
+
+  it('offers another time and the care team, and after 3 declines suggests the bank', async () => {
+    mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1&declined=1`;
+    countDecline('order-1');
+    countDecline('order-1');
+    await renderPayment();
+
+    const notice = screen.getByRole('alert');
+    expect(within(notice).getByRole('link', { name: 'Choose another time' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/book/time?'),
+    );
+    expect(within(notice).getByRole('link', { name: 'Contact us' })).toHaveAttribute(
+      'href',
+      '/contact',
+    );
+    expect(notice).not.toHaveTextContent(/declined \d times/);
+
+    act(() => countDecline('order-1'));
+    expect(notice).toHaveTextContent("It's been declined 3 times. Your bank can tell you why");
+    expect(within(notice).getByRole('link', { name: 'Contact our care team' })).toBeVisible();
+    sessionStorage.clear();
   });
 
   it('lets people try again when the price fails to load', async () => {

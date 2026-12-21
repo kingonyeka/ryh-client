@@ -21,6 +21,7 @@ import {
   PriceProblem,
   useOpenOrder,
   usePayment,
+  useDeclineCount,
   useRememberOrder,
 } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
@@ -48,6 +49,7 @@ export function ProgramPaymentScreen() {
   const { openOrderId, order, isChecking } = useOpenOrder(orderId);
   const rememberOrder = useRememberOrder();
   const isDeclined = Boolean(openOrderId) && searchParams.get('declined') === '1';
+  const declines = useDeclineCount(openOrderId);
 
   const account = useAccount();
   const isMember = Boolean(account.data);
@@ -125,6 +127,10 @@ export function ProgramPaymentScreen() {
       }
       hold={{ label: 'Place held', secondsLeft: isHeld ? (secondsLeft ?? null) : null }}
       isDeclined={isDeclined}
+      declined={{
+        declines,
+        change: { href: ENROLL_ROUTES.cohort, label: 'Choose another start date' },
+      }}
       summary={
         charge ? (
           <OrderSummary

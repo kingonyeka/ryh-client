@@ -115,7 +115,15 @@ export const orderSchema = z.object({
   /** The one to pay next; null once everything is paid, cancelled or refunded. */
   nextInstallment: installmentSchema.nullish(),
   /** An unfinished checkout (null once it failed or expired). */
-  pendingPayment: z.object({ id: z.string(), provider: z.string(), mode: z.string() }).nullish(),
+  pendingPayment: z
+    .object({
+      id: z.string(),
+      provider: z.string(),
+      mode: z.string(),
+      /** The checkout link stops working here, and the order is cancelled. */
+      expiresAt: z.string().nullish(),
+    })
+    .nullish(),
   /** Successful payments only. */
   payments: z.array(
     z.object({
@@ -127,6 +135,9 @@ export const orderSchema = z.object({
     }),
   ),
 });
+
+/** GET /orders?status=pending_payment: orders still waiting for their first payment. */
+export const orderListSchema = z.object({ orders: z.array(orderSchema), total: z.number() });
 
 /** POST /checkout → 201 */
 export const checkoutResponseSchema = z.object({

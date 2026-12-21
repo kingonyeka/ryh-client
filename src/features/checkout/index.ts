@@ -22,12 +22,14 @@ export {
   getOrder,
   getProducts,
   getQuote,
+  getUnpaidOrders,
   payInstallment,
   syncOrder,
   type CheckoutRequest,
 } from './api';
 export { chargeFromOrder, chargeFromQuote, currentAmount, nextAmount, type Charge } from './charge';
 export { DeclinedNotice } from './components/DeclinedNotice';
+export { countDecline, useDeclineCount } from './decline-count';
 export { HoldChip } from './components/HoldChip';
 export { OrderSummary, type OrderLine } from './components/OrderSummary';
 export { PayCard } from './components/PayCard';

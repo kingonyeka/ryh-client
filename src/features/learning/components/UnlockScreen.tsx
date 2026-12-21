@@ -25,6 +25,7 @@ import {
   useOpenOrder,
   usePayment,
   useProducts,
+  useDeclineCount,
   useRememberOrder,
 } from '@/features/checkout';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
@@ -56,6 +57,7 @@ export function UnlockScreen({ slug }: { slug: string }) {
   const { openOrderId, order, isChecking } = useOpenOrder(orderId);
   const rememberOrder = useRememberOrder();
   const isDeclined = Boolean(openOrderId) && searchParams.get('declined') === '1';
+  const declines = useDeclineCount(openOrderId);
   const account = useRequireAccount(unlockHref(slug));
   const course = useCourse(slug, Boolean(account.data));
   const products = useProducts();
@@ -121,6 +123,7 @@ export function UnlockScreen({ slug }: { slug: string }) {
       title={isDeclined ? 'Payment declined' : 'Unlock your course'}
       subtitle={isDeclined ? "Let's try that again." : data.title}
       isDeclined={isDeclined}
+      declined={{ declines }}
       summary={
         charge ? (
           <OrderSummary

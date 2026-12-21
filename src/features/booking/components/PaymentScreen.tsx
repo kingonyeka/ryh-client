@@ -20,6 +20,7 @@ import {
   PROFILE_ORIGIN,
   useOpenOrder,
   usePayment,
+  useDeclineCount,
   useRememberOrder,
 } from '@/features/checkout';
 
@@ -62,6 +63,7 @@ export function PaymentScreen({
   const { openOrderId, order, isChecking } = useOpenOrder(orderId);
   const rememberOrder = useRememberOrder();
   const isDeclined = Boolean(openOrderId) && searchParams.get(DECLINED_PARAM) === '1';
+  const declines = useDeclineCount(openOrderId);
   const isFromProfile = searchParams.get(ORIGIN_PARAM) === PROFILE_ORIGIN;
 
   const booking = useBooking(bookingId);
@@ -127,6 +129,11 @@ export function PaymentScreen({
       }
       hold={{ label: 'Time held', secondsLeft: isHeld ? (secondsLeft ?? null) : null }}
       isDeclined={isDeclined}
+      declined={{
+        declines,
+        // A call the care team booked keeps its time: there's nothing else to pick here.
+        change: isStaffBooked ? undefined : { href: timeHref, label: 'Choose another time' },
+      }}
       summary={
         charge ? (
           <OrderSummary

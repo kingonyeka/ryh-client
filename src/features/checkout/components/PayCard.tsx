@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -27,6 +27,8 @@ type PayCardProps = {
    */
   hold?: { label: string; secondsLeft: number | null };
   isDeclined: boolean;
+  /** With a decline: what else they can pick, and how many declines so far. */
+  declined?: ComponentProps<typeof DeclinedNotice>;
   /** The order summary (or its skeleton or error). */
   summary: ReactNode;
   /** Why paying isn't possible yet (hold ended, details missing…). */
@@ -50,6 +52,7 @@ export function PayCard({
   subtitle,
   hold,
   isDeclined,
+  declined,
   summary,
   notices,
   note,
@@ -68,7 +71,7 @@ export function PayCard({
         {hold && <HoldChip secondsLeft={hold.secondsLeft} label={hold.label} className="h-8" />}
       </div>
 
-      {isDeclined && <DeclinedNotice />}
+      {isDeclined && <DeclinedNotice {...declined} />}
       {summary}
       {notices}
 
