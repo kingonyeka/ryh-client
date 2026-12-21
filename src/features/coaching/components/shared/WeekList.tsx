@@ -39,7 +39,11 @@ export function WeekRow({ week, tone, title, detail, aside }: WeekRowProps) {
           <p className="mt-1 text-caption text-muted">{detail}</p>
         </div>
       </div>
-      {aside && <div className="flex flex-wrap items-center gap-3 md:justify-end">{aside}</div>}
+      {aside && (
+        <div className="flex flex-wrap items-center gap-3 md:shrink-0 md:flex-nowrap md:justify-end">
+          {aside}
+        </div>
+      )}
     </li>
   );
 }

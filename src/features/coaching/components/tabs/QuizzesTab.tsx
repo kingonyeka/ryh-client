@@ -15,7 +15,8 @@ import { TabQuery } from '../shared/TabQuery';
 import { WeekSection, type WeekRowProps } from '../shared/WeekList';
 
 const COMING_UP_SHOWN = 3;
-const BUTTON = 'md:w-46';
+// At least as wide as the design's buttons, and never wrapped ("Continue assignment", newest fixes).
+const BUTTON = 'whitespace-nowrap md:min-w-46';
 const MINUTES = 4;
 const OPEN = new Set(['open', 'in_progress']);
 const TAKEN = new Set(['passed', 'not_passed']);
