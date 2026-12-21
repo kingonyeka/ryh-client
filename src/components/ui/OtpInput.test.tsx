@@ -75,6 +75,19 @@ describe('OtpInput', () => {
     expect(currentValue()).toBe('92');
   });
 
+  it('types a whole code again over a wrong one, digits that match included', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(box(1));
+    await user.keyboard('111111');
+
+    await user.click(box(1));
+    await user.keyboard('482916');
+
+    expect(currentValue()).toBe('482916');
+    expect(box(6)).toHaveFocus();
+  });
+
   it('keeps the newly typed digit when a filled box receives two characters', () => {
     render(<Harness />);
     fireEvent.change(box(1), { target: { value: '1' } });

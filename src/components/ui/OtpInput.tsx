@@ -78,6 +78,11 @@ export function OtpInput({
         event.preventDefault();
         onChange(value.map((digit, i) => (i === index - 1 ? '' : digit)));
         focusBox(index - 1);
+      } else if (/^\d$/.test(event.key) && value[index] === event.key) {
+        // Typing the digit the box already holds changes nothing, so React sends no change and
+        // the focus would stay put (a code typed again after a wrong one came out jumbled).
+        event.preventDefault();
+        focusBox(index + 1);
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault();
         focusBox(index - 1);
