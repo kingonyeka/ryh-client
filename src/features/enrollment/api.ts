@@ -206,12 +206,15 @@ export async function getQuizAttempt(attemptId: string) {
   return quizAttemptSchema.parse(await api<unknown>(attemptPath(attemptId)));
 }
 
-/** Saves one choice ("answers save as you go"). */
-export async function answerQuiz(attemptId: string, questionKey: string, option: string) {
+/** A choice (an option key) or, for a short-answer question, what they typed. */
+export type QuizAnswer = { option: string } | { text: string };
+
+/** Saves one answer ("answers save as you go"). `409 time_up` once the time limit has passed. */
+export async function answerQuiz(attemptId: string, questionKey: string, answer: QuizAnswer) {
   return quizAnswerSchema.parse(
     await api<unknown>(`${attemptPath(attemptId)}/answers`, {
       method: 'PUT',
-      body: { questionKey, option },
+      body: { questionKey, ...answer },
     }),
   );
 }

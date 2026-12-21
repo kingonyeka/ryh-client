@@ -291,6 +291,32 @@ describe('Coaching for members', () => {
     expect(scores).toHaveTextContent('Retakes used1');
   });
 
+  it('shows time limits and attempts left, and no retake once they are used', async () => {
+    const list = makeQuizzes();
+    const limited = {
+      ...list,
+      quizzes: list.quizzes.map((item) => {
+        if (item.week === 2) return { ...item, maxAttempts: 2, attemptsLeft: 0 };
+        if (item.week === 3)
+          return { ...item, maxAttempts: 2, attemptsLeft: 1, timeLimitMinutes: 10 };
+        return item;
+      }),
+    };
+    await renderTab('/learn/coaching/quizzes', <QuizzesTab />, {
+      ...memberAnswers(),
+      [`${PATH}/quizzes`]: limited,
+    });
+
+    expect(screen.getByText(/limited retakes$/)).toBeVisible();
+    const open = screen.getByRole('region', { name: 'Open now' });
+    expect(open).toHaveTextContent('5 questions · 10-minute limit · last attempt · closes');
+    const taken = screen.getByRole('region', { name: 'Completed' });
+    const [second] = within(taken).getAllByRole('listitem');
+    expect(
+      within(second as HTMLElement).getByRole('link', { name: 'Review answers' }),
+    ).toHaveAttribute('href', '/learn/coaching/quizzes/2?attempt=att-2');
+  });
+
   it('explains quizzes before the first class (MT·15)', async () => {
     await renderTab('/learn/coaching/quizzes', <QuizzesTab />, {
       ...memberAnswers(NOT_STARTED),

@@ -1,20 +1,33 @@
 'use client';
 
+import { useState } from 'react';
+
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import type { QuizAttempt } from '@/features/enrollment';
+import { ClockIcon } from '@/components/ui/icons';
+import type { QuizAnswer, QuizAttempt } from '@/features/enrollment';
+import { formatShortCountdown } from '@/hooks/useCountdown';
 import { cn } from '@/lib/utils';
+
+import { QuizOptions, ShortAnswer } from './QuizChoices';
+
+const SHORT_ANSWER = 'short_answer';
 
 type QuizQuestionProps = {
   attempt: QuizAttempt;
   index: number;
   /** "From Week 3 · Meal timing & cravings" */
   source: string;
-  onPick: (option: string) => void;
+  /** Saves one answer; resolves once it's saved (or failed: the error shows below). */
+  onAnswer: (answer: QuizAnswer) => Promise<unknown>;
   onMove: (index: number) => void;
   onFinish: () => void;
   isFinishing: boolean;
-  /** The last choice couldn't be saved. */
+  /** Seconds left on the time limit; null when the quiz has none. */
+  secondsLeft: number | null;
+  /** The time limit has run out: nothing more can be answered, only finished. */
+  isTimeUp: boolean;
+  /** The last answer couldn't be saved. */
   hasSaveError: boolean;
   /** Finishing failed (not every question answered, or the connection). */
   finishError: string | undefined;
@@ -26,22 +39,34 @@ const SEGMENT = {
   later: 'bg-navy-100',
 } as const;
 
-/** One question of the quiz (MT·10): progress, the options, Previous and Next. */
+/** One question of the quiz (MT·10): progress, the options or a typed answer, Previous and Next. */
 export function QuizQuestion({
   attempt,
   index,
   source,
-  onPick,
+  onAnswer,
   onMove,
   onFinish,
   isFinishing,
+  secondsLeft,
+  isTimeUp,
   hasSaveError,
   finishError,
 }: QuizQuestionProps) {
+  // What's typed in a short answer and not yet saved, so moving on saves it first.
+  const [draft, setDraft] = useState<{ key: string; text: string }>();
   const question = attempt.questions[index];
   if (!question) return null;
-  const chosen = attempt.answers[question.key];
+  const saved = attempt.answers[question.key];
+  const isShort = question.type === SHORT_ANSWER;
+  const typed = draft?.key === question.key ? draft.text.trim() : undefined;
+  const isAnswered = Boolean(typed ?? saved);
   const isLast = index === attempt.questions.length - 1;
+
+  /** A typed answer that hasn't been saved yet goes first, so finishing counts it. */
+  async function saveTyped() {
+    if (isShort && typed && typed !== saved) await onAnswer({ text: typed }).catch(() => undefined);
+  }
 
   return (
     <div className="mx-auto w-full max-w-190 px-6 py-10 md:py-12">
@@ -49,7 +74,20 @@ export function QuizQuestion({
         <p className="text-body font-semibold text-heading">
           Question {index + 1} of {attempt.questions.length}
         </p>
-        <p className="text-caption text-muted">No time limit · answers save as you go</p>
+        {secondsLeft === null ? (
+          <p className="text-caption text-muted">No time limit · answers save as you go</p>
+        ) : (
+          <p
+            className={cn(
+              'flex items-center gap-1.5 text-caption font-semibold',
+              isTimeUp ? 'text-error-strong' : 'text-heading',
+            )}
+          >
+            <ClockIcon className="size-4" />
+            {isTimeUp ? "Time's up" : `${formatShortCountdown(secondsLeft)} left`}
+            <span className="font-normal text-muted">· answers save as you go</span>
+          </p>
+        )}
       </div>
       <ol aria-hidden="true" className="mt-3 flex gap-2">
         {attempt.questions.map((item, position) => {
@@ -66,45 +104,33 @@ export function QuizQuestion({
         <h2 aria-hidden="true" className="mt-4 text-h3 text-heading">
           {question.prompt}
         </h2>
-        <div className="mt-6 flex flex-col gap-4">
-          {question.options.map((option) => {
-            const isChosen = chosen === option.key;
-            return (
-              <label
-                key={option.key}
-                className={cn(
-                  'flex press items-center gap-4 rounded-md border px-4 py-4',
-                  'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
-                  isChosen ? 'border-primary bg-orange-50' : 'border-border hover:bg-action-hover',
-                )}
-              >
-                <input
-                  type="radio"
-                  name={question.key}
-                  value={option.key}
-                  checked={isChosen}
-                  onChange={() => onPick(option.key)}
-                  className="size-5 shrink-0 accent-primary"
-                />
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'flex size-7 shrink-0 items-center justify-center rounded-sm text-caption font-semibold uppercase',
-                    isChosen ? 'bg-primary text-on-primary' : 'bg-surface text-muted',
-                  )}
-                >
-                  {option.key}
-                </span>
-                <span className="text-body-lg text-heading">{option.text}</span>
-              </label>
-            );
-          })}
-        </div>
+        {isShort ? (
+          <ShortAnswer
+            key={question.key}
+            question={question}
+            saved={saved}
+            isDisabled={isTimeUp}
+            onDraft={(text) => setDraft({ key: question.key, text })}
+            onSave={(text) => void onAnswer({ text }).catch(() => undefined)}
+          />
+        ) : (
+          <QuizOptions
+            question={question}
+            chosen={saved}
+            isDisabled={isTimeUp}
+            onPick={(option) => void onAnswer({ option }).catch(() => undefined)}
+          />
+        )}
       </fieldset>
 
-      {hasSaveError && (
+      {isTimeUp && (
+        <Alert tone="warning" title="Time's up" className="mt-4">
+          Finish the quiz to see your result. What you answered counts; the rest counts as wrong.
+        </Alert>
+      )}
+      {hasSaveError && !isTimeUp && (
         <Alert tone="error" title="We couldn't save that answer" className="mt-4">
-          Please check your connection and pick it again.
+          Please check your connection and answer it again.
         </Alert>
       )}
       {finishError && (
@@ -118,22 +144,33 @@ export function QuizQuestion({
           variant="secondary"
           size="md"
           disabled={index === 0}
-          onClick={() => onMove(index - 1)}
+          onClick={() => {
+            void saveTyped();
+            onMove(index - 1);
+          }}
         >
           Previous
         </Button>
-        {isLast ? (
+        {isLast || isTimeUp ? (
           <Button
             variant="primary"
             size="md"
             isLoading={isFinishing}
-            disabled={!chosen}
-            onClick={onFinish}
+            disabled={!isAnswered && !isTimeUp}
+            onClick={() => void saveTyped().then(onFinish)}
           >
             Finish quiz
           </Button>
         ) : (
-          <Button variant="primary" size="md" disabled={!chosen} onClick={() => onMove(index + 1)}>
+          <Button
+            variant="primary"
+            size="md"
+            disabled={!isAnswered}
+            onClick={() => {
+              void saveTyped();
+              onMove(index + 1);
+            }}
+          >
             Next question
           </Button>
         )}

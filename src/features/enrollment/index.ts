@@ -20,6 +20,7 @@ export {
   type Program,
   type ProgramDates,
 } from './api';
+export type { QuizAnswer } from './api';
 export { CohortScreen } from './components/CohortScreen';
 export { EnrolledScreen } from './components/EnrolledScreen';
 export { ProgramPaymentScreen } from './components/ProgramPaymentScreen';

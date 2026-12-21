@@ -294,11 +294,14 @@ export function makeQuizAttempt(overrides: Partial<QuizAttempt> = {}): QuizAttem
     total: 5,
     questions: prompts.map((prompt, index) => ({
       key: `q${index + 1}`,
+      type: 'multiple_choice',
+      points: 1,
       prompt,
       options: ['a', 'b', 'c', 'd'].map((key) => ({ key, text: `Option ${key.toUpperCase()}` })),
     })),
     answers: { q1: 'a', q2: 'b' },
     startedAt: '2027-01-28T18:00:00.000Z',
+    endsAt: null,
     submitted: false,
     ...overrides,
   };
@@ -314,14 +317,16 @@ export function makeQuizResult(overrides: Partial<QuizResult> = {}): QuizResult 
     passed: true,
     quizAveragePercent: 87,
     submittedAt: '2027-01-28T18:05:00.000Z',
+    answersShownAt: null,
     review: attempt.questions.map((question, index) => ({
       key: question.key,
+      type: 'multiple_choice',
       prompt: question.prompt,
       yourAnswer: { key: 'a', text: index === 3 ? 'Fruit juice' : 'Option A' },
       correct: index !== 3,
       correctAnswer: { key: 'a', text: index === 3 ? 'Water or herbal tea' : 'Option A' },
       explanation:
-        index === 3 ? 'Juice raises blood sugar fast, which can make cravings worse later.' : '',
+        index === 3 ? 'Juice raises blood sugar fast, which can make cravings worse later.' : null,
     })),
     ...overrides,
   };

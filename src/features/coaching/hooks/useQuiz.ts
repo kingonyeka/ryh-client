@@ -8,6 +8,7 @@ import {
   getQuizAttempt,
   startQuiz,
   submitQuiz,
+  type QuizAnswer,
   type QuizAttempt,
 } from '@/features/enrollment';
 
@@ -34,12 +35,13 @@ export function useQuiz(enrolmentId: string | undefined, week: number, reviewId?
   const replace = (next: QuizAttempt) => queryClient.setQueryData(key, next);
 
   const answer = useMutation({
-    mutationFn: ({ question, option }: { question: string; option: string }) =>
-      answerQuiz(attempt.data?.attemptId ?? '', question, option),
+    mutationFn: ({ question, answer: given }: { question: string; answer: QuizAnswer }) =>
+      answerQuiz(attempt.data?.attemptId ?? '', question, given),
     // The choice shows at once; it goes back if it couldn't be saved.
-    onMutate: ({ question, option }) => {
+    onMutate: ({ question, answer: given }) => {
       const before = queryClient.getQueryData<QuizAttempt>(key);
-      if (before) replace({ ...before, answers: { ...before.answers, [question]: option } });
+      const value = 'option' in given ? given.option : given.text;
+      if (before) replace({ ...before, answers: { ...before.answers, [question]: value } });
       return { before };
     },
     onError: (_error, _choice, context) => {
