@@ -338,6 +338,40 @@ describe('refreshAccessToken', () => {
     expect(getAccessToken()).toBe('old-token');
   });
 
+  it('waits a second and asks once more when another tab is renewing', async () => {
+    jest.useFakeTimers();
+    try {
+      reply(409, { status: 409, code: 'refresh_in_progress' });
+      reply(200, { accessToken: 'shared-token', accessTokenExpiresAt: '2026-12-01T10:00:00.000Z' });
+
+      const renewed = refreshAccessToken();
+      await jest.advanceTimersByTimeAsync(1000);
+
+      await expect(renewed).resolves.toBe('shared-token');
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('keeps the session when the second ask is still refused', async () => {
+    jest.useFakeTimers();
+    try {
+      setAccessToken('old-token');
+      reply(409, { status: 409, code: 'refresh_in_progress' });
+      reply(409, { status: 409, code: 'refresh_in_progress' });
+
+      const renewed = refreshAccessToken();
+      const outcome = expect(renewed).rejects.toMatchObject({ status: 409 });
+      await jest.advanceTimersByTimeAsync(1000);
+
+      await outcome;
+      expect(getAccessToken()).toBe('old-token');
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('lets network failures through instead of signing the user out', async () => {
     setAccessToken('still-valid');
     mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));

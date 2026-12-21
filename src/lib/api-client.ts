@@ -213,6 +213,10 @@ export function apiBlob(
 
 let refreshing: Promise<string | null> | null = null;
 
+/** `409`: another request renewed this session a moment ago (references/api-reference.md). */
+const REFRESH_IN_PROGRESS = 'refresh_in_progress';
+const REFRESH_RETRY_MS = 1000;
+
 /** A public route the sign-in service answers (its keys): asking it changes nothing. */
 const WAKE_PATH = '/.well-known/jwks.json';
 /** The gateway waits 15 s for a service; a sleeping one can take a minute to start. */
@@ -268,7 +272,16 @@ export function refreshAccessToken(): Promise<string | null> {
   }
   refreshing ??= oneTabAtATime(async () => {
     await wakeSignIn();
-    return api<RefreshResponse>(REFRESH_PATH, { method: 'POST', auth: false });
+    const renew = () => api<RefreshResponse>(REFRESH_PATH, { method: 'POST', auth: false });
+    try {
+      return await renew();
+    } catch (error) {
+      // Another tab (or a browser without Web Locks) renewed it a moment ago: the server keeps
+      // the cookie, so waiting a second and asking once more gets the session.
+      if (getErrorCode(error) !== REFRESH_IN_PROGRESS) throw error;
+      await new Promise((done) => setTimeout(done, REFRESH_RETRY_MS));
+      return renew();
+    }
   })
     .then(({ accessToken }) => {
       setAccessToken(accessToken);
