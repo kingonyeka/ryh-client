@@ -4,6 +4,7 @@ import {
   bookingListSchema,
   calendarFeedSchema,
   intakeSchema,
+  visitPrepSchema,
   memberBookingSchema,
 } from './schemas';
 
@@ -30,6 +31,17 @@ export type IntakeAnswers = {
   /** Also checks the required questions, and marks them sent. */
   submit?: boolean;
 };
+
+/** "Before your visit": tasks with their progress, the agenda and a note; null prep if none. */
+export async function getPrep(id: string) {
+  return visitPrepSchema.parse(await api<unknown>(`${bookingPath(id)}/prep`));
+}
+
+/** Tick (or untick) a check-in or custom task; `409 prep_task_automatic` for the others. */
+export async function tickPrepTask(id: string, taskId: string, done: boolean) {
+  const path = `${bookingPath(id)}/prep/tasks/${encodeURIComponent(taskId)}`;
+  return visitPrepSchema.parse(await api<unknown>(path, { method: 'POST', body: { done } }));
+}
 
 export async function saveIntake(id: string, body: IntakeAnswers) {
   return intakeSchema.parse(

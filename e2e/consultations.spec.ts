@@ -61,13 +61,17 @@ test("a member finds their next consultation and answers Dr. Dieter's questions"
   await page.getByRole('link', { name: 'Details of your next consultation' }).click();
   await expect(page).toHaveURL(`/consultations/${NEXT_ID}`);
 
+  // His questions are one task on "Before your visit"; they open in a drawer.
   const card = page.getByRole('region', { name: 'Before your visit' });
+  await card.getByRole('button', { name: /^Answer/ }).click();
+  const drawer = page.getByRole('dialog', { name: 'Answer the 4-question check-in' });
   // The label is the tap area, over the circle itself.
-  await card.getByText('No', { exact: true }).click();
-  await expect(card.getByRole('radio', { name: 'No' })).toBeChecked();
-  await expect(card.getByText('2 of 4 done')).toBeVisible();
-  await card.getByRole('button', { name: 'Send to Dr. Dieter' }).click();
-  await expect(card.getByText(/You can change your answers until the call starts/)).toBeVisible();
+  await drawer.getByText('No', { exact: true }).click();
+  await expect(drawer.getByRole('radio', { name: 'No' })).toBeChecked();
+  await expect(card.getByText('2 of 4 answered')).toBeVisible();
+  await drawer.getByRole('button', { name: 'Send to Dr. Dieter' }).click();
+  await expect(drawer).toBeHidden();
+  await expect(card.getByText(/^Done /)).toBeVisible();
   expect(sent).toEqual([
     { answers: [{ questionId: 'q-meds', value: 'no' }] },
     { answers: [], submit: true },

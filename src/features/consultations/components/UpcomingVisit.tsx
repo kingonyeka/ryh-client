@@ -12,7 +12,7 @@ import type { MemberBooking } from '../schemas';
 import { canJoin, visitHref } from '../visit-state';
 import { AddToCalendarButton } from './CalendarSyncDialog';
 import { RescheduleAction } from './ChangeActions';
-import { IntakeCard } from './IntakeCard';
+import { BeforeYourVisit } from './BeforeYourVisit';
 
 const CONTACT_HREF = '/contact';
 const LINK_CLASSES =
@@ -166,7 +166,7 @@ export function UpcomingVisit({ booking, now, lastReport }: UpcomingVisitProps) 
       <VisitBanner booking={booking} now={now} />
       <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_23.75rem]">
         <div className="min-w-0 empty:hidden @4xl:empty:block">
-          <IntakeCard bookingId={booking.id} />
+          <BeforeYourVisit booking={booking} now={now} />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <VisitDetails booking={booking} />
