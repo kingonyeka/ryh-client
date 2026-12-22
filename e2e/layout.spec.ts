@@ -110,6 +110,43 @@ test('the UI keeps the design size up to 1920 and scales up only on big monitors
   expect(await rootFontSize(page)).toBe(16);
 });
 
+// Page content has no max width: the side margin is 80px at the 1440 frame, 5% at 1920 and 10%
+// at 3440 (ultrawide), like the coaching site.
+const PAGE_GUTTERS = [
+  { width: 1440, height: 1024, gutter: 80 },
+  { width: 1920, height: 1080, gutter: 96 },
+  { width: 3440, height: 1440, gutter: 344 },
+] as const;
+const GUTTER_TOLERANCE = 2;
+
+async function expectPageGutter(page: Page, gutter: number) {
+  const box = await page.getByRole('heading', { level: 1 }).first().boundingBox();
+  // A heading can sit a pixel off its column (glyph side bearing, sub-pixel rounding).
+  expect(Math.abs((box?.x ?? 0) - gutter)).toBeLessThanOrEqual(GUTTER_TOLERANCE);
+  const fits = await page.evaluate(
+    () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+  );
+  expect(fits).toBe(true);
+}
+
+test('marketing and portal pages fill wide screens with a growing side margin', async ({
+  page,
+}) => {
+  for (const { width, height, gutter } of PAGE_GUTTERS) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expectPageGutter(page, gutter);
+  }
+
+  await openSignedIn(page, '/home');
+  for (const { width, height, gutter } of PAGE_GUTTERS) {
+    await page.setViewportSize({ width, height });
+    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    await expectPageGutter(page, gutter);
+  }
+});
+
 test('billing history stacks its rows until the card is wide enough for the table', async ({
   page,
 }) => {
