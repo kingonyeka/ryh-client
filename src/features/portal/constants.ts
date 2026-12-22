@@ -55,6 +55,7 @@ export const PORTAL_ACTIONS = {
   program: '/coaching',
   payments: '/profile/payments',
   calendar: '/calendar',
+  weight: '/progress/weight',
   assessmentReport: '/reports/assessment',
   messages: '/messages',
 } as const;

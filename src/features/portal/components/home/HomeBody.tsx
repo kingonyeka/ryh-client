@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
+import { WithWeightCard } from '@/features/progress';
 import { cn } from '@/lib/utils';
 
 import { PORTAL_ACTIONS } from '../../constants';
@@ -92,14 +93,23 @@ export function HomeBody({ view, data, now }: HomeBodyProps) {
           <ConsultationCard isReturning />
         </div>
       )}
+      {/* The weight card sits beside the week's lessons (D·02), else beside the course (D·01). */}
       {isInCourse && (
         <div className="mt-6">
-          <CourseCard enrolment={enrolment} courses={courses} />
+          {week ? (
+            <CourseCard enrolment={enrolment} courses={courses} />
+          ) : (
+            <WithWeightCard isEnabled>
+              <CourseCard enrolment={enrolment} courses={courses} />
+            </WithWeightCard>
+          )}
         </div>
       )}
       {week && (
         <div className="mt-6">
-          <WeekLessons week={week} />
+          <WithWeightCard isEnabled>
+            <WeekLessons week={week} />
+          </WithWeightCard>
         </div>
       )}
       {view.kind === 'course' && !paused && isPastHalfway && !nextBooking(data, now) && (
