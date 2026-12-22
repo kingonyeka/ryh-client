@@ -100,4 +100,7 @@ export const CTA_ROUTES = {
 } as const;
 
 /** A consultation's "Book" goes straight to its times. */
+/** The members' community, on its own site (user, 2026-12-22). */
+export const COMMUNITY_URL = 'https://community.reclaimyourhealth.us/';
+
 export const bookConsultationHref = (type: 'fit' | 'strategy') => `/book/time?type=${type}`;

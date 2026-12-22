@@ -2,10 +2,9 @@ import Image from 'next/image';
 
 import closingImage from '@/assets/marketing/closing-band.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { cn } from '@/lib/utils';
 
-import { CTA_ROUTES } from '../../constants';
+import { COMMUNITY_URL, CTA_ROUTES } from '../../constants';
 import { CLOSING_CTA } from '../../content/closing-cta';
 import { CTA_HALF, CtaPair } from '../shared/CtaPair';
 
@@ -39,12 +38,14 @@ export function ClosingCta() {
           >
             {CLOSING_CTA.assessmentCta}
           </ButtonLink>
-          <ComingSoonButton
+          <ButtonLink
+            href={COMMUNITY_URL}
             variant="secondary"
+            size="md"
             className={cn(CTA_HALF, 'border-transparent text-label md:h-14 md:px-4')}
           >
             {CLOSING_CTA.communityCta}
-          </ComingSoonButton>
+          </ButtonLink>
         </CtaPair>
       </div>
     </section>
