@@ -27,6 +27,9 @@ export function DriverExplorer() {
   });
   const { index } = carousel;
   const driver = DRIVERS[index];
+  const progress = carousel.isPlaying
+    ? { durationMs: DRIVER_INTERVAL_MS, isPaused: !carousel.isRunning }
+    : undefined;
 
   /* istanbul ignore next -- the index always points at a driver */
   if (!driver) return null;
@@ -55,16 +58,7 @@ export function DriverExplorer() {
       {...carousel.holdProps}
       className="mt-8 grid gap-6 lg:grid-cols-[20rem_21.25rem_minmax(0,1fr)]"
     >
-      <DriverList
-        drivers={DRIVERS}
-        activeIndex={index}
-        onSelect={choose}
-        progress={
-          carousel.isPlaying
-            ? { durationMs: DRIVER_INTERVAL_MS, isPaused: !carousel.isRunning }
-            : undefined
-        }
-      />
+      <DriverList drivers={DRIVERS} activeIndex={index} onSelect={choose} progress={progress} />
       {/* Photo beside the details on tablets; three columns from 1200px; no photo on phones. */}
       <div className="grid gap-6 md:grid-cols-[15rem_minmax(0,1fr)] lg:contents">
         <DriverPhoto driver={driver} index={index} total={DRIVERS.length} />
@@ -79,6 +73,7 @@ export function DriverExplorer() {
           onNext={() => choose(index + 1)}
           isPlaying={carousel.isPlaying}
           onTogglePlaying={carousel.togglePlaying}
+          progress={progress}
         />
       </div>
       {/* Announced when the visitor changes driver, not every few seconds while it moves. */}
