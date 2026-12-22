@@ -8,19 +8,20 @@ import { RichBlocks } from './RichBlocks';
 
 const TITLE_ID = 'faq-title';
 
-// A1 draws shadowed cards with a chevron; 03 draws outlined cards with an orange plus / minus,
-// smaller questions, a narrower column and the heading set lower.
+// A1 draws shadowed cards; 03 draws outlined cards, smaller questions, a narrower column and the
+// heading set lower. Both use the orange plus / minus (newest fixes: plus everywhere, in orange).
 const VARIANTS = {
   landing: {
     heading: '',
     width: 'lg:w-173',
     list: 'gap-3',
-    icon: 'chevron',
+    icon: 'plusMinus',
     classNames: {
       item: 'rounded-lg border border-transparent bg-background px-6 py-6 shadow-low',
       itemOpen: 'border-orange-100',
       title: 'text-subheading font-semibold text-foreground',
       content: 'mt-4 text-body-md text-muted',
+      icon: 'text-primary',
     },
   },
   coaching: {

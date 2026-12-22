@@ -9,7 +9,7 @@ import { ChevronDownIcon, MinusIcon, PlusIcon } from './icons';
 
 export type AccordionItem = {
   id: string;
-  title: string;
+  title: ReactNode;
   content: ReactNode;
 };
 
@@ -70,7 +70,8 @@ export function AccordionPanel({
   );
 }
 
-function PlusMinusIcon({ isOpen, className }: { isOpen: boolean; className?: string }) {
+/** A plus that turns into a minus when its item is open. */
+export function PlusMinusIcon({ isOpen, className }: { isOpen: boolean; className?: string }) {
   const motion = 'absolute inset-0 size-5 motion-safe:transition motion-safe:duration-300';
 
   return (
@@ -92,6 +93,8 @@ type AccordionProps = {
   classNames?: AccordionClassNames;
   /** A chevron that turns, or a plus that becomes a minus when open. */
   icon?: 'chevron' | 'plusMinus';
+  /** The titles' heading level: 4 when the list sits under its own h3. */
+  headingLevel?: 3 | 4;
   className?: string;
 };
 
@@ -107,8 +110,10 @@ export function Accordion({
   isHeightReserved = false,
   classNames = {},
   icon = 'chevron',
+  headingLevel = 3,
   className,
 }: AccordionProps) {
+  const Heading = headingLevel === 4 ? 'h4' : 'h3';
   const {
     listRef,
     listStyle,
@@ -134,7 +139,7 @@ export function Accordion({
               isOpen && classNames.itemOpen,
             )}
           >
-            <h3>
+            <Heading>
               <button
                 id={buttonId}
                 type="button"
@@ -159,7 +164,7 @@ export function Accordion({
                   <PlusMinusIcon isOpen={isOpen} className={classNames.icon} />
                 )}
               </button>
-            </h3>
+            </Heading>
             <AccordionPanel
               id={panelId(item.id)}
               labelledBy={buttonId}

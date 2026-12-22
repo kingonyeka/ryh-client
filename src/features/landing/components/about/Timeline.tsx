@@ -1,7 +1,6 @@
 'use client';
 
-import { AccordionPanel } from '@/components/ui/Accordion';
-import { ChevronDownIcon } from '@/components/ui/icons';
+import { AccordionPanel, PlusMinusIcon } from '@/components/ui/Accordion';
 import { useAccordion } from '@/hooks/useAccordion';
 import { cn } from '@/lib/utils';
 
@@ -104,12 +103,10 @@ export function Timeline({ steps }: { steps: readonly TimelineStep[] }) {
                   </span>
                   <span className="mt-3 flex w-full items-start justify-between gap-4">
                     <span className="text-h1-mobile text-action-text">{step.title}</span>
-                    <ChevronDownIcon
-                      className={cn(
-                        'mt-1 size-5 shrink-0 text-action-text motion-safe:transition-transform motion-safe:duration-300',
-                        isOpen && 'rotate-180',
-                      )}
-                    />
+                    {/* The orange plus, like every marketing accordion (newest fixes). */}
+                    <span className="mt-1 flex">
+                      <PlusMinusIcon isOpen={isOpen} className="text-primary" />
+                    </span>
                   </span>
                 </button>
               </h3>

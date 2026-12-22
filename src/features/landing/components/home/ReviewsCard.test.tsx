@@ -57,6 +57,21 @@ describe('ReviewsCard', () => {
     );
   });
 
+  it('keeps every review in place but exposes only the current one', () => {
+    setup();
+
+    const maria = screen.getByText('Maria L.').closest('[aria-hidden], [inert], div');
+    expect(maria).not.toHaveAttribute('aria-hidden');
+    const james = screen.getByText('James O.').closest('[inert]');
+    expect(james).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getAllByRole('img', { name: /out of 5 stars/ })).toHaveLength(1);
+
+    // The new review comes in; the old one goes out and can't be reached.
+    waitOneReview();
+    expect(screen.getByText('James O.').closest('[inert]')).toBeNull();
+    expect(screen.getByText('Maria L.').closest('[inert]')).toHaveAttribute('aria-hidden', 'true');
+  });
+
   it('moves on by itself, quietly for screen readers, and wraps around', () => {
     setup();
     expect(screen.getByText(/One call with Dr. Dieter/).closest('[aria-live]')).toHaveAttribute(
