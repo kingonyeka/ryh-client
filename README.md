@@ -348,9 +348,11 @@ disabled while a mutation is pending.
 - **Breakpoints:** mobile first; `md` 768px, `lg` 1200px (`--breakpoint-lg: 75rem`), `xl` 1280px,
   `3xl` 1600px (`--breakpoint-3xl: 100rem`).
   Designs exist at 1440 (desktop) and 393 (mobile); everything between is checked for overflow.
-- **Containers:** marketing sections use `max-w-360 3xl:max-w-400` (1440px, 1600px from 1600px
-  viewports) with `px-6 md:px-10 lg:px-20`; section rhythm `py-16 md:py-20` (`lg:py-24` on the
-  tallest sections).
+- **Containers:** page content has no max width. Marketing sections use `px-6 md:px-10 lg:px-page`
+  and portal screens `px-6 md:px-8 lg:px-page`. `page` is a spacing token (`--spacing-page`): a side
+  margin of 80px up to 1600px (the 1440 frame as drawn), growing smoothly to 5% at 1920 and 10% at 3440. `lg:right-page` lines absolutely positioned items up with it. Focused columns (auth,
+  checkout steps, profile, reports, conversations) keep their own `max-w-*`. Section rhythm is
+  `py-16 md:py-20` (`lg:py-24` on the tallest sections).
 - **Large screens:** the root font size is 16px up to 1920px wide, then grows with the width
   (2560 ≈ 1.33×, capped at 1.5× from 2880). Everything is sized in rem, so the layout scales.
 - **Auth screens** fit one viewport from 1200px wide (`AuthFrame`, plus `short:` steps for windows
