@@ -61,6 +61,23 @@ test('the drivers move on by themselves until one is picked; phones get no photo
   await page.setViewportSize({ width: 393, height: 852 });
   await expect(drivers.getByRole('img', { name: /./ })).toBeHidden();
   await expect(drivers.getByRole('tabpanel').getByText('Driver 03 of 06')).toBeVisible();
+  // No list on phones: the arrows move on, and the timer runs along the card's top.
+  await expect(drivers.getByRole('tablist')).toBeHidden();
+  await expect(drivers.getByTestId('driver-card-progress')).toHaveCount(0);
+  await drivers.getByRole('button', { name: 'Play drivers' }).click();
+  await expect(drivers.getByTestId('driver-card-progress')).toHaveCSS('display', 'block');
+});
+
+test('call-to-action pairs sit side by side on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+
+  const assessment = page.getByRole('link', { name: 'Take the free assessment' }).first();
+  const signup = page.getByRole('link', { name: 'Create an Account' });
+  const [left, right] = await Promise.all([assessment.boundingBox(), signup.boundingBox()]);
+  expect(left?.y).toBe(right?.y);
+  expect(left?.height).toBe(right?.height);
+  expect((right?.x ?? 0) + (right?.width ?? 0)).toBeLessThanOrEqual(320);
 });
 
 test('the coaching teaser leads to the coaching page; the stories loop round', async ({ page }) => {
@@ -92,7 +109,7 @@ test('the coaching teaser leads to the coaching page; the stories loop round', a
   await expect(page).toHaveURL('/coaching');
 });
 
-test('the FAQ opens answers and the closing band leads to the program', async ({ page }) => {
+test('the FAQ opens answers and the community button says it is coming soon', async ({ page }) => {
   await page.goto('/');
 
   const question = page.getByRole('button', { name: 'Will this replace my medication?' });
@@ -117,11 +134,11 @@ test('the FAQ opens answers and the closing band leads to the program', async ({
   );
   await expect.poll(async () => (await faq.boundingBox())?.height).toBe(heightBefore);
 
-  await page
+  // No community link yet: the button shows but does nothing (user, 2026-12-22).
+  const community = page
     .getByRole('region', { name: 'Start with what your body is telling you.' })
-    .getByRole('link', { name: 'See the 12-week program' })
-    .click();
-  await expect(page).toHaveURL('/coaching');
+    .getByRole('button', { name: /Join our community/ });
+  await expect(community).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('the header and footer reach every public page and sign in', async ({ page }) => {

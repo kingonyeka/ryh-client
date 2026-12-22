@@ -2,13 +2,16 @@ import Image from 'next/image';
 
 import closingImage from '@/assets/marketing/closing-band.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
+import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
+import { cn } from '@/lib/utils';
 
-import { CTA_ROUTES, MARKETING_ROUTES } from '../../constants';
+import { CTA_ROUTES } from '../../constants';
 import { CLOSING_CTA } from '../../content/closing-cta';
+import { CTA_HALF, CtaPair } from '../shared/CtaPair';
 
 const TITLE_ID = 'closing-cta-title';
 
-/** A1 closing band: photo under a navy gradient, the promise again, and the two ways in. */
+/** A1 closing band: photo under a navy gradient, the promise again, the assessment and the community. */
 export function ClosingCta() {
   return (
     <section aria-labelledby={TITLE_ID} className="relative isolate overflow-hidden">
@@ -28,19 +31,21 @@ export function ClosingCta() {
         <h2 id={TITLE_ID} className="max-w-160 text-h1 text-on-brand md:text-display">
           {CLOSING_CTA.title}
         </h2>
-        <div className="mt-12 flex flex-wrap justify-center gap-3">
-          <ButtonLink href={CTA_ROUTES.assessment} size="md" className="h-14 text-label">
+        <CtaPair className="mt-12 w-full md:w-auto md:justify-center md:gap-3">
+          <ButtonLink
+            href={CTA_ROUTES.assessment}
+            size="md"
+            className={cn(CTA_HALF, 'text-label md:h-14 md:px-4')}
+          >
             {CLOSING_CTA.assessmentCta}
           </ButtonLink>
-          <ButtonLink
-            href={MARKETING_ROUTES.coaching}
+          <ComingSoonButton
             variant="secondary"
-            size="lg"
-            className="border-transparent px-4 text-label"
+            className={cn(CTA_HALF, 'border-transparent text-label md:h-14 md:px-4')}
           >
-            {CLOSING_CTA.programCta}
-          </ButtonLink>
-        </div>
+            {CLOSING_CTA.communityCta}
+          </ComingSoonButton>
+        </CtaPair>
       </div>
     </section>
   );

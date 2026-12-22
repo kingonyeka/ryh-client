@@ -5,10 +5,12 @@ import heroImage from '@/assets/marketing/landing-hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { LockIcon, ShieldIcon, StarIcon, type IconProps } from '@/components/ui/icons';
 import { SIGNUP_ROUTES } from '@/features/signup';
+import { cn } from '@/lib/utils';
 
 import { CTA_ROUTES } from '../../constants';
 import { HERO, TRUST_ITEMS, type TrustItem } from '../../content/home';
 
+import { CTA_HALF, CtaPair } from '../shared/CtaPair';
 import { entrance } from '../shared/hero-entrance';
 
 import type { MemberReview } from '../../types';
@@ -59,19 +61,26 @@ export function LandingHero({ reviews }: { reviews?: readonly MemberReview[] }) 
           >
             {HERO.intro}
           </p>
-          <div style={entrance(3)} className="mt-10 flex flex-wrap gap-6 motion-safe:animate-rise">
-            <ButtonLink href={CTA_ROUTES.assessment} size="md" className="text-label">
+          <CtaPair style={entrance(3)} className="mt-10 motion-safe:animate-rise md:gap-6">
+            <ButtonLink
+              href={CTA_ROUTES.assessment}
+              size="md"
+              className={cn(CTA_HALF, 'text-label md:h-12 md:px-4')}
+            >
               {HERO.assessmentCta}
             </ButtonLink>
             <ButtonLink
               href={SIGNUP_ROUTES.details}
               variant="secondary"
               size="md"
-              className="border-on-brand/50 bg-on-brand/15 text-label text-on-brand hover:bg-on-brand/25 active:bg-on-brand/30"
+              className={cn(
+                CTA_HALF,
+                'border-on-brand/50 bg-on-brand/15 text-label text-on-brand hover:bg-on-brand/25 active:bg-on-brand/30 md:h-12 md:px-4',
+              )}
             >
               {HERO.signupCta}
             </ButtonLink>
-          </div>
+          </CtaPair>
           <ul
             style={entrance(4)}
             className="mt-10 flex flex-wrap gap-x-6 gap-y-2 motion-safe:animate-rise"
