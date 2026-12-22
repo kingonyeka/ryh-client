@@ -11,7 +11,7 @@ import { getNextCohort } from '../../content/cohort';
 const COHORT = getNextCohort(new Date('2026-12-07T12:00:00Z'));
 
 describe('CoachingPage', () => {
-  it('opens with the program, its tags and the ways to join', () => {
+  it('opens with the program, its tags, its coach and one way to join', () => {
     renderWithClient(<CoachingPage cohort={COHORT} />);
 
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
@@ -21,14 +21,14 @@ describe('CoachingPage', () => {
     ['12 weeks', 'Weekly live coaching', '12 per cohort', 'Course included'].forEach((tag) =>
       expect(screen.getByText(tag)).toBeVisible(),
     );
-    expect(screen.getByRole('link', { name: 'Book a Fit Consultation · $149' })).toHaveAttribute(
+    expect(screen.getByText('Led by Dr. Dieter Wefuan, MD')).toBeVisible();
+    expect(screen.getByRole('img', { name: 'Dr. Dieter Wefuan' })).toBeVisible();
+    // Only the "Next cohort" card asks them to join now (newest fixes).
+    expect(screen.queryByRole('link', { name: /Book a Fit Consultation/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Join the January cohort' })).toHaveAttribute(
       'href',
-      '/book/time?type=fit',
+      '/enroll/cohort',
     );
-    // The hero and the "Next cohort" card both say "Join the January cohort".
-    const joins = screen.getAllByRole('link', { name: 'Join the January cohort' });
-    expect(joins).toHaveLength(2);
-    joins.forEach((link) => expect(link).toHaveAttribute('href', '/enroll/cohort'));
   });
 
   it('shows the next cohort from the shared cohort data', () => {
@@ -73,7 +73,7 @@ describe('CoachingPage', () => {
     expect(
       places.getByText(/Next cohort begins Monday, January 11 · 12 places per cohort/),
     ).toBeVisible();
-    expect(places.getByRole('link', { name: 'See the 12-week program' })).toHaveAttribute(
+    expect(places.getByRole('link', { name: 'View the 12-week program' })).toHaveAttribute(
       'href',
       '#modules',
     );
@@ -82,7 +82,7 @@ describe('CoachingPage', () => {
   it('lists all twelve modules in three phases, where the program link lands', () => {
     renderWithClient(<CoachingPage cohort={COHORT} />);
 
-    const modules = screen.getByRole('region', { name: 'Twelve modules. One question each.' });
+    const modules = screen.getByRole('region', { name: 'Twelve modules. Twelve questions.' });
     expect(modules).toHaveAttribute('id', 'modules');
     const content = within(modules);
     expect(content.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
@@ -90,16 +90,41 @@ describe('CoachingPage', () => {
       'Reset',
       'Sustain',
     ]);
+    const weeks = content.getAllByRole('heading', { level: 4 });
+    expect(weeks).toHaveLength(12);
+    expect(weeks[11]).toHaveTextContent('W12 Your Reclaim Roadmap');
+  });
+
+  it('opens a week to its question, one week at a time in each phase', async () => {
+    const user = userEvent.setup();
+    renderWithClient(<CoachingPage cohort={COHORT} />);
+
+    const bank = screen.getByRole('button', { name: 'W2 The Metabolic Bank' });
+    const engine = screen.getByRole('button', { name: 'W3 The Metabolic Engine' });
+    const clock = screen.getByRole('button', { name: 'W5 The Metabolic Clock' });
+    expect(bank).toHaveAttribute('aria-expanded', 'false');
+
+    await user.click(bank);
+    expect(bank).toHaveAttribute('aria-expanded', 'true');
+    const answer = within(screen.getByRole('region', { name: 'W2 The Metabolic Bank' }));
+    expect(answer.getByText('How Your Body Stores – and Accesses – Energy')).toBeVisible();
     expect(
-      content.getAllByRole('listitem').filter((li) => /^W\d/.test(li.textContent ?? '')),
-    ).toHaveLength(12);
-    expect(content.getByText('Your Reclaim Roadmap')).toBeVisible();
+      answer.getByText(/why does my body not simply use it\?/, { exact: false }),
+    ).toBeVisible();
+    expect(answer.getByText(/support flexible use of incoming and stored energy/)).toBeVisible();
+
+    // Same phase: W3 replaces W2. Another phase: W5 opens beside it.
+    await user.click(engine);
+    expect(bank).toHaveAttribute('aria-expanded', 'false');
+    await user.click(clock);
+    expect(engine).toHaveAttribute('aria-expanded', 'true');
+    expect(clock).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('shows the week, the coach and a member quote', () => {
     renderWithClient(<CoachingPage cohort={COHORT} />);
 
-    const week = within(screen.getByRole('region', { name: 'Two or three hours a week.' }));
+    const week = within(screen.getByRole('region', { name: 'Weekly meetings.' }));
     expect(week.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Group coaching',
       'Lesson & visual',

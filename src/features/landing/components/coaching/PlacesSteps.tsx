@@ -55,7 +55,16 @@ export function PlacesSteps({ steps }: { steps: readonly Step[] }) {
               {index + 1}
             </span>
             <div>
-              <h3 className="text-subheading font-semibold text-action-text">{step.title}</h3>
+              {/* The lit step's title turns orange with its number (newest fixes). */}
+              <h3
+                className={cn(
+                  'text-subheading font-semibold',
+                  'transition-colors duration-300 motion-reduce:transition-none',
+                  isActive ? 'text-primary' : 'text-action-text',
+                )}
+              >
+                {step.title}
+              </h3>
               <p className="max-w-128 text-body-compact text-action-text">{step.description}</p>
             </div>
           </li>

@@ -1,5 +1,6 @@
 import Image from 'next/image';
 
+import coachImage from '@/assets/marketing/about/dr-dieter.jpg';
 import heroImage from '@/assets/marketing/coaching/hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { PriceText } from '@/features/checkout';
@@ -11,7 +12,7 @@ import {
   cohortInstalmentsText,
   formatCapacity,
 } from '../../cohort-format';
-import { CTA_ROUTES, bookConsultationHref } from '../../constants';
+import { CTA_ROUTES } from '../../constants';
 import { COACHING_HERO } from '../../content/coaching';
 import type { Cohort } from '../../types';
 import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
@@ -39,7 +40,6 @@ function NextCohortCard({ cohort }: { cohort: Cohort }) {
       <p className="mt-3 flex h-8 items-center rounded-md bg-orange-100 px-3 text-caption font-bold text-orange-700">
         {formatCapacity(cohort)}
       </p>
-      {/* Same wording as the hero's button (user, feedback round 5). */}
       <ButtonLink href={CTA_ROUTES.program} size="md" className="mt-3 h-14 w-full text-label">
         Join the {formatCohortMonth(cohort)} cohort
       </ButtonLink>
@@ -48,7 +48,31 @@ function NextCohortCard({ cohort }: { cohort: Cohort }) {
   );
 }
 
-/** Frame 03 hero: photo under a navy gradient, the program in a line, and the next cohort. */
+/** Who leads the program, where the hero's two buttons were (newest fixes). */
+function CoachStrip() {
+  return (
+    <div style={entrance(4)} className={cn('mt-10 flex items-center gap-3', ENTRANCE_CLASS)}>
+      <span className="relative size-12 shrink-0 overflow-hidden rounded-full border-2 border-on-brand/40">
+        <Image
+          src={coachImage}
+          alt={COACHING_HERO.coach.imageAlt}
+          fill
+          sizes="3rem"
+          className="object-cover object-top"
+        />
+      </span>
+      <p className="flex flex-col">
+        <span className="text-label text-on-brand">{COACHING_HERO.coach.name}</span>
+        <span className="text-caption text-navy-100">{COACHING_HERO.coach.credentials}</span>
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Frame 03 hero: photo under a navy gradient, the program in a line, who leads it, and the next
+ * cohort with the one call to action.
+ */
 export function CoachingHero({ cohort }: { cohort: Cohort }) {
   return (
     <section className="relative isolate overflow-hidden">
@@ -92,19 +116,7 @@ export function CoachingHero({ cohort }: { cohort: Cohort }) {
               </li>
             ))}
           </ul>
-          <div style={entrance(4)} className={cn('mt-10 flex flex-wrap gap-3', ENTRANCE_CLASS)}>
-            <ButtonLink href={CTA_ROUTES.program} size="md" className="h-14 text-label">
-              Join the {formatCohortMonth(cohort)} cohort
-            </ButtonLink>
-            <ButtonLink
-              href={bookConsultationHref('fit')}
-              variant="secondary"
-              size="md"
-              className="h-14 border-transparent text-label"
-            >
-              {COACHING_HERO.consultationCta} · <PriceText text="{fit}" />
-            </ButtonLink>
-          </div>
+          <CoachStrip />
         </div>
         <NextCohortCard cohort={cohort} />
       </div>

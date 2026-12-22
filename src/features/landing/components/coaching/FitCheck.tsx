@@ -14,15 +14,27 @@ type FitListProps = {
   icon: ComponentType<IconProps>;
   className: string;
   iconClassName: string;
+  textClassName: string;
 };
 
-function FitList({ title, items, icon: Icon, className, iconClassName }: FitListProps) {
+function FitList({
+  title,
+  items,
+  icon: Icon,
+  className,
+  iconClassName,
+  textClassName,
+}: FitListProps) {
   return (
     <div data-reveal className={cn('rounded-lg p-9', className)}>
       <h3 className="text-subheading text-action-text">{title}</h3>
-      <ul className="mt-5 flex flex-col gap-4">
+      {/* Lines between the items (newest fixes). */}
+      <ul className="mt-5 flex flex-col divide-y divide-border">
         {items.map((item) => (
-          <li key={item} className="flex gap-3 text-body-md text-action-text">
+          <li
+            key={item}
+            className={cn('flex gap-3 py-4 text-body-md first:pt-0 last:pb-0', textClassName)}
+          >
             <span className="flex h-6 shrink-0 items-center">
               <Icon className={cn('size-5', iconClassName)} />
             </span>
@@ -34,7 +46,10 @@ function FitList({ title, items, icon: Icon, className, iconClassName }: FitList
   );
 }
 
-/** "Is it for you?": who the program suits, and who should look elsewhere. */
+/**
+ * "Is it for you?": who the program suits, and who should look elsewhere. Green for the good
+ * side, grey for the other, so the eye lands on "built for you" first (newest fixes).
+ */
 export function FitCheck() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
@@ -51,15 +66,17 @@ export function FitCheck() {
             title={COACHING_FIT.forYouTitle}
             items={COACHING_FIT.forYou}
             icon={CheckCircleIcon}
-            className="bg-orange-50"
-            iconClassName="text-primary"
+            className="bg-success-25"
+            iconClassName="text-success-500"
+            textClassName="text-action-text"
           />
           <FitList
             title={COACHING_FIT.elsewhereTitle}
             items={COACHING_FIT.elsewhere}
             icon={XCircleIcon}
             className="bg-surface"
-            iconClassName="text-action-text"
+            iconClassName="text-subtle"
+            textClassName="text-muted"
           />
         </div>
       </div>
