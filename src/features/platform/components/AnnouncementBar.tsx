@@ -63,7 +63,7 @@ function AnnouncementRow({
 
   return (
     <li className={box}>
-      <div className="mx-auto flex w-full max-w-360 items-start gap-3 px-6 py-3 md:px-10 lg:px-12 3xl:max-w-400">
+      <div className="flex w-full items-start gap-3 px-6 py-3 md:px-10 lg:px-12">
         <Icon className={cn('mt-0.5 size-5 shrink-0', icon)} />
         <p className="min-w-0 flex-1 text-body-sm text-foreground">
           <span className="sr-only">{label}: </span>

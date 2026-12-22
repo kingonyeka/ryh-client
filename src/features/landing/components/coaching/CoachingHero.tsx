@@ -62,7 +62,7 @@ export function CoachingHero({ cohort }: { cohort: Cohort }) {
       />
       {/* Left to right from 1200px; solid below that, where the text spans the photo. */}
       <div className="absolute inset-0 -z-10 bg-navy-950/75 lg:bg-transparent lg:bg-linear-to-r lg:from-navy-950/92 lg:via-navy-950/50 lg:to-navy-950/15" />
-      <div className="mx-auto flex max-w-360 flex-col gap-12 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:items-start lg:justify-between lg:px-20 lg:pt-30 lg:pb-40 3xl:max-w-400">
+      <div className="flex flex-col gap-12 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:items-start lg:justify-between lg:px-page lg:pt-30 lg:pb-40">
         <div className="max-w-160">
           <p
             style={entrance(0)}

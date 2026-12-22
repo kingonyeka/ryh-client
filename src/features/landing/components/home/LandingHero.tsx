@@ -39,7 +39,7 @@ export function LandingHero({ reviews }: { reviews?: readonly MemberReview[] }) 
           text spans the photo. */}
       <div className="absolute inset-0 -z-10 bg-navy-950/75 lg:bg-transparent lg:bg-linear-to-r lg:from-navy-950/88 lg:via-navy-950/55 lg:to-navy-950/0" />
 
-      <div className="relative mx-auto max-w-360 px-6 py-16 md:px-10 lg:flex lg:min-h-195 lg:items-center lg:px-20 lg:py-24 3xl:max-w-400">
+      <div className="relative px-6 py-16 md:px-10 lg:flex lg:min-h-195 lg:items-center lg:px-page lg:py-24">
         <div className="max-w-160">
           <p
             style={entrance(0)}
@@ -93,7 +93,7 @@ export function LandingHero({ reviews }: { reviews?: readonly MemberReview[] }) 
         </div>
         <div
           style={entrance(5)}
-          className="mt-12 max-w-90 motion-safe:animate-rise lg:absolute lg:right-20 lg:bottom-22 lg:mt-0 lg:w-90"
+          className="mt-12 max-w-90 motion-safe:animate-rise lg:absolute lg:right-page lg:bottom-22 lg:mt-0 lg:w-90"
         >
           <ReviewsCard reviews={reviews} />
         </div>

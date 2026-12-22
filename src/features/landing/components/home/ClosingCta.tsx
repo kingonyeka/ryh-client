@@ -23,7 +23,7 @@ export function ClosingCta() {
       <div className="absolute inset-0 -z-10 bg-navy-950/75 lg:bg-transparent lg:bg-linear-to-r lg:from-navy-950/85 lg:via-navy-950/40 lg:to-navy-950/40" />
       <div
         data-reveal
-        className="mx-auto flex min-h-120 max-w-360 flex-col items-center justify-center px-6 py-16 text-center md:px-10 md:py-20 lg:px-20 3xl:max-w-400"
+        className="flex min-h-120 flex-col items-center justify-center px-6 py-16 text-center md:px-10 md:py-20 lg:px-page"
       >
         <h2 id={TITLE_ID} className="max-w-160 text-h1 text-on-brand md:text-display">
           {CLOSING_CTA.title}

@@ -13,7 +13,7 @@ const TITLE_ID = 'story-title';
 export function StorySection() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:pt-26 lg:pb-16 3xl:max-w-400">
+      <div className="px-6 py-16 md:px-10 md:py-20 lg:px-page lg:pt-26 lg:pb-16">
         <p className="text-overline text-primary uppercase">{ABOUT_STORY.eyebrow}</p>
         <h2 id={TITLE_ID} className="mt-6 text-h1 text-foreground md:text-display-d4">
           {ABOUT_STORY.title} <em className="block text-primary">{ABOUT_STORY.titleAccent}</em>

@@ -57,7 +57,7 @@ export function MemberStories() {
       <div
         ref={rootRef}
         {...carousel.holdProps}
-        className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:py-24 3xl:max-w-400"
+        className="px-6 py-16 md:px-10 md:py-20 lg:px-page lg:py-24"
       >
         <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeader

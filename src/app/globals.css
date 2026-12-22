@@ -69,8 +69,17 @@
 
   /* Layout recipes: Compact <768px (base), Medium 768–1199px (md), Wide ≥1200px (lg). */
   --breakpoint-lg: 75rem;
-  /* From 1600px the page content widens to 1600px (big screens, user). */
+  /* Layout tweaks for wide windows (1600px and up). */
   --breakpoint-3xl: 100rem;
+
+  /*
+   * Page side margin (`lg:px-page`; `lg:right-page` lines absolute items up with it). Page
+   * content has no max width: it fills the screen like the coaching site (ryh-coaching.vercel.app).
+   * The margin is 80px (5rem) up to 1600px, so the 1440 frame shows as drawn, then 5% at 1920 and
+   * grows smoothly to 10% at 3440 (ultrawide). The px term ties that line to the screen width
+   * rather than to the root size, which scales from 1920; no layout depends on it.
+   */
+  --spacing-page: max(5rem, 5vw, calc(16.32vw - 217px));
 
   /* Type scale — Figma "Reclaim/*" text styles (px → rem at 16px) */
   --text-display: 3rem;

@@ -90,7 +90,7 @@ export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <>
-      <div className="mx-auto max-w-360 px-12 py-8 xl:px-20 xl:py-10">
+      <div className="px-12 py-8 xl:px-page xl:py-10">
         <p className="flex items-baseline gap-3">
           <span className="text-eyebrow text-primary uppercase">{eyebrow}</span>
           <span className="text-body-sm text-muted">{intro}</span>
@@ -136,7 +136,7 @@ export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
         </div>
       </div>
       <div className="bg-surface">
-        <div className="mx-auto flex max-w-360 items-center justify-between gap-6 px-12 py-3 text-body-sm text-muted xl:px-20">
+        <div className="flex items-center justify-between gap-6 px-12 py-3 text-body-sm text-muted xl:px-page">
           <ul className="flex gap-6">
             <li className="flex items-center gap-2">
               <VideoIcon className="size-4" />

@@ -13,7 +13,7 @@ import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
 export function AboutHero() {
   return (
     <section className="bg-surface">
-      <div className="mx-auto flex max-w-360 flex-col gap-12 px-6 pt-16 pb-20 md:px-10 lg:flex-row lg:items-end lg:justify-between lg:px-20 lg:pt-24 lg:pb-28 3xl:max-w-400">
+      <div className="flex flex-col gap-12 px-6 pt-16 pb-20 md:px-10 lg:flex-row lg:items-end lg:justify-between lg:px-page lg:pt-24 lg:pb-28">
         <div className="max-w-148">
           <p
             style={entrance(0)}

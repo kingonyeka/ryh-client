@@ -33,7 +33,7 @@ export function MarketingFooter({
 
   return (
     <footer className="shrink-0 overflow-hidden bg-navy-950">
-      <div className="mx-auto max-w-360 px-6 pt-12 pb-8 md:px-10 lg:px-20 lg:pt-12 lg:pb-10 3xl:max-w-400">
+      <div className="px-6 pt-12 pb-8 md:px-10 lg:px-page lg:pt-12 lg:pb-10">
         <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
           <div className="flex flex-col items-start">
             <Logo className="h-11" />

@@ -60,7 +60,7 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
 
   return (
     <section aria-labelledby={TITLE_ID} className="bg-surface">
-      <div className="mx-auto flex max-w-360 flex-col gap-10 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:justify-between lg:gap-12 lg:px-20 lg:py-24 3xl:max-w-400">
+      <div className="flex flex-col gap-10 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:justify-between lg:gap-12 lg:px-page lg:py-24">
         <div data-reveal className={cn('lg:max-w-150', style.heading)}>
           <h2 id={TITLE_ID} className="text-h1 text-foreground md:text-display">
             {FAQ_SECTION.title}
