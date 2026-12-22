@@ -70,13 +70,13 @@ export function CoachingFrame({ children }: { children: ReactNode }) {
   return (
     <main className="flex-1">
       {/* Coaching sits on a navy band, so it reads apart from the courses (feedback round 5). */}
-      <div className="bg-brand-deep px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
-        <div className="mx-auto w-full max-w-7xl">
+      <div className="bg-brand-deep px-6 pt-8 pb-10 md:px-8 lg:px-page lg:pt-10">
+        <div className="w-full">
           <LearnHeader current="coaching" isOnBrand />
         </div>
       </div>
-      <div className="px-6 pb-10 md:px-8 lg:px-20">
-        <div className="mx-auto w-full max-w-7xl">{content()}</div>
+      <div className="px-6 pb-10 md:px-8 lg:px-page">
+        <div className="w-full">{content()}</div>
       </div>
     </main>
   );

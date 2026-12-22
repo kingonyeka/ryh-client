@@ -136,8 +136,8 @@ export function MessagesScreen() {
   }
 
   return (
-    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-13">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-page lg:pt-13">
+      <div className="w-full">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
             <h1 className="text-h2 text-heading md:text-h1">Messages</h1>

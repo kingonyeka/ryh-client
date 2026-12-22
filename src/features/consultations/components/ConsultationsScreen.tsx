@@ -118,8 +118,8 @@ export function ConsultationsScreen() {
   const failed = account.isLoadingError ? account : bookings.isLoadingError ? bookings : undefined;
 
   return (
-    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-12">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-page lg:pt-12">
+      <div className="w-full">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">
           <div>
             <h1 className="text-h1-mobile text-heading md:text-tagline">Consultations</h1>

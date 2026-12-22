@@ -157,8 +157,8 @@ export function CalendarScreen() {
   }
 
   return (
-    <main className="flex-1 px-6 pt-7 pb-10 md:px-8 lg:px-20">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="flex-1 px-6 pt-7 pb-10 md:px-8 lg:px-page">
+      <div className="w-full">
         <HistoryBackButton
           fallbackHref={HOME_HREF}
           className="h-9 gap-2 border-border px-3 text-body font-semibold"

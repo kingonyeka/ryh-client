@@ -53,8 +53,8 @@ function ProfileView({ profile, assessmentId, firstName, isMember }: ProfileView
   const { primary, alternatives } = profile.recommendation;
 
   return (
-    <div className="px-6 pt-8 pb-16 md:px-8 md:pt-12 lg:px-20">
-      <div className="mx-auto max-w-7xl">
+    <div className="px-6 pt-8 pb-16 md:px-8 md:pt-12 lg:px-page">
+      <div className="w-full">
         <ProfileHeader
           stage={profile.stage}
           answered={profile.answered}

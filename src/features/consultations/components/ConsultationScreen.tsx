@@ -134,8 +134,8 @@ export function ConsultationScreen({ bookingId }: { bookingId: string }) {
   }
 
   return (
-    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-page lg:pt-10">
+      <div className="w-full">
         <BackLink {...back} />
         {(!booking || !now || reports.isLoading) && <h1 className="sr-only">Your consultation</h1>}
         <div className="@container mt-6 rounded-lg border border-border bg-background">

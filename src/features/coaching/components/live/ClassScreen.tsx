@@ -102,7 +102,7 @@ export function ClassScreen({ sessionId }: { sessionId: string }) {
       return (
         <SkeletonGroup
           label="Loading the class"
-          className="mx-auto grid w-full max-w-7xl gap-8 px-6 py-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:px-20 lg:py-12"
+          className="grid w-full gap-8 px-6 py-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:px-page lg:py-12"
         >
           <Skeleton tone="page" className="aspect-video w-full" />
           <Skeleton className="h-120 w-full" />
