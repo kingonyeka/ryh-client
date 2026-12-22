@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MAX_TOASTS, TOAST_DURATION_MS, ToastProvider, useToast } from './ToastProvider';
 
 const mockUndo = jest.fn();
+const mockView = jest.fn();
 
 function ShowButtons() {
   const toast = useToast();
@@ -33,6 +34,18 @@ function ShowButtons() {
         }
       >
         Show with undo
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          toast.show({
+            title: 'Added to your plan',
+            action: { label: 'View my plan', onClick: mockView },
+            secondaryAction: { label: 'Undo', onClick: mockUndo },
+          })
+        }
+      >
+        Show with two
       </button>
       <button type="button" onClick={toast.dismiss}>
         Dismiss
@@ -261,6 +274,21 @@ describe('ToastProvider', () => {
     await user.click(screen.getByRole('button', { name: 'Undo' }));
 
     expect(mockUndo).toHaveBeenCalledTimes(1);
+    expect(region).toBeEmptyDOMElement();
+  });
+
+  it('offers a second action, which also closes the toast', async () => {
+    mockUndo.mockClear();
+    const user = userEvent.setup();
+    preferReducedMotion(true);
+    const region = renderWithToasts();
+
+    await user.click(screen.getByRole('button', { name: 'Show with two' }));
+    expect(screen.getByRole('button', { name: 'View my plan' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(mockUndo).toHaveBeenCalledTimes(1);
+    expect(mockView).not.toHaveBeenCalled();
     expect(region).toBeEmptyDOMElement();
   });
 

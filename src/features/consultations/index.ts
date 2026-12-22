@@ -8,6 +8,7 @@ export { RescheduleAction } from './components/ChangeActions';
 export { ConfirmRescheduleScreen } from './components/ConfirmRescheduleScreen';
 export { ConsultationScreen } from './components/ConsultationScreen';
 export { ConsultationsScreen } from './components/ConsultationsScreen';
+export { RateStarsCard } from './components/RateStarsCard';
 export { RescheduledScreen } from './components/RescheduledScreen';
 export { RescheduleScreen } from './components/RescheduleScreen';
 export { GoTo } from './components/ChangePage';
@@ -18,6 +19,8 @@ export {
   canJoin,
   CONSULTATIONS_HREF,
   consultationHref,
+  REVIEW_STARS_PARAM,
+  reviewHref,
   visitHref,
   visitStatus,
   type VisitStatus,

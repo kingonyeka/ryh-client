@@ -2,11 +2,21 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
+import { RateStarsCard } from '@/features/consultations';
+import { TodayPlanCard } from '@/features/plan';
 import { WithWeightCard } from '@/features/progress';
+import { formatDay } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
 import { PORTAL_ACTIONS } from '../../constants';
-import { hasCourse, isPaused, nextBooking, type HomeData, type HomeView } from '../../home-state';
+import {
+  hasCourse,
+  isPaused,
+  nextBooking,
+  visitToRate,
+  type HomeData,
+  type HomeView,
+} from '../../home-state';
 import { CertificateHero } from './CertificateHero';
 import { CourseCard } from './CourseCard';
 import { HalfwayBand } from './HalfwayBand';
@@ -59,6 +69,8 @@ export function HomeBody({ view, data, now }: HomeBodyProps) {
   const paused = isPaused(enrolment);
   const tasks = paused || !enrolment ? [] : weekTaskRows(enrolment, now);
   const heroPanel = hero(view, data, now);
+  const hasWeekList = Boolean(heroPanel) && tasks.length > 0;
+  const toRate = visitToRate(data);
   const isInCourse = hasCourse(data);
   const week =
     view.kind === 'course' && !paused && enrolment?.progress.started
@@ -79,8 +91,18 @@ export function HomeBody({ view, data, now }: HomeBodyProps) {
           )}
         >
           {heroPanel}
-          {tasks.length > 0 && <ThisWeekList tasks={tasks} now={now} />}
+          {hasWeekList && <ThisWeekList tasks={tasks} now={now} />}
         </div>
+      )}
+      {/* Without the program's list, the plan's to-dos get their own card. */}
+      {!hasWeekList && <TodayPlanCard className="mt-6" />}
+      {toRate && (
+        <RateStarsCard
+          bookingId={toRate.id}
+          title="How was your visit?"
+          detail={`${toRate.visitType.shortName} with ${toRate.clinician.name} · ${formatDay(toRate.startsAt)}`}
+          className="mt-6"
+        />
       )}
       {view.kind === 'program-complete' && (
         <div className="mt-6">

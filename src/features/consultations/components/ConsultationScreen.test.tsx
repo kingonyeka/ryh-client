@@ -321,6 +321,10 @@ describe('ConsultationScreen', () => {
       const plan = screen.getByRole('region', { name: "Dr. Dieter's recommendations" });
       expect(within(plan).getAllByRole('listitem')).toHaveLength(3);
       expect(plan).toHaveTextContent('Add two short strength sessionsMovement');
+      expect(within(plan).getByText('1 of 3 in your plan')).toBeVisible();
+      expect(within(plan).getByText('In your plan')).toBeVisible();
+      expect(within(plan).getByText(/Weekdays · 12:00 PM · until Sat 28 Nov/)).toBeVisible();
+      expect(within(plan).getAllByRole('button', { name: /^Add to my plan/ })).toHaveLength(2);
       expect(screen.getByRole('region', { name: 'What we found' })).toHaveTextContent(
         'Energy dips after lunch',
       );
@@ -339,6 +343,21 @@ describe('ConsultationScreen', () => {
       await waitFor(() =>
         expect(saveFile).toHaveBeenCalledWith(blob, 'Reclaim-report-BK-CXAL7X.pdf'),
       );
+    });
+
+    it('shows the rating button it is given once the visit has taken place', async () => {
+      answerWith(answers());
+      const { unmount } = renderWithClient(
+        <ConsultationScreen bookingId={PAST_ID} reviewAction={<a href="/rate">Rate it</a>} />,
+      );
+      expect(await screen.findByRole('link', { name: 'Rate it' })).toBeVisible();
+      unmount();
+
+      renderWithClient(
+        <ConsultationScreen bookingId={NEXT_ID} reviewAction={<a href="/rate">Rate it</a>} />,
+      );
+      expect(await screen.findByText(/^Upcoming ·/)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Rate it' })).not.toBeInTheDocument();
     });
 
     it('leaves out the parts Dr. Dieter left empty, and says when the PDF fails', async () => {

@@ -36,6 +36,9 @@ export const memberBookingSchema = z.object({
   endsAt: z.string(),
   /** null unless the booking is confirmed. */
   visit: visitSchema.nullish(),
+  /** GET /bookings only (past visits): can it be rated, and its rating if it has one. */
+  canReview: z.boolean().optional(),
+  review: z.object({ rating: z.number() }).nullish(),
 });
 
 /**

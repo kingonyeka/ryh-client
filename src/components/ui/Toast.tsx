@@ -9,12 +9,25 @@ export type ToastProps = HTMLAttributes<HTMLDivElement> & {
   description?: string;
   /** A follow-up such as Undo: beside the text from `md`, below it on small screens (PF·01b). */
   action?: { label: string; onClick: () => void };
+  /** A second follow-up after `action`, in white (C·A3: "View my plan" then Undo). */
+  secondaryAction?: { label: string; onClick: () => void };
   /** A thin bar along the bottom counting down the time left; it holds while `isPaused`. */
   progress?: { durationMs: number; isPaused: boolean };
 };
 
+const ACTION_CLASSES =
+  'rounded-md text-body font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+
 /** Success notification card. Use through `useToast()`, which handles placement and timing. */
-export function Toast({ title, description, action, progress, className, ...props }: ToastProps) {
+export function Toast({
+  title,
+  description,
+  action,
+  secondaryAction,
+  progress,
+  className,
+  ...props
+}: ToastProps) {
   return (
     <div
       className={cn(
@@ -32,13 +45,24 @@ export function Toast({ title, description, action, progress, className, ...prop
         {description && <p className="mt-1 text-caption text-on-brand-muted">{description}</p>}
       </div>
       {action && (
-        <button
-          type="button"
-          onClick={action.onClick}
-          className="shrink-0 rounded-md text-body font-bold text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:ml-auto"
-        >
-          {action.label}
-        </button>
+        <div className="flex shrink-0 items-center gap-5 md:ml-auto">
+          <button
+            type="button"
+            onClick={action.onClick}
+            className={cn(ACTION_CLASSES, 'text-primary')}
+          >
+            {action.label}
+          </button>
+          {secondaryAction && (
+            <button
+              type="button"
+              onClick={secondaryAction.onClick}
+              className={cn(ACTION_CLASSES, 'text-on-brand')}
+            >
+              {secondaryAction.label}
+            </button>
+          )}
+        </div>
       )}
       {progress && (
         // Decorative; hidden for reduced motion (the timer itself still runs).

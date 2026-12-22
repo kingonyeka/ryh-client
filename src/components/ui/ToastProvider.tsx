@@ -29,7 +29,13 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 /** One follow-up the member can take from the toast, e.g. Undo. Choosing it closes the toast. */
 export type ToastAction = { label: string; onClick: () => void };
 
-type ToastMessage = { title: string; description?: string; action?: ToastAction };
+type ToastMessage = {
+  title: string;
+  description?: string;
+  action?: ToastAction;
+  /** Shown after `action` (C·A3: "View my plan", then Undo). */
+  secondaryAction?: ToastAction;
+};
 type ActiveToast = ToastMessage & { id: number; isLeaving: boolean };
 
 type ToastContextValue = {
@@ -173,6 +179,16 @@ function ToastItem({ toast, onDismiss, onRemoved }: ToastItemProps) {
     setDragX(0);
   }
 
+  // Choosing an action also closes the toast.
+  const closing = (action: ToastAction | undefined) =>
+    action && {
+      label: action.label,
+      onClick: () => {
+        action.onClick();
+        onDismiss(id);
+      },
+    };
+
   return (
     // Collapses its own height as it leaves, so the toasts below slide up instead of jumping.
     <div
@@ -185,15 +201,8 @@ function ToastItem({ toast, onDismiss, onRemoved }: ToastItemProps) {
         <Toast
           title={toast.title}
           description={toast.description}
-          action={
-            toast.action && {
-              label: toast.action.label,
-              onClick: () => {
-                toast.action?.onClick();
-                onDismiss(id);
-              },
-            }
-          }
+          action={closing(toast.action)}
+          secondaryAction={closing(toast.secondaryAction)}
           progress={{ durationMs: TOAST_DURATION_MS, isPaused: isPaused || isLeaving }}
           className={cn(
             isLeaving ? 'animate-toast-out' : 'animate-toast-in',

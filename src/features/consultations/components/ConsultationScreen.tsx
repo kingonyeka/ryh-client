@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useReports } from '@/features/reports';
 import { useNow } from '@/hooks/useNow';
@@ -37,9 +39,14 @@ const CHIPS: Record<VisitStatus, { label: string; className: string }> = {
   expired: { label: 'Not booked', className: QUIET },
 };
 
-type VisitHeadingProps = { booking: MemberBooking; status: VisitStatus; now: Date };
+type VisitHeadingProps = {
+  booking: MemberBooking;
+  status: VisitStatus;
+  now: Date;
+  reviewAction?: ReactNode;
+};
 
-function VisitHeading({ booking, status, now }: VisitHeadingProps) {
+function VisitHeading({ booking, status, now, reviewAction }: VisitHeadingProps) {
   const { visitType, clinician, startsAt } = booking;
   const chip = CHIPS[status];
 
@@ -65,6 +72,7 @@ function VisitHeading({ booking, status, now }: VisitHeadingProps) {
           <CancelAction booking={booking} now={now} />
         </div>
       )}
+      {status === 'completed' && reviewAction && <div className="shrink-0">{reviewAction}</div>}
     </div>
   );
 }
@@ -83,8 +91,14 @@ function DetailsSkeleton() {
   );
 }
 
+type ConsultationScreenProps = {
+  bookingId: string;
+  /** C·A1's "Rate your consultation" (from the reviews feature, passed in by the page). */
+  reviewAction?: ReactNode;
+};
+
 /** C·A1 and C·A4 `/consultations/:id`: one consultation, before or after the call. */
-export function ConsultationScreen({ bookingId }: { bookingId: string }) {
+export function ConsultationScreen({ bookingId, reviewAction }: ConsultationScreenProps) {
   const back = useBackTarget({ href: CONSULTATIONS_HREF, label: 'Consultations' });
   const account = useRequireAccount(consultationHref(bookingId));
   const isMember = Boolean(account.data);
@@ -115,7 +129,7 @@ export function ConsultationScreen({ bookingId }: { bookingId: string }) {
 
     return (
       <>
-        <VisitHeading booking={booking} status={status} now={now} />
+        <VisitHeading booking={booking} status={status} now={now} reviewAction={reviewAction} />
         {isAhead ? (
           <UpcomingVisit booking={booking} now={now} lastReport={reports.data?.[0]} />
         ) : report ? (

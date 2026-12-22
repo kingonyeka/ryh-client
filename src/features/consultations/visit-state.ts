@@ -54,3 +54,7 @@ export const CONSULTATIONS_HREF = '/consultations';
 export const consultationHref = (id: string) => `${CONSULTATIONS_HREF}/${encodeURIComponent(id)}`;
 /** Consent, camera check, waiting room and the call itself. */
 export const visitHref = (id: string) => `${consultationHref(id)}/visit`;
+/** RV·01 `stars`: the stars tapped on Call ended or Home, picked already. */
+export const REVIEW_STARS_PARAM = 'stars';
+export const reviewHref = (id: string, stars?: number) =>
+  `${consultationHref(id)}/review${stars ? `?${REVIEW_STARS_PARAM}=${stars}` : ''}`;

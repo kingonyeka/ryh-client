@@ -530,14 +530,20 @@ describe('someone who did not agree to being recorded', () => {
 describe('CallEndedScreen (P2·31)', () => {
   const openEnded = () => renderWithClient(<CallEndedScreen bookingId={ID} />);
 
-  it('says how long it was and what happens next', async () => {
+  it('says how long it was, what happens next, and asks for a one-tap rating', async () => {
     mockQuery = 'min=29';
     room = makeVisitRoom({ state: 'completed' });
     openEnded();
     expect(await heading('Call ended · 29 min')).toBeVisible();
     expect(screen.getByText(/^Thanks, Jane/)).toBeVisible();
-    expect(screen.getAllByRole('listitem')).toHaveLength(3);
-    expect(screen.queryByText(/How was your call/)).not.toBeInTheDocument();
+    const next = screen.getByRole('region', { name: 'What happens next' });
+    expect(within(next).getAllByRole('listitem')).toHaveLength(3);
+    const rate = screen.getByRole('region', { name: 'How was your call?' });
+    expect(within(rate).getAllByRole('link')).toHaveLength(5);
+    expect(within(rate).getByRole('link', { name: 'Rate it 4 stars' })).toHaveAttribute(
+      'href',
+      `/consultations/${ID}/review?stars=4`,
+    );
   });
 
   it('offers the way back in while the visit is still on', async () => {
