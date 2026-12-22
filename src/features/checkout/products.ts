@@ -1,11 +1,11 @@
 import { formatMoney } from '@/lib/format-money';
 
-import { DEFAULT_CURRENCY } from './country';
+import { CHECKOUT_CURRENCY } from './country';
 import type { Credit, Product, ProductPrice } from './schemas';
 
 /**
- * A product's price in `currency`, or in dollars when it has none in that currency, which is also
- * what checkout charges then. Always show it with its own `currency`.
+ * A product's price in `currency` (always US dollars now), or in dollars when it has none in it.
+ * Always show it with its own `currency`.
  */
 export function priceOf(
   products: readonly Product[] | undefined,
@@ -15,7 +15,7 @@ export function priceOf(
   const prices = products?.find((product) => product.slug === slug)?.prices;
   return (
     prices?.find((price) => price.currency === currency) ??
-    prices?.find((price) => price.currency === DEFAULT_CURRENCY)
+    prices?.find((price) => price.currency === CHECKOUT_CURRENCY)
   );
 }
 
@@ -25,8 +25,8 @@ export function priceCurrency(product: Product, currency: string) {
 }
 
 /**
- * A credit that comes off this product. Only one in the currency it's sold in: checkout never takes
- * a naira credit off a dollar price, so the two aren't shown together (user, 2026-12-17).
+ * A credit that comes off this product. Only one in the currency it's sold in: a credit left from
+ * an older payment in another currency never comes off a dollar price.
  */
 export function creditFor(
   credits: readonly Credit[] | undefined,
@@ -39,7 +39,7 @@ export function creditFor(
   );
 }
 
-/** "$149" or "₦75,000" */
+/** "$149" */
 export function formatPrice(cents: number, currency: string) {
   return formatMoney(cents, currency, { isTrimmingWholeAmounts: true });
 }

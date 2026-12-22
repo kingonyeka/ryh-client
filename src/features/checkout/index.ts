@@ -5,7 +5,15 @@ export { HeaderBar } from './components/HeaderBar';
 export { HelpLink } from './components/HelpLink';
 export { QuestionHeader } from './components/QuestionHeader';
 export { SiteFooter } from './components/SiteFooter';
-export { BOOK_HREF, OPTION_PARAM, ORIGIN_PARAM, PROFILE_ORIGIN } from './constants';
+export {
+  BOOK_CONSULTATION_HREF,
+  BOOK_HREF,
+  CONSULTATIONS_ONLY,
+  ONLY_PARAM,
+  OPTION_PARAM,
+  ORIGIN_PARAM,
+  PROFILE_ORIGIN,
+} from './constants';
 export {
   clearGuestSession,
   getGuestSession,
@@ -22,12 +30,14 @@ export {
   getOrder,
   getProducts,
   getQuote,
+  getUnpaidOrders,
   payInstallment,
   syncOrder,
   type CheckoutRequest,
 } from './api';
 export { chargeFromOrder, chargeFromQuote, currentAmount, nextAmount, type Charge } from './charge';
 export { DeclinedNotice } from './components/DeclinedNotice';
+export { countDecline, useDeclineCount } from './decline-count';
 export { HoldChip } from './components/HoldChip';
 export { OrderSummary, type OrderLine } from './components/OrderSummary';
 export { PayCard } from './components/PayCard';
@@ -37,13 +47,12 @@ export { OrderSummarySkeleton, PaymentCardSkeleton } from './components/PaymentS
 export { PaymentSteps, type StepState } from './components/PaymentSteps';
 export { StripeCheckout } from './components/StripeCheckout';
 export { PriceText } from './components/PriceText';
-export { buyerCountry, countryFromTimeZone } from './country';
+export { buyerCountry, CHECKOUT_CURRENCY } from './country';
 export { listPrice, type ListPrice } from './list-prices';
 export { PaymentNotOpenableError, usePayment } from './hooks/usePayment';
 export { useOpenOrder, useRememberOrder } from './hooks/useOpenOrder';
 export { paymentErrorMessage } from './payment-errors';
 export { useCredits } from './hooks/useCredits';
-export { useDisplayCurrency } from './hooks/useDisplayCurrency';
 export { PRODUCTS_QUERY_KEY, useProducts } from './hooks/useProducts';
 export { creditFor, formatPrice, priceCurrency, priceOf } from './products';
 export type { Credit, Installment, Order, Payment, Product, ProductPrice, Quote } from './schemas';

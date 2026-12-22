@@ -10,8 +10,10 @@ import {
   type IconProps,
 } from '@/components/ui/icons';
 import { PriceText } from '@/features/checkout';
+import { cn } from '@/lib/utils';
 
 import { FEATURED_COURSE } from '../../content/courses';
+import { CTA_HALF, CtaPair } from '../shared/CtaPair';
 
 const FACT_ICONS: readonly ComponentType<IconProps>[] = [PlayCircleIcon, ClockIcon, StarIcon];
 
@@ -67,12 +69,20 @@ export function FeaturedCourse() {
             <PriceText text={`{${course.price}}`} />
           </span>
         </p>
-        <div className="mt-8 flex flex-wrap gap-4">
-          <ComingSoonButton className="h-10 w-46 text-label">{course.startCta}</ComingSoonButton>
-          <ComingSoonButton variant="secondary" className="h-10 w-46 border-transparent text-label">
+        <CtaPair className="mt-8 md:gap-4">
+          <ComingSoonButton className={cn(CTA_HALF, 'min-h-12 text-label md:h-10 md:w-46 md:px-4')}>
+            {course.startCta}
+          </ComingSoonButton>
+          <ComingSoonButton
+            variant="secondary"
+            className={cn(
+              CTA_HALF,
+              'min-h-12 border-transparent text-label md:h-10 md:w-46 md:px-4',
+            )}
+          >
             {course.previewCta}
           </ComingSoonButton>
-        </div>
+        </CtaPair>
       </div>
     </article>
   );

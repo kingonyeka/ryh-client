@@ -4,22 +4,24 @@ import { cn } from '@/lib/utils';
 
 import { FAQ_SECTION } from '../../content/faq';
 import type { FaqEntry } from '../../types';
+import { RichBlocks } from './RichBlocks';
 
 const TITLE_ID = 'faq-title';
 
-// A1 draws shadowed cards with a chevron; 03 draws outlined cards with an orange plus / minus,
-// smaller questions, a narrower column and the heading set lower.
+// A1 draws shadowed cards; 03 draws outlined cards, smaller questions, a narrower column and the
+// heading set lower. Both use the orange plus / minus (newest fixes: plus everywhere, in orange).
 const VARIANTS = {
   landing: {
     heading: '',
     width: 'lg:w-173',
     list: 'gap-3',
-    icon: 'chevron',
+    icon: 'plusMinus',
     classNames: {
       item: 'rounded-lg border border-transparent bg-background px-6 py-6 shadow-low',
       itemOpen: 'border-orange-100',
       title: 'text-subheading font-semibold text-foreground',
       content: 'mt-4 text-body-md text-muted',
+      icon: 'text-primary',
     },
   },
   coaching: {
@@ -47,7 +49,10 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
   const items = entries.map((entry) => ({
     id: entry.id,
     title: entry.question,
-    content: (
+    // The admin app's answers come as Markdown; ours have price placeholders.
+    content: entry.blocks ? (
+      <RichBlocks blocks={entry.blocks} />
+    ) : (
       <p>
         <PriceText text={entry.answer} />
       </p>
@@ -56,7 +61,7 @@ export function FaqSection({ entries, variant = 'landing' }: FaqSectionProps) {
 
   return (
     <section aria-labelledby={TITLE_ID} className="bg-surface">
-      <div className="mx-auto flex max-w-360 flex-col gap-10 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:justify-between lg:gap-12 lg:px-20 lg:py-24 3xl:max-w-400">
+      <div className="flex flex-col gap-10 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:justify-between lg:gap-12 lg:px-page lg:py-24">
         <div data-reveal className={cn('lg:max-w-150', style.heading)}>
           <h2 id={TITLE_ID} className="text-h1 text-foreground md:text-display">
             {FAQ_SECTION.title}

@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CalendarIcon, ShieldIcon } from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/ProgressBar';
-import { formatPrice, priceOf, useDisplayCurrency, useProducts } from '@/features/checkout';
+import { formatPrice, priceOf, CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
 import { FEW_PLACES, PROGRAM_SLUG, REFUND_NOTE, type Cohort } from '@/features/enrollment';
 
 import { COACHING_QUOTE } from '../../content';
@@ -17,7 +17,7 @@ const MONTHLY = 3;
 /** "$1,497", "or 3 × $549 a month" and what paying in full saves, from the program's product. */
 function usePlanPrices() {
   const products = useProducts();
-  const currency = useDisplayCurrency();
+  const currency = CHECKOUT_CURRENCY;
   const price = priceOf(products.data, PROGRAM_SLUG, currency);
   if (!price) return undefined;
   const monthly = price.plans?.find((plan) => plan.installments === MONTHLY);

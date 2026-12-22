@@ -1,4 +1,4 @@
-import type { Cohort } from '../../types';
+import type { Cohort, FaqEntry, MemberReview } from '../../types';
 import { LANDING_FAQ } from '../../content/faq';
 import { FaqSection } from '../shared/FaqSection';
 
@@ -12,17 +12,26 @@ import { MemberStories } from './MemberStories';
 import { ScrollReveal } from '../shared/ScrollReveal';
 
 /** A1 landing page; the sections after the hero reveal as they scroll in. */
-export function LandingPage({ cohort }: { cohort: Cohort }) {
+export function LandingPage({
+  cohort,
+  faqs = LANDING_FAQ,
+  reviews,
+}: {
+  cohort: Cohort;
+  /** The admin app's FAQs and testimonials when it has them (loadHomeContent). */
+  faqs?: readonly FaqEntry[];
+  reviews?: readonly MemberReview[];
+}) {
   return (
     <main className="flex-1">
-      <LandingHero />
+      <LandingHero reviews={reviews} />
       <ScrollReveal>
         <DriversSection />
         <ConsultationsSection />
         <CoachingTeaser cohort={cohort} />
         <CoursesTeaser />
         <MemberStories />
-        <FaqSection entries={LANDING_FAQ} />
+        <FaqSection entries={faqs} />
         <ClosingCta />
       </ScrollReveal>
     </main>

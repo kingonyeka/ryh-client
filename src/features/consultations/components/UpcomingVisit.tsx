@@ -49,11 +49,7 @@ function VisitBanner({ booking, now }: { booking: MemberBooking; now: Date }) {
       </div>
       <div className="flex flex-col gap-3 @sm:flex-row">
         {/* Orange until the call can be joined, which then takes its place (user, 2026-12-17). */}
-        <AddToCalendarButton
-          feeds={['consultations']}
-          variant={isOpen ? 'secondary' : 'primary'}
-          className="@3xl:px-6"
-        />
+        <AddToCalendarButton variant={isOpen ? 'secondary' : 'primary'} className="@3xl:px-6" />
         {isOpen ? (
           <ButtonLink href={visitHref(booking.id)} size="md" className="@3xl:px-6">
             <VideoIcon />

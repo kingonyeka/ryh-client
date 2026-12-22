@@ -44,19 +44,13 @@ describe('formatPrice', () => {
 });
 
 describe('listPrice and fillPrices', () => {
-  it('matches the naira and dollar prices on sale', () => {
-    expect(listPrice('fit', 'NGN')).toBe('₦75,000');
-    expect(listPrice('fit', 'USD')).toBe('$149');
-  });
-
-  it('shows dollars for a currency with no price', () => {
-    expect(listPrice('program', 'GHS')).toBe('$1,497');
+  it('matches the dollar prices on sale', () => {
+    expect(listPrice('fit')).toBe('$149');
+    expect(listPrice('program')).toBe('$1,497');
   });
 
   it('fills in the prices in a sentence, and leaves other braces alone', () => {
-    expect(fillPrices('{program} or 3 × {programInstalment}', 'NGN')).toBe(
-      '₦750,000 or 3 × ₦275,000',
-    );
-    expect(fillPrices('{nothing} here', 'USD')).toBe('{nothing} here');
+    expect(fillPrices('{program} or 3 × {programInstalment}')).toBe('$1,497 or 3 × $549');
+    expect(fillPrices('{nothing} here')).toBe('{nothing} here');
   });
 });

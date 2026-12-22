@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { useDisplayCurrency, useProducts } from '@/features/checkout';
+import { CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
 import { useCoachingMe } from '@/features/enrollment';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
@@ -34,7 +34,7 @@ export function LearnScreen({ initialSearch = '' }: LearnScreenProps) {
   const mine = useMyCourses(isSignedIn);
   const coaching = useCoachingMe({ isEnabled: isSignedIn });
   const products = useProducts();
-  const currency = useDisplayCurrency();
+  const currency = CHECKOUT_CURRENCY;
   const now = useNow();
   const [search, setSearch] = useState(initialSearch);
 
@@ -122,8 +122,8 @@ export function LearnScreen({ initialSearch = '' }: LearnScreenProps) {
   }
 
   return (
-    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-page lg:pt-10">
+      <div className="w-full">
         <LearnHeader current="courses" search={{ value: search, onChange: setSearch }} />
         {content()}
       </div>

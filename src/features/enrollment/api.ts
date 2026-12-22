@@ -206,12 +206,15 @@ export async function getQuizAttempt(attemptId: string) {
   return quizAttemptSchema.parse(await api<unknown>(attemptPath(attemptId)));
 }
 
-/** Saves one choice ("answers save as you go"). */
-export async function answerQuiz(attemptId: string, questionKey: string, option: string) {
+/** A choice (an option key) or, for a short-answer question, what they typed. */
+export type QuizAnswer = { option: string } | { text: string };
+
+/** Saves one answer ("answers save as you go"). `409 time_up` once the time limit has passed. */
+export async function answerQuiz(attemptId: string, questionKey: string, answer: QuizAnswer) {
   return quizAnswerSchema.parse(
     await api<unknown>(`${attemptPath(attemptId)}/answers`, {
       method: 'PUT',
-      body: { questionKey, option },
+      body: { questionKey, ...answer },
     }),
   );
 }
@@ -292,7 +295,7 @@ export async function leaveWaitlist() {
   await api<void>('/coaching/waitlist', { method: 'DELETE' });
 }
 
-/** "Add to calendar": a subscription with every class (a new link retires the old one). */
+/** "Sync calendar": a subscription with every class, deadline and quiz; always the same link. */
 export async function getCalendarLinks() {
   return calendarLinksSchema.parse(await api<unknown>('/coaching/calendar', { method: 'POST' }));
 }

@@ -17,6 +17,7 @@ import type { ClassMedia } from '../../class-call';
 import { useClassLobby, useJoinClass } from '../../hooks/useClass';
 import { useCoaching } from '../../hooks/useCoaching';
 import { classEndedHref, COACHING_HREFS } from '../../links';
+import { ExitLink } from '../shared/ExitLink';
 import { PlayerBar } from '../shared/PlayerBar';
 import { ClassLobby } from './ClassLobby';
 import { ClassRoom } from './ClassRoom';
@@ -101,7 +102,7 @@ export function ClassScreen({ sessionId }: { sessionId: string }) {
       return (
         <SkeletonGroup
           label="Loading the class"
-          className="mx-auto grid w-full max-w-7xl gap-8 px-6 py-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:px-20 lg:py-12"
+          className="grid w-full gap-8 px-6 py-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_27.5rem] lg:px-page lg:py-12"
         >
           <Skeleton tone="page" className="aspect-video w-full" />
           <Skeleton className="h-120 w-full" />
@@ -142,7 +143,12 @@ export function ClassScreen({ sessionId }: { sessionId: string }) {
       <PlayerBar
         title={lobby.data ? `Week ${lobby.data.week} live class` : 'Live class'}
         subtitle={lobby.data?.programTitle ?? 'Coaching'}
-        action={<HelpLink className="flex" />}
+        action={
+          <div className="flex shrink-0 items-center gap-3">
+            <HelpLink className="flex" />
+            <ExitLink fallback={{ href: COACHING_HREFS.overview, label: 'Coaching' }} />
+          </div>
+        }
       />
       {content()}
     </>

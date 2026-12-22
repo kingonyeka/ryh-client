@@ -16,7 +16,7 @@ import { deletionDayFrom } from '../dates';
 import { DELETION_ERROR, describeCodeError, describeDeletionError } from '../deletion-errors';
 import { useDeleteAccount } from '../hooks/useDeleteAccount';
 import { useRequestDeletionCode } from '../hooks/useRequestDeletionCode';
-import { DialogHeading } from './DialogHeading';
+import { DialogHeading } from '@/components/ui/DialogHeading';
 
 const EMPTY_CODE: readonly string[] = Array.from({ length: CODE_LENGTH }, () => '');
 

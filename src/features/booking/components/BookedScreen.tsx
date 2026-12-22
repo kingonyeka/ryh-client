@@ -5,14 +5,21 @@ import { useSearchParams } from 'next/navigation';
 
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ArrowRightIcon, CheckCircleIcon, MailIcon, PartyPopperIcon } from '@/components/ui/icons';
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  MailIcon,
+  PartyPopperIcon,
+} from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { formatPrice } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
 
-import { useConfirmedBooking } from '../hooks/useConfirmedBooking';
-import { BOOKING_PARAM } from '../links';
+import { CONFIRMING_STATUSES, useConfirmedBooking } from '../hooks/useConfirmedBooking';
+import { BOOKING_PARAM, BOOKING_ROUTES, TYPE_PARAM } from '../links';
 import { maskEmail } from '@/lib/mask-email';
+import { cn } from '@/lib/utils';
 import { BookingSummaryAccordion } from './BookingSummaryAccordion';
 import { Confetti } from './Confetti';
 
@@ -59,10 +66,31 @@ export function BookedScreen() {
     const data = booking.data;
     const paid = order.data ? formatPrice(order.data.total, order.data.currency) : undefined;
     const email = data.details.email ?? account.data?.email;
+    if (data.status === 'conflict') {
+      return (
+        <Alert tone="error" title="That time was taken while you paid" className="text-left">
+          We&apos;ll refund you in full, usually within 5 to 10 days.{' '}
+          <Link
+            href={`${BOOKING_ROUTES.time}?${TYPE_PARAM}=${data.visitType.key}`}
+            className="font-bold underline"
+          >
+            Pick another time
+          </Link>
+          .
+        </Alert>
+      );
+    }
+    // Paid, and the time is still being confirmed: this page keeps checking (newest fixes).
+    const isConfirming = CONFIRMING_STATUSES.has(data.status);
     return (
       <>
-        <span className="flex size-18 items-center justify-center rounded-full bg-navy-100 text-navy-900 md:mx-auto">
-          <PartyPopperIcon className="size-9" />
+        <span
+          className={cn(
+            'flex size-18 items-center justify-center rounded-full bg-navy-100 text-navy-900 md:mx-auto',
+            !isConfirming && 'motion-safe:animate-pop',
+          )}
+        >
+          {isConfirming ? <ClockIcon className="size-9" /> : <PartyPopperIcon className="size-9" />}
         </span>
         {paid && (
           <p className="inline-flex items-center gap-2 self-start rounded-md bg-success-50 px-3 py-1 text-body-compact font-semibold text-success-800 md:self-center">
@@ -71,7 +99,7 @@ export function BookedScreen() {
           </p>
         )}
         <h1 className="text-h2 text-heading md:text-tagline">
-          You&apos;re booked.
+          {isConfirming ? 'Confirming your time' : "You're booked."}
           {!isMember && (
             <>
               <br />
@@ -79,6 +107,12 @@ export function BookedScreen() {
             </>
           )}
         </h1>
+        {isConfirming && (
+          <p role="status" className="text-body-lg text-foreground">
+            Payment received. We&apos;re confirming your time with Dr. Dieter: this page updates by
+            itself, and we&apos;ll email you as soon as it&apos;s confirmed.
+          </p>
+        )}
         {email && (
           <div className="flex flex-col gap-3 md:items-center">
             <p className="text-body-lg text-foreground">
@@ -135,9 +169,13 @@ export function BookedScreen() {
     );
   }
 
+  const status = booking.data?.status;
+  const isCelebrating =
+    status !== undefined && status !== 'conflict' && !CONFIRMING_STATUSES.has(status);
+
   return (
     <div className="relative px-6 pt-6 pb-16 md:px-8 md:pt-16">
-      <Confetti />
+      {isCelebrating && <Confetti />}
       <div className="relative mx-auto flex max-w-160 flex-col gap-5 rounded-lg border border-border bg-background p-4 md:items-stretch md:p-12 md:text-center">
         {renderContent()}
       </div>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { PageEntrance } from '@/components/ui/PageEntrance';
+import { AnnouncementBar } from '@/features/platform';
 import { TourProvider } from '@/features/tour';
 
 import { IS_LEARN_LIVE } from '../constants';
@@ -15,6 +16,7 @@ export function PortalShell({ children }: { children: ReactNode }) {
   return (
     <TourProvider isLearnLive={IS_LEARN_LIVE}>
       <div className="flex min-h-screen flex-col bg-surface pb-24 lg:pb-0">
+        <AnnouncementBar />
         <PortalHeader />
         <PageEntrance className="flex flex-1 flex-col">{children}</PageEntrance>
         <PortalTabs variant="bottom" />

@@ -1,5 +1,9 @@
 export const HELP_HREF = '/contact';
 export const BOOK_HREF = '/book';
+/** `?only=consultations`: Choose with the consultations alone ("Book a consultation" buttons). */
+export const ONLY_PARAM = 'only';
+export const CONSULTATIONS_ONLY = 'consultations';
+export const BOOK_CONSULTATION_HREF = `${BOOK_HREF}?${ONLY_PARAM}=${CONSULTATIONS_ONLY}`;
 
 export const FOOTER_COPYRIGHT = '© Reclaim Your Health';
 export const FOOTER_TAGLINE = 'Education for your everyday wellbeing';

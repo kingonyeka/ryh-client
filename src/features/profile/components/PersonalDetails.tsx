@@ -5,11 +5,13 @@ import type { Account } from '@/lib/auth';
 import { maskEmail } from '@/lib/mask-email';
 
 import { maskPhone } from '@/lib/mask-phone';
+
+import { ChangeContactButton } from './contact-change/ChangeContactButton';
 import { VerifiedField } from './VerifiedField';
 
 /**
- * P2·45 Personal details: name, email and mobile, all shown and none edited here (user: names are
- * no longer editable, like the contact details beside them).
+ * P2·45 Personal details: name, email and mobile. Names aren't editable (user); email and mobile
+ * change through a dialog with a code sent to the new one (not designed).
  */
 export function PersonalDetails({ account }: { account: Account }) {
   const headingId = useId();
@@ -31,11 +33,13 @@ export function PersonalDetails({ account }: { account: Account }) {
           label="Email"
           value={maskEmail(account.email)}
           isVerified={account.emailVerified}
+          action={<ChangeContactButton kind="email" hasCurrent />}
         />
         <VerifiedField
           label="Mobile phone"
           value={account.phone ? maskPhone(account.phone) : null}
           isVerified={account.phoneVerified}
+          action={<ChangeContactButton kind="phone" hasCurrent={Boolean(account.phone)} />}
         />
       </div>
 

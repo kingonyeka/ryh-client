@@ -85,7 +85,7 @@ describe('the visit type', () => {
   });
 
   it('books the same consultation again', () => {
-    expect(bookAgainHref(ofType('strategy'))).toBe('/book?option=strategy');
+    expect(bookAgainHref(ofType('strategy'))).toBe('/book?only=consultations&option=strategy');
   });
 });
 

@@ -52,7 +52,7 @@ export function NextVisitCard({ booking, now }: VisitProps) {
         </span>
       </div>
       <div className="mt-8 flex flex-col gap-2 md:flex-row">
-        <AddToCalendarButton feeds={['consultations']} size="sm" />
+        <AddToCalendarButton size="sm" />
         <RescheduleAction booking={booking} now={now} size="sm" />
         <ButtonLink
           href={href}

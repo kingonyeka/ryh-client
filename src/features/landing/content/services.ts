@@ -1,5 +1,5 @@
 import { formatCohortMonth } from '../cohort-format';
-import { bookConsultationHref, MARKETING_ROUTES } from '../constants';
+import { bookConsultationHref, CTA_ROUTES, MARKETING_ROUTES } from '../constants';
 import type { Cohort } from '../types';
 
 /** WEB·S1: the header's Services menu. */
@@ -28,8 +28,11 @@ export type Service = {
   /** With price names to fill in, e.g. "{fit}" (PriceText), as in `priceNote`. */
   price: string;
   priceNote: string;
+  /** The link under the price: straight to booking or checkout. */
   action: string;
   href: string;
+  /** A link above the price to read more first ("See the program"). */
+  more?: { label: string; href: string };
 };
 
 /** The three services, with the prices used everywhere else and the next cohort's month. */
@@ -67,8 +70,10 @@ export function getServices(cohort: Cohort): readonly Service[] {
       badge: `${formatCohortMonth(cohort)} cohort`,
       price: '{program}',
       priceNote: `or ${cohort.instalments} × {programInstalment}`,
-      action: 'See the program',
-      href: MARKETING_ROUTES.coaching,
+      // Like the consultations, the link under the price starts checkout (newest fixes).
+      more: { label: 'See the program', href: MARKETING_ROUTES.coaching },
+      action: 'Join the program',
+      href: CTA_ROUTES.program,
     },
   ];
 }

@@ -11,12 +11,11 @@ import {
 } from '@/features/checkout/api';
 import {
   makeOrder,
-  REDIRECT_PAYMENT,
+  EMBEDDED_PAYMENT,
   TEST_PRODUCTS,
   TEST_QUOTE,
 } from '@/features/checkout/test-data';
 import { getCurrentAccount } from '@/lib/auth';
-import { openExternalPage } from '@/lib/navigate';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
@@ -36,7 +35,13 @@ jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
   getCurrentAccount: jest.fn(),
 }));
-jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
+jest.mock('@stripe/stripe-js/pure', () => ({ loadStripe: () => Promise.resolve(null) }));
+jest.mock('@stripe/react-stripe-js', () => ({
+  EmbeddedCheckoutProvider: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="stripe">{children}</div>
+  ),
+  EmbeddedCheckout: () => <p>Stripe card form</p>,
+}));
 jest.mock('@/features/checkout/api', () => ({
   cancelOrder: jest.fn(),
   getOrder: jest.fn(),
@@ -82,7 +87,7 @@ describe('ProgramPaymentScreen', () => {
     jest.mocked(getQuote).mockResolvedValue(RESET_QUOTE);
     jest.mocked(createCheckout).mockResolvedValue({
       order: makeOrder(),
-      payment: REDIRECT_PAYMENT,
+      payment: EMBEDDED_PAYMENT,
     });
   });
 
@@ -112,7 +117,7 @@ describe('ProgramPaymentScreen', () => {
       },
       expect.any(String),
     );
-    await waitFor(() => expect(openExternalPage).toHaveBeenCalled());
+    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
   });
 
   it('offers to try again when the products fail to load', async () => {
@@ -155,7 +160,7 @@ describe('ProgramPaymentScreen', () => {
   it('retries a declined first payment on the same order', async () => {
     const user = userEvent.setup();
     mockSearch = 'hold=hold-1&plan=3&order=order-1&declined=1';
-    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    jest.mocked(payInstallment).mockResolvedValue(EMBEDDED_PAYMENT);
     await renderPayment();
 
     expect(screen.getByRole('heading', { name: 'Payment declined' })).toBeInTheDocument();
@@ -183,7 +188,7 @@ describe('ProgramPaymentScreen', () => {
         nextInstallment: installments[0],
       }),
     );
-    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    jest.mocked(payInstallment).mockResolvedValue(EMBEDDED_PAYMENT);
     jest.mocked(cancelOrder).mockResolvedValue(makeOrder({ status: 'cancelled' }));
     jest.mocked(releasePlace).mockResolvedValue(undefined);
     await renderPayment();

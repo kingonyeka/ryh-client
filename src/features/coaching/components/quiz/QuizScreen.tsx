@@ -8,11 +8,13 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import type { QuizAttempt } from '@/features/enrollment';
+import { useHoldSeconds } from '@/hooks/useHoldSeconds';
 import { ApiError, getErrorCode } from '@/lib/api-client';
 
 import { useCoaching } from '../../hooks/useCoaching';
 import { useQuiz } from '../../hooks/useQuiz';
 import { COACHING_HREFS, quizHref } from '../../links';
+import { ExitLink } from '../shared/ExitLink';
 import { PlayerBar } from '../shared/PlayerBar';
 import { QuizQuestion } from './QuizQuestion';
 import { QuizResults } from './QuizResults';
@@ -20,6 +22,10 @@ import { QuizResults } from './QuizResults';
 const NOT_OPEN = 'quiz_not_open';
 const PAUSED = 'enrolment_paused';
 const ANSWERS_MISSING = 'answers_missing';
+/** Answering after the time limit (references/api-reference.md → Quizzes). */
+const TIME_UP = 'time_up';
+/** Starting (or retaking) once every attempt has been used. */
+const NO_ATTEMPTS_LEFT = 'no_attempts_left';
 
 /** Where to start: the first question without an answer. */
 function firstOpen(attempt: QuizAttempt) {
@@ -29,6 +35,18 @@ function firstOpen(attempt: QuizAttempt) {
 
 function Problem({ error, onRetry }: { error: unknown; onRetry: () => void }) {
   const code = getErrorCode(error);
+  if (code === NO_ATTEMPTS_LEFT) {
+    return (
+      <div className="mx-auto max-w-190 px-6 py-12">
+        <Alert tone="info" title="You've used every attempt">
+          Your best score counts. Your answers are on the Quizzes tab.
+          <ButtonLink href={COACHING_HREFS.quizzes} variant="secondary" size="sm" className="mt-3">
+            Back to quizzes
+          </ButtonLink>
+        </Alert>
+      </div>
+    );
+  }
   if (code === NOT_OPEN || code === PAUSED) {
     return (
       <div className="mx-auto max-w-190 px-6 py-12">
@@ -77,6 +95,10 @@ export function QuizScreen({ week, attemptId }: { week: number; attemptId?: stri
   }, [isOutsider, router]);
 
   const result = data?.result;
+  const timer = useHoldSeconds(data?.endsAt ?? undefined);
+  const hasLimit = Boolean(data?.endsAt);
+  const isTimeUp =
+    (hasLimit && timer.isExpired) || (answer.isError && getErrorCode(answer.error) === TIME_UP);
   const firstName = coaching.account.data?.firstName ?? 'there';
   const coach = coaching.enrolment.data?.program.coach.name ?? 'Dr. Dieter';
   const weekTitle = coaching.enrolment.data?.weeks.find((item) => item.week === week)?.title;
@@ -101,14 +123,22 @@ export function QuizScreen({ week, attemptId }: { week: number; attemptId?: stri
       );
     }
     if (result) {
+      const isOutOfTries = getErrorCode(retake.error) === NO_ATTEMPTS_LEFT;
       return (
         <QuizResults
           result={result}
           firstName={firstName}
           coach={coach}
+          notice={
+            isOutOfTries ? (
+              <Alert tone="info" title="You've used every attempt">
+                Your best score counts.
+              </Alert>
+            ) : undefined
+          }
           actions={
             <>
-              {attemptId ? (
+              {isOutOfTries ? null : attemptId ? (
                 <ButtonLink href={quizHref(week)} variant="secondary" size="md">
                   Retake quiz
                 </ButtonLink>
@@ -137,14 +167,17 @@ export function QuizScreen({ week, attemptId }: { week: number; attemptId?: stri
         attempt={data}
         index={current}
         source={`From Week ${week}${weekTitle ? ` · ${weekTitle}` : ''}`}
-        onPick={(option) => {
+        onAnswer={(given) => {
           const question = data.questions[current];
           setIndex(current);
-          if (question) answer.mutate({ question: question.key, option });
+          if (!question) return Promise.resolve();
+          return answer.mutateAsync({ question: question.key, answer: given });
         }}
         onMove={setIndex}
         onFinish={() => submit.mutate()}
         isFinishing={submit.isPending}
+        secondsLeft={hasLimit ? timer.secondsLeft : null}
+        isTimeUp={isTimeUp}
         hasSaveError={answer.isError}
         finishError={finishError()}
       />
@@ -157,14 +190,10 @@ export function QuizScreen({ week, attemptId }: { week: number; attemptId?: stri
         title={`Week ${week} check-in quiz`}
         subtitle={coaching.enrolment.data?.program.title ?? 'Coaching'}
         action={
-          <ButtonLink
-            href={COACHING_HREFS.quizzes}
-            variant="tertiary"
-            size="sm"
-            className="text-on-brand"
-          >
-            {result ? 'Close' : 'Save & exit'}
-          </ButtonLink>
+          <ExitLink
+            fallback={{ href: COACHING_HREFS.quizzes, label: 'Quizzes' }}
+            label={result ? 'Exit' : 'Save & exit'}
+          />
         }
       />
       <main className="flex flex-1 flex-col">{content()}</main>

@@ -14,6 +14,7 @@ import {
   type IconProps,
 } from '@/components/ui/icons';
 import { PriceText } from '@/features/checkout';
+import { cn } from '@/lib/utils';
 
 import { CTA_ROUTES, MARKETING_ROUTES } from '../constants';
 import { getNextCohort } from '../content/cohort';
@@ -31,7 +32,7 @@ const FOCUS_CLASSES =
 type ServiceCardProps = { service: Service; onNavigate: () => void };
 
 function ServiceCard({ service, onNavigate }: ServiceCardProps) {
-  const { id, title, meta, description, badge, price, priceNote, action, href } = service;
+  const { id, title, meta, description, badge, price, priceNote, action, href, more } = service;
   const Icon = ICONS[id];
 
   return (
@@ -50,7 +51,17 @@ function ServiceCard({ service, onNavigate }: ServiceCardProps) {
       <h3 className="mt-4 text-subheading font-semibold text-action-text">{title}</h3>
       <p className="mt-2 text-caption font-semibold text-muted">{meta}</p>
       <p className="mt-2 mb-6 text-body-compact text-muted xl:mb-12">{description}</p>
-      <div className="mt-auto border-t border-border pt-4">
+      {more && (
+        // Above the card-wide link, so it can be clicked on its own.
+        <Link
+          href={more.href}
+          onClick={onNavigate}
+          className={`relative z-10 mt-auto mb-4 self-start rounded-sm text-body-sm font-semibold text-action-text underline hover:text-orange-700 ${FOCUS_CLASSES}`}
+        >
+          {more.label}
+        </Link>
+      )}
+      <div className={cn('border-t border-border pt-4', !more && 'mt-auto')}>
         <p className="flex items-baseline gap-2 text-action-text">
           <span className="text-h3">
             <PriceText text={price} />
@@ -79,7 +90,7 @@ export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
 
   return (
     <>
-      <div className="mx-auto max-w-360 px-12 py-8 xl:px-20 xl:py-10">
+      <div className="px-12 py-8 xl:px-page xl:py-10">
         <p className="flex items-baseline gap-3">
           <span className="text-eyebrow text-primary uppercase">{eyebrow}</span>
           <span className="text-body-sm text-muted">{intro}</span>
@@ -125,7 +136,7 @@ export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
         </div>
       </div>
       <div className="bg-surface">
-        <div className="mx-auto flex max-w-360 items-center justify-between gap-6 px-12 py-3 text-body-sm text-muted xl:px-20">
+        <div className="flex items-center justify-between gap-6 px-12 py-3 text-body-sm text-muted xl:px-page">
           <ul className="flex gap-6">
             <li className="flex items-center gap-2">
               <VideoIcon className="size-4" />

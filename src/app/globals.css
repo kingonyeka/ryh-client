@@ -69,8 +69,17 @@
 
   /* Layout recipes: Compact <768px (base), Medium 768–1199px (md), Wide ≥1200px (lg). */
   --breakpoint-lg: 75rem;
-  /* From 1600px the page content widens to 1600px (big screens, user). */
+  /* Layout tweaks for wide windows (1600px and up). */
   --breakpoint-3xl: 100rem;
+
+  /*
+   * Page side margin (`lg:px-page`; `lg:right-page` lines absolute items up with it). Page
+   * content has no max width: it fills the screen like the coaching site (ryh-coaching.vercel.app).
+   * The margin is 80px (5rem) up to 1600px, so the 1440 frame shows as drawn, then 5% at 1920 and
+   * grows smoothly to 10% at 3440 (ultrawide). The px term ties that line to the screen width
+   * rather than to the root size, which scales from 1920; no layout depends on it.
+   */
+  --spacing-page: max(5rem, 5vw, calc(16.32vw - 217px));
 
   /* Type scale — Figma "Reclaim/*" text styles (px → rem at 16px) */
   --text-display: 3rem;
@@ -212,6 +221,10 @@
   /* Every page fades and rises in (PageEntrance, in each layout). "backwards" leaves no transform
      behind afterwards, so fixed and sticky children aren't affected once it's done. */
   --animate-page-in: page-in 300ms ease-out backwards;
+  /* "You're booked" and "You're rescheduled" (newest fixes): the confetti falls into place once
+     (each piece sets its own delay) and the icon pops in. Used with motion-safe: only. */
+  --animate-confetti: confetti 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 150ms both;
 
   @keyframes toast-in {
     from {
@@ -258,6 +271,24 @@
   @keyframes progress {
     from {
       scale: 0 1;
+    }
+  }
+
+  @keyframes confetti {
+    from {
+      opacity: 0;
+      translate: 0 -12rem;
+      rotate: -180deg;
+    }
+    60% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.4;
     }
   }
 

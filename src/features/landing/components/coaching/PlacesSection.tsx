@@ -18,7 +18,7 @@ const TITLE_ID = 'places-title';
 export function PlacesSection({ cohort }: { cohort: Cohort }) {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto flex max-w-360 flex-col gap-12 px-6 pb-16 md:px-10 lg:flex-row lg:items-center lg:gap-18 lg:px-20 lg:pt-20 lg:pb-20 3xl:max-w-400">
+      <div className="flex flex-col gap-12 px-6 pb-16 md:px-10 lg:flex-row lg:items-center lg:gap-18 lg:px-page lg:pt-20 lg:pb-20">
         <div
           data-reveal
           className="relative aspect-29/36 w-full max-w-145 shrink-0 overflow-hidden rounded-lg"

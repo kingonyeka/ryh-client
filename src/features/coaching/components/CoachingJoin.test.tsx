@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { TEST_PRODUCTS } from '@/features/checkout/test-data';
 import { makeMe, makeProgramAnswer, NO_COHORT_OPEN } from '@/features/enrollment/test-data';
+import { makeStatus } from '@/features/platform/test-data';
 import { CATALOGUE, COURSE_PRODUCTS } from '@/features/learning/test-data';
 import { api, ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
@@ -208,6 +209,23 @@ describe('Coaching before joining', () => {
 
     await user.click(screen.getByRole('button', { name: 'Join the waitlist' }));
     expect(await screen.findByText("We couldn't add you to the waitlist")).toBeVisible();
+  });
+
+  it('leaves the waitlist out when the admin app switches it off', async () => {
+    await renderCoaching({
+      ...OUTSIDER,
+      'GET /coaching/program': NO_COHORT_OPEN,
+      'GET /platform/status': makeStatus({ flags: { 'coaching.waitlist': false } }),
+    });
+
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'No coaching cohort is open right now' }),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Join the waitlist' })).not.toBeInTheDocument(),
+    );
+    expect(screen.queryByText(/No payment needed to join the waitlist/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse self-paced courses' })).toBeVisible();
   });
 
   it('sends someone outside the program from a tab to the first page', async () => {

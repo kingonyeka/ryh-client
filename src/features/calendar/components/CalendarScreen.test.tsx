@@ -147,11 +147,11 @@ describe('CalendarScreen', () => {
     renderWithClient(<CalendarScreen />);
     await calendar();
 
-    await user.click(screen.getByRole('button', { name: 'Sync to my calendar' }));
+    await user.click(screen.getByRole('button', { name: 'Sync calendar' }));
 
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByRole('region', { name: 'Your consultations' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('region', { name: 'Your program' })).toBeInTheDocument();
+    expect(await within(dialog).findByRole('region', { name: 'Your program' })).toBeInTheDocument();
   });
 
   it('says when nothing is booked', async () => {

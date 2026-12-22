@@ -61,7 +61,7 @@ test('a member finds a report, reads it as a document and saves it', async ({ pa
   await page.getByRole('button', { name: 'Download PDF' }).click();
   expect((await download).suggestedFilename()).toBe('Reclaim-report-BK-TEST.pdf');
 
-  await page.getByRole('link', { name: 'My reports' }).click();
+  await page.getByRole('link', { name: /^Back to/ }).click();
   await expect(page).toHaveURL('/reports');
 });
 

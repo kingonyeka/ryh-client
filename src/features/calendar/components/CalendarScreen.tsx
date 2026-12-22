@@ -9,7 +9,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { HistoryBackButton } from '@/components/ui/HistoryBackButton';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
-import { BOOK_HREF } from '@/features/checkout';
+import { BOOK_CONSULTATION_HREF } from '@/features/checkout';
 import { AddToCalendarButton } from '@/features/consultations';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
@@ -66,9 +66,7 @@ function Legend() {
 /** MT·04 `/calendar`: consultations and the program's dates, by month, week or list. */
 export function CalendarScreen() {
   const account = useRequireAccount(CALENDAR_HREF);
-  const { events, isInProgram, isLoading, hasFailed, isRetrying, retry } = useCalendar(
-    Boolean(account.data),
-  );
+  const { events, isLoading, hasFailed, isRetrying, retry } = useCalendar(Boolean(account.data));
   const now = useNow();
   const router = useRouter();
   const pathname = usePathname();
@@ -159,8 +157,8 @@ export function CalendarScreen() {
   }
 
   return (
-    <main className="flex-1 px-6 pt-7 pb-10 md:px-8 lg:px-20">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="flex-1 px-6 pt-7 pb-10 md:px-8 lg:px-page">
+      <div className="w-full">
         <HistoryBackButton
           fallbackHref={HOME_HREF}
           className="h-9 gap-2 border-border px-3 text-body font-semibold"
@@ -173,13 +171,8 @@ export function CalendarScreen() {
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 md:flex-row">
-            <AddToCalendarButton
-              feeds={isInProgram ? ['consultations', 'program'] : ['consultations']}
-              variant="secondary"
-            >
-              Sync to my calendar
-            </AddToCalendarButton>
-            <ButtonLink href={BOOK_HREF} size="md">
+            <AddToCalendarButton variant="secondary" />
+            <ButtonLink href={BOOK_CONSULTATION_HREF} size="md">
               Book a consultation
             </ButtonLink>
           </div>

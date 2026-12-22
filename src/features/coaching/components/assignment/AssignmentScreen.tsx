@@ -125,8 +125,8 @@ export function AssignmentScreen({ week }: { week: number }) {
   }
 
   return (
-    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-page lg:pt-10">
+      <div className="w-full">
         <Breadcrumbs week={week} />
         {content()}
       </div>

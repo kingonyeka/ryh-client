@@ -2,11 +2,10 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { getOrder, payInstallment } from '@/features/checkout/api';
-import { EMBEDDED_PAYMENT, makeOrder, REDIRECT_PAYMENT } from '@/features/checkout/test-data';
+import { EMBEDDED_PAYMENT, makeOrder } from '@/features/checkout/test-data';
 import type { Order } from '@/features/checkout';
 import { ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
-import { openExternalPage } from '@/lib/navigate';
 import { getReceipt } from '@/features/profile/api';
 import { TEST_RECEIPT } from '@/features/profile/test-orders';
 import { TEST_ACCOUNT } from '@/test/account';
@@ -25,7 +24,6 @@ jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
   getCurrentAccount: jest.fn(),
 }));
-jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
 jest.mock('@/features/checkout/api', () => ({ getOrder: jest.fn(), payInstallment: jest.fn() }));
 jest.mock('@/features/profile/api', () => ({ getReceipt: jest.fn() }));
 jest.mock('@stripe/stripe-js/pure', () => ({ loadStripe: () => Promise.resolve(null) }));
@@ -88,7 +86,7 @@ describe('OrderScreen', () => {
     mockSearch = '';
     jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
     jest.mocked(getOrder).mockResolvedValue(makePlan());
-    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    jest.mocked(payInstallment).mockResolvedValue(EMBEDDED_PAYMENT);
   });
 
   it('shows each payment of a plan and pays the next one', async () => {
@@ -107,9 +105,7 @@ describe('OrderScreen', () => {
     await user.click(screen.getByRole('button', { name: /^Pay \$549\.00/ }));
 
     expect(payInstallment).toHaveBeenCalledWith('order-1', 2, expect.any(String));
-    await waitFor(() =>
-      expect(openExternalPage).toHaveBeenCalledWith(REDIRECT_PAYMENT.checkoutUrl),
-    );
+    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
   });
 
   it("opens Stripe's form on the page", async () => {

@@ -50,7 +50,7 @@ export type Credit = z.infer<typeof creditListSchema>['credits'][number];
 export const quoteSchema = z.object({
   currency: z.string(),
   country: z.string(),
-  /** stripe, paystack (or fake on staging) */
+  /** Always stripe now (user, 2026-12-21). */
   provider: z.string(),
   checkoutMode: z.string(),
   items: z.array(
@@ -65,14 +65,13 @@ export const quoteSchema = z.object({
   schedule: z.array(z.object({ number: z.number(), amount: z.number() })).nullish(),
 });
 
-/** A payment to finish: mount Stripe's form (`embedded`) or open the provider's page. */
+/** A payment to finish: Stripe's form on our page (`embedded`, the only kind the app opens). */
 export const paymentSchema = z.object({
   id: z.string(),
   provider: z.string(),
   amount: z.number(),
   currency: z.string(),
-  mode: z.enum(['embedded', 'redirect']),
-  checkoutUrl: z.string().nullish(),
+  mode: z.string(),
   clientSecret: z.string().nullish(),
   publishableKey: z.string().nullish(),
 });
@@ -116,7 +115,15 @@ export const orderSchema = z.object({
   /** The one to pay next; null once everything is paid, cancelled or refunded. */
   nextInstallment: installmentSchema.nullish(),
   /** An unfinished checkout (null once it failed or expired). */
-  pendingPayment: z.object({ id: z.string(), provider: z.string(), mode: z.string() }).nullish(),
+  pendingPayment: z
+    .object({
+      id: z.string(),
+      provider: z.string(),
+      mode: z.string(),
+      /** The checkout link stops working here, and the order is cancelled. */
+      expiresAt: z.string().nullish(),
+    })
+    .nullish(),
   /** Successful payments only. */
   payments: z.array(
     z.object({
@@ -128,6 +135,9 @@ export const orderSchema = z.object({
     }),
   ),
 });
+
+/** GET /orders?status=pending_payment: orders still waiting for their first payment. */
+export const orderListSchema = z.object({ orders: z.array(orderSchema), total: z.number() });
 
 /** POST /checkout → 201 */
 export const checkoutResponseSchema = z.object({

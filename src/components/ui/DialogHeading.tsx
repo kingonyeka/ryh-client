@@ -2,7 +2,7 @@ import { CloseSquareIcon } from '@/components/ui/icons';
 
 type DialogHeadingProps = { id: string; title: string; onClose: () => void };
 
-/** The title row of DA·02 and DA·03. */
+/** A dialog's title row: the heading and a close button (account deletion, change email). */
 export function DialogHeading({ id, title, onClose }: DialogHeadingProps) {
   return (
     <div className="flex items-center justify-between gap-4">

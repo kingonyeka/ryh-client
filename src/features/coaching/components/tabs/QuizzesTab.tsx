@@ -15,10 +15,18 @@ import { TabQuery } from '../shared/TabQuery';
 import { WeekSection, type WeekRowProps } from '../shared/WeekList';
 
 const COMING_UP_SHOWN = 3;
-const BUTTON = 'md:w-46';
+// At least as wide as the design's buttons, and never wrapped ("Continue assignment", newest fixes).
+const BUTTON = 'whitespace-nowrap md:min-w-46';
 const MINUTES = 4;
 const OPEN = new Set(['open', 'in_progress']);
 const TAKEN = new Set(['passed', 'not_passed']);
+
+/** "2 attempts left", "Last attempt" or nothing when they can retake as often as they like. */
+function attemptsNote(quiz: Quiz) {
+  if (quiz.attemptsLeft === null || quiz.attemptsLeft === undefined) return undefined;
+  if (quiz.attemptsLeft === 1) return 'last attempt';
+  return `${quiz.attemptsLeft} attempts left`;
+}
 
 function openRow(quiz: Quiz): WeekRowProps {
   const isStarted = quiz.state === 'in_progress';
@@ -28,7 +36,8 @@ function openRow(quiz: Quiz): WeekRowProps {
     title: quiz.title,
     detail: [
       `${quiz.questionCount} questions`,
-      `about ${MINUTES} minutes`,
+      quiz.timeLimitMinutes ? `${quiz.timeLimitMinutes}-minute limit` : `about ${MINUTES} minutes`,
+      attemptsNote(quiz),
       quiz.closesAt ? `closes ${formatDay(quiz.closesAt)}` : undefined,
     ]
       .filter(Boolean)
@@ -47,6 +56,8 @@ function openRow(quiz: Quiz): WeekRowProps {
 function takenRow(quiz: Quiz): WeekRowProps {
   const isPassed = quiz.state === 'passed';
   const tries = quiz.attempts > 1 ? ` (${quiz.attempts} tries)` : '';
+  // Out of attempts: their best answers can still be reviewed.
+  const canRetake = !isPassed && quiz.attemptsLeft !== 0;
   return {
     week: quiz.week,
     tone: 'done',
@@ -60,12 +71,12 @@ function takenRow(quiz: Quiz): WeekRowProps {
         <LaterAction
           href={LATER_PAGES.quiz?.(
             quiz.week,
-            isPassed ? (quiz.lastAttemptId ?? undefined) : undefined,
+            canRetake ? undefined : (quiz.lastAttemptId ?? undefined),
           )}
           variant="secondary"
           className={BUTTON}
         >
-          {isPassed ? 'Review answers' : 'Retake quiz'}
+          {canRetake ? 'Retake quiz' : 'Review answers'}
         </LaterAction>
       </>
     ),
@@ -128,7 +139,10 @@ function ScoresCard({ list }: { list: QuizList }) {
 
 function QuizzesView({ list, enrolment }: { list: QuizList; enrolment: Enrolment }) {
   const quizzes = list.quizzes;
-  const lead = `${quizzes[0]?.questionCount ?? 5} questions each · about ${MINUTES} minutes · pass with ${quizzes[0]?.passPercent ?? 80}% or more · retake any time`;
+  // Retakes are open-ended unless a quiz sets a number of attempts.
+  const canAlwaysRetake = quizzes.every(({ maxAttempts }) => maxAttempts == null);
+  const retakes = canAlwaysRetake ? 'retake any time' : 'limited retakes';
+  const lead = `${quizzes[0]?.questionCount ?? 5} questions each · about ${MINUTES} minutes · pass with ${quizzes[0]?.passPercent ?? 80}% or more · ${retakes}`;
   const title = `${quizzes.length} weekly quizzes`;
 
   if (quizzes.every(({ state }) => state === 'opens_with_week')) {
@@ -139,7 +153,7 @@ function QuizzesView({ list, enrolment }: { list: QuizList; enrolment: Enrolment
           <EmptyTab
             icon={CheckCircleIcon}
             title="No quizzes yet"
-            lead={`Week 1's quiz opens right after the first live class${firstOpens ? ` on ${formatDay(firstOpens)}` : ''}. Each quiz has ${quizzes[0]?.questionCount ?? 5} questions, takes about ${MINUTES} minutes and can be retaken any time.`}
+            lead={`Week 1's quiz opens right after the first live class${firstOpens ? ` on ${formatDay(firstOpens)}` : ''}. Each quiz has ${quizzes[0]?.questionCount ?? 5} questions, takes about ${MINUTES} minutes${canAlwaysRetake ? ' and can be retaken any time' : ''}.`}
             actions={
               <>
                 <ButtonLink href={COACHING_HREFS.schedule} variant="primary" size="md">

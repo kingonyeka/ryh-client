@@ -9,6 +9,7 @@ import { SearchField } from '@/components/ui/SearchField';
 import { SelectField } from '@/components/ui/SelectField';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useLatestAssessment } from '@/features/assessment';
+import { BOOK_CONSULTATION_HREF } from '@/features/checkout';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 
@@ -69,7 +70,7 @@ function EmptyList() {
         <ButtonLink href="/assessment" size="md">
           Take the assessment
         </ButtonLink>
-        <ButtonLink href="/book" variant="secondary" size="md">
+        <ButtonLink href={BOOK_CONSULTATION_HREF} variant="secondary" size="md">
           Book a consultation
         </ButtonLink>
       </div>

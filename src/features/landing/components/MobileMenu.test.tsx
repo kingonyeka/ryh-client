@@ -55,7 +55,7 @@ describe('MobileMenu', () => {
     expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Book a Consultation' })).toHaveAttribute(
       'href',
-      '/book',
+      '/book?only=consultations',
     );
   });
 

@@ -8,10 +8,9 @@ import {
   getQuote,
   payInstallment,
 } from '@/features/checkout/api';
-import { makeOrder, REDIRECT_PAYMENT, TEST_QUOTE } from '@/features/checkout/test-data';
+import { makeOrder, EMBEDDED_PAYMENT, TEST_QUOTE } from '@/features/checkout/test-data';
 import { api, ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
-import { openExternalPage } from '@/lib/navigate';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
@@ -33,7 +32,13 @@ jest.mock('@/lib/api-client', () => ({
   ...jest.requireActual('@/lib/api-client'),
   api: jest.fn(),
 }));
-jest.mock('@/lib/navigate', () => ({ openExternalPage: jest.fn() }));
+jest.mock('@stripe/stripe-js/pure', () => ({ loadStripe: () => Promise.resolve(null) }));
+jest.mock('@stripe/react-stripe-js', () => ({
+  EmbeddedCheckoutProvider: ({ children }: { children: React.ReactNode }) => (
+    <div data-testid="stripe">{children}</div>
+  ),
+  EmbeddedCheckout: () => <p>Stripe card form</p>,
+}));
 jest.mock('@/features/checkout/api', () => ({
   getProducts: jest.fn(),
   getQuote: jest.fn(),
@@ -89,7 +94,7 @@ describe('UnlockScreen', () => {
     jest.mocked(getQuote).mockResolvedValue(COURSE_QUOTE);
     jest.mocked(createCheckout).mockResolvedValue({
       order: COURSE_ORDER,
-      payment: REDIRECT_PAYMENT,
+      payment: EMBEDDED_PAYMENT,
       credit: null,
       guestToken: null,
     } as Awaited<ReturnType<typeof createCheckout>>);
@@ -109,9 +114,7 @@ describe('UnlockScreen', () => {
 
     await user.click(payButton());
 
-    await waitFor(() =>
-      expect(openExternalPage).toHaveBeenCalledWith(REDIRECT_PAYMENT.checkoutUrl),
-    );
+    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
     const [request, key] = jest.mocked(createCheckout).mock.calls[0] ?? [];
     expect(request).toEqual({ country: 'US', items: [{ productId: `id-${SLUG}` }] });
     expect(key).toEqual(expect.any(String));
@@ -131,7 +134,7 @@ describe('UnlockScreen', () => {
     const user = userEvent.setup();
     mockSearch = 'order=order-1&declined=1';
     jest.mocked(getOrder).mockResolvedValue({ ...COURSE_ORDER, pendingPayment: null });
-    jest.mocked(payInstallment).mockResolvedValue(REDIRECT_PAYMENT);
+    jest.mocked(payInstallment).mockResolvedValue(EMBEDDED_PAYMENT);
     await renderUnlock();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Payment declined' })).toBeVisible();

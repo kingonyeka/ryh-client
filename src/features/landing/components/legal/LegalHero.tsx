@@ -19,7 +19,7 @@ type LegalHeroProps = { doc: LegalDoc; currentHref: string };
 export function LegalHero({ doc, currentHref }: LegalHeroProps) {
   return (
     <section className="bg-brand-deep">
-      <div className="mx-auto max-w-360 px-6 pt-16 pb-12 md:px-10 lg:px-20 lg:pt-18 3xl:max-w-400">
+      <div className="px-6 pt-16 pb-12 md:px-10 lg:px-page lg:pt-18">
         <p
           style={entrance(0)}
           className={cn('text-overline text-primary uppercase', ENTRANCE_CLASS)}

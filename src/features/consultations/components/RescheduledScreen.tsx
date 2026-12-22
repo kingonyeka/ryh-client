@@ -71,7 +71,7 @@ export function RescheduledScreen({ bookingId }: { bookingId: string }) {
             <div className="@container relative overflow-hidden rounded-lg bg-navy-100">
               <Confetti isAtEdges />
               <div className="relative flex flex-col items-center px-5 pt-8 pb-10 text-center md:px-8 md:pt-10 md:pb-14">
-                <div className="relative size-30 md:size-38">
+                <div className="relative size-30 motion-safe:animate-pop md:size-38">
                   <ContentImage
                     src={calendarImage}
                     alt=""
@@ -121,7 +121,7 @@ export function RescheduledScreen({ bookingId }: { bookingId: string }) {
                     Google, Apple or Outlook. Already synced? It updates by itself.
                   </p>
                 </div>
-                <AddToCalendarButton feeds={['consultations']} variant="secondary" size="sm" />
+                <AddToCalendarButton variant="secondary" size="sm" />
               </section>
               <div className="flex items-center gap-4 rounded-lg border border-border bg-background p-5 md:px-6">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-navy-100 text-heading">

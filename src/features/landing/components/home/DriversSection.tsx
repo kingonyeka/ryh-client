@@ -12,7 +12,7 @@ const TITLE_ID = 'drivers-title';
 export function DriversSection() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-surface">
-      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:py-24 3xl:max-w-400">
+      <div className="px-6 py-16 md:px-10 md:py-20 lg:px-page lg:py-24">
         <SectionHeader
           eyebrow={DRIVERS_SECTION.eyebrow}
           title={DRIVERS_SECTION.title}

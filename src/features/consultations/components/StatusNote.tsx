@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { BOOK_HREF } from '@/features/checkout';
+import { BOOK_CONSULTATION_HREF } from '@/features/checkout';
 
 import type { MemberBooking } from '../schemas';
 import { consultationHref, type VisitStatus } from '../visit-state';
@@ -12,7 +12,7 @@ const LINK_CLASSES =
   'rounded-sm font-bold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 const bookAgain = (
-  <Link href={BOOK_HREF} className={LINK_CLASSES}>
+  <Link href={BOOK_CONSULTATION_HREF} className={LINK_CLASSES}>
     Book a new time
   </Link>
 );

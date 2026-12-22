@@ -10,7 +10,7 @@ import { TypeSection } from './TypeSection';
 /** Development-only page that shows every token and component state in one place. */
 export function DesignSystemPreview() {
   return (
-    <main className="mx-auto flex w-full max-w-360 flex-col gap-12 px-6 py-12 md:px-8 lg:px-16 3xl:max-w-400">
+    <main className="flex w-full flex-col gap-12 px-6 py-12 md:px-8 lg:px-page">
       <header>
         <p className="text-eyebrow text-muted uppercase">
           Reclaim Your Health <span aria-hidden="true">/</span> Design system

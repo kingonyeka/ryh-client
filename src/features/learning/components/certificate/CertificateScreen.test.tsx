@@ -70,7 +70,7 @@ describe('CertificateScreen', () => {
     expect(screen.getByText('12-Week Metabolic Reset · awarded to Jane Test')).toBeVisible();
     expect(sheet).toHaveTextContent('This is to celebrate that');
     expect(sheet).toHaveTextContent('12 / 12weeks');
-    expect(screen.getByRole('link', { name: 'My learning' })).toHaveAttribute('href', '/learn');
+    expect(screen.getByRole('link', { name: 'Back to Learn' })).toHaveAttribute('href', '/learn');
 
     const details = screen.getByRole('region', { name: 'Certificate details' });
     expect(details).toHaveTextContent('Completed');
@@ -127,7 +127,7 @@ describe('CertificateScreen', () => {
       screen.getByRole('heading', { level: 1, name: 'Certificate of completion' }),
     ).toBeVisible();
     expect(screen.getByRole('region', { name: 'Certificate details' })).toBeVisible();
-    expect(screen.queryByRole('link', { name: 'My learning' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Back to Learn' })).not.toBeInTheDocument();
     expect(
       screen.queryByRole('region', { name: 'Share your achievement' }),
     ).not.toBeInTheDocument();

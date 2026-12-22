@@ -45,4 +45,32 @@ describe('FaqSection', () => {
 
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it("shows the admin app's answers from Markdown, with lists and links", async () => {
+    const user = userEvent.setup();
+    renderWithClient(
+      <FaqSection
+        entries={[
+          {
+            id: 'api-1',
+            question: 'What do I need?',
+            answer: 'A phone. Camera Microphone',
+            blocks: [
+              { type: 'paragraph', content: ['A ', { text: 'phone', emphasis: 'strong' }, '.'] },
+              { type: 'list', items: [['Camera'], [{ text: 'Microphone', href: '/help' }]] },
+            ],
+          },
+        ]}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'What do I need?' }));
+
+    expect(screen.getByText('phone', { selector: 'strong' })).toBeVisible();
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'Camera',
+      'Microphone',
+    ]);
+    expect(screen.getByRole('link', { name: 'Microphone' })).toHaveAttribute('href', '/help');
+  });
 });

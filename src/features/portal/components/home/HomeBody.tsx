@@ -15,6 +15,7 @@ import { ConsultationCard, NewMemberHome } from './NewMemberHome';
 import { NextVisitHero } from './NextVisitHero';
 import { RecommendedCourses } from './RecommendedCourses';
 import { SummaryRows } from './SummaryRows';
+import { weekTaskRows } from '../../week-tasks';
 import { ThisWeekList } from './ThisWeekList';
 import { VisitSoonHero } from './VisitSoonHero';
 import { WeekLessons } from './WeekLessons';
@@ -55,7 +56,7 @@ export function HomeBody({ view, data, now }: HomeBodyProps) {
 
   const { enrolment, courses } = data;
   const paused = isPaused(enrolment);
-  const tasks = paused ? [] : (enrolment?.thisWeek?.todo ?? []);
+  const tasks = paused || !enrolment ? [] : weekTaskRows(enrolment, now);
   const heroPanel = hero(view, data, now);
   const isInCourse = hasCourse(data);
   const week =

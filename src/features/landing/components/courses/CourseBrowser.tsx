@@ -27,7 +27,7 @@ export function CourseBrowser({ featured }: { featured: ReactNode }) {
 
   return (
     <section className="bg-surface">
-      <div className="mx-auto max-w-360 px-6 pt-16 pb-16 md:px-10 lg:px-20 lg:pt-20 lg:pb-10 3xl:max-w-400">
+      <div className="px-6 pt-16 pb-16 md:px-10 lg:px-page lg:pt-20 lg:pb-10">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
           {/* The h1 stays for screen readers while searching: every page keeps one. */}
           <div className={isSearching ? 'sr-only' : 'max-w-160'}>

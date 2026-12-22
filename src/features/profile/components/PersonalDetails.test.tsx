@@ -5,7 +5,7 @@ import { TEST_ACCOUNT } from '@/test/account';
 import { PersonalDetails } from './PersonalDetails';
 
 describe('PersonalDetails', () => {
-  it('shows the name and masked contact details, none of them editable', () => {
+  it('shows the name and masked contact details, with "Change" only for email and mobile', () => {
     render(<PersonalDetails account={TEST_ACCOUNT} />);
 
     expect(screen.getByRole('heading', { name: 'Personal details' })).toBeVisible();
@@ -18,6 +18,8 @@ describe('PersonalDetails', () => {
       '+1 (•••) •••-2290 Verified',
     );
     expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Change email' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Change mobile number' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull();
     expect(screen.getByText('Only you and your care team can see this.')).toBeVisible();
   });
@@ -30,8 +32,9 @@ describe('PersonalDetails', () => {
     );
 
     expect(screen.getByRole('group', { name: 'Email' })).toHaveTextContent(
-      /^Emailt•••@example\.com$/,
+      /^EmailChange emailt•••@example\.com$/,
     );
     expect(screen.getByRole('group', { name: 'Mobile phone' })).toHaveTextContent('Not added');
+    expect(screen.getByRole('button', { name: 'Add mobile number' })).toBeVisible();
   });
 });

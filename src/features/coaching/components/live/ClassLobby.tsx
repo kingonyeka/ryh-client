@@ -66,8 +66,8 @@ export function ClassLobby({
   const others = Math.max(0, lobby.classmates.joined - (lobby.you.attended ? 1 : 0));
 
   return (
-    <main className="flex-1 px-6 py-8 md:px-8 lg:px-20 lg:py-12">
-      <div className="mx-auto grid w-full max-w-7xl items-start gap-8 lg:grid-cols-[minmax(0,1fr)_27.5rem]">
+    <main className="flex-1 px-6 py-8 md:px-8 lg:px-page lg:py-12">
+      <div className="grid w-full items-start gap-8 lg:grid-cols-[minmax(0,1fr)_27.5rem]">
         <div className="min-w-0">
           <div className="relative">
             <SelfView

@@ -18,8 +18,9 @@ type DriverListProps = {
 };
 
 /**
- * The six drivers as tabs in a card: one column on phones and from 1200px, two on tablets. Arrow
- * keys, Home and End move between them and show each one straight away.
+ * The six drivers as tabs in a card: two columns on tablets, one from 1200px. Hidden on phones,
+ * where the driver card's arrows and timer take its place (newest fixes). Arrow keys, Home and
+ * End move between them and show each one straight away.
  */
 export function DriverList({ drivers, activeIndex, onSelect, progress }: DriverListProps) {
   const listRef = useRef<HTMLDivElement>(null);
@@ -53,7 +54,7 @@ export function DriverList({ drivers, activeIndex, onSelect, progress }: DriverL
       aria-label="The six drivers"
       aria-orientation="vertical"
       onKeyDown={handleKeyDown}
-      className="grid content-start gap-x-2 self-start rounded-2xl bg-background p-4 shadow-low md:grid-cols-2 lg:grid-cols-1 lg:self-stretch"
+      className="hidden content-start gap-x-2 self-start rounded-2xl bg-background p-4 shadow-low md:grid md:grid-cols-2 lg:grid-cols-1 lg:self-stretch"
     >
       {drivers.map((driver, index) => {
         const isActive = index === activeIndex;

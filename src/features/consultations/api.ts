@@ -38,8 +38,8 @@ export async function saveIntake(id: string, body: IntakeAnswers) {
 }
 
 /**
- * A calendar subscription with every consultation. Each call makes a new link and stops the old
- * one, so only ever call it when the member asks.
+ * A calendar subscription with every consultation. The API gives the same link every time, so a
+ * calendar can't get the visits twice (`POST …/calendar-feed/reset` would make a new one).
  */
 export async function createVisitsFeed() {
   const { url, webcalUrl } = calendarFeedSchema.parse(

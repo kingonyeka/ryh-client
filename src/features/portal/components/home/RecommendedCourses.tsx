@@ -5,7 +5,7 @@ import { ContentImage } from '@/components/ui/ContentImage';
 import { CheckIcon, StarIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useLatestAssessment } from '@/features/assessment';
-import { useCredits, useDisplayCurrency, useProducts } from '@/features/checkout';
+import { useCredits, CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
 import { PROGRAM_SLUG, useProgram } from '@/features/enrollment';
 import { tourTarget } from '@/features/tour';
 import { cn } from '@/lib/utils';
@@ -99,7 +99,7 @@ function OffersSkeleton() {
 /** D·03: the program and the courses, with the one the member's profile points to. */
 export function RecommendedCourses() {
   const products = useProducts();
-  const currency = useDisplayCurrency();
+  const currency = CHECKOUT_CURRENCY;
   const credits = useCredits();
   const assessment = useLatestAssessment();
   const program = useProgram();

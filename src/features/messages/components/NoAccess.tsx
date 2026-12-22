@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { BOOK_CONSULTATION_HREF } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
 const LINK_CLASSES =
@@ -10,7 +11,7 @@ export function NoAccess({ reason, className }: { reason: string; className?: st
   return (
     <p className={cn('rounded-md bg-surface px-4 py-3 text-body-sm text-foreground', className)}>
       {reason}{' '}
-      <Link href="/book" className={LINK_CLASSES}>
+      <Link href={BOOK_CONSULTATION_HREF} className={LINK_CLASSES}>
         Book a consultation
       </Link>{' '}
       or{' '}

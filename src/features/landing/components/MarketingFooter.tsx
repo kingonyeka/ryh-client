@@ -11,6 +11,7 @@ import {
 import { Logo } from '@/components/ui/Logo';
 
 import { FOOTER_BLURB, FOOTER_COLUMNS, SOCIAL_PROFILES, type SocialProfile } from '../constants';
+import type { SocialLink } from '../site-content';
 
 import { FooterWordmark } from './FooterWordmark';
 
@@ -22,22 +23,46 @@ const SOCIAL_ICONS: Record<SocialProfile, ComponentType<BrandIconProps>> = {
 };
 
 /** Footer of every public page (A1, 02–09, redrawn): brand, social icons, four link boxes and the wordmark. */
-export function MarketingFooter() {
+export function MarketingFooter({
+  socials = SOCIAL_PROFILES,
+}: {
+  /** Linked where the admin app has the profile's address (loadSocialLinks). */
+  socials?: readonly SocialLink[];
+}) {
+  const isAnyLinked = socials.some(({ href }) => href);
+
   return (
     <footer className="shrink-0 overflow-hidden bg-navy-950">
-      <div className="mx-auto max-w-360 px-6 pt-12 pb-8 md:px-10 lg:px-20 lg:pt-12 lg:pb-10 3xl:max-w-400">
+      <div className="px-6 pt-12 pb-8 md:px-10 lg:px-page lg:pt-12 lg:pb-10">
         <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6">
           <div className="flex flex-col items-start">
             <Logo className="h-11" />
             <p className="mt-8 max-w-72 text-body-sm text-navy-300">{FOOTER_BLURB}</p>
-            {/* Shown but not linked until the profile URLs arrive (TODO(content) in constants). */}
-            <ul aria-label="Social media (coming soon)" className="mt-7 flex gap-5 text-on-brand">
-              {SOCIAL_PROFILES.map(({ id, label }) => {
+            {/* Linked once the admin app has a profile's address; until then shown, not linked. */}
+            <ul
+              aria-label={isAnyLinked ? 'Social media' : 'Social media (coming soon)'}
+              className="mt-7 flex gap-5 text-on-brand"
+            >
+              {socials.map(({ id, label, href }) => {
                 const Icon = SOCIAL_ICONS[id];
                 return (
                   <li key={id}>
-                    <Icon className="size-4.5" />
-                    <span className="sr-only">{label}</span>
+                    {href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-sm hover:text-navy-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                      >
+                        <Icon className="size-4.5" />
+                        <span className="sr-only">{label} (opens in a new tab)</span>
+                      </a>
+                    ) : (
+                      <>
+                        <Icon className="size-4.5" />
+                        <span className="sr-only">{label}</span>
+                      </>
+                    )}
                   </li>
                 );
               })}

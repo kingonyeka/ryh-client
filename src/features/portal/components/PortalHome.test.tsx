@@ -184,7 +184,7 @@ describe('PortalHome', () => {
       assessment.forEach((link) => expect(link).toHaveAttribute('href', '/assessment'));
       expect(screen.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
         'href',
-        '/book',
+        '/book?only=consultations',
       );
       expect(screen.getByRole('link', { name: 'Browse courses' })).toHaveAttribute(
         'href',
@@ -308,7 +308,7 @@ describe('PortalHome', () => {
       });
       expect(within(band).getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
         'href',
-        '/book',
+        '/book?only=consultations',
       );
       expect(await within(band).findByText('Next available')).toBeInTheDocument();
     });
@@ -338,7 +338,10 @@ describe('PortalHome', () => {
       const finished = screen.getByRole('list', { name: 'What you finished' });
       expect(within(finished).getAllByRole('listitem')).toHaveLength(3);
       expect(finished).toHaveTextContent('46 lessons');
-      expect(screen.getByRole('link', { name: 'Book check-in' })).toHaveAttribute('href', '/book');
+      expect(screen.getByRole('link', { name: 'Book check-in' })).toHaveAttribute(
+        'href',
+        '/book?only=consultations',
+      );
 
       await user.click(screen.getByRole('button', { name: 'Download certificate' }));
 

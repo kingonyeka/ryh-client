@@ -50,4 +50,23 @@ describe('MarketingFooter', () => {
     expect(screen.getByText(/Physician-led metabolic health/)).toBeVisible();
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
+
+  it('links the social profiles the admin app has, in a new tab', () => {
+    render(
+      <MarketingFooter
+        socials={[
+          { id: 'tiktok', label: 'TikTok' },
+          { id: 'instagram', label: 'Instagram', href: 'https://instagram.com/reclaim' },
+        ]}
+      />,
+    );
+
+    const social = within(screen.getByRole('list', { name: 'Social media' }));
+    expect(social.getByRole('link', { name: 'Instagram (opens in a new tab)' })).toHaveAttribute(
+      'href',
+      'https://instagram.com/reclaim',
+    );
+    expect(social.getAllByRole('link')).toHaveLength(1);
+    expect(social.getByText('TikTok')).toBeInTheDocument();
+  });
 });

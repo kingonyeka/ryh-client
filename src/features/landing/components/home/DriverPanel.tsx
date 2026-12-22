@@ -34,6 +34,8 @@ type DriverPanelProps = {
   onTogglePlaying: () => void;
   /** Focused when a related chip is used, as that chip disappears. */
   ref?: Ref<HTMLDivElement>;
+  /** On phones, where the list is hidden: a line on the card's top edge fills until the next. */
+  progress?: { durationMs: number; isPaused: boolean };
 };
 
 /**
@@ -52,6 +54,7 @@ export function DriverPanel({
   isPlaying,
   onTogglePlaying,
   ref,
+  progress,
 }: DriverPanelProps) {
   return (
     <div
@@ -61,8 +64,20 @@ export function DriverPanel({
       role="tabpanel"
       aria-labelledby={driverTabId(driver.id)}
       tabIndex={-1}
-      className="flex flex-col rounded-2xl bg-background p-6 shadow-low outline-none"
+      className="relative flex flex-col overflow-hidden rounded-2xl bg-background p-6 shadow-low outline-none"
     >
+      {progress && (
+        <span
+          key={`progress-${driver.id}`}
+          aria-hidden="true"
+          data-testid="driver-card-progress"
+          className="absolute inset-x-0 top-0 h-0.5 origin-left animate-progress bg-primary/60 motion-reduce:hidden md:hidden"
+          style={{
+            animationDuration: `${progress.durationMs}ms`,
+            animationPlayState: progress.isPaused ? 'paused' : 'running',
+          }}
+        />
+      )}
       <div className="flex items-center justify-between gap-4">
         <p className="hidden text-overline text-primary uppercase md:block">
           Driver {driverNumber(index)}

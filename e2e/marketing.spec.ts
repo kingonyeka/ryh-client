@@ -179,14 +179,22 @@ test('Services opens the three ways to work with Dr. Dieter', async ({ page }) =
   await page.keyboard.press('Escape');
   await expect(page.getByRole('link', { name: 'Book a 30-min call' })).toBeHidden();
 
+  // "See the program" sits above the card-wide link, so it opens the program page on its own.
   await services.click();
-  // Anywhere on the card works, not only its link (which covers the card, so click by position).
-  const title = await page.getByRole('heading', { name: '12-Week Metabolic Reset' }).boundingBox();
-  if (!title) throw new Error('The program card is not showing');
-  await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2);
+  await page.getByRole('link', { name: 'See the program' }).click();
   await expectOn(page, '/coaching');
   await expect(services).toHaveAttribute('aria-expanded', 'false');
   await expect(services).toHaveAttribute('aria-current', 'true');
+
+  // Anywhere else on the card is "Join the program" (its link covers the card, so click by
+  // position): the safety check comes before the start dates for someone signed out.
+  await services.click();
+  const title = await page
+    .getByRole('heading', { name: '12-Week Metabolic Reset', exact: true })
+    .boundingBox();
+  if (!title) throw new Error('The program card is not showing');
+  await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2);
+  await expect(page).toHaveURL('/enroll/check');
 });
 
 test('on phones Services opens inside the menu', async ({ page }) => {
@@ -303,7 +311,7 @@ test('every page books a consultation from the header', async ({ page }) => {
     await expect(
       page.getByRole('link', { name: 'Book a Consultation' }).first(),
       item.path,
-    ).toHaveAttribute('href', '/book');
+    ).toHaveAttribute('href', '/book?only=consultations');
   }
 });
 

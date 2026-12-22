@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 
 import { getProducts, getQuote } from '@/features/checkout/api';
 import { TEST_PRODUCTS, TEST_QUOTE } from '@/features/checkout/test-data';
+import { getPlatformStatus } from '@/features/platform/api';
+import { makeStatus } from '@/features/platform/test-data';
 import { ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
@@ -37,6 +39,7 @@ jest.mock('@/lib/auth', () => ({
   getCurrentAccount: jest.fn(),
 }));
 jest.mock('@/features/checkout/api', () => ({ getProducts: jest.fn(), getQuote: jest.fn() }));
+jest.mock('@/features/platform/api', () => ({ getPlatformStatus: jest.fn() }));
 jest.mock('../api', () => ({
   getProgram: jest.fn(),
   getCohorts: jest.fn(),
@@ -98,6 +101,7 @@ describe('CohortScreen', () => {
     jest.mocked(getQuote).mockImplementation(quoteFor);
     jest.mocked(holdPlace).mockResolvedValue(TEST_HOLD);
     jest.mocked(getScreening).mockResolvedValue(makeScreening());
+    jest.mocked(getPlatformStatus).mockResolvedValue(makeStatus());
   });
 
   it('shows the start dates with their places, the plans and the total', async () => {
@@ -168,6 +172,20 @@ describe('CohortScreen', () => {
 
     expect(await screen.findByText("You're on the waitlist")).toBeInTheDocument();
     expect(screen.getByText(/You're number 3/)).toBeInTheDocument();
+  });
+
+  it('leaves the waitlist out when the admin app switches it off', async () => {
+    jest.mocked(getCohorts).mockResolvedValue([makeCohort({ signupsOpen: false })]);
+    jest
+      .mocked(getPlatformStatus)
+      .mockResolvedValue(makeStatus({ flags: { 'coaching.waitlist': false } }));
+    renderWithClient(<CohortScreen />);
+
+    expect(await screen.findByText('No start dates are open right now')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Join the waitlist' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByText(/^Sign-ups open|^New start dates open soon\.$/)).toBeInTheDocument();
   });
 
   it('says so when they are already on the waitlist', async () => {

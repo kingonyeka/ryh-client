@@ -15,7 +15,7 @@ describe('paymentErrorMessage', () => {
 
   it('says when there was nothing to open, or anything else went wrong', () => {
     expect(paymentErrorMessage(new PaymentNotOpenableError())).toBe(
-      "We couldn't open the payment page. Please try again.",
+      "We couldn't open the card form. Please try again, or contact us if it keeps happening.",
     );
     expect(paymentErrorMessage(new TypeError('Failed to fetch'))).toMatch(/^We couldn't start/);
   });

@@ -81,7 +81,7 @@ export function LiveClassHero({ session, members, now }: LiveClassHeroProps) {
         <PortalAction href={classHref(session.id)} className="@md:w-46">
           Join live class
         </PortalAction>
-        <AddToCalendarButton feeds={['program']} variant="secondary" className="@md:w-46" />
+        <AddToCalendarButton first="program" variant="secondary" className="@md:w-46" />
         {!isJoinOpen && (
           <p className="text-caption text-on-brand-muted">
             Join opens at {formatClock(session.joinOpensAt)}

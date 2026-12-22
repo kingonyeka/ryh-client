@@ -1,10 +1,10 @@
 import type { ComponentType } from 'react';
 
 import {
-  BarChartIcon,
-  DocumentIcon,
-  PlayCircleIcon,
-  VideoIcon,
+  BookIcon,
+  ClipboardCheckIcon,
+  FlaskIcon,
+  UsersIcon,
   type IconProps,
 } from '@/components/ui/icons';
 
@@ -13,18 +13,20 @@ import { SectionHeader } from '../shared/SectionHeader';
 
 const TITLE_ID = 'week-title';
 
+// Icons that say what each part is: the group, the lesson, the experiment, the check-in
+// (newest fixes).
 const ICONS: Record<(typeof COACHING_WEEK.cards)[number]['id'], ComponentType<IconProps>> = {
-  live: VideoIcon,
-  lesson: PlayCircleIcon,
-  experiment: DocumentIcon,
-  'check-in': BarChartIcon,
+  live: UsersIcon,
+  lesson: BookIcon,
+  experiment: FlaskIcon,
+  'check-in': ClipboardCheckIcon,
 };
 
-/** "Two or three hours a week.": the four parts of each week. */
+/** "Weekly meetings.": the four parts of each week. */
 export function WeekSection() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto max-w-360 px-6 pt-16 md:px-10 lg:px-20 lg:pt-24 lg:pb-24 3xl:max-w-400">
+      <div className="px-6 pt-16 md:px-10 lg:px-page lg:pt-24 lg:pb-24">
         <SectionHeader
           eyebrow={COACHING_WEEK.eyebrow}
           title={COACHING_WEEK.title}
@@ -38,8 +40,8 @@ export function WeekSection() {
             return (
               <li key={card.id} data-reveal className="rounded-xl bg-surface p-7">
                 <p className="text-eyebrow text-primary uppercase">{card.when}</p>
-                <span className="mt-3 flex size-12 items-center justify-center rounded-lg bg-background">
-                  <Icon className="size-6 text-primary" />
+                <span className="mt-3 flex size-14 items-center justify-center rounded-xl bg-primary">
+                  <Icon strokeWidth={2} className="size-7 text-on-primary" />
                 </span>
                 <h3 className="mt-3 text-subheading text-action-text">{card.title}</h3>
                 <p className="mt-3 text-body-compact text-muted">{card.description}</p>

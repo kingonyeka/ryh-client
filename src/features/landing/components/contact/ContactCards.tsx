@@ -2,17 +2,21 @@ import Link from 'next/link';
 
 import { ClockIcon, MailIcon, MapPinIcon, PhoneIcon } from '@/components/ui/icons';
 
-import { CONTACT_DETAILS } from '../../content/contact';
+import { CONTACT_DETAILS, type ContactDetail } from '../../content/contact';
 
 const ICONS = { email: MailIcon, phone: PhoneIcon, hours: ClockIcon, clinic: MapPinIcon } as const;
 
-/** WEB·05: four ways to reach us, two by two. */
-export function ContactCards() {
+/** WEB·05: four ways to reach us, two by two (the admin app's details where it has them). */
+export function ContactCards({
+  details = CONTACT_DETAILS,
+}: {
+  details?: readonly ContactDetail[];
+}) {
   return (
     // Two by two only where the email still fits on one line.
     <div className="@container">
       <ul className="grid gap-3 @[30rem]:grid-cols-2">
-        {CONTACT_DETAILS.map(({ id, label, value, note, action }) => {
+        {details.map(({ id, label, value, note, action }) => {
           const Icon = ICONS[id];
           return (
             <li

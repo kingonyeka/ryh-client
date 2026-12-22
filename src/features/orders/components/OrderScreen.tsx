@@ -8,7 +8,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { ArrowLeftIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { orderHref, pageAfterPayment } from '@/features/booking';
 import { BOOK_HREF, DeclinedNotice, getOrder, type Order } from '@/features/checkout';
@@ -16,6 +15,8 @@ import { ReceiptDialog, type BillingRecord } from '@/features/profile';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { getErrorCode } from '@/lib/api-client';
 import { retryTemporary } from '@/lib/retry';
+import { BackLink } from '@/components/ui/BackLink';
+import { useBackTarget } from '@/hooks/usePageHistory';
 
 import { orderStatus, type PaymentRow } from '../order-view';
 import { OrderPayments } from './OrderPayments';
@@ -41,16 +42,11 @@ function receiptFor(order: Order, row: PaymentRow, title: string): BillingRecord
 }
 
 function Frame({ children }: { children: ReactNode }) {
+  const back = useBackTarget({ href: PAYMENTS_HREF, label: 'Payments' });
   return (
     <main className="flex-1 px-6 pt-8 pb-10 md:px-8">
       <div className="mx-auto w-full max-w-160">
-        <Link
-          href={PAYMENTS_HREF}
-          className="inline-flex items-center gap-2 rounded-md text-body-sm font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          <ArrowLeftIcon className="size-5" />
-          Payments &amp; receipts
-        </Link>
+        <BackLink {...back} />
         <div className="mt-6 flex flex-col gap-6 rounded-lg border border-border bg-background p-6 md:p-8">
           {children}
         </div>

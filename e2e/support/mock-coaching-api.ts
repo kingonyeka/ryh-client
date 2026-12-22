@@ -49,8 +49,8 @@ function programQuote(installments: number) {
   return {
     currency: 'USD',
     country: 'US',
-    provider: 'fake',
-    checkoutMode: 'redirect',
+    provider: 'stripe',
+    checkoutMode: 'embedded',
     items: [
       {
         productId: 'id-12-week-reset',

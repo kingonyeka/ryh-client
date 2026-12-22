@@ -5,6 +5,7 @@ import {
   mockIdentityApi,
   mockImageOptimizer,
   TEST_PNG,
+  VALID_CODE,
   VALID_PASSWORD,
 } from './support/mock-identity-api';
 
@@ -127,4 +128,33 @@ test('a member opens a receipt from billing history and emails it', async ({ pag
   await expect(page.getByText("We've sent it to test@example.com")).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(receipt).toBeHidden();
+});
+
+test('a member changes their email with a code sent to the new address', async ({ page }) => {
+  await openTab(page, '/profile');
+  const details = page.getByRole('region', { name: 'Personal details' });
+
+  await details.getByRole('button', { name: 'Change email' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('heading', { name: 'Change your email' })).toBeVisible();
+  await dialog.getByRole('textbox', { name: 'New email' }).fill('jane.new@example.com');
+  await dialog.getByRole('button', { name: 'Send code' }).click();
+
+  await expect(dialog.getByRole('heading', { name: 'Enter the code' })).toBeVisible();
+  await expect(dialog).toContainText('We emailed a 6-digit code to jane.new@example.com.');
+  await dialog.getByRole('textbox', { name: 'Digit 1 of 6' }).click();
+  await page.keyboard.type('111111');
+  await dialog.getByRole('button', { name: 'Confirm' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText(
+    'That code is wrong or has expired. 4 tries left.',
+  );
+
+  // Typed again over the wrong one (digits that match included).
+  await dialog.getByRole('textbox', { name: 'Digit 1 of 6' }).click();
+  await page.keyboard.type(VALID_CODE);
+  await dialog.getByRole('button', { name: 'Confirm' }).click();
+
+  await expect(page.getByText('Email updated')).toBeVisible();
+  await expect(dialog).toBeHidden();
+  await expect(details.getByRole('group', { name: 'Email' })).toContainText('j•••@example.com');
 });

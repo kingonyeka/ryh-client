@@ -60,6 +60,24 @@ describe('ChooseScreen', () => {
     );
   });
 
+  it('shows the consultations alone for "Book a consultation" (newest fixes)', async () => {
+    const user = userEvent.setup();
+    mockSearch = 'only=consultations&option=reset';
+    renderWithClient(<ChooseScreen />);
+
+    const group = await screen.findByRole('radiogroup', { name: 'Choose your consultation' });
+    expect(await within(group).findAllByRole('radio')).toHaveLength(2);
+    expect(screen.queryByRole('region', { name: 'Live program' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Courses' })).not.toBeInTheDocument();
+    // A pick that isn't a consultation falls back to the first one.
+    expect(screen.getByRole('radio', { name: /Metabolic Reset Fit Consultation/ })).toBeChecked();
+
+    await user.click(screen.getByRole('radio', { name: /Strategy/ }));
+    expect(mockReplace).toHaveBeenCalledWith('?only=consultations&option=strategy', {
+      scroll: false,
+    });
+  });
+
   it('keeps the pick in the URL', async () => {
     const user = userEvent.setup();
     renderWithClient(<ChooseScreen />);

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -14,7 +14,6 @@ import { HoldChip } from './HoldChip';
 import { PaymentFrame } from './PaymentFrame';
 import { StripeCheckout } from './StripeCheckout';
 
-const PROVIDER_NAMES: Record<string, string> = { stripe: 'Stripe', paystack: 'Paystack' };
 const BACK_CLASSES =
   'flex items-center gap-2 self-start rounded-md text-body-md font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
@@ -28,6 +27,8 @@ type PayCardProps = {
    */
   hold?: { label: string; secondsLeft: number | null };
   isDeclined: boolean;
+  /** With a decline: what else they can pick, and how many declines so far. */
+  declined?: ComponentProps<typeof DeclinedNotice>;
   /** The order summary (or its skeleton or error). */
   summary: ReactNode;
   /** Why paying isn't possible yet (hold ended, details missing…). */
@@ -36,8 +37,6 @@ type PayCardProps = {
   note?: ReactNode;
   /** "$149": shown on Pay / Retry. */
   price: string;
-  /** stripe, paystack, fake: names the provider in the footer. */
-  provider?: string;
   payment: ReturnType<typeof usePayment>;
   canPay: boolean;
   /**
@@ -47,23 +46,21 @@ type PayCardProps = {
   back?: { href: string } | { onClick: () => void };
 };
 
-/** 13, 50 and S4: the payment card. Pay opens Stripe's form here, or the provider's page. */
+/** 13, 50 and S4: the payment card. Pay opens Stripe's form here. */
 export function PayCard({
   title,
   subtitle,
   hold,
   isDeclined,
+  declined,
   summary,
   notices,
   note,
   price,
-  provider,
   payment,
   canPay,
   back,
 }: PayCardProps) {
-  const providerName = provider ? PROVIDER_NAMES[provider] : undefined;
-
   return (
     <PaymentFrame>
       <div className="flex flex-col-reverse items-start gap-4 md:flex-row md:justify-between">
@@ -74,7 +71,7 @@ export function PayCard({
         {hold && <HoldChip secondsLeft={hold.secondsLeft} label={hold.label} className="h-8" />}
       </div>
 
-      {isDeclined && <DeclinedNotice />}
+      {isDeclined && <DeclinedNotice {...declined} />}
       {summary}
       {notices}
 
@@ -123,8 +120,7 @@ export function PayCard({
         )}
         <p className="flex items-center gap-2 text-caption text-muted">
           <ShieldIcon className="size-4 text-success-500" />
-          {providerName ? `Processed by ${providerName}` : 'Processed securely'} · encrypted end to
-          end
+          Processed by Stripe · encrypted end to end
         </p>
       </div>
     </PaymentFrame>

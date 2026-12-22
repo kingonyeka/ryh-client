@@ -197,7 +197,7 @@ describe('LessonScreen', () => {
     expect(screen.getByRole('banner')).toHaveTextContent('Complete Metabolic Reset Course');
     expect(screen.getByRole('banner')).toHaveTextContent('Module 6 · Movement that fits your life');
     expect(screen.getByRole('banner')).toHaveTextContent('38% complete · 18 of 48');
-    expect(screen.getByRole('link', { name: 'Leave course' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Exit to Course' })).toHaveAttribute(
       'href',
       `/learn/${SLUG}`,
     );
@@ -286,6 +286,67 @@ describe('LessonScreen', () => {
     });
     await user.click(screen.getByRole('button', { name: 'Mark as watched' }));
     expect(await screen.findByText('Course complete: your certificate is ready')).toBeVisible();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it('keeps "Mark as watched" off until the video has really been watched', async () => {
+    const watching = (remainingSeconds: number) => ({
+      watchedSeconds: 480 - remainingSeconds,
+      requiredSeconds: 480,
+      remainingSeconds,
+      canMarkWatched: remainingSeconds === 0,
+    });
+    answer({
+      [`GET ${LESSON}`]: () => videoLesson({ watch: watching(240) }),
+      [`PUT ${LESSON}/progress`]: () => ({
+        positionSeconds: 460,
+        completed: false,
+        watch: watching(30),
+        certificate: null,
+      }),
+    });
+    const player = await renderLesson();
+
+    const mark = screen.getByRole('button', { name: /Mark as watched · Next/ });
+    expect(mark).toBeDisabled();
+    expect(mark).toHaveAccessibleDescription('Watch 4 more minutes to finish.');
+
+    // Each save brings the server's count: the hint follows it.
+    act(() => player.emit('pause', 460));
+    expect(
+      await screen.findByText('Watch to the end to finish: about a minute to go.'),
+    ).toBeVisible();
+
+    routes[`PUT ${LESSON}/progress`] = () => ({
+      positionSeconds: 480,
+      completed: false,
+      watch: watching(0),
+      certificate: null,
+    });
+    act(() => player.emit('ended', 480));
+    await waitFor(() => expect(mark).toBeEnabled());
+    expect(screen.queryByText(/more minutes/)).not.toBeInTheDocument();
+  });
+
+  it('says how much is left when the server still refuses to mark it', async () => {
+    answer({
+      [`POST ${LESSON}/complete`]: () => {
+        throw new ApiError(409, {
+          status: 409,
+          code: 'lesson_not_watched',
+          watchedSeconds: 200,
+          requiredSeconds: 480,
+          remainingSeconds: 280,
+        });
+      },
+    });
+    await renderLesson();
+
+    await user.click(screen.getByRole('button', { name: /Mark as watched · Next/ }));
+
+    expect(await screen.findByText('Keep watching to finish')).toBeVisible();
+    expect(screen.getByRole('button', { name: /Mark as watched · Next/ })).toBeDisabled();
+    expect(screen.getAllByText('Watch 5 more minutes to finish.').length).toBeGreaterThan(0);
     expect(mockPush).not.toHaveBeenCalled();
   });
 

@@ -5,6 +5,7 @@ import {
   checkoutResponseSchema,
   creditListSchema,
   installmentPaymentSchema,
+  orderListSchema,
   orderSchema,
   productListSchema,
   quoteSchema,
@@ -81,6 +82,15 @@ export async function syncOrder(id: string) {
       headers: guestHeaders('orderToken'),
     }),
   );
+}
+
+/** How many unfinished orders to fetch: a member rarely has more than one. */
+const UNPAID_SHOWN = 10;
+
+/** Orders still waiting to be paid ("Not paid yet"), newest first. */
+export async function getUnpaidOrders() {
+  const query = new URLSearchParams({ status: 'pending_payment', limit: String(UNPAID_SHOWN) });
+  return orderListSchema.parse(await api<unknown>(`/orders?${query.toString()}`)).orders;
 }
 
 /** Gives up an order that was never paid: its credit goes back, and what it held is let go. */

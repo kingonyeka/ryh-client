@@ -64,12 +64,7 @@ function ClassAction({ session }: { session: ScheduledClass }) {
       </>
     );
   }
-  return (
-    <AddToCalendarButton feeds={['program']} variant="tertiary" className="md:w-46">
-      Add to calendar
-      <span className="sr-only"> (every class)</span>
-    </AddToCalendarButton>
-  );
+  return <AddToCalendarButton first="program" variant="tertiary" className="md:w-46" />;
 }
 
 function ClassRow({ session, coach }: { session: ScheduledClass; coach: string }) {
@@ -142,19 +137,7 @@ function ScheduleView({ schedule, coach }: { schedule: Schedule; coach: string }
           title={`Add all ${classes.length} classes to your calendar`}
           lead="We'll keep them updated if a time changes. Assignment and quiz deadlines are included."
         >
-          <div className="mt-4 flex flex-col gap-3">
-            {['Google Calendar', 'Apple Calendar', 'Outlook'].map((name) => (
-              <AddToCalendarButton
-                key={name}
-                feeds={['program']}
-                variant="secondary"
-                className="w-full"
-                addedChildren={name}
-              >
-                {name}
-              </AddToCalendarButton>
-            ))}
-          </div>
+          <AddToCalendarButton first="program" variant="secondary" className="mt-4 w-full" />
           {zone && (
             <p className="mt-4 flex items-center gap-2 text-caption text-muted">
               <ClockIcon className="size-4" />

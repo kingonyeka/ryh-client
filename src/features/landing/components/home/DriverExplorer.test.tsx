@@ -66,6 +66,11 @@ describe('DriverExplorer', () => {
         animationDuration: '6000ms',
         animationPlayState: 'running',
       });
+      // Phones have no list, so the card shows the same timer.
+      expect(screen.getByTestId('driver-card-progress')).toHaveStyle({
+        animationDuration: '6000ms',
+        animationPlayState: 'running',
+      });
       act(() => jest.advanceTimersByTime(6000));
       expect(tab('Belly & visceral fat')).toHaveAttribute('aria-selected', 'true');
       expect(screen.getByRole('button', { name: 'Pause drivers' })).toBeVisible();
@@ -88,6 +93,7 @@ describe('DriverExplorer', () => {
       act(() => jest.advanceTimersByTime(60_000));
       expect(tab('Sleep & stress')).toHaveAttribute('aria-selected', 'true');
       expect(screen.queryByTestId('driver-progress')).toBeNull();
+      expect(screen.queryByTestId('driver-card-progress')).toBeNull();
 
       await user.click(screen.getByRole('button', { name: 'Play drivers' }));
       // Hover and focus hold it: move away first.

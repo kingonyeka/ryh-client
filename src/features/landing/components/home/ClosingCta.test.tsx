@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { ClosingCta } from './ClosingCta';
 
 describe('ClosingCta', () => {
-  it('repeats the promise with the assessment and a way to the program', () => {
+  it('repeats the promise with the assessment, and the community as coming soon', () => {
     render(<ClosingCta />);
 
     expect(
@@ -13,9 +13,10 @@ describe('ClosingCta', () => {
       'href',
       '/assessment',
     );
-    expect(screen.getByRole('link', { name: 'See the 12-week program' })).toHaveAttribute(
-      'href',
-      '/coaching',
-    );
+    // No community link yet (user, 2026-12-22): it shows, but does nothing.
+    expect(
+      screen.getByRole('button', { name: 'Join our community (coming soon)' }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.queryByRole('link', { name: /12-week program/ })).not.toBeInTheDocument();
   });
 });

@@ -5,12 +5,15 @@ import heroImage from '@/assets/marketing/landing-hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { LockIcon, ShieldIcon, StarIcon, type IconProps } from '@/components/ui/icons';
 import { SIGNUP_ROUTES } from '@/features/signup';
+import { cn } from '@/lib/utils';
 
 import { CTA_ROUTES } from '../../constants';
 import { HERO, TRUST_ITEMS, type TrustItem } from '../../content/home';
 
+import { CTA_HALF, CtaPair } from '../shared/CtaPair';
 import { entrance } from '../shared/hero-entrance';
 
+import type { MemberReview } from '../../types';
 import { ReviewsCard } from './ReviewsCard';
 
 const TRUST_ICONS: Record<TrustItem, ComponentType<IconProps>> = {
@@ -23,7 +26,7 @@ const TRUST_ICONS: Record<TrustItem, ComponentType<IconProps>> = {
  * A1 hero: photo under a navy gradient, the promise, the two ways in, trust points, and the
  * rotating member reviews (pinned bottom-right from 1200px, under the text below that).
  */
-export function LandingHero() {
+export function LandingHero({ reviews }: { reviews?: readonly MemberReview[] }) {
   return (
     <section className="relative isolate overflow-hidden">
       <Image
@@ -38,7 +41,7 @@ export function LandingHero() {
           text spans the photo. */}
       <div className="absolute inset-0 -z-10 bg-navy-950/75 lg:bg-transparent lg:bg-linear-to-r lg:from-navy-950/88 lg:via-navy-950/55 lg:to-navy-950/0" />
 
-      <div className="relative mx-auto max-w-360 px-6 py-16 md:px-10 lg:flex lg:min-h-195 lg:items-center lg:px-20 lg:py-24 3xl:max-w-400">
+      <div className="relative px-6 py-16 md:px-10 lg:flex lg:min-h-195 lg:items-center lg:px-page lg:py-24">
         <div className="max-w-160">
           <p
             style={entrance(0)}
@@ -58,19 +61,26 @@ export function LandingHero() {
           >
             {HERO.intro}
           </p>
-          <div style={entrance(3)} className="mt-10 flex flex-wrap gap-6 motion-safe:animate-rise">
-            <ButtonLink href={CTA_ROUTES.assessment} size="md" className="text-label">
+          <CtaPair style={entrance(3)} className="mt-10 motion-safe:animate-rise md:gap-6">
+            <ButtonLink
+              href={CTA_ROUTES.assessment}
+              size="md"
+              className={cn(CTA_HALF, 'text-label md:h-12 md:px-4')}
+            >
               {HERO.assessmentCta}
             </ButtonLink>
             <ButtonLink
               href={SIGNUP_ROUTES.details}
               variant="secondary"
               size="md"
-              className="border-on-brand/50 bg-on-brand/15 text-label text-on-brand hover:bg-on-brand/25 active:bg-on-brand/30"
+              className={cn(
+                CTA_HALF,
+                'border-on-brand/50 bg-on-brand/15 text-label text-on-brand hover:bg-on-brand/25 active:bg-on-brand/30 md:h-12 md:px-4',
+              )}
             >
               {HERO.signupCta}
             </ButtonLink>
-          </div>
+          </CtaPair>
           <ul
             style={entrance(4)}
             className="mt-10 flex flex-wrap gap-x-6 gap-y-2 motion-safe:animate-rise"
@@ -92,9 +102,9 @@ export function LandingHero() {
         </div>
         <div
           style={entrance(5)}
-          className="mt-12 max-w-90 motion-safe:animate-rise lg:absolute lg:right-20 lg:bottom-22 lg:mt-0 lg:w-90"
+          className="mt-12 max-w-90 motion-safe:animate-rise lg:absolute lg:right-page lg:bottom-22 lg:mt-0 lg:w-90"
         >
-          <ReviewsCard />
+          <ReviewsCard reviews={reviews} />
         </div>
       </div>
     </section>

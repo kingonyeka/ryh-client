@@ -173,9 +173,7 @@ function ReplaysView({ list, enrolment }: { list: ReplayList; enrolment: Enrolme
             lead={`Every live class is recorded. Your first replay will appear here about ${list.readyWithinHours} hours after Week 1 ends${firstClass?.classAt ? ` on ${formatDay(firstClass.classAt)}` : ''}.`}
             actions={
               <>
-                <AddToCalendarButton feeds={['program']} variant="primary">
-                  Add classes to calendar
-                </AddToCalendarButton>
+                <AddToCalendarButton first="program" variant="primary" />
                 <ButtonLink href={COACHING_HREFS.schedule} variant="secondary" size="md">
                   View schedule
                 </ButtonLink>

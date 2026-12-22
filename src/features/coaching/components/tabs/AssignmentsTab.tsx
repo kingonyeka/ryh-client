@@ -21,7 +21,8 @@ import { WeekSection, type WeekRowProps } from '../shared/WeekList';
 
 const HOUR_MS = 3_600_000;
 const COMING_UP_SHOWN = 3;
-const BUTTON = 'md:w-46';
+// At least as wide as the design's buttons, and never wrapped ("Continue assignment", newest fixes).
+const BUTTON = 'whitespace-nowrap md:min-w-46';
 
 const hoursBetween = (from: string, to: string) =>
   Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / HOUR_MS));

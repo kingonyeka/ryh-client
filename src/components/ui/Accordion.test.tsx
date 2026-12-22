@@ -36,6 +36,13 @@ describe('Accordion', () => {
     expect(question('First question').closest('.card')).toHaveClass('card-open');
   });
 
+  it('uses level-4 headings under a section of its own', () => {
+    render(<Accordion items={ITEMS} headingLevel={4} />);
+
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(2);
+  });
+
   it('opens and closes each item on its own', async () => {
     const user = userEvent.setup();
     renderAccordion(['a']);

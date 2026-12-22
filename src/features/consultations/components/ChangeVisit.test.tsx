@@ -110,6 +110,10 @@ describe('RescheduleScreen (RS·01)', () => {
       { auth: false },
     );
     expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    // The rules before they pick, not only as an error afterwards.
+    expect(screen.getByText(/You can move this visit until/)).toHaveTextContent(
+      /until .+\. Each visit can be moved twice\./,
+    );
 
     await user.click(screen.getByRole('button', { name: 'Fri 27, 3 open' }));
     await user.click(screen.getByRole('button', { name: '9:00 AM' }));
@@ -229,6 +233,10 @@ describe('ConfirmRescheduleScreen (RS·02)', () => {
     expect(postsTo(`${PATH}/reschedule`)).toEqual([
       [`${PATH}/reschedule`, { method: 'POST', body: { startsAt: NEW_TIME } }],
     ]);
+    // The moved booking is already cached at the new time: this page must not take that as an old
+    // link and send them back to the times.
+    expect(mockReplace).not.toHaveBeenCalled();
+    expect(screen.getByText(/Released when you confirm/)).toBeVisible();
   });
 
   it('goes back to the times when someone else just booked it', async () => {
@@ -293,7 +301,7 @@ describe('RescheduledScreen (RS·03)', () => {
     expect(screen.getByRole('heading', { level: 1, name: "You're rescheduled" })).toBeVisible();
     expect(screen.getByText(/^Was Tue 24 Nov/)).toBeVisible();
     expect(screen.getByText('t•••@example.com')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Add to calendar' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Sync calendar' })).toBeVisible();
   });
 
   it('goes to the visit when it is not booked any more', async () => {
@@ -431,7 +439,7 @@ describe('CancelledScreen (RS·05)', () => {
     expect(meaning).toHaveTextContent('Your report from Fri 30 Oct');
     expect(screen.getByRole('link', { name: 'Book a new time' })).toHaveAttribute(
       'href',
-      '/book?option=fit',
+      '/book?only=consultations&option=fit',
     );
   });
 

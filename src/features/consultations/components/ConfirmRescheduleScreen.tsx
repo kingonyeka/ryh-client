@@ -29,6 +29,7 @@ import {
   STARTS_AT_PARAM,
 } from '../change-visit';
 import { useRescheduleBooking } from '../hooks/useChangeBooking';
+import { useKeptWhile } from '../hooks/useKeptWhile';
 import type { MemberBooking } from '../schemas';
 import { ChangeClosed, closedTitle } from './ChangeClosed';
 import { ChangePage, GoTo } from './ChangePage';
@@ -62,9 +63,9 @@ function ConfirmSkeleton() {
 
 type ConfirmProps = { booking: MemberBooking; now: Date; startsAt: string; timeZone?: string };
 
-function Confirm({ booking, now, startsAt, timeZone }: ConfirmProps) {
+function Confirm({ booking: current, now, startsAt, timeZone }: ConfirmProps) {
   const router = useRouter();
-  const { id, visitType, clinician, orderId } = booking;
+  const { id } = current;
   const move = useRescheduleBooking(id, {
     onMoved: () => router.push(rescheduledHref(id, { was: booking.startsAt, zone: timeZone })),
     onRefused: (error, taken) => {
@@ -75,7 +76,14 @@ function Confirm({ booking, now, startsAt, timeZone }: ConfirmProps) {
     },
   });
 
+  // Moved: the cache already has the new time; this page keeps "From" as it was until it's gone.
+  const booking = useKeptWhile(current, move.isPending || move.isSuccess);
+  const { visitType, clinician, orderId } = booking;
   const errorCode = getErrorCode(move.error) ?? '';
+  // Already at that time (an old link): back to the times. Not while it's being moved there.
+  if (!move.isPending && !move.isSuccess && Date.parse(startsAt) === Date.parse(booking.startsAt)) {
+    return <GoTo href={rescheduleHref(id)} />;
+  }
   const refusedAs = CLOSED_BY_ERROR[errorCode];
   const state = refusedAs ?? rescheduleState(booking, now);
   // Busy until the next page shows, also when a lost time sends them back to pick another.
@@ -199,7 +207,7 @@ export function ConfirmRescheduleScreen({ bookingId }: { bookingId: string }) {
       className="max-w-160 lg:pt-12"
     >
       {({ booking, now }) =>
-        startsAt && Date.parse(startsAt) !== Date.parse(booking.startsAt) ? (
+        startsAt ? (
           <Confirm booking={booking} now={now} startsAt={startsAt} timeZone={timeZone} />
         ) : (
           <GoTo href={rescheduleHref(bookingId)} />

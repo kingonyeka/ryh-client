@@ -1,3 +1,5 @@
+import { BOOK_CONSULTATION_HREF } from '@/features/checkout';
+
 /** Public pages in the (marketing) route group. */
 export const MARKETING_ROUTES = {
   home: '/',
@@ -91,7 +93,8 @@ export const SOCIAL_PROFILES: readonly { id: SocialProfile; label: string }[] = 
 /** Where the calls to action go (flow decision: the assessment and booking are built). */
 export const CTA_ROUTES = {
   assessment: '/assessment',
-  book: '/book',
+  /** "Book a Consultation": the consultations alone, not the program or courses. */
+  book: BOOK_CONSULTATION_HREF,
   /** The 12-week program; signed-out people sign up first and come back. */
   program: '/enroll/cohort',
 } as const;

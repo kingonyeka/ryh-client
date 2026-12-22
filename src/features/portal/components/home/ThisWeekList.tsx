@@ -1,17 +1,19 @@
+import Link from 'next/link';
+
 import { Badge } from '@/components/ui/Badge';
-import { CheckIcon } from '@/components/ui/icons';
-import type { WeekTask } from '@/features/enrollment';
+import { CheckIcon, ArrowRightIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 import { taskDetail } from '../../home-copy';
+import type { WeekTaskRow } from '../../week-tasks';
 
 const TITLE_ID = 'this-week-title';
 
 /**
  * D·01b "Today & this week": the program's tasks. They tick themselves as the member watches,
- * attends and submits, so these are marks, not checkboxes.
+ * attends and submits, so these are marks, not checkboxes; each row opens its task (newest fixes).
  */
-export function ThisWeekList({ tasks, now }: { tasks: readonly WeekTask[]; now: Date }) {
+export function ThisWeekList({ tasks, now }: { tasks: readonly WeekTaskRow[]; now: Date }) {
   const done = tasks.filter((task) => task.done).length;
 
   return (
@@ -32,35 +34,40 @@ export function ThisWeekList({ tasks, now }: { tasks: readonly WeekTask[]; now: 
       </div>
       <ul className="mt-4 flex flex-col gap-3">
         {tasks.map((task) => (
-          <li
-            key={task.kind}
-            className={cn(
-              'flex min-h-15 items-center gap-3 rounded-lg border px-3 py-2',
-              task.done ? 'border-transparent bg-surface' : 'border-border',
-            )}
-          >
-            <span
+          <li key={task.kind}>
+            <Link
+              href={task.href}
               className={cn(
-                'flex size-5 shrink-0 items-center justify-center rounded-md border',
-                task.done
-                  ? 'border-success-solid bg-success-solid text-on-brand'
-                  : 'border-slate-500',
+                'flex min-h-15 press items-center gap-3 rounded-lg border px-3 py-2 hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+                task.done ? 'border-transparent bg-surface' : 'border-border',
               )}
             >
-              {task.done && <CheckIcon className="size-4" />}
-              <span className="sr-only">{task.done ? 'Done:' : 'To do:'}</span>
-            </span>
-            <span className="min-w-0 flex-1">
               <span
-                className={cn('block text-label', task.done ? 'text-muted' : 'text-foreground')}
+                className={cn(
+                  'flex size-5 shrink-0 items-center justify-center rounded-md border',
+                  task.done
+                    ? 'border-success-solid bg-success-solid text-on-brand'
+                    : 'border-slate-500',
+                )}
               >
-                {task.title}
+                {task.done && <CheckIcon className="size-4" />}
+                <span className="sr-only">{task.done ? 'Done:' : 'To do:'}</span>
               </span>
-              <span className="block text-caption text-muted">{taskDetail(task, now)}</span>
-            </span>
-            <Badge tone="info" className="hidden rounded-full px-2 py-1 sm:inline-flex">
-              Coaching
-            </Badge>
+              <span className="min-w-0 flex-1">
+                <span
+                  className={cn('block text-label', task.done ? 'text-muted' : 'text-foreground')}
+                >
+                  {task.title}
+                </span>
+                <span className="block text-caption text-muted">
+                  {task.isMissed ? 'Missed · watch the replay' : taskDetail(task, now)}
+                </span>
+              </span>
+              <Badge tone="info" className="hidden rounded-full px-2 py-1 sm:inline-flex">
+                Coaching
+              </Badge>
+              <ArrowRightIcon className="size-4 shrink-0 text-muted" />
+            </Link>
           </li>
         ))}
       </ul>

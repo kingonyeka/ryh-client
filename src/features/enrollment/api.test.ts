@@ -209,10 +209,17 @@ describe('assignments and quizzes', () => {
     });
 
     jest.mocked(api).mockResolvedValueOnce({ answers: { q3: 'b' }, answered: 1, total: 5 });
-    await answerQuiz('att-3', 'q3', 'b');
+    await answerQuiz('att-3', 'q3', { option: 'b' });
     expect(api).toHaveBeenLastCalledWith('/coaching/quiz-attempts/att-3/answers', {
       method: 'PUT',
       body: { questionKey: 'q3', option: 'b' },
+    });
+
+    jest.mocked(api).mockResolvedValueOnce({ answers: { q4: 'Walk' }, answered: 2, total: 5 });
+    await answerQuiz('att-3', 'q4', { text: 'Walk' });
+    expect(api).toHaveBeenLastCalledWith('/coaching/quiz-attempts/att-3/answers', {
+      method: 'PUT',
+      body: { questionKey: 'q4', text: 'Walk' },
     });
 
     const done = makeQuizAttempt({ submitted: true, result: makeQuizResult() });

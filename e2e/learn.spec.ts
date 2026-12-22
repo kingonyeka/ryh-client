@@ -12,6 +12,7 @@ import {
 } from '../src/features/learning/test-data';
 import { NEW_MEMBER, type HomeAnswers } from '../src/features/portal/test-data';
 import { logIn } from './support/log-in';
+import { mockStripeJs, STRIPE_SECRET } from './support/mock-checkout-api';
 import { mockIdentityApi, mockImageOptimizer } from './support/mock-identity-api';
 import { mockPortalApi } from './support/mock-portal-api';
 
@@ -174,7 +175,7 @@ test('a member watches a lesson, keeps a note and marks it watched', async ({ pa
   await expect
     .poll(() => sent.map((item) => item.path))
     .toContain(`${RESET_PATH}/lessons/lesson-12/complete`);
-  await page.getByRole('link', { name: 'Leave course' }).click();
+  await page.getByRole('link', { name: /^Exit to/ }).click();
   await expect(page).toHaveURL('/learn/complete-metabolic-reset-course');
 });
 
@@ -199,21 +200,14 @@ const ORDER_ID = '33333333-3333-4333-8333-333333333333';
  */
 async function mockCoursePurchase(page: Page) {
   const state = { isPaid: false };
-  const order = (origin: string) => ({
+  const order = () => ({
     id: ORDER_ID,
     reference: 'ORD-COURSE01',
     status: state.isPaid ? 'paid' : 'pending_payment',
     currency: 'USD',
     total: 4_900,
     lines: [{ name: 'Strength at Home', kind: 'course', refId: STRENGTH.slug, unitAmount: 4_900 }],
-    pendingPayment: state.isPaid
-      ? null
-      : {
-          id: 'pay-1',
-          provider: 'fake',
-          mode: 'redirect',
-          checkoutUrl: `${origin}/v1/dev/checkout/PAY-COURSE`,
-        },
+    pendingPayment: state.isPaid ? null : { id: 'pay-1', provider: 'stripe', mode: 'embedded' },
     payments: state.isPaid ? [{ id: 'pay-1', amount: 4_900 }] : [],
   });
   const json = (body: unknown, status = 200) => ({
@@ -226,31 +220,24 @@ async function mockCoursePurchase(page: Page) {
     body: JSON.stringify(body),
   });
 
+  await mockStripeJs(page, ORDER_ID);
   await page.route('**/v1/**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname.replace(/^\/v1/, '');
     const key = `${request.method()} ${path}`;
-    if (key === 'GET /dev/checkout/PAY-COURSE') {
-      return route.fulfill({
-        contentType: 'text/html',
-        body: '<!DOCTYPE html><title>Test checkout</title><h2>Test checkout</h2><form method="post" action="PAY-COURSE/pay"><button>Pay $49.00</button></form>',
-      });
-    }
-    if (key === 'POST /dev/checkout/PAY-COURSE/pay') {
+    // Stripe's card form "paid" (mockStripeJs).
+    if (key === 'POST /dev/stripe-paid') {
       state.isPaid = true;
-      return route.fulfill({
-        status: 303,
-        headers: { location: `http://localhost:3100/checkout/complete?order=${ORDER_ID}` },
-      });
+      return route.fulfill(json({}));
     }
     if (key === 'GET /checkout/quote') {
       return route.fulfill(
         json({
           currency: 'USD',
           country: 'US',
-          provider: 'fake',
-          checkoutMode: 'redirect',
+          provider: 'stripe',
+          checkoutMode: 'embedded',
           items: [
             {
               productId: `id-${STRENGTH.slug}`,
@@ -267,7 +254,7 @@ async function mockCoursePurchase(page: Page) {
       );
     }
     if (key === 'POST /checkout') {
-      const current = order(url.origin);
+      const current = order();
       return route.fulfill(
         json(
           {
@@ -276,8 +263,8 @@ async function mockCoursePurchase(page: Page) {
               ...current.pendingPayment,
               amount: 4_900,
               currency: 'USD',
-              clientSecret: null,
-              publishableKey: null,
+              clientSecret: STRIPE_SECRET,
+              publishableKey: 'pk_test_e2e',
               expiresAt: new Date(Date.now() + 1_800_000).toISOString(),
             },
             credit: null,
@@ -288,7 +275,7 @@ async function mockCoursePurchase(page: Page) {
       );
     }
     if (key === `GET /orders/${ORDER_ID}` || key === `POST /orders/${ORDER_ID}/sync`) {
-      return route.fulfill(json(order(url.origin)));
+      return route.fulfill(json(order()));
     }
     if (key === `GET ${STRENGTH_PATH}`) {
       const detail = ANSWERS[STRENGTH_PATH] as ReturnType<typeof makeCourseDetail>;
@@ -328,8 +315,7 @@ test('a member buys a course and lands in it', async ({ page }) => {
     items: [{ productId: `id-${STRENGTH.slug}` }],
   });
 
-  await expect(page.getByRole('heading', { name: 'Test checkout' })).toBeVisible();
-  await page.getByRole('button', { name: 'Pay $49.00' }).click();
+  await page.getByRole('button', { name: `Pay with Stripe pk_test_e2e ${STRIPE_SECRET}` }).click();
 
   await expect(page).toHaveURL(`/learn/strength-at-home/unlocked?order=${ORDER_ID}`);
   await expect(page.getByRole('heading', { level: 1, name: "You're in, Jane!" })).toBeVisible();

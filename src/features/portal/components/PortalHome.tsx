@@ -4,6 +4,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { DeletionBanner } from '@/features/account-deletion';
+import { UnfinishedPaymentBanner } from '@/features/booking';
 import { useAutoStartTour } from '@/features/tour';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
@@ -54,9 +55,10 @@ export function PortalHome() {
   useAutoStartTour(view !== undefined && !isUnknown && !isUrgent);
 
   return (
-    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-10">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-page lg:pt-10">
+      <div className="w-full">
         {member && <DeletionBanner account={member} className="mb-6" />}
+        {member && <UnfinishedPaymentBanner className="mb-6" />}
         {member && today && <p className="text-body-sm text-muted">{today}</p>}
         {isReady && view ? (
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-8">

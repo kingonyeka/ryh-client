@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ClockIcon, LockIcon, PlayCircleIcon, ShieldIcon } from '@/components/ui/icons';
 import {
+  countDecline,
   currentAmount,
   formatPrice,
   OrderSummary,
@@ -22,9 +23,15 @@ import { courseHref } from '@/features/learning';
 import { usePaymentProgress, type PaymentPhase } from '../hooks/usePaymentProgress';
 import { BOOKING_ROUTES, ORDER_PARAM, TYPE_PARAM } from '../links';
 import { courseOf, orderHref, pageAfterPayment } from '../payment-routes';
+import { ExpiredPaymentAlert } from './ExpiredPaymentAlert';
 
 /** Past this, say it's taking longer (still polling). */
 export const SLOW_AFTER_MS = 60_000;
+/**
+ * Paid, but the time (or place) isn't confirmed yet: after this the confirmation page takes over
+ * and keeps checking, so nobody is left watching this page spin (newest fixes).
+ */
+export const HAND_OVER_AFTER_MS = 10_000;
 
 /** Checking has ended without the confirmation: nothing on the page should still spin. */
 const STOPPED: ReadonlySet<PaymentPhase> = new Set(['error', 'expired', 'conflict']);
@@ -53,8 +60,19 @@ export function PaymentProcessingScreen() {
     if (!order.data) return;
     if (phase !== 'confirmed' && phase !== 'declined') return;
     const outcome = phase === 'confirmed' ? 'paid' : 'declined';
+    if (outcome === 'declined') countDecline(order.data.id);
     router.replace(pageAfterPayment(order.data, outcome) ?? orderHref(order.data.id));
   }, [phase, order.data, router]);
+
+  const paidPage =
+    phase === 'reserving' && order.data
+      ? (pageAfterPayment(order.data, 'paid') ?? orderHref(order.data.id))
+      : undefined;
+  useEffect(() => {
+    if (!paidPage) return;
+    const timer = setTimeout(() => router.replace(paidPage), HAND_OVER_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [paidPage, router]);
 
   const [paidStep, paymentStep, reserveStep] = stepStates(phase);
   const isStopped = STOPPED.has(phase);
@@ -106,13 +124,11 @@ export function PaymentProcessingScreen() {
         </Alert>
       )}
       {phase === 'expired' && (
-        <Alert tone="warning" title="This payment wasn't finished">
-          Nothing was charged.{' '}
-          <Link href={pickAgainHref} className="font-bold underline">
-            {course ? 'Back to the course' : 'Pick a time again'}
-          </Link>
-          {course ? '.' : ' to book.'}
-        </Alert>
+        <ExpiredPaymentAlert
+          pickAgainHref={pickAgainHref}
+          isCourse={Boolean(course)}
+          booking={!course && !place ? booking.data : undefined}
+        />
       )}
       {phase === 'conflict' && (
         <Alert tone="error" title="That time was taken while you paid">

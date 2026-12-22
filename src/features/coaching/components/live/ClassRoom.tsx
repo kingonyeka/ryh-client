@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import brandMark from '@/assets/portal/brand-mark.png';
@@ -9,12 +10,16 @@ import { Button } from '@/components/ui/Button';
 import { ClockIcon, LockIcon, SpinnerIcon, UsersIcon } from '@/components/ui/icons';
 import type { ClassJoin, ClassLobby } from '@/features/enrollment';
 import { useElapsed } from '@/features/visit';
+import { useBackTarget } from '@/hooks/usePageHistory';
 import { cn } from '@/lib/utils';
 
 import type { ClassMedia } from '../../class-call';
 import { useClassCall } from '../../hooks/useClass';
+import { COACHING_HREFS } from '../../links';
+import { HOME_HREF } from '../shared/PlayerBar';
 import { ClassPanel } from './ClassPanel';
 import { ClassToolbar, LeaveButton } from './ClassToolbar';
+import { LeaveClassDialog } from './LeaveClassDialog';
 import { ClassmateStrip, RoomAudio, Stage } from './RoomStage';
 
 const SECONDS = 60;
@@ -46,6 +51,17 @@ export function ClassRoom({ lobby, join, media, speakerId, onEnd, onRetry }: Cla
     state.people.find((person) => person.id === state.speakerId && !person.isYou);
   const others = state.people.filter((person) => person !== host);
   const hasFailed = state.status === 'failed' || error !== undefined;
+  const router = useRouter();
+  const back = useBackTarget({ href: COACHING_HREFS.overview, label: 'Coaching' });
+  // Exit and the logo leave the call: they ask first (newest fixes), then go where they said.
+  const [leavingTo, setLeavingTo] = useState<string>();
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  async function leaveTo(href: string) {
+    setIsLeaving(true);
+    await call?.close();
+    router.push(href);
+  }
 
   useEffect(() => {
     if (state.status === 'over') onEnd();
@@ -59,7 +75,14 @@ export function ClassRoom({ lobby, join, media, speakerId, onEnd, onRetry }: Cla
   return (
     <div className="flex min-h-dvh flex-col bg-brand-deep text-on-brand">
       <header className="flex flex-wrap items-center gap-4 px-4 py-4 md:px-6">
-        <Image src={brandMark} alt="" className="size-9" />
+        <button
+          type="button"
+          aria-label="Home"
+          onClick={() => setLeavingTo(HOME_HREF)}
+          className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <Image src={brandMark} alt="" className="size-9" />
+        </button>
         <div className="min-w-0 flex-1 basis-56 md:border-l md:border-on-brand/20 md:pl-4">
           <h1 className="truncate text-body-lg font-bold">
             Week {lobby.week} · {lobby.title}
@@ -83,7 +106,21 @@ export function ClassRoom({ lobby, join, media, speakerId, onEnd, onRetry }: Cla
           <UsersIcon className="size-4" />
           {state.people.length} in class
         </p>
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label={`Exit to ${back.label}`}
+          onClick={() => setLeavingTo(back.href)}
+        >
+          Exit
+        </Button>
       </header>
+      <LeaveClassDialog
+        isOpen={leavingTo !== undefined}
+        isLeaving={isLeaving}
+        onStay={() => setLeavingTo(undefined)}
+        onLeave={() => leavingTo && void leaveTo(leavingTo)}
+      />
 
       {state.status === 'reconnecting' && (
         <p

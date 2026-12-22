@@ -18,7 +18,7 @@ import {
   getWorkbook,
   saveProgress,
 } from '../api';
-import type { Certificate } from '../schemas';
+import type { Certificate, Watch } from '../schemas';
 
 /** Save at most this often while a video plays (the API asks for about every 15 seconds). */
 export const SAVE_EVERY_SECONDS = 15;
@@ -31,6 +31,13 @@ function useRefreshProgress() {
   return () => queryClient.invalidateQueries({ queryKey: ['courses'] });
 }
 
+type SaverOptions = {
+  isEnabled: boolean;
+  onCertificate: (certificate: Certificate) => void;
+  /** The real watching time the server has counted so far (it gates "Mark as watched"). */
+  onWatch?: (watch: Watch) => void;
+};
+
 /**
  * Saves where they are in a video: every 15 seconds while it plays, when it's paused and when it
  * ends. `onCertificate` runs when the last lesson finishes the course.
@@ -38,15 +45,16 @@ function useRefreshProgress() {
 export function useProgressSaver(
   slug: string,
   lessonId: string,
-  { isEnabled, onCertificate }: { isEnabled: boolean; onCertificate: (c: Certificate) => void },
+  { isEnabled, onCertificate, onWatch }: SaverOptions,
 ) {
   const refresh = useRefreshProgress();
   const lastSaved = useRef<number | null>(null);
   const wasCompleted = useRef(false);
   const save = useMutation({
     mutationFn: (seconds: number) => saveProgress(slug, lessonId, Math.floor(seconds)),
-    onSuccess: ({ completed, certificate }) => {
+    onSuccess: ({ completed, certificate, watch }) => {
       if (certificate) onCertificate(certificate);
+      if (watch) onWatch?.(watch);
       if (completed && !wasCompleted.current) void refresh();
       wasCompleted.current = completed;
     },

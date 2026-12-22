@@ -11,7 +11,7 @@ const TITLE_ID = 'physician-title';
 export function PhysicianSection() {
   return (
     <section id={PHYSICIAN_SECTION_ID} aria-labelledby={TITLE_ID} className="bg-brand-deep">
-      <div className="mx-auto flex max-w-360 flex-col gap-12 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:items-center lg:gap-16 lg:px-20 lg:py-24 3xl:max-w-400">
+      <div className="flex flex-col gap-12 px-6 py-16 md:px-10 md:py-20 lg:flex-row lg:items-center lg:gap-16 lg:px-page lg:py-24">
         <div
           data-reveal
           className="relative aspect-19/22 w-full max-w-95 shrink-0 overflow-hidden rounded-2xl"

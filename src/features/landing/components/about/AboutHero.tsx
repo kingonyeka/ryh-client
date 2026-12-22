@@ -7,13 +7,14 @@ import { cn } from '@/lib/utils';
 
 import { CTA_ROUTES } from '../../constants';
 import { ABOUT_HERO, PHYSICIAN_SECTION_ID } from '../../content/about';
+import { CTA_HALF, CtaPair } from '../shared/CtaPair';
 import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
 
 /** Frame 02 hero: the promise on the left; Dr. Dieter's photo with a group photo set into it. */
 export function AboutHero() {
   return (
     <section className="bg-surface">
-      <div className="mx-auto flex max-w-360 flex-col gap-12 px-6 pt-16 pb-20 md:px-10 lg:flex-row lg:items-end lg:justify-between lg:px-20 lg:pt-24 lg:pb-28 3xl:max-w-400">
+      <div className="flex flex-col gap-12 px-6 pt-16 pb-20 md:px-10 lg:flex-row lg:items-end lg:justify-between lg:px-page lg:pt-24 lg:pb-28">
         <div className="max-w-148">
           <p
             style={entrance(0)}
@@ -33,19 +34,23 @@ export function AboutHero() {
           >
             {ABOUT_HERO.intro}
           </p>
-          <div style={entrance(3)} className={cn('mt-10 flex flex-wrap gap-3', ENTRANCE_CLASS)}>
-            <ButtonLink href={CTA_ROUTES.assessment} size="md" className="text-label">
+          <CtaPair style={entrance(3)} className={cn('mt-10 md:gap-3', ENTRANCE_CLASS)}>
+            <ButtonLink
+              href={CTA_ROUTES.assessment}
+              size="md"
+              className={cn(CTA_HALF, 'text-label md:h-12 md:px-4')}
+            >
               {ABOUT_HERO.assessmentCta}
             </ButtonLink>
             <ButtonLink
               href={`#${PHYSICIAN_SECTION_ID}`}
               variant="secondary"
               size="md"
-              className="w-46 border-subtle text-label"
+              className={cn(CTA_HALF, 'border-subtle text-label md:h-12 md:w-46 md:px-4')}
             >
               {ABOUT_HERO.physicianCta}
             </ButtonLink>
-          </div>
+          </CtaPair>
         </div>
 
         <div

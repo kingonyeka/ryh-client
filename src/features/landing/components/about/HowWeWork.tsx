@@ -28,7 +28,7 @@ const ICONS: Record<CardId, { icon: ComponentType<IconProps>; isAccent: boolean 
 export function HowWeWork() {
   return (
     <section aria-labelledby={TITLE_ID} className="bg-background">
-      <div className="mx-auto max-w-360 px-6 py-16 md:px-10 md:py-20 lg:px-20 lg:py-24 3xl:max-w-400">
+      <div className="px-6 py-16 md:px-10 md:py-20 lg:px-page lg:py-24">
         <SectionHeader
           eyebrow={ABOUT_HOW_WE_WORK.eyebrow}
           title={ABOUT_HOW_WE_WORK.title}

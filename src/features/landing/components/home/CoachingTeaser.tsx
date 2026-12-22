@@ -47,7 +47,7 @@ export function CoachingTeaser({ cohort }: { cohort: Cohort }) {
         className="-z-10 object-cover brightness-35"
       />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-navy-900/85" />
-      <div className="mx-auto grid max-w-360 gap-8 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-[minmax(0,1fr)_31rem] lg:px-20 lg:py-24 3xl:max-w-400">
+      <div className="grid gap-8 px-6 py-16 md:px-10 md:py-20 lg:grid-cols-[minmax(0,1fr)_31rem] lg:px-page lg:py-24">
         <div className="flex flex-col">
           <SectionHeader
             eyebrow={COACHING_TEASER.eyebrow}

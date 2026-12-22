@@ -127,7 +127,7 @@ describe('ConsultationScreen', () => {
       expect(screen.queryByText(/^Free to reschedule/)).not.toBeInTheDocument();
     });
 
-    it('makes a calendar link only when asked, since a new one stops the old', async () => {
+    it('opens Google Calendar with the same link every time', async () => {
       const user = userEvent.setup();
       answerWith({
         ...answers(),
@@ -138,23 +138,17 @@ describe('ConsultationScreen', () => {
       });
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
-      await user.click(await screen.findByRole('button', { name: 'Add to calendar' }));
-      const dialog = screen.getByRole('dialog', { name: 'Add to your calendar' });
-      expect(mockApi).not.toHaveBeenCalledWith('/bookings/calendar-feed', expect.anything());
-      expect(dialog).toHaveTextContent('a new one replaces the old one');
+      await user.click(await screen.findByRole('button', { name: 'Sync calendar' }));
+      const dialog = screen.getByRole('dialog', { name: 'Sync your calendar' });
+      expect(dialog).toHaveTextContent('it keeps itself up to date');
 
-      await user.click(
-        within(dialog).getByRole('button', { name: 'Get the link for your consultations' }),
-      );
       expect(
-        await within(dialog).findByRole('link', { name: 'Google Calendar (opens in a new tab)' }),
+        await within(dialog).findByRole('link', { name: /Add to Google Calendar/ }),
       ).toHaveAttribute(
         'href',
         'https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fapi.example.com%2Fv1%2Fcalendar%2Ftok.ics',
       );
-      expect(
-        within(dialog).getByRole('link', { name: 'Apple Calendar (opens in a new tab)' }),
-      ).toHaveAttribute('href', 'webcal://api.example.com/v1/calendar/tok.ics');
+      expect(within(dialog).queryByRole('link', { name: /Apple/ })).not.toBeInTheDocument();
 
       await user.click(within(dialog).getByRole('button', { name: 'Close' }));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -165,10 +159,13 @@ describe('ConsultationScreen', () => {
       answerWith(answers());
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
-      await user.click(await screen.findByRole('button', { name: 'Add to calendar' }));
-      await user.click(screen.getByRole('button', { name: 'Get the link for your consultations' }));
+      await user.click(await screen.findByRole('button', { name: 'Sync calendar' }));
 
-      expect(await screen.findByText("We couldn't make your calendar link")).toBeInTheDocument();
+      const dialog = screen.getByRole('dialog', { name: 'Sync your calendar' });
+      const visits = within(dialog).getByRole('region', { name: 'Your consultations' });
+      expect(
+        await within(visits).findByText("We couldn't make your calendar link"),
+      ).toBeInTheDocument();
     });
   });
 
@@ -417,7 +414,7 @@ describe('ConsultationScreen', () => {
     renderWithClient(<ConsultationScreen bookingId="bk-x" />);
 
     expect(await screen.findByText("We couldn't find this consultation")).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Consultations' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Back to Consultations' })).toHaveAttribute(
       'href',
       '/consultations',
     );

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CalendarIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
-import { BOOK_HREF } from '@/features/checkout';
+import { BOOK_CONSULTATION_HREF } from '@/features/checkout';
 import { useReports } from '@/features/reports';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
@@ -72,7 +72,7 @@ function Empty() {
         Book a video call with Dr. Dieter. He reads your profile before the call and sends a written
         report after it.
       </p>
-      <ButtonLink href={BOOK_HREF} size="md" className="mt-6">
+      <ButtonLink href={BOOK_CONSULTATION_HREF} size="md" className="mt-6">
         Book your first consultation
       </ButtonLink>
     </div>
@@ -118,8 +118,8 @@ export function ConsultationsScreen() {
   const failed = account.isLoadingError ? account : bookings.isLoadingError ? bookings : undefined;
 
   return (
-    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-20 lg:pt-12">
-      <div className="mx-auto w-full max-w-7xl">
+    <main className="flex-1 px-6 pt-8 pb-10 md:px-8 lg:px-page lg:pt-12">
+      <div className="w-full">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">
           <div>
             <h1 className="text-h1-mobile text-heading md:text-tagline">Consultations</h1>
@@ -127,7 +127,7 @@ export function ConsultationsScreen() {
               Your video visits with Dr. Dieter, reports and recommendations in one place.
             </p>
           </div>
-          <ButtonLink href={BOOK_HREF} size="md" className="shrink-0 md:px-5">
+          <ButtonLink href={BOOK_CONSULTATION_HREF} size="md" className="shrink-0 md:px-5">
             Book a consultation
           </ButtonLink>
         </div>

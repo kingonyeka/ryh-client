@@ -79,7 +79,7 @@ describe('QuizScreen', () => {
     });
 
     expect(screen.getByText('Week 3 check-in quiz')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Save & exit' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Save & exit to Quizzes' })).toHaveAttribute(
       'href',
       '/learn/coaching/quizzes',
     );
@@ -114,7 +114,7 @@ describe('QuizScreen', () => {
     expect(within(review).getAllByRole('listitem')).toHaveLength(5);
     expect(review).toHaveTextContent('Wrong. Your answer: Fruit juice');
     expect(review).toHaveTextContent('Correct answer: Water or herbal tea');
-    expect(screen.getByRole('link', { name: 'Close' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Exit to Quizzes' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Back to Week 3' })).toHaveAttribute(
       'href',
       '/learn/coaching',
@@ -173,6 +173,134 @@ describe('QuizScreen', () => {
 
     await user.click(screen.getByRole('button', { name: 'Finish quiz' }));
     expect(await screen.findByText('Answer every question first.')).toBeVisible();
+  });
+
+  it('saves a typed short answer before finishing, and shows it unmarked', async () => {
+    const user = userEvent.setup();
+    const base = makeQuizAttempt();
+    const questions = base.questions.map((question, index) =>
+      index === 4
+        ? { ...question, type: 'short_answer', prompt: 'What will you try first?', options: [] }
+        : question,
+    );
+    const saved: Record<string, string> = { q1: 'a', q2: 'b', q3: 'c', q4: 'd' };
+    const finished = makeQuizResult();
+    await renderQuiz({
+      [`POST ${START}`]: makeQuizAttempt({ questions, answers: { ...saved } }),
+      [`PUT ${ATTEMPT}/answers`]: (body: unknown) => {
+        const { questionKey, text } = body as { questionKey: string; text: string };
+        saved[questionKey] = text;
+        return { answers: { ...saved }, answered: 5, total: 5 };
+      },
+      [`POST ${ATTEMPT}/submit`]: () =>
+        // Finishing only works once the typed answer is in.
+        saved.q5
+          ? makeQuizAttempt({
+              questions,
+              answers: saved,
+              submitted: true,
+              result: {
+                ...finished,
+                total: 4,
+                correct: 3,
+                review: [
+                  ...finished.review.slice(0, 4),
+                  {
+                    key: 'q5',
+                    type: 'short_answer',
+                    prompt: 'What will you try first?',
+                    yourText: 'An earlier dinner',
+                    correct: null,
+                    correctAnswer: null,
+                    explanation: null,
+                  },
+                ],
+              },
+            })
+          : new ApiError(400, { status: 400, code: 'answers_missing' }),
+    });
+
+    expect(screen.getByText('Question 5 of 5')).toBeVisible();
+    const finish = screen.getByRole('button', { name: 'Finish quiz' });
+    expect(finish).toBeDisabled();
+    await user.type(screen.getByLabelText('Your answer'), 'An earlier dinner');
+    await user.click(finish);
+
+    expect(await screen.findByText('Your answer: An earlier dinner')).toBeVisible();
+    expect(mockApi).toHaveBeenCalledWith(`${ATTEMPT}/answers`, {
+      method: 'PUT',
+      body: { questionKey: 'q5', text: 'An earlier dinner' },
+    });
+  });
+
+  it('counts down a time limit, and lets them finish once the time is up', async () => {
+    const user = userEvent.setup();
+    const inAnHour = new Date(Date.now() + 60 * 60 * 1000).toISOString();
+    await renderQuiz({ [`POST ${START}`]: makeQuizAttempt({ endsAt: inAnHour }) });
+    expect(screen.getByText(/^(59:\d\d|1:00:0\d) left/)).toBeVisible();
+    expect(screen.queryByText('No time limit · answers save as you go')).not.toBeInTheDocument();
+
+    answerWith({
+      ...MEMBER,
+      [`PUT ${ATTEMPT}/answers`]: new ApiError(409, { status: 409, code: 'time_up' }),
+      [`POST ${ATTEMPT}/submit`]: makeQuizAttempt({
+        submitted: true,
+        result: makeQuizResult({ correct: 2, scorePercent: 40, passed: false }),
+      }),
+    });
+    await user.click(screen.getByRole('radio', { name: /Option B/ }));
+
+    expect(await screen.findByText(/the rest counts as wrong/)).toBeVisible();
+    expect(screen.queryByText("We couldn't save that answer")).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Option A/ })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Finish quiz' }));
+    expect(await screen.findByRole('heading', { name: 'Almost there, Jane' })).toBeVisible();
+  });
+
+  it('keeps the right answers back until the quiz closes', async () => {
+    const result = makeQuizResult();
+    await renderQuiz(
+      {
+        [`GET ${ATTEMPT}`]: makeQuizAttempt({
+          submitted: true,
+          result: {
+            ...result,
+            answersShownAt: '2027-02-01T12:00:00.000Z',
+            review: result.review.map((item) => ({
+              ...item,
+              correct: null,
+              correctAnswer: null,
+              explanation: null,
+            })),
+          },
+        }),
+      },
+      'att-3',
+    );
+
+    expect(
+      screen.getByText(/The right answers show here on .*, after the quiz closes/),
+    ).toBeVisible();
+    expect(screen.queryByText(/Correct answer:/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Right\./)).not.toBeInTheDocument();
+  });
+
+  it('says so when every attempt has been used', async () => {
+    const user = userEvent.setup();
+    await renderQuiz({
+      [`POST ${START}`]: makeQuizAttempt({
+        submitted: true,
+        result: makeQuizResult({ correct: 2, scorePercent: 40, passed: false }),
+      }),
+    });
+    answerWith({
+      ...MEMBER,
+      [`POST ${START}`]: new ApiError(409, { status: 409, code: 'no_attempts_left' }),
+    });
+    await user.click(screen.getByRole('button', { name: 'Retake quiz' }));
+
+    expect(await screen.findByText("You've used every attempt")).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Retake quiz' })).not.toBeInTheDocument();
   });
 
   it('says when the quiz is not open yet', async () => {

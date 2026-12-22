@@ -254,6 +254,10 @@ export const quizListSchema = z.object({
       attempts: z.number(),
       lastAttemptId: z.string().nullable(),
       inProgressAttemptId: z.string().nullable(),
+      /** null: as many as they like. */
+      maxAttempts: z.number().nullish(),
+      attemptsLeft: z.number().nullish(),
+      timeLimitMinutes: z.number().nullish(),
     }),
   ),
   stats: z.object({
@@ -318,7 +322,14 @@ export const assignmentDetailSchema = z.object({
 
 const quizOptionSchema = z.object({ key: z.string(), text: z.string() });
 
-/** The score and every answer reviewed (once submitted). */
+/** multiple_choice, true_false or short_answer (older quizzes send none: multiple choice). */
+const questionTypeSchema = z.string().default('multiple_choice');
+
+/**
+ * The score and every answer reviewed (once submitted). With "answers after close", `correct`,
+ * `correctAnswer` and `explanation` stay null until `answersShownAt`. Short answers come back as
+ * `yourText` and are never marked (`correct` null).
+ */
 const quizResultSchema = z.object({
   correct: z.number(),
   total: z.number(),
@@ -326,14 +337,17 @@ const quizResultSchema = z.object({
   passed: z.boolean(),
   quizAveragePercent: z.number().nullable(),
   submittedAt: z.string(),
+  answersShownAt: z.string().nullish(),
   review: z.array(
     z.object({
       key: z.string(),
+      type: questionTypeSchema,
       prompt: z.string(),
-      yourAnswer: quizOptionSchema.nullable(),
-      correct: z.boolean(),
+      yourAnswer: quizOptionSchema.nullish(),
+      yourText: z.string().nullish(),
+      correct: z.boolean().nullable(),
       correctAnswer: quizOptionSchema.nullable(),
-      explanation: z.string(),
+      explanation: z.string().nullable(),
     }),
   ),
 });
@@ -346,11 +360,20 @@ export const quizAttemptSchema = z.object({
   passPercent: z.number(),
   total: z.number(),
   questions: z.array(
-    z.object({ key: z.string(), prompt: z.string(), options: z.array(quizOptionSchema) }),
+    z.object({
+      key: z.string(),
+      type: questionTypeSchema,
+      points: z.number().optional(),
+      prompt: z.string(),
+      /** Empty for short answers. */
+      options: z.array(quizOptionSchema).default([]),
+    }),
   ),
-  /** Their choice for each question so far, by key. */
+  /** Their choice (an option key) or typed answer for each question so far, by key. */
   answers: z.record(z.string(), z.string()),
   startedAt: z.string(),
+  /** The time limit runs out here; null when there's none. */
+  endsAt: z.string().nullish(),
   submitted: z.boolean(),
   /** Missing when starting; null until submitted. */
   result: quizResultSchema.nullish(),

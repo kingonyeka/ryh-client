@@ -55,7 +55,7 @@ test('a guest books a Fit Consultation and pays for it', async ({ page }) => {
   await mockCheckoutApi(page);
   await bookUntilPayment(page);
 
-  // Pay securely (13) → the test checkout page → back to the app.
+  // Pay securely (13) → Stripe's card form → back to the app.
   const checkout = page.waitForRequest(
     (request) => request.method() === 'POST' && request.url().endsWith('/v1/checkout'),
   );
@@ -67,8 +67,9 @@ test('a guest books a Fit Consultation and pays for it', async ({ page }) => {
     items: [{ productId: 'id-fit-consultation' }],
     guest: { fullName: 'Jane Test', email: 'test@example.com', phone: '+15550142290' },
   });
-  await expect(page.getByRole('heading', { name: 'Test checkout' })).toBeVisible();
-  await page.getByRole('button', { name: 'Pay $149.00' }).click();
+  // Stripe's form on our page, with the key and the secret the API gave for this payment.
+  await expect(page.getByText('Processed by Stripe · encrypted end to end')).toBeVisible();
+  await page.getByRole('button', { name: `Pay with Stripe pk_test_e2e ${STRIPE_SECRET}` }).click();
 
   // Processing (13b) → You're booked (14).
   await expect(page).toHaveURL(/\/book\/confirmed\?booking=/, { timeout: 15_000 });
@@ -79,29 +80,9 @@ test('a guest books a Fit Consultation and pays for it', async ({ page }) => {
   await expect(page.getByText('t•••@example.com')).toBeVisible();
 });
 
-test("a guest pays with Stripe's card form on our page", async ({ page }) => {
-  test.slow();
-  await mockCheckoutApi(page, { provider: 'stripe' });
-  await bookUntilPayment(page);
-
-  await expect(page.getByText('Processed by Stripe · encrypted end to end')).toBeVisible();
-  await page.getByRole('button', { name: /^Pay \$149/ }).click();
-
-  // Stripe gets the key and the secret the API gave for this payment.
-  const cardForm = page.getByRole('button', {
-    name: `Pay with Stripe pk_test_e2e ${STRIPE_SECRET}`,
-  });
-  await expect(cardForm).toHaveCount(1);
-  await expect(page).toHaveURL(/\/book\/payment\?booking=/);
-  await cardForm.click();
-
-  await expect(page).toHaveURL(/\/book\/confirmed\?booking=/, { timeout: 15_000 });
-  await expect(page.getByText('Payment received · $149')).toBeVisible();
-});
-
 test('a blocked card form says so, and works once it is let through', async ({ page }) => {
   test.slow();
-  await mockCheckoutApi(page, { provider: 'stripe' });
+  await mockCheckoutApi(page);
   let isBlocked = true;
   await page.route('https://js.stripe.com/**', (route) =>
     isBlocked ? route.abort('blockedbyclient') : route.fallback(),
@@ -126,8 +107,7 @@ test('a member can reload the payment page, pay and come back', async ({ page })
   await page.reload();
   await page.getByRole('button', { name: /^Pay \$149/ }).click();
 
-  await expect(page.getByRole('heading', { name: 'Test checkout' })).toBeVisible();
-  await page.getByRole('button', { name: 'Pay $149.00' }).click();
+  await page.getByRole('button', { name: /^Pay with Stripe/ }).click();
 
   await expect(page).toHaveURL(/\/book\/confirmed\?booking=/);
   await expect(page.getByRole('heading', { name: "You're booked." })).toBeVisible();

@@ -18,3 +18,11 @@ export { PRODUCTS_HERO } from './content/products';
 export { MEDICAL_DISCLAIMER } from './content/legal/medical-disclaimer';
 export { PRIVACY_POLICY } from './content/legal/privacy';
 export { TERMS_OF_USE } from './content/legal/terms';
+export {
+  loadContactDetails,
+  loadHomeContent,
+  loadLegalDoc,
+  loadProgramFaqs,
+  loadSocialLinks,
+  type LegalPageKey,
+} from './load-content';

@@ -19,6 +19,7 @@ import { useClassTranscript, useReplay, useReplayProgress } from '../../hooks/us
 import { useCoaching } from '../../hooks/useCoaching';
 import { COACHING_HREFS } from '../../links';
 import { Card } from '../shared/parts';
+import { ExitLink } from '../shared/ExitLink';
 import { PlayerBar } from '../shared/PlayerBar';
 
 const PROBLEMS: Record<string, { title: string; detail: string }> = {
@@ -87,7 +88,7 @@ function ReplayView({ replay }: { replay: ReplayPlay }) {
   const slides = replay.slides;
 
   return (
-    <main className="mx-auto grid w-full max-w-7xl flex-1 items-start gap-6 px-4 py-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:py-10">
+    <main className="grid w-full flex-1 items-start gap-6 px-4 py-6 md:px-8 lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:px-page lg:py-10">
       <div className="min-w-0">
         <LessonVideo
           embedUrl={embedUrl}
@@ -178,7 +179,7 @@ export function ReplayScreen({ sessionId }: { sessionId: string }) {
       return (
         <SkeletonGroup
           label="Loading the replay"
-          className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 lg:py-10"
+          className="w-full px-4 py-6 md:px-8 lg:px-page lg:py-10"
         >
           <Skeleton tone="page" className="aspect-video w-full lg:w-2/3" />
         </SkeletonGroup>
@@ -192,16 +193,7 @@ export function ReplayScreen({ sessionId }: { sessionId: string }) {
       <PlayerBar
         title={replay.data ? `Week ${replay.data.week} replay` : 'Class replay'}
         subtitle={coaching.enrolment.data?.program.title ?? 'Coaching'}
-        action={
-          <ButtonLink
-            href={COACHING_HREFS.replays}
-            variant="secondary"
-            size="sm"
-            className="shrink-0"
-          >
-            Back to replays
-          </ButtonLink>
-        }
+        action={<ExitLink fallback={{ href: COACHING_HREFS.replays, label: 'Replays' }} />}
       />
       {content()}
     </>
