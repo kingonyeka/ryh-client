@@ -140,6 +140,8 @@ test('marketing and portal pages fill wide screens with a growing side margin', 
   }
 
   await openSignedIn(page, '/home');
+  // Measure the loaded page: the loading skeleton's heading is swapped out mid-measurement.
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
   for (const { width, height, gutter } of PAGE_GUTTERS) {
     await page.setViewportSize({ width, height });
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
