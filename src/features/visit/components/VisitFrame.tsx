@@ -12,8 +12,8 @@ export const VISIT_STEPS = ['Notes & consent', 'Camera & mic', 'Waiting room'] a
 type VisitFrameProps = {
   /** Index in VISIT_STEPS; none on pages outside the steps. */
   step?: number;
-  /** Shown in the middle instead of the steps (P2·31). */
-  title?: string;
+  /** Shown in the middle instead of the steps (P2·31, RV·01–05). */
+  title?: ReactNode;
   startsAt?: string;
   /** A band under the header, such as "running late". */
   banner?: ReactNode;

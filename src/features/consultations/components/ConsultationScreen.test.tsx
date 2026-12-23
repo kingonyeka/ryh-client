@@ -170,6 +170,13 @@ describe('ConsultationScreen', () => {
   });
 
   describe("Dr. Dieter's questions", () => {
+    /** The check-in row on "Before your visit" opens the questions in a drawer. */
+    async function openQuestions(user: ReturnType<typeof userEvent.setup>) {
+      const card = await screen.findByRole('region', { name: 'Before your visit' });
+      await user.click(within(card).getByRole('button', { name: /^Answer/ }));
+      return screen.findByRole('dialog', { name: 'Answer the 4-question check-in' });
+    }
+
     it('saves each answer when they move on, and checks the required ones before sending', async () => {
       const user = userEvent.setup();
       const intake = makeIntake();
@@ -182,49 +189,47 @@ describe('ConsultationScreen', () => {
           const question = intake.questions.find((item) => item.id === questionId);
           if (question) question.answer = value;
         }
-        return copy({
-          ...intake,
-          submittedAt: submit ? '2026-11-20T12:00:00.000Z' : null,
-        });
+        if (submit) intake.submittedAt = '2026-11-20T12:00:00.000Z';
+        return copy(intake);
       });
       answerWith({ ...answers(), [INTAKE_PATH]: copy(intake) }, save);
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
       const card = await screen.findByRole('region', { name: 'Before your visit' });
-      expect(card).toHaveTextContent('1 of 4 done');
+      expect(card).toHaveTextContent('1 of 4 answered');
+      const drawer = await openQuestions(user);
 
-      await user.click(within(card).getByRole('button', { name: 'Send to Dr. Dieter' }));
-      expect(within(card).getByText('Please answer this question.')).toBeInTheDocument();
+      await user.click(within(drawer).getByRole('button', { name: 'Send to Dr. Dieter' }));
+      expect(within(drawer).getByText('Please answer this question.')).toBeInTheDocument();
       expect(save).not.toHaveBeenCalled();
 
-      await user.click(within(card).getByRole('radio', { name: 'No' }));
+      await user.click(within(drawer).getByRole('radio', { name: 'No' }));
       expect(save).toHaveBeenLastCalledWith({ answers: [{ questionId: 'q-meds', value: 'no' }] });
-      expect(await within(card).findByText('2 of 4 done')).toBeInTheDocument();
-      expect(within(card).queryByText('Please answer this question.')).not.toBeInTheDocument();
+      expect(await within(card).findByText('2 of 4 answered')).toBeInTheDocument();
+      expect(within(drawer).queryByText('Please answer this question.')).not.toBeInTheDocument();
 
       await user.type(
-        within(card).getByRole('textbox', {
+        within(drawer).getByRole('textbox', {
           name: 'How many glasses of water do you drink a day? (optional)',
         }),
         '6',
       );
       await user.tab();
-      expect(await within(card).findByText('3 of 4 done')).toBeInTheDocument();
+      expect(await within(card).findByText('3 of 4 answered')).toBeInTheDocument();
 
       // Leaving a field without changing it saves nothing.
       const saves = save.mock.calls.length;
       await user.click(
-        within(card).getByRole('textbox', { name: 'What would you most like to change first?' }),
+        within(drawer).getByRole('textbox', { name: 'What would you most like to change first?' }),
       );
       await user.tab();
       expect(save).toHaveBeenCalledTimes(saves);
 
-      await user.click(within(card).getByRole('button', { name: 'Send to Dr. Dieter' }));
+      await user.click(within(drawer).getByRole('button', { name: 'Send to Dr. Dieter' }));
       expect(save).toHaveBeenLastCalledWith({ answers: [], submit: true });
-      expect(await within(card).findByText(/^Sent .+ You can change your answers/)).toBeVisible();
-      expect(
-        within(card).queryByRole('button', { name: 'Send to Dr. Dieter' }),
-      ).not.toBeInTheDocument();
+      expect(await within(card).findByText('Done Fri 20 Nov')).toBeVisible();
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(within(card).getByRole('button', { name: /^Change/ })).toBeVisible();
     });
 
     it("keeps a number that isn't one out of what is saved", async () => {
@@ -233,14 +238,15 @@ describe('ConsultationScreen', () => {
       answerWith(answers(), save);
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
-      const field = await screen.findByRole('textbox', { name: /glasses of water/ });
+      const drawer = await openQuestions(user);
+      const field = within(drawer).getByRole('textbox', { name: /glasses of water/ });
       await user.type(field, 'lots');
       await user.tab();
       expect(field).toHaveAccessibleDescription('Enter a number, e.g. 6.');
       expect(save).not.toHaveBeenCalled();
 
       // The other answers still save.
-      await user.click(screen.getByRole('radio', { name: 'Yes' }));
+      await user.click(within(drawer).getByRole('radio', { name: 'Yes' }));
       expect(save).toHaveBeenLastCalledWith({ answers: [{ questionId: 'q-meds', value: 'yes' }] });
     });
 
@@ -254,15 +260,16 @@ describe('ConsultationScreen', () => {
       });
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
-      await user.click(await screen.findByRole('radio', { name: '4' }));
+      const drawer = await openQuestions(user);
+      await user.click(within(drawer).getByRole('radio', { name: '4' }));
 
       await waitFor(() =>
         expect(
-          screen.getByRole('group', { name: 'How well do you sleep? (optional)' }),
+          within(drawer).getByRole('group', { name: 'How well do you sleep? (optional)' }),
         ).toHaveAccessibleDescription('1 is badly, 5 is very well. Pick 1 to 5'),
       );
       expect(screen.queryByText("Your answers weren't saved")).not.toBeInTheDocument();
-      expect(screen.getByText('Not saved yet.')).toBeInTheDocument();
+      expect(within(drawer).getByText('Not saved yet.')).toBeInTheDocument();
     });
 
     it.each([
@@ -275,20 +282,28 @@ describe('ConsultationScreen', () => {
       });
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
-      await user.click(await screen.findByRole('radio', { name: '4' }));
+      const drawer = await openQuestions(user);
+      await user.click(within(drawer).getByRole('radio', { name: '4' }));
 
-      const alert = await screen.findByRole('alert');
+      const alert = await within(drawer).findByRole('alert');
       expect(alert).toHaveTextContent("Your answers weren't saved");
       expect(alert).toHaveTextContent(message);
     });
 
     it('shows the answers as they were once the call has started', async () => {
-      answerWith({ ...answers(), [INTAKE_PATH]: makeIntake({ editable: false }) });
+      const user = userEvent.setup();
+      answerWith({
+        ...answers(),
+        [INTAKE_PATH]: makeIntake({ editable: false, submittedAt: '2026-11-20T12:00:00.000Z' }),
+      });
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
-      expect(await screen.findByText('My energy after lunch')).toBeInTheDocument();
-      expect(screen.getAllByText('Not answered')).toHaveLength(3);
-      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      const card = await screen.findByRole('region', { name: 'Before your visit' });
+      await user.click(within(card).getByRole('button', { name: /^See answers/ }));
+      const drawer = await screen.findByRole('dialog', { name: 'Answer the 4-question check-in' });
+      expect(within(drawer).getByText('My energy after lunch')).toBeInTheDocument();
+      expect(within(drawer).getAllByText('Not answered')).toHaveLength(3);
+      expect(within(drawer).queryByRole('textbox')).not.toBeInTheDocument();
     });
 
     it('offers to try again when they fail to load', async () => {
@@ -298,7 +313,9 @@ describe('ConsultationScreen', () => {
       answerWith(rest);
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
-      expect(await screen.findByText("We couldn't load Dr. Dieter's questions")).toBeVisible();
+      expect(
+        await screen.findByText("We couldn't load what to do before your visit"),
+      ).toBeVisible();
       answerWith({ ...rest, [INTAKE_PATH]: intake });
       await user.click(screen.getByRole('button', { name: 'Try again' }));
 
@@ -321,6 +338,10 @@ describe('ConsultationScreen', () => {
       const plan = screen.getByRole('region', { name: "Dr. Dieter's recommendations" });
       expect(within(plan).getAllByRole('listitem')).toHaveLength(3);
       expect(plan).toHaveTextContent('Add two short strength sessionsMovement');
+      expect(within(plan).getByText('1 of 3 in your plan')).toBeVisible();
+      expect(within(plan).getByText('In your plan')).toBeVisible();
+      expect(within(plan).getByText(/Weekdays · 12:00 PM · until Sat 28 Nov/)).toBeVisible();
+      expect(within(plan).getAllByRole('button', { name: /^Add to my plan/ })).toHaveLength(2);
       expect(screen.getByRole('region', { name: 'What we found' })).toHaveTextContent(
         'Energy dips after lunch',
       );
@@ -339,6 +360,21 @@ describe('ConsultationScreen', () => {
       await waitFor(() =>
         expect(saveFile).toHaveBeenCalledWith(blob, 'Reclaim-report-BK-CXAL7X.pdf'),
       );
+    });
+
+    it('shows the rating button it is given once the visit has taken place', async () => {
+      answerWith(answers());
+      const { unmount } = renderWithClient(
+        <ConsultationScreen bookingId={PAST_ID} reviewAction={<a href="/rate">Rate it</a>} />,
+      );
+      expect(await screen.findByRole('link', { name: 'Rate it' })).toBeVisible();
+      unmount();
+
+      renderWithClient(
+        <ConsultationScreen bookingId={NEXT_ID} reviewAction={<a href="/rate">Rate it</a>} />,
+      );
+      expect(await screen.findByText(/^Upcoming ·/)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Rate it' })).not.toBeInTheDocument();
     });
 
     it('leaves out the parts Dr. Dieter left empty, and says when the PDF fails', async () => {

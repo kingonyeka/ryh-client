@@ -109,7 +109,7 @@ test('the coaching teaser leads to the coaching page; the stories loop round', a
   await expect(page).toHaveURL('/coaching');
 });
 
-test('the FAQ opens answers and the community button says it is coming soon', async ({ page }) => {
+test('the FAQ opens answers and the closing band links to the community', async ({ page }) => {
   await page.goto('/');
 
   const question = page.getByRole('button', { name: 'Will this replace my medication?' });
@@ -134,11 +134,11 @@ test('the FAQ opens answers and the community button says it is coming soon', as
   );
   await expect.poll(async () => (await faq.boundingBox())?.height).toBe(heightBefore);
 
-  // No community link yet: the button shows but does nothing (user, 2026-12-22).
-  const community = page
-    .getByRole('region', { name: 'Start with what your body is telling you.' })
-    .getByRole('button', { name: /Join our community/ });
-  await expect(community).toHaveAttribute('aria-disabled', 'true');
+  await expect(
+    page
+      .getByRole('region', { name: 'Start with what your body is telling you.' })
+      .getByRole('link', { name: 'Join our community' }),
+  ).toHaveAttribute('href', 'https://community.reclaimyourhealth.us/');
 });
 
 test('the header and footer reach every public page and sign in', async ({ page }) => {

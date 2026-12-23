@@ -17,15 +17,35 @@ export const reportListSchema = z.object({
   reports: z.array(reportBase.extend({ summary: z.string() })),
 });
 
+/** A recommendation the member added to their plan (C·A1 "In your plan", C·A2's settings). */
+export const planScheduleSchema = z.object({
+  planItemId: z.string(),
+  /** ISO weekdays: 1 = Monday … 7 = Sunday. */
+  days: z.array(z.number()),
+  everyDay: z.boolean(),
+  /** "07:00", or null for no reminder. */
+  remindAt: z.string().nullable(),
+  timeZone: z.string(),
+  /** "YYYY-MM-DD" */
+  startsOn: z.string(),
+  /** "YYYY-MM-DD" (the last day), or null: open-ended. */
+  until: z.string().nullable(),
+});
+
 const reportContentSchema = z.object({
   summary: z.string(),
   whatWeFound: z.array(z.object({ title: z.string(), detail: z.string() })),
   plan: z.array(
     z.object({
+      /** Its place in the report ("0"), sent back to add it to the plan. */
+      id: z.string().optional(),
       /** nutrition, activity, sleep, stress, medical or other */
       area: z.string(),
       title: z.string(),
       detail: z.string(),
+      /** "For how long" suggested in weeks (2). */
+      suggestedWeeks: z.number().optional(),
+      inPlan: planScheduleSchema.nullish(),
     }),
   ),
   nextSteps: z.array(z.string()),
@@ -50,3 +70,5 @@ export const reportSchema = reportBase.extend({
 
 export type ReportSummary = z.infer<typeof reportListSchema>['reports'][number];
 export type Report = z.infer<typeof reportSchema>;
+export type ReportPlanItem = Report['content']['plan'][number];
+export type PlanSchedule = z.infer<typeof planScheduleSchema>;

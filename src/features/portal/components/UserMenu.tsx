@@ -9,6 +9,7 @@ import {
   CompassIcon,
   GearIcon,
   LogOutIcon,
+  ScaleIcon,
 } from '@/components/ui/icons';
 import { tourTarget, useTour } from '@/features/tour';
 import { useLogout } from '@/hooks/useLogout';
@@ -29,7 +30,7 @@ const ITEM_CLASSES = cn(
 
 /**
  * "Tolu ▾" in the portal header (P2·45, Frame 18): a menu button (WAI-ARIA pattern) with Profile &
- * Settings, My Calendar, Help & tour and Logout. Esc or a click outside closes it; the arrow keys move between
+ * Settings, My Calendar, My weight journey, Help & tour and Logout. Esc or a click outside closes it; the arrow keys move between
  * items.
  */
 export function UserMenu({ account }: { account: Account }) {
@@ -79,6 +80,16 @@ export function UserMenu({ account }: { account: Account }) {
           >
             <CalendarIcon className="size-5" />
             My Calendar
+          </Link>
+          <Link
+            href={PORTAL_ACTIONS.weight}
+            role="menuitem"
+            tabIndex={-1}
+            onClick={close}
+            className={cn(ITEM_CLASSES, 'text-foreground')}
+          >
+            <ScaleIcon className="size-5" />
+            My weight journey
           </Link>
           <button
             type="button"

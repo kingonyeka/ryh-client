@@ -33,6 +33,11 @@ export type HomeView =
   | { kind: 'new' };
 
 /** The next confirmed consultation that isn't over. */
+/** Home's "How was your visit?": the latest visit that has taken place and isn't rated yet. */
+export function visitToRate({ bookings }: HomeData) {
+  return bookings?.past.find((booking) => booking.canReview && !booking.review);
+}
+
 export function nextBooking({ bookings }: HomeData, now: Date) {
   return bookings?.upcoming.find(
     (booking) => booking.status === CONFIRMED && Date.parse(booking.endsAt) > now.getTime(),

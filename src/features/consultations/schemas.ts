@@ -36,6 +36,9 @@ export const memberBookingSchema = z.object({
   endsAt: z.string(),
   /** null unless the booking is confirmed. */
   visit: visitSchema.nullish(),
+  /** GET /bookings only (past visits): can it be rated, and its rating if it has one. */
+  canReview: z.boolean().optional(),
+  review: z.object({ rating: z.number() }).nullish(),
 });
 
 /**
@@ -68,8 +71,46 @@ export const bookingListSchema = z.object({
   past: z.array(memberBookingSchema),
 });
 
+/**
+ * GET /bookings/:id/prep: "Before your visit" (C·A4). Readings, uploads and weigh-ins tick
+ * themselves from the health record; check-ins and custom tasks are ticked by the member.
+ */
+export const prepTaskSchema = z.object({
+  id: z.string(),
+  /** readings, upload, weigh_in, checkin or custom */
+  kind: z.string(),
+  /** "Log your blood pressure each morning" */
+  label: z.string(),
+  /** readings: which reading ("blood_pressure") and how many. */
+  healthKind: z.string().nullish(),
+  count: z.number().nullish(),
+  /** upload: "YYYY-MM-DD", the day it's wanted by. */
+  dueOn: z.string().nullish(),
+  /** checkin / custom: when it was ticked. */
+  doneAt: z.string().nullish(),
+  progress: z.object({ done: z.number(), of: z.number() }),
+  done: z.boolean(),
+});
+
+export const visitPrepSchema = z.object({
+  bookingId: z.string(),
+  startsAt: z.string(),
+  prep: z
+    .object({
+      /** "What we'll cover" */
+      agenda: z.array(z.string()),
+      note: z.string().nullable(),
+      tasks: z.array(prepTaskSchema),
+      done: z.number(),
+      total: z.number(),
+    })
+    .nullable(),
+});
+
 export type Visit = z.infer<typeof visitSchema>;
 export type MemberBooking = z.infer<typeof memberBookingSchema>;
 export type Intake = z.infer<typeof intakeSchema>;
+export type PrepTask = z.infer<typeof prepTaskSchema>;
+export type VisitPrep = z.infer<typeof visitPrepSchema>;
 export type IntakeQuestion = z.infer<typeof intakeQuestionSchema>;
 export type BookingList = z.infer<typeof bookingListSchema>;

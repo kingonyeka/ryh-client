@@ -11,6 +11,7 @@ import {
   consultationHref,
   GoTo,
   NotFoundAlert,
+  RateStarsCard,
   RetryAlert,
   useMemberBooking,
   visitHref,
@@ -139,6 +140,14 @@ export function CallEndedScreen({ bookingId }: { bookingId: string }) {
           </ol>
         </section>
 
+        {!isStillOn && (
+          <RateStarsCard
+            bookingId={bookingId}
+            title="How was your call?"
+            detail="One tap. It helps us improve."
+            className="mt-6"
+          />
+        )}
         <ButtonLink
           href={HOME_HREF}
           variant={isStillOn ? 'secondary' : 'primary'}

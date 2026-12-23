@@ -15,6 +15,7 @@ import {
   type IconProps,
 } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
+import { PlanItemAction } from '@/features/plan';
 import {
   PLAN_AREAS,
   reportHref,
@@ -24,6 +25,8 @@ import {
 } from '@/features/reports';
 import { formatDay } from '@/lib/dates';
 
+import { useBookings } from '../hooks/useBookings';
+
 /** Where a suggestion can be followed up; follow-ups and labs are arranged by the care team. */
 const SUGGESTION_LINKS: Record<string, { href: string; label: string }> = {
   program: { href: '/coaching', label: 'See the program' },
@@ -32,20 +35,29 @@ const SUGGESTION_LINKS: Record<string, { href: string; label: string }> = {
 
 const ROW_CLASSES = 'rounded-lg bg-surface px-4 py-3.5';
 
-type SectionProps = { icon: ComponentType<IconProps>; title: string; children: ReactNode };
+type SectionProps = {
+  icon: ComponentType<IconProps>;
+  title: string;
+  /** Beside the heading, e.g. "3 of 4 in your plan". */
+  aside?: ReactNode;
+  children: ReactNode;
+};
 
-function Section({ icon: Icon, title, children }: SectionProps) {
+function Section({ icon: Icon, title, aside, children }: SectionProps) {
   return (
     <section aria-label={title}>
-      <h2 className="flex items-center gap-3 text-h3 text-heading">
-        <span
-          aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"
-        >
-          <Icon className="size-4" />
-        </span>
-        {title}
-      </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="flex items-center gap-3 text-h3 text-heading">
+          <span
+            aria-hidden="true"
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700"
+          >
+            <Icon className="size-4" />
+          </span>
+          {title}
+        </h2>
+        {aside}
+      </div>
       <div className="mt-3">{children}</div>
     </section>
   );
@@ -99,32 +111,62 @@ function ReportCard({ report, shortName }: { report: Report; shortName: string }
   );
 }
 
-function Plan({ report: { clinician, content } }: { report: Report }) {
+type PlanProps = { report: Report; shortName: string; nextVisitAt?: string };
+
+function Plan({ report, shortName, nextVisitAt }: PlanProps) {
+  const { clinician, content } = report;
   if (content.plan.length === 0) return null;
+  const added = content.plan.filter((item) => item.inPlan).length;
   return (
-    <Section icon={StethoscopeIcon} title={`${clinician}'s recommendations`}>
+    <Section
+      icon={StethoscopeIcon}
+      title={`${clinician}'s recommendations`}
+      aside={
+        added > 0 && (
+          <p className="rounded-md bg-surface px-2.5 py-1 text-caption font-semibold text-heading">
+            {added} of {content.plan.length} in your plan
+          </p>
+        )
+      }
+    >
       <ol className="flex flex-col gap-3">
-        {content.plan.map(({ area, title, detail }, index) => (
-          <li key={title} className={`${ROW_CLASSES} flex items-center gap-4`}>
-            <span
-              aria-hidden="true"
-              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-deep text-caption font-bold text-on-brand"
+        {content.plan.map((item, index) => {
+          const area = PLAN_AREAS[item.area];
+          return (
+            <li
+              key={item.title}
+              className={`${ROW_CLASSES} flex flex-col gap-3 @3xl:flex-row @3xl:items-center @3xl:gap-6`}
             >
-              {index + 1}
-            </span>
-            <div className="min-w-0">
-              <h3 className="flex flex-wrap items-center gap-2 text-body-lg font-semibold text-heading">
-                {title}
-                {PLAN_AREAS[area] && (
-                  <span className="rounded-md bg-background px-2.5 py-1 text-caption font-semibold text-muted">
-                    {PLAN_AREAS[area].label}
-                  </span>
-                )}
-              </h3>
-              {detail && <p className="mt-1 text-body-sm text-muted">{detail}</p>}
-            </div>
-          </li>
-        ))}
+              <div className="flex min-w-0 flex-1 items-center gap-4">
+                <span
+                  aria-hidden="true"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-deep text-caption font-bold text-on-brand"
+                >
+                  {index + 1}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="flex flex-wrap items-center gap-2 text-body-lg font-semibold text-heading">
+                    {item.title}
+                    {area && (
+                      <span className="rounded-md bg-background px-2.5 py-1 text-caption font-semibold text-muted">
+                        {area.label}
+                      </span>
+                    )}
+                  </h3>
+                  {item.detail && <p className="mt-1 text-body-sm text-muted">{item.detail}</p>}
+                </div>
+              </div>
+              <div className="pl-11 @3xl:pl-0">
+                <PlanItemAction
+                  reportId={report.id}
+                  item={item}
+                  source={`Recommended by ${clinician} · ${shortName}`}
+                  nextVisitAt={nextVisitAt}
+                />
+              </div>
+            </li>
+          );
+        })}
       </ol>
     </Section>
   );
@@ -198,6 +240,9 @@ function Notes({ report: { content } }: { report: Report }) {
 /** C·A1 under the title: the report and what's in it. */
 export function VisitReport({ reportId, shortName }: { reportId: string; shortName: string }) {
   const report = useReport(reportId);
+  // "Until my next visit" in Add to my plan needs one booked.
+  const bookings = useBookings();
+  const nextVisitAt = bookings.data?.upcoming.find((item) => item.status === 'confirmed')?.startsAt;
 
   if (report.isPending) {
     return (
@@ -227,7 +272,7 @@ export function VisitReport({ reportId, shortName }: { reportId: string; shortNa
   return (
     <>
       <ReportCard report={report.data} shortName={shortName} />
-      <Plan report={report.data} />
+      <Plan report={report.data} shortName={shortName} nextVisitAt={nextVisitAt} />
       <Findings report={report.data} />
       <Suggestions report={report.data} />
       <Notes report={report.data} />

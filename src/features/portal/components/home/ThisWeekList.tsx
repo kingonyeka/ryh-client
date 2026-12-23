@@ -1,7 +1,16 @@
+'use client';
+
 import Link from 'next/link';
 
 import { Badge } from '@/components/ui/Badge';
 import { CheckIcon, ArrowRightIcon } from '@/components/ui/icons';
+import {
+  PlanTodoItems,
+  TickError,
+  TODAY_ID,
+  usePlanTodos,
+  useScrollToToday,
+} from '@/features/plan';
 import { cn } from '@/lib/utils';
 
 import { taskDetail } from '../../home-copy';
@@ -12,14 +21,21 @@ const TITLE_ID = 'this-week-title';
 /**
  * D·01b "Today & this week": the program's tasks. They tick themselves as the member watches,
  * attends and submits, so these are marks, not checkboxes; each row opens its task (newest fixes).
+ * Today's to-dos from the member's plan follow, with real checkboxes.
  */
 export function ThisWeekList({ tasks, now }: { tasks: readonly WeekTaskRow[]; now: Date }) {
-  const done = tasks.filter((task) => task.done).length;
+  const plan = usePlanTodos();
+  const ref = useScrollToToday(plan.todos.length > 0);
+  const done =
+    tasks.filter((task) => task.done).length + plan.todos.filter((todo) => todo.done).length;
+  const total = tasks.length + plan.todos.length;
 
   return (
     <section
+      ref={ref}
+      id={TODAY_ID}
       aria-labelledby={TITLE_ID}
-      className="min-w-0 rounded-lg border border-border bg-background p-5 md:p-6"
+      className="min-w-0 scroll-mt-24 rounded-lg border border-border bg-background p-5 md:p-6"
     >
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -29,7 +45,7 @@ export function ThisWeekList({ tasks, now }: { tasks: readonly WeekTaskRow[]; no
           <p className="mt-1 text-caption text-muted">Everything from your program, in one list</p>
         </div>
         <Badge tone="success" className="rounded-full px-3 py-1 font-semibold">
-          {done} of {tasks.length} done
+          {done} of {total} done
         </Badge>
       </div>
       <ul className="mt-4 flex flex-col gap-3">
@@ -70,7 +86,9 @@ export function ThisWeekList({ tasks, now }: { tasks: readonly WeekTaskRow[]; no
             </Link>
           </li>
         ))}
+        <PlanTodoItems todos={plan.todos} onTick={plan.onTick} />
       </ul>
+      {plan.isTickError && <TickError />}
     </section>
   );
 }

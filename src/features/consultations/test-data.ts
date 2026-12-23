@@ -1,5 +1,5 @@
 // Test-only consultations shaped like GET /v1/bookings (references/api-reference.md).
-import type { Intake, MemberBooking, Visit } from './schemas';
+import type { Intake, MemberBooking, PrepTask, Visit, VisitPrep } from './schemas';
 
 const MINUTE_MS = 60_000;
 const WAITING_ROOM_MINUTES = 15;
@@ -86,5 +86,69 @@ export function makeIntake(overrides: Partial<Intake> = {}): Intake {
       },
     ],
     ...overrides,
+  };
+}
+
+export function makePrepTask(overrides: Partial<PrepTask> = {}): PrepTask {
+  return {
+    id: 'task-1',
+    kind: 'readings',
+    label: 'Log your blood pressure each morning',
+    healthKind: 'blood_pressure',
+    count: 7,
+    dueOn: null,
+    doneAt: null,
+    progress: { done: 7, of: 7 },
+    done: true,
+    ...overrides,
+  };
+}
+
+/** GET /bookings/:id/prep (shapes from the backend's prep.service.ts): one of each kind of task. */
+export function makePrep(
+  bookingId: string,
+  startsAt: string,
+  tasks: PrepTask[] = [
+    makePrepTask(),
+    makePrepTask({
+      id: 'task-2',
+      kind: 'upload',
+      label: 'Upload your fasting blood test',
+      healthKind: null,
+      count: null,
+      dueOn: new Date(Date.parse(startsAt) - 3 * DAY_MS).toISOString().slice(0, 10),
+      progress: { done: 0, of: 1 },
+      done: false,
+    }),
+    makePrepTask({
+      id: 'task-3',
+      kind: 'weigh_in',
+      label: 'Weigh in on the morning of your visit',
+      healthKind: null,
+      count: null,
+      progress: { done: 0, of: 1 },
+      done: false,
+    }),
+    makePrepTask({
+      id: 'task-4',
+      kind: 'checkin',
+      label: 'Write down how you feel after lunch',
+      healthKind: null,
+      count: null,
+      progress: { done: 0, of: 1 },
+      done: false,
+    }),
+  ],
+): VisitPrep {
+  return {
+    bookingId,
+    startsAt,
+    prep: {
+      agenda: ['Your blood-pressure readings', 'HbA1c recheck', 'Weight and waist trend'],
+      note: 'Based on your last visit and your plan.',
+      tasks,
+      done: tasks.filter((task) => task.done).length,
+      total: tasks.length,
+    },
   };
 }

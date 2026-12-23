@@ -58,6 +58,10 @@ describe('UserMenu', () => {
       'href',
       '/calendar',
     );
+    expect(screen.getByRole('menuitem', { name: 'My weight journey' })).toHaveAttribute(
+      'href',
+      '/progress/weight',
+    );
     expect(screen.getByRole('menuitem', { name: 'Logout' })).toBeVisible();
   });
 
@@ -73,6 +77,8 @@ describe('UserMenu', () => {
 
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'My Calendar' })).toHaveFocus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'My weight journey' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'Help & tour' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');

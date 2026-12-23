@@ -8,7 +8,7 @@ import {
 } from '@/features/enrollment/test-data';
 import { makeReport, makeReportSummary } from '@/features/reports/test-data';
 
-import { makeIntake, makeMemberBooking } from './test-data';
+import { makeIntake, makeMemberBooking, makePrep } from './test-data';
 
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -55,6 +55,8 @@ export function consultationAnswers(now: Date): Record<string, unknown> {
     '/bookings/bk-cancelled': cancelled,
     [`/bookings/${NEXT_ID}/intake`]: makeIntake(),
     '/bookings/bk-later/intake': makeIntake({ questions: [] }),
+    [`/bookings/${NEXT_ID}/prep`]: makePrep(NEXT_ID, next.startsAt),
+    '/bookings/bk-later/prep': { bookingId: 'bk-later', startsAt: later.startsAt, prep: null },
     '/reports': { reports: [makeReportSummary(published)] },
     '/reports/rep-1': makeReport(published),
     '/coaching/me': makeMe({

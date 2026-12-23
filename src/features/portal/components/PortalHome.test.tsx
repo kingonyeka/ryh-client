@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { api, apiBlob, ApiError } from '@/lib/api-client';
 import { ACCOUNT_QUERY_KEY, getCurrentAccount, setAccessToken } from '@/lib/auth';
 import { saveFile } from '@/lib/save-file';
+import { makeMemberBooking } from '@/features/consultations/test-data';
+import { makePlan, makePlanTodo } from '@/features/plan/test-data';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
@@ -272,6 +274,23 @@ describe('PortalHome', () => {
     expect(screen.queryByText('Recommended for you')).not.toBeInTheDocument();
   });
 
+  it("adds today's plan to-dos to the program's list, and ticks them (D·01)", async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await renderHome(
+      { ...visitSoonAnswers(NOW), '/plan': makePlan([makePlanTodo({ done: false })]) },
+      'Good morning, Jane',
+    );
+
+    const today = screen.getByRole('region', { name: 'Today & this week' });
+    expect(await within(today).findByText('1 of 5 done')).toBeVisible();
+    expect(within(today).getByText('Your plan · 7:00 AM')).toBeVisible();
+    await user.click(within(today).getByRole('checkbox', { name: /Lights out by 10:30 PM/ }));
+    expect(mockApi).toHaveBeenCalledWith('/plan/items/plan-1/done', {
+      method: 'POST',
+      body: { date: '2026-12-24', done: true },
+    });
+  });
+
   it("leads with today's live class (D·01b)", async () => {
     await renderHome(liveClassAnswers(NOW), 'Good morning, Jane');
 
@@ -358,6 +377,37 @@ describe('PortalHome', () => {
 
       expect(await screen.findByText("We couldn't download your certificate")).toBeVisible();
     });
+  });
+
+  it('asks how the last visit went, and shows the plan on its own (not designed)', async () => {
+    const answers = returningAnswers(NOW);
+    const past = makeMemberBooking({
+      id: 'bk-done',
+      startsAt: new Date(NOW.getTime() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+      canReview: true,
+      review: null,
+    });
+    await renderHome(
+      { ...answers, '/bookings': { upcoming: [], past: [past] }, '/plan': makePlan() },
+      'Good morning, Jane',
+    );
+
+    const rate = screen.getByRole('region', { name: 'How was your visit?' });
+    expect(rate).toHaveTextContent('Fit Consultation with Dr. Dieter · Fri 20 Nov');
+    expect(within(rate).getByRole('link', { name: 'Rate it 5 stars' })).toHaveAttribute(
+      'href',
+      '/consultations/bk-done/review?stars=5',
+    );
+    expect(await screen.findByRole('region', { name: 'Today' })).toHaveTextContent('0 of 1 done');
+  });
+
+  it('leaves the question out once the visit is rated', async () => {
+    const past = makeMemberBooking({ canReview: true, review: { rating: 4 } });
+    await renderHome(
+      { ...returningAnswers(NOW), '/bookings': { upcoming: [], past: [past] } },
+      'Good morning, Jane',
+    );
+    expect(screen.queryByRole('region', { name: 'How was your visit?' })).not.toBeInTheDocument();
   });
 
   it('invites someone with only past consultations to book again', async () => {
