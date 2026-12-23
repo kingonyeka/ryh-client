@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { CTA_ROUTES } from '../../constants';
 import { AboutPage } from './AboutPage';
 
 describe('AboutPage', () => {
@@ -71,11 +72,35 @@ describe('AboutPage', () => {
     expect(story.getByRole('img', { name: /Dr. Dieter in 2019/ })).toBeVisible();
   });
 
-  it('lists the values, credentials and how we work', () => {
+  it('introduces Dr. Dieter with his facts, his approach and where to go next', () => {
+    render(<AboutPage />);
+    const physician = within(screen.getByRole('region', { name: 'Dr. Dieter Wefuan, MD' }));
+
+    expect(physician.getByRole('img', { name: '5 out of 5 stars' })).toBeVisible();
+    expect(physician.getByText('4.9 from members')).toBeVisible();
+    expect(physician.getByText('The Stubborn Weight Doctor')).toBeVisible();
+    const facts = physician.getAllByRole('listitem');
+    expect(facts.map((fact) => fact.textContent)).toEqual([
+      '2×TwiceBoard-certifiedInternal medicine & pediatrics',
+      '16+Years in medicineAdults and families',
+      'WeeklyLive group coachingLed by Dr. Dieter himself',
+      'Fort WorthTexasConsultations are online',
+    ]);
+    expect(physician.getByText(/^His approach:/)).toBeVisible();
+    expect(physician.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
+      'href',
+      CTA_ROUTES.book,
+    );
+    expect(physician.getByRole('link', { name: 'Watch his free lesson' })).toHaveAttribute(
+      'href',
+      '/courses',
+    );
+  });
+
+  it('lists the values and how we work', () => {
     render(<AboutPage />);
 
     expect(screen.getByRole('heading', { level: 3, name: 'People, not numbers' })).toBeVisible();
-    expect(screen.getByText('16+ years in medicine · Fort Worth, Texas')).toBeVisible();
     expect(
       screen.getByRole('heading', { level: 3, name: 'Education, not diagnosis' }),
     ).toBeVisible();
