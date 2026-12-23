@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { PageEntrance } from '@/components/ui/PageEntrance';
+import { ChelseaWidget } from '@/features/chelsea';
 import { loadSocialLinks, MarketingFooter, MarketingHeader } from '@/features/landing';
 import { AnnouncementBar } from '@/features/platform';
 
@@ -17,6 +18,7 @@ export default async function MarketingLayout({ children }: Readonly<{ children:
       <MarketingHeader />
       <PageEntrance className="flex flex-1 flex-col">{children}</PageEntrance>
       <MarketingFooter socials={socials} />
+      <ChelseaWidget audience="visitor" />
     </div>
   );
 }
