@@ -386,7 +386,11 @@ test('a member joins the live class, chats, leaves and rates it', async ({ page 
   await page.getByRole('button', { name: 'Leave class' }).click();
   await expect(page).toHaveURL('/learn/coaching/classes/ses-6/ended');
   await expect(page.getByRole('heading', { level: 1, name: /Thanks for joining/ })).toBeVisible();
-  await page.getByRole('radio', { name: '5 stars' }).check({ force: true });
+  // Click the drawn star, as a person would: forcing a click on the hidden radio could land on
+  // whatever is drawn over it and be lost.
+  const fiveStars = page.getByRole('radio', { name: '5 stars' });
+  await page.locator('label').filter({ has: fiveStars }).click();
+  await expect(fiveStars).toBeChecked();
   await expect(page.getByText(/your rating helps/)).toBeVisible();
 });
 

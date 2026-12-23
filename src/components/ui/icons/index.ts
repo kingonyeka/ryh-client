@@ -52,6 +52,7 @@ export { MessageIcon } from './MessageIcon';
 export { MicIcon } from './MicIcon';
 export { MicOffIcon } from './MicOffIcon';
 export { MinusIcon } from './MinusIcon';
+export { MoreSquareIcon } from './MoreSquareIcon';
 export { PaperclipIcon } from './PaperclipIcon';
 export { PartyPopperIcon } from './PartyPopperIcon';
 export { PauseIcon } from './PauseIcon';

@@ -60,21 +60,28 @@ export function AboutHero() {
             ENTRANCE_CLASS,
           )}
         >
-          <div className="absolute top-0 right-0 aspect-21/26 w-3/4 overflow-hidden rounded-3xl">
-            <Image
-              placeholder="blur"
-              src={doctorImage}
-              alt={ABOUT_HERO.doctorImageAlt}
-              fill
-              preload
-              sizes="(min-width: 75rem) 26rem, 75vw"
-              className="object-cover object-top"
-            />
-            <p className="absolute right-6 bottom-6 flex flex-col rounded-lg bg-background px-4 py-4">
-              <span className="text-body-md font-semibold text-foreground">
+          <div className="absolute top-0 right-0 aspect-21/26 w-3/4">
+            <div className="absolute inset-0 overflow-hidden rounded-3xl">
+              <Image
+                placeholder="blur"
+                src={doctorImage}
+                alt={ABOUT_HERO.doctorImageAlt}
+                fill
+                preload
+                sizes="(min-width: 75rem) 26rem, 75vw"
+                className="object-cover object-top"
+              />
+            </div>
+            {/* Above the group photo, so the name is never covered. On phones the card is wider
+                than the room beside that photo: it's a little smaller and sits further right, just
+                past the photo's edge; from 640px it's inside the photo's corner as drawn. */}
+            <p className="absolute -right-3 bottom-6 z-10 flex flex-col rounded-lg bg-background px-3 py-2 sm:right-6 sm:p-4">
+              <span className="text-body-compact font-semibold whitespace-nowrap text-foreground sm:text-body-md">
                 {ABOUT_HERO.doctorName}
               </span>
-              <span className="mt-1 text-caption text-muted">{ABOUT_HERO.doctorRole}</span>
+              <span className="text-caption whitespace-nowrap text-muted sm:mt-1">
+                {ABOUT_HERO.doctorRole}
+              </span>
             </p>
           </div>
           {/* Framed in the page colour, so it looks cut into the photo behind it. */}
