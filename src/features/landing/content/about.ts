@@ -105,7 +105,7 @@ const PHYSICIAN_STATS: readonly PhysicianStat[] = [
   {
     icon: 'group',
     value: 'Weekly',
-    label: 'Live group coaching',
+    label: 'Live group meetings',
     detail: 'Led by Dr. Dieter himself',
   },
   { icon: 'place', value: 'Fort Worth', label: 'Texas', detail: 'Consultations are online' },
@@ -116,12 +116,10 @@ export const ABOUT_PHYSICIAN = {
   title: 'Dr. Dieter Wefuan, MD',
   description:
     'A dual board-certified physician in internal medicine and pediatrics with 16+ years in medicine, based in Fort Worth, Texas. Known as The Stubborn Weight Doctor, Dr. Dieter leads every live group coaching session.',
-  /** The pill on the photo: fixed copy as drawn (user, 2026-12-23). */
-  rating: { stars: 5, text: '4.9 from members' },
   badge: { title: 'The Stubborn Weight Doctor', detail: 'Dual board-certified physician' },
   stats: PHYSICIAN_STATS,
   approach:
-    'His approach: understand why your body is holding on to weight, then change the few things that matter most.',
+    'His approach: understand why we are sick, then investigate, and recommend gradual lifestyle changes for improved health and wellbeing.',
   bookCta: 'Book a consultation',
   lessonCta: 'Watch his free lesson',
   imageAlt: 'Dr. Dieter Wefuan in navy Reclaim scrubs, arms folded, smiling',
@@ -156,8 +154,11 @@ export const ABOUT_HOW_WE_WORK = {
 
 export const ABOUT_CTA = {
   title: 'Ready to understand your body?',
+  description:
+    "Take the free 2-minute assessment. We'll point you to the right next step: a consultation, a self-paced course or the 12-week program.",
   assessmentCta: 'Take the free assessment',
-  contactCta: 'Contact us',
+  /** Goes to the Contact page (user, 2026-12-24). */
+  contactCta: 'Talk to the care team',
 } as const;
 
 /** The physician section's id: "Meet Dr. Dieter" and the footer's "Our physician" jump to it. */

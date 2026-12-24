@@ -268,7 +268,7 @@ test('the landing page leads from its courses to the full catalogue', async ({ p
 
 test('the pages point people to contact and to the privacy notice', async ({ page }) => {
   await page.goto('/about');
-  await page.getByRole('main').getByRole('link', { name: 'Contact us' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Talk to the care team' }).click();
   await expectOn(page, '/contact');
 
   await page.getByRole('link', { name: 'privacy notice' }).click();

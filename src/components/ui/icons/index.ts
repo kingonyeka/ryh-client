@@ -70,6 +70,7 @@ export { SearchIcon } from './SearchIcon';
 export { SendIcon } from './SendIcon';
 export { ShieldIcon } from './ShieldIcon';
 export { SignalIcon } from './SignalIcon';
+export { SparkleIcon } from './SparkleIcon';
 export { SpinnerIcon } from './SpinnerIcon';
 export { StarIcon } from './StarIcon';
 export { StethoscopeIcon } from './StethoscopeIcon';

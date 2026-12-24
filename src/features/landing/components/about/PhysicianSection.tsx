@@ -13,7 +13,6 @@ import {
   UsersIcon,
   type IconProps,
 } from '@/components/ui/icons';
-import { StarRating } from '@/components/ui/StarRating';
 
 import { CTA_ROUTES, MARKETING_ROUTES } from '../../constants';
 import { ABOUT_PHYSICIAN, PHYSICIAN_SECTION_ID, type PhysicianStat } from '../../content/about';
@@ -27,9 +26,9 @@ const STAT_ICONS: Record<PhysicianStat['icon'], ComponentType<IconProps>> = {
   place: MapPinIcon,
 };
 
-/** The photo, with the members' rating and "The Stubborn Weight Doctor" laid over its edges. */
+/** The photo, with "The Stubborn Weight Doctor" laid over its edge. */
 function PhysicianPhoto() {
-  const { rating, badge } = ABOUT_PHYSICIAN;
+  const { badge } = ABOUT_PHYSICIAN;
   return (
     <div data-reveal className="relative w-full max-w-105 shrink-0">
       <div className="relative aspect-21/25 overflow-hidden rounded-2xl">
@@ -42,11 +41,7 @@ function PhysicianPhoto() {
           className="object-cover object-top"
         />
       </div>
-      {/* Inside the photo on small screens; over its edges where there's room around it. */}
-      <p className="absolute top-8 right-4 flex items-center gap-3 rounded-lg bg-background px-4 py-2 shadow-raised lg:-right-6">
-        <StarRating rating={rating.stars} className="text-primary" />
-        <span className="text-caption font-medium text-foreground">{rating.text}</span>
-      </p>
+      {/* Inside the photo on small screens; over its edge where there's room around it. */}
       <p className="absolute bottom-9 left-4 flex items-center gap-3 rounded-lg bg-background px-4 py-3 shadow-raised lg:-left-7">
         <span
           aria-hidden="true"
