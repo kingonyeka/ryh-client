@@ -73,11 +73,11 @@ describe('CalendarScreen', () => {
     const todayCell = cells.find((cell) => cell.getAttribute('aria-current') === 'date');
     expect(todayCell).toHaveTextContent(`${longDay(TODAY)}, today`);
     expect(todayCell).toHaveTextContent('1 PM · W3 live class');
-    expect(
-      within(within(region).getByRole('table')).getByRole('link', {
-        name: '11:30 AM · Fit Consultation',
-      }),
-    ).toHaveAttribute('href', '/consultations/bk-next');
+    // The past one shows in the grid's December days at the same time: pick by its address.
+    const visits = within(within(region).getByRole('table')).getAllByRole('link', {
+      name: '11 AM · Fit Consultation',
+    });
+    expect(visits.map((link) => link.getAttribute('href'))).toContain('/consultations/bk-next');
 
     const today = screen.getByRole('region', { name: 'Today' });
     expect(today).toHaveTextContent('Tuesday, 12 January');

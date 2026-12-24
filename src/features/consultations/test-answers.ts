@@ -25,7 +25,9 @@ const STRATEGY = {
 /** Two booked, one done with its report, one cancelled; week 3 of the program, class today. */
 export function consultationAnswers(now: Date): Record<string, unknown> {
   const at = (ms: number) => new Date(now.getTime() + ms).toISOString();
-  const next = makeMemberBooking({ id: NEXT_ID, startsAt: at(9 * DAY_MS + 30 * MINUTE_MS) });
+  // Exactly 9 days ahead, so it's 9 calendar days away whatever the time of day (with 30 minutes
+  // more it was 10 days away when the tests ran in the half hour before midnight).
+  const next = makeMemberBooking({ id: NEXT_ID, startsAt: at(9 * DAY_MS) });
   const later = makeMemberBooking({
     id: 'bk-later',
     startsAt: at(37 * DAY_MS),
