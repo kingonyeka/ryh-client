@@ -121,7 +121,7 @@ export function MobileMenu() {
         ref={panelRef}
         id={panelId}
         hidden={!isOpen}
-        className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-surface px-6 pt-2 pb-6 shadow-raised md:px-8"
+        className="absolute inset-x-0 top-full z-50 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-surface px-6 pt-2 pb-6 shadow-raised md:px-10"
       >
         {isOpen && (
           <>

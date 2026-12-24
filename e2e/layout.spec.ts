@@ -163,3 +163,27 @@ test('billing history stacks its rows until the card is wide enough for the tabl
   );
   expect(fits).toBe(true);
 });
+
+/** The left edge of the header's logo and of the page's h1, in px. */
+async function edges(page: Page) {
+  const logo = await page.locator('header a').first().boundingBox();
+  const title = await page.getByRole('heading', { level: 1 }).first().boundingBox();
+  return [Math.round(logo?.x ?? -1), Math.round(title?.x ?? -2)];
+}
+
+test('the header lines up with the page, on the site and in the portal', async ({ page }) => {
+  for (const width of [1024, 1440, 2560]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ['/', '/about', '/courses']) {
+      await page.goto(path);
+      const [logo, title] = await edges(page);
+      expect(logo, `${path} at ${width}px`).toBe(title);
+    }
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openSignedIn(page, '/home');
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome, Jane' })).toBeVisible();
+  const [logo, title] = await edges(page);
+  expect(logo).toBe(title);
+});

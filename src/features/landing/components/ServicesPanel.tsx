@@ -96,7 +96,7 @@ export function ServicesPanel({ from, onNavigate }: ServicesPanelProps) {
 
   return (
     <>
-      <div className="px-12 py-8 xl:px-page xl:py-10">
+      <div className="px-page py-8 xl:py-10">
         <p className="flex items-baseline gap-3">
           <span className="text-eyebrow text-primary uppercase">{eyebrow}</span>
           <span className="text-body-sm text-muted">{intro}</span>
@@ -142,7 +142,7 @@ export function ServicesPanel({ from, onNavigate }: ServicesPanelProps) {
         </div>
       </div>
       <div className="bg-surface">
-        <div className="flex items-center justify-between gap-6 px-12 py-3 text-body-sm text-muted xl:px-page">
+        <div className="flex items-center justify-between gap-6 px-page py-3 text-body-sm text-muted">
           <ul className="flex gap-6">
             <li className="flex items-center gap-2">
               <VideoIcon className="size-4" />

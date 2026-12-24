@@ -14,8 +14,8 @@ import { MobileMenu } from './MobileMenu';
 export function MarketingHeader() {
   return (
     <header className="sticky top-0 z-40 shrink-0 bg-surface">
-      {/* Full width with the dashboard header's padding and height (user), so both line up. */}
-      <div className="flex h-18 items-center justify-between gap-6 px-6 md:px-8 lg:px-12">
+      {/* On the page's side margin, so the logo and buttons line up with the page (user). */}
+      <div className="flex h-18 items-center justify-between gap-6 px-6 md:px-10 lg:px-page">
         <Logo variant="dark" className="h-8 lg:h-10" />
         <div className="hidden lg:block">
           <MarketingNav />
