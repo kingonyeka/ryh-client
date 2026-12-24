@@ -95,3 +95,32 @@ test('a guest answers first, then logs in without answering again', async ({ pag
   await expect(page).toHaveURL('/enroll/cohort');
   await expect(page.getByRole('radio', { name: /Mon, Jan 11, 2027/ })).toBeVisible();
 });
+
+test('Back returns to the page that opened the check', async ({ page }) => {
+  await mockIdentityApi(page);
+  await mockCoachingApi(page);
+  await page.goto('/coaching');
+  await page
+    .getByRole('complementary', { name: 'Next cohort' })
+    .getByRole('link', { name: /^Join the .+ cohort$/ })
+    .click();
+
+  // Signed out: the start dates send them to the check, which keeps where they came from.
+  await expect(page).toHaveURL('/enroll/check?from=%2Fcoaching');
+  await expect(heading(page, 'Before you start: a few things about you')).toBeVisible();
+  await page.getByRole('link', { name: 'Answer the questions' }).click();
+  await expect(heading(page, 'What is your sex?')).toBeVisible();
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(page).toHaveURL('/enroll/check?from=%2Fcoaching');
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(page).toHaveURL('/coaching');
+});
+
+test('Back goes to the program on Choose when nothing opened the check', async ({ page }) => {
+  await mockIdentityApi(page);
+  await mockCoachingApi(page);
+  await page.goto('/enroll/check');
+  await expect(heading(page, 'Before you start: a few things about you')).toBeVisible();
+  await page.getByRole('link', { name: 'Back' }).click();
+  await expect(page).toHaveURL('/book?option=reset');
+});

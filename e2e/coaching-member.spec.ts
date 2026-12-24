@@ -155,7 +155,7 @@ test('someone outside the program sees the next cohort and how to join', async (
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Choose your start date' })).toHaveAttribute(
     'href',
-    '/enroll/check',
+    '/enroll/check?from=%2Flearn%2Fcoaching',
   );
 
   // The tabs are for members only.

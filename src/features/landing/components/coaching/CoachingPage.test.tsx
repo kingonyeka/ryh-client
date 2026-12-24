@@ -27,7 +27,7 @@ describe('CoachingPage', () => {
     expect(screen.queryByRole('link', { name: /Book a Fit Consultation/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Join the January cohort' })).toHaveAttribute(
       'href',
-      '/enroll/cohort',
+      '/enroll/cohort?from=%2Fcoaching',
     );
   });
 

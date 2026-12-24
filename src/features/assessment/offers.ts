@@ -1,8 +1,13 @@
+import { withFrom } from '@/lib/next-path';
+
+import { PROFILE_HREF } from './questions';
+
 // What the profile says about each product it can recommend (P2·10A/B/C). The API sends the
 // title, blurb and reasons; the rest is the frames' copy, keyed by the commerce slug.
 
 export const COURSES_HREF = '/courses';
-export const ENROLL_HREF = '/enroll/cohort';
+/** "Enroll in the Reset": its Back returns to the profile. */
+export const ENROLL_HREF = withFrom('/enroll/cohort', PROFILE_HREF);
 export const MASTERCLASS_SLUG = 'metabolism-masterclass';
 export const RESET_SLUG = '12-week-reset';
 

@@ -99,7 +99,7 @@ describe('Coaching before joining', () => {
     expect(hero).toHaveTextContent('Next cohort starts Mon 11 Jan 2027 · 4 of 15 places left');
     expect(within(hero).getByRole('link', { name: 'Join the next cohort' })).toHaveAttribute(
       'href',
-      '/enroll/check',
+      '/enroll/check?from=%2Flearn%2Fcoaching',
     );
     expect(within(hero).getByRole('link', { name: 'See a sample week' })).toHaveAttribute(
       'href',
@@ -120,7 +120,7 @@ describe('Coaching before joining', () => {
     expect(next).toHaveTextContent('Save $150 paying in full');
     expect(within(next).getByRole('link', { name: 'Choose your start date' })).toHaveAttribute(
       'href',
-      '/enroll/check',
+      '/enroll/check?from=%2Flearn%2Fcoaching',
     );
     expect(screen.getByRole('region', { name: 'Other start dates' })).toHaveTextContent(
       'Mon 8 Feb 2027Wednesdays · 12:00 PM ET9 left',

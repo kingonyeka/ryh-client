@@ -7,9 +7,11 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useAccount } from '@/hooks/useAccount';
+import { FROM_PARAM, withFrom } from '@/lib/next-path';
 
 import {
   BACK_TO_OPTIONS,
+  enrollOrigin,
   ENROLL_ROUTES,
   SAFETY_CHECK,
   SAFETY_STEP_PARAM,
@@ -83,10 +85,13 @@ const forgetPending = { onSuccess: () => setPendingAnswers(null) };
  * `/enroll/check` (SC2·01–08): one safety question at a time, before a place in the program can be
  * held. The question is in the URL, so the browser's Back works; the answers never are. Guests
  * answer first and sign up after (user, 2026-12-17); their answers are then sent for the member.
+ * `?from=` is the page that opened the check: every step keeps it, so Back can return there.
  */
 export function SafetyCheckScreen() {
   const router = useRouter();
-  const stepId = useSearchParams().get(SAFETY_STEP_PARAM);
+  const searchParams = useSearchParams();
+  const stepId = searchParams.get(SAFETY_STEP_PARAM);
+  const from = enrollOrigin(searchParams.get(FROM_PARAM));
   const account = useAccount();
   const isMember = Boolean(account.data);
   const screening = useScreening(isMember);
@@ -115,8 +120,8 @@ export function SafetyCheckScreen() {
   // A pass from before goes straight on to the start dates; one just now gets its own screen.
   const hasPassedBefore = status === 'passed' && submit.isIdle;
   useEffect(() => {
-    if (hasPassedBefore) router.replace(ENROLL_ROUTES.cohort);
-  }, [hasPassedBefore, router]);
+    if (hasPassedBefore) router.replace(withFrom(ENROLL_ROUTES.cohort, from));
+  }, [hasPassedBefore, router, from]);
 
   if (account.isLoadingError || screening.isLoadingError) {
     const failed = account.isLoadingError ? account : screening;
@@ -145,7 +150,8 @@ export function SafetyCheckScreen() {
   const lastStep = steps.at(-1);
   // Their answers are gone after a refresh: Back then leaves the check.
   const canReview = canOpen(steps, steps.length, sex, answers);
-  const resultBack = canReview && lastStep ? safetyStepHref(lastStep.id) : BACK_TO_OPTIONS;
+  const resultBack =
+    canReview && lastStep ? safetyStepHref(lastStep.id, from) : (from ?? BACK_TO_OPTIONS);
 
   // Guests who come back to the check in the same tab see how it went.
   const showsResult = stepId === RESULT_STEP || (!stepId && isGuest && pending !== null);
@@ -156,13 +162,15 @@ export function SafetyCheckScreen() {
         sections={canReview ? steps.map(({ section }) => section) : []}
         isGuest={isGuest}
         backHref={resultBack}
+        from={from}
       />
     );
   }
 
   const index = steps.findIndex(({ id }) => id === stepId);
   const step = steps[index];
-  if (!step || !canOpen(steps, index, sex, answers)) return <SafetyIntro isGuest={isGuest} />;
+  if (!step || !canOpen(steps, index, sex, answers))
+    return <SafetyIntro isGuest={isGuest} from={from} />;
 
   const { key } = step;
   const answer = key === undefined ? undefined : answers[key];
@@ -178,7 +186,7 @@ export function SafetyCheckScreen() {
   function handleContinue() {
     const next = steps[index + 1];
     if (next) {
-      router.push(safetyStepHref(next.id));
+      router.push(safetyStepHref(next.id, from));
       return;
     }
     const sent = answersToSend(answers, apiQuestions);
@@ -190,7 +198,7 @@ export function SafetyCheckScreen() {
           setPendingAnswers(kept);
           setPending(kept);
         }
-        router.push(safetyStepHref(RESULT_STEP));
+        router.push(safetyStepHref(RESULT_STEP, from));
       },
     });
   }
@@ -203,7 +211,7 @@ export function SafetyCheckScreen() {
       total={steps.length}
       value={step.id === SEX_STEP ? sex : yesNo}
       onChange={handleChange}
-      backHref={previous ? safetyStepHref(previous.id) : ENROLL_ROUTES.check}
+      backHref={previous ? safetyStepHref(previous.id, from) : withFrom(ENROLL_ROUTES.check, from)}
       isSending={submit.isPending}
       hasFailed={submit.isError}
       onContinue={handleContinue}

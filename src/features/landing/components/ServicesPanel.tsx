@@ -83,9 +83,15 @@ function ServiceCard({ service, onNavigate }: ServiceCardProps) {
 }
 
 /** WEB·S1: the three services, the assessment for anyone unsure, and how it works. */
-export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
+type ServicesPanelProps = {
+  /** The page the menu is open on: "Join the program"'s Back returns there. */
+  from: string;
+  onNavigate: () => void;
+};
+
+export function ServicesPanel({ from, onNavigate }: ServicesPanelProps) {
   // Only ever rendered after a click, so today's date can't differ from the server's.
-  const [services] = useState(() => getServices(getNextCohort(new Date())));
+  const [services] = useState(() => getServices(getNextCohort(new Date()), from));
   const { eyebrow, intro, help, facts, contact } = SERVICES_MENU;
 
   return (

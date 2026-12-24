@@ -177,6 +177,52 @@ describe('SafetyCheckScreen', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('keeps the page that opened the check, so every Back can return there', async () => {
+    mockUrl.query = 'from=%2Fcoaching';
+    renderWithClient(<SafetyCheckScreen />);
+    await intro();
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/coaching');
+
+    await start('Female');
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      '/enroll/check?step=sex&from=%2Fcoaching',
+    );
+    await answer(UNDER_18, 'No');
+    await answer(EATING, 'No');
+    await answer(SURGERY, 'No');
+
+    expect(await heading("You're all set")).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      '/enroll/check?step=surgery&from=%2Fcoaching',
+    );
+    expect(screen.getByRole('link', { name: 'Pick your start date' })).toHaveAttribute(
+      'href',
+      '/enroll/cohort?from=%2Fcoaching',
+    );
+  });
+
+  it('keeps it when a member who already passed goes straight on', async () => {
+    mockUrl.query = 'from=%2Flearn%2Fcoaching';
+    jest.mocked(getScreening).mockResolvedValue(makeScreening());
+    renderWithClient(<SafetyCheckScreen />);
+
+    await waitFor(() =>
+      expect(mockReplace).toHaveBeenCalledWith('/enroll/cohort?from=%2Flearn%2Fcoaching'),
+    );
+  });
+
+  it('goes back to the options when "from" would leave the site', async () => {
+    mockUrl.query = 'from=%2F%2Fevil.example';
+    renderWithClient(<SafetyCheckScreen />);
+    await intro();
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
+      'href',
+      '/book?option=reset',
+    );
+  });
+
   it('starts again after a refresh, which forgets the answers', async () => {
     mockUrl.query = 'step=surgery';
     renderWithClient(<SafetyCheckScreen />);
@@ -235,6 +281,26 @@ describe('SafetyCheckScreen', () => {
       mockUrl.query = '';
       renderWithClient(<SafetyCheckScreen />);
       expect(await heading("You're all set")).toBeVisible();
+    });
+
+    it('keeps the page that opened the check through logging in or signing up', async () => {
+      mockUrl.query = 'from=%2Fcoaching';
+      renderWithClient(<SafetyCheckScreen />);
+      await intro();
+      expect(screen.getByRole('link', { name: /^Log in/ })).toHaveAttribute(
+        'href',
+        '/login?next=%2Fenroll%2Fcheck%3Ffrom%3D%252Fcoaching',
+      );
+      await start('Male');
+      await answer(UNDER_18, 'No');
+      await answer(EATING, 'No');
+      await answer(SURGERY, 'No');
+
+      expect(await heading("You're all set")).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Pick your start date' })).toHaveAttribute(
+        'href',
+        '/signup?next=%2Fenroll%2Fcohort%3Ffrom%3D%252Fcoaching',
+      );
     });
   });
 

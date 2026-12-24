@@ -76,7 +76,7 @@ export function MarketingNav() {
                   hidden={!isOpen}
                   className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-border bg-background shadow-overlay motion-safe:animate-swap"
                 >
-                  {isOpen && <ServicesPanel onNavigate={close} />}
+                  {isOpen && <ServicesPanel from={pathname} onNavigate={close} />}
                 </div>
               </li>
             );

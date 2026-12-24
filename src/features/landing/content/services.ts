@@ -1,3 +1,5 @@
+import { withFrom } from '@/lib/next-path';
+
 import { formatCohortMonth } from '../cohort-format';
 import { bookConsultationHref, CTA_ROUTES, MARKETING_ROUTES } from '../constants';
 import type { Cohort } from '../types';
@@ -35,8 +37,11 @@ export type Service = {
   more?: { label: string; href: string };
 };
 
-/** The three services, with the prices used everywhere else and the next cohort's month. */
-export function getServices(cohort: Cohort): readonly Service[] {
+/**
+ * The three services, with the prices used everywhere else and the next cohort's month. `from`
+ * is the page the menu is open on, so the program's Back returns there.
+ */
+export function getServices(cohort: Cohort, from?: string): readonly Service[] {
   return [
     {
       id: 'fit',
@@ -73,7 +78,7 @@ export function getServices(cohort: Cohort): readonly Service[] {
       // Like the consultations, the link under the price starts checkout (newest fixes).
       more: { label: 'See the program', href: MARKETING_ROUTES.coaching },
       action: 'Join the program',
-      href: CTA_ROUTES.program,
+      href: withFrom(CTA_ROUTES.program, from),
     },
   ];
 }

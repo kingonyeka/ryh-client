@@ -30,9 +30,11 @@ import { CohortScreen } from './CohortScreen';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
+let mockSearch = '';
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
+  useSearchParams: () => new URLSearchParams(mockSearch),
 }));
 jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
@@ -87,6 +89,7 @@ async function renderCohorts() {
 describe('CohortScreen', () => {
   beforeEach(() => {
     jest.resetAllMocks();
+    mockSearch = '';
     jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
     jest.mocked(getProgram).mockResolvedValue(
       makeProgram({
@@ -213,5 +216,32 @@ describe('CohortScreen', () => {
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/check'));
     expect(getCohorts).not.toHaveBeenCalled();
+  });
+
+  it('keeps the page that opened the flow, for Back and for the safety check', async () => {
+    mockSearch = 'from=%2Fcoaching';
+    const { unmount } = renderWithClient(<CohortScreen />);
+
+    expect(await screen.findByRole('link', { name: 'Back' })).toHaveAttribute('href', '/coaching');
+    expect(screen.queryByRole('link', { name: /Back to options/ })).not.toBeInTheDocument();
+    unmount();
+
+    jest.mocked(getCurrentAccount).mockResolvedValue(null);
+    renderWithClient(<CohortScreen />);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/check?from=%2Fcoaching'));
+  });
+
+  it('ignores a "from" that leaves the site or points back into enrollment', async () => {
+    mockSearch = 'from=https%3A%2F%2Fevil.example';
+    const { unmount } = renderWithClient(<CohortScreen />);
+    expect(await screen.findByRole('link', { name: /Back to options/ })).toHaveAttribute(
+      'href',
+      '/book?option=reset',
+    );
+    unmount();
+
+    mockSearch = 'from=%2Fenroll%2Fcheck';
+    renderWithClient(<CohortScreen />);
+    expect(await screen.findByRole('link', { name: /Back to options/ })).toBeInTheDocument();
   });
 });

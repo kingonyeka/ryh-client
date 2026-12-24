@@ -26,7 +26,7 @@ describe('primaryCopy', () => {
     expect(primaryCopy('12-week-reset', '12-Week Metabolic Reset', 'program')).toEqual({
       heading: 'Start with the 12-Week Metabolic Reset',
       chips: [],
-      cta: { label: 'Enroll in the Reset', href: '/enroll/cohort' },
+      cta: { label: 'Enroll in the Reset', href: '/enroll/cohort?from=%2Fassessment%2Fprofile' },
     });
     expect(primaryCopy('new-thing', 'New Thing', 'video').cta.href).toBe('/courses');
   });

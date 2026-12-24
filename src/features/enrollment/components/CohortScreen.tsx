@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
@@ -10,9 +10,10 @@ import { Button } from '@/components/ui/Button';
 import { ArrowLeftIcon, CheckCircleIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useAccount } from '@/hooks/useAccount';
+import { FROM_PARAM, withFrom } from '@/lib/next-path';
 
 import { holdPlace } from '../api';
-import { BACK_TO_OPTIONS, ENROLL_ROUTES, INCLUDED } from '../content';
+import { BACK_LABELS, BACK_TO_OPTIONS, enrollOrigin, ENROLL_ROUTES, INCLUDED } from '../content';
 import { holdErrorMessage } from '../hold-errors';
 import { useProgram } from '../hooks/useProgram';
 import {
@@ -34,9 +35,12 @@ const COHORT_SKELETONS = 2;
 /**
  * S3 `/enroll/cohort`: pick a start date and how to pay, then hold the place. Members only, and
  * only after the safety check (`/enroll/check`), which every link here passes through.
+ * `?from=` is the page that opened the flow: Back returns there, and the check keeps it.
  */
 export function CohortScreen() {
   const router = useRouter();
+  const from = enrollOrigin(useSearchParams().get(FROM_PARAM));
+  const checkHref = withFrom(ENROLL_ROUTES.check, from);
   const queryClient = useQueryClient();
   const account = useAccount();
   const isMember = Boolean(account.data);
@@ -52,14 +56,14 @@ export function CohortScreen() {
 
   // Guests answer the safety check first, then sign up and come back here (user, 2026-12-17).
   useEffect(() => {
-    if (account.isSuccess && !account.data) router.replace(ENROLL_ROUTES.check);
-  }, [account.isSuccess, account.data, router]);
+    if (account.isSuccess && !account.data) router.replace(checkHref);
+  }, [account.isSuccess, account.data, router, checkHref]);
 
   // No pass in the last 90 days: the safety check first. If it can't be read, the page carries
   // on and the API's answer to the hold decides.
   useEffect(() => {
-    if (screeningStatus && screeningStatus !== 'passed') router.replace(ENROLL_ROUTES.check);
-  }, [screeningStatus, router]);
+    if (screeningStatus && screeningStatus !== 'passed') router.replace(checkHref);
+  }, [screeningStatus, router, checkHref]);
 
   const pickable = cohorts.data?.filter(isPickable) ?? [];
   const selectedId = chosenId ?? pickable[0]?.id;
@@ -131,11 +135,11 @@ export function CohortScreen() {
     <div className="px-6 pt-6 pb-16 md:px-8 md:pt-10">
       <div className="mx-auto max-w-280">
         <Link
-          href={BACK_TO_OPTIONS}
+          href={from ?? BACK_TO_OPTIONS}
           className="inline-flex items-center gap-2 rounded-md text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <ArrowLeftIcon className="size-5" />
-          Back to options
+          {from ? BACK_LABELS.page : BACK_LABELS.options}
         </Link>
         <h1 className="mt-4 text-h2 text-heading md:text-tagline">
           Join the {program.data?.title ?? '12-Week Metabolic Reset'}
