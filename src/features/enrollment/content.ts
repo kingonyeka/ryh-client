@@ -90,7 +90,7 @@ export const SAFETY_CHECK = {
   yesMore:
     'Dr. Dieter will take this into account when he plans your weeks. Please answer the other questions too, so he has the full picture.',
   yesLast:
-    'Dr. Dieter will take this into account when he plans your weeks. Continue to pick your start date.',
+    'Dr. Dieter will take this into account when he plans your weeks. Continue to join the cohort.',
   submitting: 'Saving your answers…',
   loading: 'Loading the questions',
   loadError: "We couldn't load the questions",
@@ -98,8 +98,7 @@ export const SAFETY_CHECK = {
   tryAgainHint: 'Please check your connection and try again.',
   passedTitle: "You're all set",
   passedBody:
-    'Thanks. Dr. Dieter will read your answers before your first class. Next, pick your start date.',
-  pickDate: 'Pick your start date',
+    'Thanks. Dr. Dieter will read your answers before your first class. Next, hold your place in the cohort.',
   signUpNote: "You'll create your account first. It takes a minute.",
   change: 'Change my answers',
 } as const;

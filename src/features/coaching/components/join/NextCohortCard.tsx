@@ -2,14 +2,19 @@
 
 import { Badge } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { CalendarIcon, ShieldIcon } from '@/components/ui/icons';
+import { ShieldIcon } from '@/components/ui/icons';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { formatPrice, priceOf, CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
-import { FEW_PLACES, PROGRAM_SLUG, REFUND_NOTE, type Cohort } from '@/features/enrollment';
+import {
+  FEW_PLACES,
+  joinCohortLabel,
+  PROGRAM_SLUG,
+  REFUND_NOTE,
+  type Cohort,
+} from '@/features/enrollment';
 
 import { COACHING_QUOTE } from '../../content';
 import { COACHING_HREFS } from '../../links';
-import { Card } from '../shared/parts';
 import { startDay } from './CoachingHero';
 
 const MONTHLY = 3;
@@ -40,7 +45,7 @@ function PlacesLeft({ count }: { count: number }) {
   );
 }
 
-/** CE·01's orange-edged card: the next cohort, its price and "Choose your start date". */
+/** CE·01's orange-edged card: the next cohort and its price. Its date is set (user, 2026-12-24). */
 export function NextCohortCard({ cohort }: { cohort: Cohort }) {
   const prices = usePlanPrices();
   const taken = cohort.capacity - cohort.placesLeft;
@@ -94,38 +99,13 @@ export function NextCohortCard({ cohort }: { cohort: Cohort }) {
         isFullWidth
         className="mt-4"
       >
-        Choose your start date
+        {joinCohortLabel(cohort)}
       </ButtonLink>
       <p className="mt-4 flex items-center gap-2 text-caption text-muted">
         <ShieldIcon className="size-4 text-success-strong" />
         {REFUND_NOTE}
       </p>
     </section>
-  );
-}
-
-/** "Other start dates" (CE·01): the dates after the next one, with places left. */
-export function OtherDates({ cohorts }: { cohorts: readonly Cohort[] }) {
-  return (
-    <Card labelledBy="other-dates-title">
-      <h2 id="other-dates-title" className="text-title text-heading">
-        Other start dates
-      </h2>
-      <ul className="mt-4 flex flex-col gap-4">
-        {cohorts.map((cohort) => (
-          <li key={cohort.id} className="flex items-center gap-3">
-            <CalendarIcon className="size-5 text-muted" />
-            <div className="min-w-0 flex-1">
-              <p className="text-body font-semibold text-heading">{startDay(cohort.startsOn)}</p>
-              {cohort.schedule && <p className="mt-1 text-caption text-muted">{cohort.schedule}</p>}
-            </div>
-            <Badge tone="neutral" className="rounded-md px-2 py-1">
-              {cohort.placesLeft} left
-            </Badge>
-          </li>
-        ))}
-      </ul>
-    </Card>
   );
 }
 

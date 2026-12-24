@@ -118,13 +118,12 @@ describe('Coaching before joining', () => {
     expect(await within(next).findByText('$1,497')).toBeVisible();
     expect(next).toHaveTextContent('$1,497or 3 × $549 a month');
     expect(next).toHaveTextContent('Save $150 paying in full');
-    expect(within(next).getByRole('link', { name: 'Choose your start date' })).toHaveAttribute(
+    expect(within(next).getByRole('link', { name: 'Join the January cohort' })).toHaveAttribute(
       'href',
       '/enroll/check?from=%2Flearn%2Fcoaching',
     );
-    expect(screen.getByRole('region', { name: 'Other start dates' })).toHaveTextContent(
-      'Mon 8 Feb 2027Wednesdays · 12:00 PM ET9 left',
-    );
+    // The date is set: no other start dates to choose from (user, 2026-12-24).
+    expect(screen.queryByText('Other start dates')).not.toBeInTheDocument();
     expect(screen.getByRole('figure')).toHaveTextContent('Grace M. · Cohort 2');
 
     const weeks = screen.getByRole('region', { name: 'Your 12 weeks' });

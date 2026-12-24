@@ -29,7 +29,7 @@ export function reminderIcs(opensAt: string, programTitle: string, now: Date) {
     `DTSTART:${icsTime(start)}`,
     `DTEND:${icsTime(end)}`,
     `SUMMARY:Sign-ups open: ${programTitle}`,
-    'DESCRIPTION:Waitlist members choose a start date first. Log in to Reclaim Your Health.',
+    'DESCRIPTION:Waitlist members join first. Log in to Reclaim Your Health.',
     'END:VEVENT',
     'END:VCALENDAR',
   ].join(LINE_BREAK);

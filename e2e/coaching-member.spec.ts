@@ -153,7 +153,7 @@ test('someone outside the program sees the next cohort and how to join', async (
   await expect(
     page.getByRole('heading', { name: 'Change your metabolism with a doctor in your corner' }),
   ).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Choose your start date' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Join the January cohort' })).toHaveAttribute(
     'href',
     '/enroll/check?from=%2Flearn%2Fcoaching',
   );

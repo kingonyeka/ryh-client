@@ -21,6 +21,7 @@ export {
   type ProgramDates,
 } from './api';
 export type { QuizAnswer } from './api';
+export { joinCohortLabel } from './cohorts';
 export { CohortScreen } from './components/CohortScreen';
 export { EnrolledScreen } from './components/EnrolledScreen';
 export { ProgramPaymentScreen } from './components/ProgramPaymentScreen';

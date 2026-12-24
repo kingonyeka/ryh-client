@@ -430,7 +430,7 @@ export const waitlistSchema = z.object({
   onWaitlist: z.boolean(),
   position: z.number().nullish(),
   signupsOpenAt: z.string().nullish(),
-  /** Waitlist members choose first for this long. */
+  /** Waitlist members get to join first for this long. */
   priorityHours: z.number().nullish(),
   cohort: z.object({ id: z.string(), name: z.string(), startsOn: z.string() }).nullish(),
 });

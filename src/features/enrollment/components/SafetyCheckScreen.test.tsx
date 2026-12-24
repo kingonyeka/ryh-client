@@ -137,11 +137,14 @@ describe('SafetyCheckScreen', () => {
     expect(
       within(screen.getByRole('list', { name: 'What you answered' })).getAllByRole('listitem'),
     ).toHaveLength(4);
-    expect(screen.getByRole('link', { name: 'Pick your start date' })).toHaveAttribute(
+    // Up next is the next cohort: its date is set, not picked (user, 2026-12-24).
+    expect(await screen.findByText('4 places left')).toBeVisible();
+    expect(screen.getByText('Starts Mon, Jan 11')).toBeVisible();
+    expect(screen.queryByText(/start date/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Join the January cohort' })).toHaveAttribute(
       'href',
       '/enroll/cohort',
     );
-    expect(await screen.findByText(/cohorts? open$/)).toBeVisible();
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
@@ -199,7 +202,7 @@ describe('SafetyCheckScreen', () => {
       'href',
       '/enroll/check?step=surgery&from=%2Fcoaching',
     );
-    expect(screen.getByRole('link', { name: 'Pick your start date' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Join the January cohort' })).toHaveAttribute(
       'href',
       '/enroll/cohort?from=%2Fcoaching',
     );
@@ -271,7 +274,7 @@ describe('SafetyCheckScreen', () => {
 
       expect(await heading("You're all set")).toBeVisible();
       expect(getScreening).not.toHaveBeenCalled();
-      expect(screen.getByRole('link', { name: 'Pick your start date' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'Join the January cohort' })).toHaveAttribute(
         'href',
         '/signup?next=%2Fenroll%2Fcohort',
       );
@@ -299,7 +302,7 @@ describe('SafetyCheckScreen', () => {
       await answer(SURGERY, 'No');
 
       expect(await heading("You're all set")).toBeVisible();
-      expect(screen.getByRole('link', { name: 'Pick your start date' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'Join the January cohort' })).toHaveAttribute(
         'href',
         '/signup?next=%2Fenroll%2Fcohort%3Ffrom%3D%252Fcoaching',
       );

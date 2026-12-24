@@ -13,6 +13,7 @@ import { useAccount } from '@/hooks/useAccount';
 import { FROM_PARAM, withFrom } from '@/lib/next-path';
 
 import { holdPlace } from '../api';
+import { nextOpenCohort } from '../cohorts';
 import { BACK_LABELS, BACK_TO_OPTIONS, enrollOrigin, ENROLL_ROUTES, INCLUDED } from '../content';
 import { holdErrorMessage } from '../hold-errors';
 import { useProgram } from '../hooks/useProgram';
@@ -24,13 +25,10 @@ import {
   useProgramQuote,
 } from '../hooks/useEnrollment';
 import { useScreening } from '../hooks/useScreening';
-import { CohortChoice, isPickable } from './CohortChoice';
 import { PLANS, PlanChoice, savingOf, type Plan } from './PlanChoice';
 import { ProgramSelection } from './ProgramSelection';
+import { StartDateCard } from './StartDateCard';
 import { WaitlistCard } from './WaitlistCard';
-
-// Start dates shown while the list loads (usually two or three are open).
-const COHORT_SKELETONS = 2;
 
 /**
  * S3 `/enroll/cohort`: pick a start date and how to pay, then hold the place. Members only, and
@@ -51,7 +49,6 @@ export function CohortScreen() {
   const screeningStatus = screening.data?.status;
   const full = useProgramQuote(PLANS.full);
   const monthly = useProgramQuote(PLANS.monthly);
-  const [chosenId, setChosenId] = useState<string>();
   const [plan, setPlan] = useState<Plan>(PLANS.full);
 
   // Guests answer the safety check first, then sign up and come back here (user, 2026-12-17).
@@ -65,9 +62,8 @@ export function CohortScreen() {
     if (screeningStatus && screeningStatus !== 'passed') router.replace(checkHref);
   }, [screeningStatus, router, checkHref]);
 
-  const pickable = cohorts.data?.filter(isPickable) ?? [];
-  const selectedId = chosenId ?? pickable[0]?.id;
-  const selected = cohorts.data?.find((cohort) => cohort.id === selectedId);
+  // The next open cohort is the one they join: its date is set, not a choice (user, 2026-12-24).
+  const next = nextOpenCohort(cohorts.data);
   const quote = plan === PLANS.full ? full.quote.data : monthly.quote.data;
 
   const hold = useMutation({
@@ -77,37 +73,33 @@ export function CohortScreen() {
       router.push(`${ENROLL_ROUTES.payment}?hold=${held.holdId}&plan=${plan}`);
     },
     onError: () => {
-      // A full or closed date changes the list: show the latest places.
+      // A full or closed cohort moves them on to the next one: show the latest places.
       void queryClient.invalidateQueries({ queryKey: COHORTS_QUERY_KEY });
     },
   });
 
-  function renderDates() {
-    // Until a pass is confirmed, the dates stay hidden (the check is on its way).
+  function renderStartDate() {
+    // Until a pass is confirmed, the date stays hidden (the check is on its way).
     const isCheckingSafety =
       screening.isPending || (screeningStatus !== undefined && screeningStatus !== 'passed');
     if (cohorts.isPending || !isMember || isCheckingSafety) {
       return (
-        <SkeletonGroup label="Loading start dates" className="flex flex-col gap-3">
-          {Array.from({ length: COHORT_SKELETONS }, (_, index) => (
-            <div
-              key={index}
-              className="flex items-center gap-4 rounded-lg border border-border bg-background p-4 md:px-6 md:py-5"
-            >
-              <Skeleton className="size-6 shrink-0 rounded-full" />
-              <div className="flex-1">
-                <Skeleton className="h-5 w-48 max-w-full rounded-sm" />
-                <Skeleton className="mt-2 h-4 w-64 max-w-full rounded-sm" />
-              </div>
-              <Skeleton className="hidden h-6 w-24 rounded-full sm:block" />
+        <SkeletonGroup label="Loading the start date">
+          <Skeleton className="h-4 w-28 rounded-sm" />
+          <div className="mt-3 flex items-center gap-4 rounded-lg border border-border bg-background p-4 md:px-6 md:py-5">
+            <Skeleton className="size-11 shrink-0" />
+            <div className="flex-1">
+              <Skeleton className="h-5 w-48 max-w-full rounded-sm" />
+              <Skeleton className="mt-2 h-4 w-64 max-w-full rounded-sm" />
             </div>
-          ))}
+            <Skeleton className="hidden h-6 w-32 rounded-full sm:block" />
+          </div>
         </SkeletonGroup>
       );
     }
     if (cohorts.isLoadingError) {
       return (
-        <Alert tone="error" title="We couldn't load the start dates">
+        <Alert tone="error" title="We couldn't load the start date">
           <p>Please check your connection and try again.</p>
           <Button
             variant="secondary"
@@ -120,7 +112,7 @@ export function CohortScreen() {
         </Alert>
       );
     }
-    if (pickable.length === 0) {
+    if (!next) {
       return (
         <WaitlistCard
           signupsOpenAt={program.data?.nextSignupsOpenAt}
@@ -128,7 +120,7 @@ export function CohortScreen() {
         />
       );
     }
-    return <CohortChoice cohorts={cohorts.data} selectedId={selectedId} onSelect={setChosenId} />;
+    return <StartDateCard cohort={next} />;
   }
 
   return (
@@ -145,13 +137,13 @@ export function CohortScreen() {
           Join the {program.data?.title ?? '12-Week Metabolic Reset'}
         </h1>
         <p className="mt-2 text-body-lg text-muted">
-          Pick a start date and how you&apos;d like to pay.
-          {selected && ` Each cohort has ${selected.capacity} places.`}
+          Choose how you&apos;d like to pay.
+          {next && ` Each cohort has ${next.capacity} places.`}
         </p>
 
         <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_23.5rem]">
           <div className="flex min-w-0 flex-col gap-8">
-            {renderDates()}
+            {renderStartDate()}
             {hold.isError && (
               <Alert tone="error" title="Your place wasn't held">
                 {holdErrorMessage(hold.error)}
@@ -177,13 +169,13 @@ export function CohortScreen() {
           </div>
           <ProgramSelection
             title={full.product?.name ?? '12-Week Metabolic Reset'}
-            cohort={selected && isPickable(selected) ? selected : undefined}
+            cohort={next}
             plan={plan}
             quote={quote}
             saving={savingOf(full.quote.data, monthly.quote.data)}
-            canContinue={Boolean(selected && isPickable(selected) && quote)}
+            canContinue={Boolean(next && quote)}
             isHolding={hold.isPending || hold.isSuccess}
-            onContinue={() => selectedId && hold.mutate(selectedId)}
+            onContinue={() => next && hold.mutate(next.id)}
           />
         </div>
       </div>

@@ -129,8 +129,7 @@ export function OnWaitlist({ program, waitlist, email }: OnWaitlistProps) {
     >
       <p className="mx-auto mt-4 max-w-150 text-body text-muted">
         We&apos;ll email {email} when sign-ups open{opensAt ? ` on ${dayOf(opensAt)}` : ''}.
-        Waitlist members get {waitlist.priorityHours ?? 48} hours to choose a start date before
-        anyone else.
+        Waitlist members get {waitlist.priorityHours ?? 48} hours to join before anyone else.
       </p>
       {facts.length > 0 && (
         <dl className="mx-auto mt-6 flex w-fit flex-col gap-4 rounded-lg bg-surface px-6 py-4 sm:flex-row sm:gap-6">
@@ -168,7 +167,7 @@ export function OnWaitlist({ program, waitlist, email }: OnWaitlistProps) {
           Leave the waitlist?
         </h2>
         <p className="mt-3 text-body text-muted">
-          You&apos;ll lose your place and won&apos;t get to choose a start date first. You can join
+          You&apos;ll lose your place and won&apos;t get to join first. You can join the waitlist
           again any time.
         </p>
         {leave.isError && (

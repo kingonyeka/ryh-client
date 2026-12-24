@@ -15,9 +15,10 @@ import {
 import { withFrom } from '@/lib/next-path';
 
 import { ENROLL_ROUTES, SAFETY_CHECK, safetyStepHref, signUpFirstHref } from '../content';
+import { joinCohortLabel, nextOpenCohort, placesLeftLabel } from '../cohorts';
+import { formatShortStartDate } from '../format';
 import { useCohorts } from '../hooks/useEnrollment';
 import { SEX_STEP } from '../safety-steps';
-import { isPickable } from './CohortChoice';
 
 type ResultCardProps = {
   picture: ReactNode;
@@ -104,7 +105,10 @@ type SafetyPassedProps = {
 
 /** SC2·07: nothing stops them joining. Guests sign up before they pick a date. */
 export function SafetyPassed({ sections, isGuest, backHref, from }: SafetyPassedProps) {
-  const open = useCohorts().data?.filter(isPickable).length ?? 0;
+  // The date is set: they join the next open cohort (user, 2026-12-24).
+  const next = nextOpenCohort(useCohorts().data);
+  const join = joinCohortLabel(next);
+  const starts = next && `Starts ${formatShortStartDate(next.startsOn)}`;
 
   return (
     <ResultCard
@@ -125,14 +129,15 @@ export function SafetyPassed({ sections, isGuest, backHref, from }: SafetyPassed
       next={{
         icon: <CalendarIcon className="size-7" />,
         eyebrow: 'Up next',
-        title: SAFETY_CHECK.pickDate,
-        detail: isGuest ? SAFETY_CHECK.signUpNote : undefined,
-        chip: open > 0 ? `${open} ${open === 1 ? 'cohort' : 'cohorts'} open` : undefined,
+        title: join,
+        detail:
+          [starts, isGuest && SAFETY_CHECK.signUpNote].filter(Boolean).join('. ') || undefined,
+        chip: next && placesLeftLabel(next),
       }}
       backHref={backHref}
       changeHref={safetyStepHref(SEX_STEP, from)}
       action={{
-        label: SAFETY_CHECK.pickDate,
+        label: join,
         href: isGuest ? signUpFirstHref(from) : withFrom(ENROLL_ROUTES.cohort, from),
       }}
     >

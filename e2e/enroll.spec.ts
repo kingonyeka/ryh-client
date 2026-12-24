@@ -36,7 +36,7 @@ async function answer(page: Page, title: string, option: string) {
   await page.getByRole('button', { name: 'Continue' }).click();
 }
 
-test('a member answers one question at a time, then picks a start date', async ({ page }) => {
+test('a member answers one question at a time, then joins the next cohort', async ({ page }) => {
   await openCheck(page, { isMember: true });
   await answer(page, 'What is your sex?', 'Female');
   await expect(heading(page, QUESTIONS[0] ?? '')).toBeVisible();
@@ -59,9 +59,12 @@ test('a member answers one question at a time, then picks a start date', async (
   });
 
   await expect(heading(page, "You're all set")).toBeVisible();
-  await page.getByRole('link', { name: 'Pick your start date' }).click();
+  await page.getByRole('link', { name: 'Join the January cohort' }).click();
   await expect(page).toHaveURL('/enroll/cohort');
-  await expect(page.getByRole('radio', { name: /Mon, Jan 11, 2027/ })).toBeChecked();
+  // The date is set, not a choice (user, 2026-12-24).
+  await expect(
+    page.getByRole('region', { name: 'Your start date' }).getByText('Mon, Jan 11, 2027'),
+  ).toBeVisible();
 });
 
 test('a "yes" still asks the rest, then goes on to the start dates', async ({ page }) => {
@@ -83,7 +86,7 @@ test('a guest answers first, then logs in without answering again', async ({ pag
   await expect(heading(page, "You're all set")).toBeVisible();
   expect(page.url()).not.toMatch(/male|yes|no\b/);
 
-  await page.getByRole('link', { name: 'Pick your start date' }).click();
+  await page.getByRole('link', { name: 'Join the January cohort' }).click();
   await expect(page).toHaveURL('/signup?next=%2Fenroll%2Fcohort');
   await page
     .getByRole('link', { name: /log in/i })
@@ -93,7 +96,9 @@ test('a guest answers first, then logs in without answering again', async ({ pag
   await logIn(page);
 
   await expect(page).toHaveURL('/enroll/cohort');
-  await expect(page.getByRole('radio', { name: /Mon, Jan 11, 2027/ })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Your start date' }).getByText('Mon, Jan 11, 2027'),
+  ).toBeVisible();
 });
 
 test('Back returns to the page that opened the check', async ({ page }) => {
