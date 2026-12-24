@@ -121,6 +121,8 @@ describe('SafetyCheckScreen', () => {
 
     expect(await screen.findByText('Question 1 · About 1 min left')).toBeVisible();
     expect(continueButton()).toBeDisabled();
+    // Joining is the one way on: no consultation offered here (user, 2026-12-24).
+    expect(screen.queryByRole('link', { name: /consultation/i })).not.toBeInTheDocument();
     await answer('What is your sex?', 'Female');
     expect(screen.getByText('Question 2 of 4 · About 45 sec left')).toBeVisible();
     await answer(UNDER_18, 'No');

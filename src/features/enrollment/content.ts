@@ -51,9 +51,6 @@ export const INCLUDED = [
 
 export const REFUND_NOTE = 'Full refund up to 7 days before you start';
 
-/** Any "yes" in the safety check: a Fit Consultation first (booking's /book/time?type=fit). */
-export const CONSULTATION_FIRST_HREF = '/book/time?type=fit';
-
 /** Which question is on screen (SC2·02–08). */
 export const SAFETY_STEP_PARAM = 'step';
 export const safetyStepHref = (step: string, from?: string | null) =>
@@ -94,7 +91,6 @@ export const SAFETY_CHECK = {
     'Dr. Dieter will take this into account when he plans your weeks. Please answer the other questions too, so he has the full picture.',
   yesLast:
     'Dr. Dieter will take this into account when he plans your weeks. Continue to pick your start date.',
-  talkFirst: 'Rather talk first? Book a consultation',
   submitting: 'Saving your answers…',
   loading: 'Loading the questions',
   loadError: "We couldn't load the questions",

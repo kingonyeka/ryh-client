@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useId } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
@@ -8,7 +7,7 @@ import { InfoIcon } from '@/components/ui/icons';
 import { QuestionFrame } from '@/components/ui/QuestionFrame';
 import { Radio } from '@/components/ui/Radio';
 
-import { CONSULTATION_FIRST_HREF, SAFETY_CHECK } from '../content';
+import { SAFETY_CHECK } from '../content';
 import { SEX_STEP, type SafetyStep } from '../safety-steps';
 
 const SEX_OPTIONS = [
@@ -67,14 +66,8 @@ export function SafetyQuestion({
       isContinuing={isSending}
       continuingLabel={SAFETY_CHECK.submitting}
       onContinue={onContinue}
-      footerStart={
-        <Link
-          href={CONSULTATION_FIRST_HREF}
-          className="rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          {SAFETY_CHECK.talkFirst}
-        </Link>
-      }
+      // Joining the cohort is the one way on: no detour to a consultation (user, 2026-12-24).
+      footerStart={null}
       alert={
         hasFailed && (
           <Alert tone="error" title={SAFETY_CHECK.submitError}>
