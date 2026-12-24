@@ -172,6 +172,8 @@ async function edges(page: Page) {
 }
 
 test('the header lines up with the page, on the site and in the portal', async ({ page }) => {
+  // Nine pages and a sign-in.
+  test.slow();
   for (const width of [1024, 1440, 2560]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of ['/', '/about', '/courses']) {
