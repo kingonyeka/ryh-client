@@ -71,6 +71,32 @@ describe("Home's weekly bars", () => {
     expect(bars.filter((bar) => bar.isFuture)).toHaveLength(2);
   });
 
+  it('counts the weeks from the first weigh-in when the assessment came after it', () => {
+    // Weighed in Thursdays from 5 Nov; the assessment (the start) was taken on Thu 10 Dec.
+    const bars = weeklyBars(
+      { weightKg: 98, at: new Date(2026, 11, 10, 21).getTime() },
+      [
+        { at: day(5, 8), kg: 97.3 },
+        { at: day(12, 8), kg: 96.6 },
+        { at: day(19, 8), kg: 95.9 },
+        { at: day(26, 8), kg: 95.2 },
+        { at: new Date(2026, 11, 3, 8).getTime(), kg: 94.5 },
+      ],
+      new Date(2026, 11, 4).getTime(),
+    );
+
+    expect(bars.map((bar) => [bar.label, bar.kg])).toEqual([
+      ['Start', 97.3],
+      ['W1', 96.6],
+      ['W2', 95.9],
+      ['W3', 95.2],
+      ['W4', 94.5],
+      ['W5', null],
+      ['W6', null],
+    ]);
+    expect(bars.find((bar) => bar.isCurrent)?.label).toBe('W4');
+  });
+
   it('keeps the latest weeks when the journey is long', () => {
     const bars = weeklyBars({ weightKg: 105, at: day(1) }, [], new Date(2027, 2, 1).getTime());
     expect(bars).toHaveLength(11);
