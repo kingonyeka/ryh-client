@@ -30,9 +30,11 @@ import { CohortScreen } from './CohortScreen';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
+let mockSearch = '';
 
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush, replace: mockReplace }),
+  useSearchParams: () => new URLSearchParams(mockSearch),
 }));
 jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
@@ -80,13 +82,14 @@ const sidebar = () => screen.getByRole('complementary', { name: 'Your selection'
 
 async function renderCohorts() {
   renderWithClient(<CohortScreen />);
-  await screen.findByRole('radio', { name: /Mon, Jan 11, 2027/ });
+  await screen.findByText('Mon, Jan 11, 2027');
   await within(sidebar()).findByText('$1,497');
 }
 
 describe('CohortScreen', () => {
   beforeEach(() => {
     jest.resetAllMocks();
+    mockSearch = '';
     jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
     jest.mocked(getProgram).mockResolvedValue(
       makeProgram({
@@ -104,13 +107,16 @@ describe('CohortScreen', () => {
     jest.mocked(getPlatformStatus).mockResolvedValue(makeStatus());
   });
 
-  it('shows the start dates with their places, the plans and the total', async () => {
+  it('shows the next cohort with its places, the plans and the total', async () => {
     await renderCohorts();
 
     expect(screen.getByRole('heading', { name: 'Join the 12-Week Metabolic Reset' })).toBeVisible();
-    expect(screen.getByRole('radio', { name: /Mon, Jan 11, 2027/ })).toBeChecked();
-    expect(screen.getByText('4 of 15 places left')).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Mon, Mar 8, 2027.*Full/ })).toBeDisabled();
+    // The date is set, not a choice (user, 2026-12-24): only the next open cohort shows.
+    const date = screen.getByRole('region', { name: 'Your start date' });
+    expect(date).toHaveTextContent('Mon, Jan 11, 2027Tuesdays · 7:00 PM ET · 12 live sessions');
+    expect(date).toHaveTextContent('4 of 15 places left');
+    expect(within(date).queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Feb 8|Mar 8/)).not.toBeInTheDocument();
     expect(screen.getByText('Save $150')).toBeInTheDocument();
     expect(screen.getByText('$549 / month')).toBeInTheDocument();
     expect(sidebar()).toHaveTextContent('CohortStarts Mon, Jan 11');
@@ -126,11 +132,20 @@ describe('CohortScreen', () => {
     });
   });
 
-  it('holds the chosen date and plan, then goes to payment', async () => {
+  it('holds a place in the next cohort with the chosen plan, then goes to payment', async () => {
     const user = userEvent.setup();
-    await renderCohorts();
+    // In any order from the API, the earliest that can be joined is the one (a full one isn't).
+    jest
+      .mocked(getCohorts)
+      .mockResolvedValue([
+        makeCohort({ id: 'co3', startsOn: '2027-03-08' }),
+        makeCohort({ id: 'co1', placesLeft: 0 }),
+        makeCohort({ id: 'co2', startsOn: '2027-02-08' }),
+      ]);
+    renderWithClient(<CohortScreen />);
+    await screen.findByText('Mon, Feb 8, 2027');
+    await within(sidebar()).findByText('$1,497');
 
-    await user.click(screen.getByRole('radio', { name: /Mon, Feb 8, 2027/ }));
     await user.click(screen.getByRole('radio', { name: /3 monthly payments/ }));
     expect(within(sidebar()).getByText('$549')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -149,7 +164,7 @@ describe('CohortScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'That start date just filled up. Please pick another one.',
+      'That cohort just filled up. The next start date is shown now: continue to hold a place in it.',
     );
   });
 
@@ -158,7 +173,7 @@ describe('CohortScreen', () => {
     renderWithClient(<CohortScreen />);
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/check'));
-    expect(screen.queryByRole('radio', { name: /Mon, Jan 11, 2027/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Mon, Jan 11, 2027')).not.toBeInTheDocument();
   });
 
   it('offers the waitlist when no start date is open', async () => {
@@ -196,15 +211,15 @@ describe('CohortScreen', () => {
     expect(await screen.findByText("You're on the waitlist")).toBeInTheDocument();
   });
 
-  it('lets people try again when the dates fail to load', async () => {
+  it('lets people try again when the start date fails to load', async () => {
     const user = userEvent.setup();
     jest.mocked(getCohorts).mockRejectedValueOnce(new TypeError('Failed to fetch'));
     renderWithClient(<CohortScreen />);
 
-    expect(await screen.findByText("We couldn't load the start dates")).toBeInTheDocument();
+    expect(await screen.findByText("We couldn't load the start date")).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByRole('radio', { name: /Mon, Jan 11, 2027/ })).toBeInTheDocument();
+    expect(await screen.findByText('Mon, Jan 11, 2027')).toBeInTheDocument();
   });
 
   it('sends signed-out people to the safety check first', async () => {
@@ -213,5 +228,32 @@ describe('CohortScreen', () => {
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/check'));
     expect(getCohorts).not.toHaveBeenCalled();
+  });
+
+  it('keeps the page that opened the flow, for Back and for the safety check', async () => {
+    mockSearch = 'from=%2Fcoaching';
+    const { unmount } = renderWithClient(<CohortScreen />);
+
+    expect(await screen.findByRole('link', { name: 'Back' })).toHaveAttribute('href', '/coaching');
+    expect(screen.queryByRole('link', { name: /Back to options/ })).not.toBeInTheDocument();
+    unmount();
+
+    jest.mocked(getCurrentAccount).mockResolvedValue(null);
+    renderWithClient(<CohortScreen />);
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/enroll/check?from=%2Fcoaching'));
+  });
+
+  it('ignores a "from" that leaves the site or points back into enrollment', async () => {
+    mockSearch = 'from=https%3A%2F%2Fevil.example';
+    const { unmount } = renderWithClient(<CohortScreen />);
+    expect(await screen.findByRole('link', { name: /Back to options/ })).toHaveAttribute(
+      'href',
+      '/book?option=reset',
+    );
+    unmount();
+
+    mockSearch = 'from=%2Fenroll%2Fcheck';
+    renderWithClient(<CohortScreen />);
+    expect(await screen.findByRole('link', { name: /Back to options/ })).toBeInTheDocument();
   });
 });

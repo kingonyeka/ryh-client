@@ -1,8 +1,8 @@
 import type { ComponentType } from 'react';
 
 import {
-  ClipboardPulseIcon,
   ShieldIcon,
+  SparkleIcon,
   StethoscopeIcon,
   UsersIcon,
   type IconProps,
@@ -17,11 +17,12 @@ const TITLE_ID = 'how-we-work-title';
 
 type CardId = (typeof ABOUT_HOW_WE_WORK.cards)[number]['id'];
 
-const ICONS: Record<CardId, { icon: ComponentType<IconProps>; isAccent: boolean }> = {
-  'physician-led': { icon: StethoscopeIcon, isAccent: false },
-  'evidence-based': { icon: ClipboardPulseIcon, isAccent: false },
-  education: { icon: ShieldIcon, isAccent: true },
-  'small-groups': { icon: UsersIcon, isAccent: true },
+// All four in orange, as redrawn (new fixes, 2026-12-24).
+const ICONS: Record<CardId, ComponentType<IconProps>> = {
+  'physician-led': StethoscopeIcon,
+  'evidence-based': SparkleIcon,
+  education: ShieldIcon,
+  'small-groups': UsersIcon,
 };
 
 /** "Safe, private and led by a doctor.": four short promises. */
@@ -36,18 +37,8 @@ export function HowWeWork() {
         />
         <ul className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {ABOUT_HOW_WE_WORK.cards.map((card) => (
-            <li
-              key={card.id}
-              data-reveal
-              className="relative overflow-hidden rounded-xl border border-border p-6"
-            >
-              {/* An orange accent that draws across the top as the card arrives. */}
-              <span
-                aria-hidden="true"
-                data-draw
-                className="absolute inset-x-0 top-0 h-1 bg-primary"
-              />
-              <InfoCardIcon icon={ICONS[card.id].icon} isAccent={ICONS[card.id].isAccent} />
+            <li key={card.id} data-reveal className="rounded-xl border border-border p-6">
+              <InfoCardIcon icon={ICONS[card.id]} isAccent />
               <h3 className="mt-5 text-body-md font-bold text-foreground">{card.title}</h3>
               <p className="mt-2 text-body-compact text-muted">{card.description}</p>
             </li>

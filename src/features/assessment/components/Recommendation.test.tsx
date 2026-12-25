@@ -140,7 +140,7 @@ describe('AlreadySure', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Enroll in the Reset' })).toHaveAttribute(
       'href',
-      '/enroll/cohort',
+      '/enroll/cohort?from=%2Fassessment%2Fprofile',
     );
   });
 

@@ -4,6 +4,7 @@ import coachImage from '@/assets/marketing/about/dr-dieter.jpg';
 import heroImage from '@/assets/marketing/coaching/hero.jpg';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { PriceText } from '@/features/checkout';
+import { withFrom } from '@/lib/next-path';
 import { cn } from '@/lib/utils';
 
 import {
@@ -12,7 +13,7 @@ import {
   cohortInstalmentsText,
   formatCapacity,
 } from '../../cohort-format';
-import { CTA_ROUTES } from '../../constants';
+import { CTA_ROUTES, MARKETING_ROUTES } from '../../constants';
 import { COACHING_HERO } from '../../content/coaching';
 import type { Cohort } from '../../types';
 import { ENTRANCE_CLASS, entrance } from '../shared/hero-entrance';
@@ -40,7 +41,11 @@ function NextCohortCard({ cohort }: { cohort: Cohort }) {
       <p className="mt-3 flex h-8 items-center rounded-md bg-orange-100 px-3 text-caption font-bold text-orange-700">
         {formatCapacity(cohort)}
       </p>
-      <ButtonLink href={CTA_ROUTES.program} size="md" className="mt-3 h-14 w-full text-label">
+      <ButtonLink
+        href={withFrom(CTA_ROUTES.program, MARKETING_ROUTES.coaching)}
+        size="md"
+        className="mt-3 h-14 w-full text-label"
+      >
         Join the {formatCohortMonth(cohort)} cohort
       </ButtonLink>
       <p className="mt-3 text-caption text-muted">{COACHING_HERO.creditNote}</p>

@@ -13,7 +13,7 @@ import {
   ShieldIcon,
 } from '@/components/ui/icons';
 
-import { BACK_TO_OPTIONS, LOG_IN_FIRST, SAFETY_CHECK, safetyStepHref } from '../content';
+import { BACK_TO_OPTIONS, logInFirstHref, SAFETY_CHECK, safetyStepHref } from '../content';
 import { SEX_STEP } from '../safety-steps';
 
 const TILE_CLASSES = 'flex size-12 shrink-0 items-center justify-center rounded-lg';
@@ -42,8 +42,14 @@ const MEDIA: Record<(typeof SAFETY_CHECK.points)[number]['id'], ReactNode> = {
   ),
 };
 
+type SafetyIntroProps = {
+  isGuest: boolean;
+  /** The page that opened the check (`?from=`): Back returns there, else to Choose. */
+  from: string | null;
+};
+
 /** SC2·01: what the check covers, before it starts. */
-export function SafetyIntro({ isGuest }: { isGuest: boolean }) {
+export function SafetyIntro({ isGuest, from }: SafetyIntroProps) {
   return (
     <div className="px-6 pt-6 pb-12 md:px-8 md:pt-16 md:pb-16">
       <section
@@ -70,11 +76,11 @@ export function SafetyIntro({ isGuest }: { isGuest: boolean }) {
           ))}
         </ul>
         <div className="mt-6 flex flex-col-reverse gap-3 md:flex-row md:justify-between">
-          <ButtonLink href={BACK_TO_OPTIONS} variant="secondary" size="md" className="px-8">
+          <ButtonLink href={from ?? BACK_TO_OPTIONS} variant="secondary" size="md" className="px-8">
             <ArrowLeftIcon className="size-5" />
             Back
           </ButtonLink>
-          <ButtonLink href={safetyStepHref(SEX_STEP)} size="md" className="px-8">
+          <ButtonLink href={safetyStepHref(SEX_STEP, from)} size="md" className="px-8">
             {SAFETY_CHECK.start}
             <ArrowRightIcon className="size-5" />
           </ButtonLink>
@@ -86,7 +92,7 @@ export function SafetyIntro({ isGuest }: { isGuest: boolean }) {
           <span>
             Already have an account?{' '}
             <Link
-              href={LOG_IN_FIRST}
+              href={logInFirstHref(from)}
               className="rounded-sm font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               Log in{' '}

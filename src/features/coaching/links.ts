@@ -1,4 +1,5 @@
 import { classHref, LEARN_HREFS } from '@/features/learning';
+import { withFrom } from '@/lib/next-path';
 
 const BASE = LEARN_HREFS.coaching;
 
@@ -19,8 +20,8 @@ export const COACHING_HREFS = {
   replays: `${BASE}/replays`,
   /** The marketing page's 12 modules ("See a sample week", CE·01). */
   sampleWeek: '/coaching#modules',
-  /** The safety check comes before the start dates (built: /enroll). */
-  join: '/enroll/check',
+  /** The safety check comes before the start dates (built: /enroll); its Back returns here. */
+  join: withFrom('/enroll/check', BASE),
   assessment: '/assessment',
   /** The 30-min Fit Consultation (CE·05 "Book a call"). */
   consultation: '/book/time?type=fit',

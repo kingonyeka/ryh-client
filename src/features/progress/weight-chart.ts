@@ -92,13 +92,17 @@ export type WeekBar = {
 /**
  * D·01 / D·02 "Current weight": a bar per week since the start (the start weight first), the
  * current week lit, and a couple of empty weeks still to come.
+ *
+ * Weeks count from the start or the first weigh-in, whichever came first, as on the journey's
+ * trend chart: an assessment taken after logging weights makes the start later than the entries.
  */
 export function weeklyBars(
   start: { weightKg: number; at: number },
   entries: readonly ChartPoint[],
   now: number,
 ): WeekBar[] {
-  const firstMonday = mondayOnOrAfter(start.at + 1);
+  const startAt = Math.min(start.at, ...entries.map((entry) => entry.at));
+  const firstMonday = mondayOnOrAfter(startAt + 1);
   const weekOf = (at: number) =>
     at < firstMonday ? 0 : Math.floor((at - firstMonday) / WEEK_MS) + 1;
   const current = weekOf(now);

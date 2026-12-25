@@ -4,11 +4,11 @@ import { holdErrorMessage } from './hold-errors';
 
 describe('holdErrorMessage', () => {
   it.each([
-    ['cohort_full', 'That start date just filled up'],
+    ['cohort_full', 'That cohort just filled up. The next start date is shown now'],
     ['signups_closed', "isn't taking sign-ups any more"],
     ['already_enrolled', "You're already in that cohort"],
     ['signups_not_open', "Sign-ups for that date aren't open yet"],
-    ['waitlist_priority', 'People on the waitlist choose first'],
+    ['waitlist_priority', 'People on the waitlist join first'],
   ])('explains %s', (code, words) => {
     expect(holdErrorMessage(new ApiError(409, { code }))).toContain(words);
   });

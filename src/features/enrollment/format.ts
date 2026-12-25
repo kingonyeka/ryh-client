@@ -12,7 +12,14 @@ const SHORT_DATE_FORMAT = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
+const MONTH_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' });
+
 const asUtcDay = (day: string) => new Date(`${day}T00:00:00Z`);
+
+/** "2027-01-11" → "January" */
+export function formatStartMonth(day: string) {
+  return MONTH_FORMAT.format(asUtcDay(day));
+}
 
 /** "2027-01-11" → "Mon, Jan 11, 2027" (a calendar day, so no time zone shift). */
 export function formatStartDate(day: string) {

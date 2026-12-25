@@ -1,4 +1,4 @@
-import { safeNextPath, withNext } from './next-path';
+import { safeNextPath, withFrom, withNext } from './next-path';
 
 describe('safeNextPath', () => {
   it('keeps paths on this site', () => {
@@ -25,5 +25,15 @@ describe('withNext', () => {
     expect(withNext('/login', '/enroll/cohort')).toBe('/login?next=%2Fenroll%2Fcohort');
     expect(withNext('/signup?ref=a', '/x')).toBe('/signup?ref=a&next=%2Fx');
     expect(withNext('/login', null)).toBe('/login');
+  });
+});
+
+describe('withFrom', () => {
+  it('adds the page a flow was opened from, or leaves the link alone', () => {
+    expect(withFrom('/enroll/check', '/coaching')).toBe('/enroll/check?from=%2Fcoaching');
+    expect(withFrom('/enroll/check?step=sex', '/coaching')).toBe(
+      '/enroll/check?step=sex&from=%2Fcoaching',
+    );
+    expect(withFrom('/enroll/check', undefined)).toBe('/enroll/check');
   });
 });

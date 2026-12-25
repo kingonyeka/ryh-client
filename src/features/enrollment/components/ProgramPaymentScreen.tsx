@@ -96,9 +96,9 @@ export function ProgramPaymentScreen() {
   if (!holdId) {
     return (
       <PaymentFrame>
-        <Alert tone="warning" title="Pick your start date first">
+        <Alert tone="warning" title="Hold your place first">
           <Link href={ENROLL_ROUTES.cohort} className="font-bold underline">
-            Pick a start date
+            Hold a place in the next cohort
           </Link>{' '}
           to join the program.
         </Alert>
@@ -129,7 +129,7 @@ export function ProgramPaymentScreen() {
       isDeclined={isDeclined}
       declined={{
         declines,
-        change: { href: ENROLL_ROUTES.cohort, label: 'Choose another start date' },
+        change: { href: ENROLL_ROUTES.cohort, label: 'Change how you pay' },
       }}
       summary={
         charge ? (
@@ -175,7 +175,7 @@ export function ProgramPaymentScreen() {
           <Alert tone="warning" title="Your place is no longer held">
             We hold a place for 15 minutes.{' '}
             <Link href={ENROLL_ROUTES.cohort} className="font-bold underline">
-              Pick your start date again
+              Hold your place again
             </Link>{' '}
             to carry on. You weren&apos;t charged.
           </Alert>

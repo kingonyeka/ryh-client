@@ -16,7 +16,7 @@ type HeaderBarProps = {
  */
 export function HeaderBar({ centre, end }: HeaderBarProps) {
   return (
-    <header className="sticky top-0 z-30 grid h-18 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 bg-brand px-6 md:px-8 lg:px-12">
+    <header className="sticky top-0 z-30 grid h-18 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-4 bg-brand px-6 md:px-8 lg:px-page">
       <Logo className="h-8 md:h-10" />
       <div className="flex justify-center">{centre}</div>
       <div className="flex items-center justify-end gap-6">{end}</div>

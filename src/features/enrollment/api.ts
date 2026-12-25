@@ -74,7 +74,7 @@ export async function getProgram(): Promise<Program> {
 
 // Signing up: members only (api() sends their token).
 
-/** "Pick your start date": open cohorts that haven't started. */
+/** Cohorts that haven't started; the earliest open one is the one people join. */
 export async function getCohorts() {
   return cohortListSchema.parse(await api<unknown>('/coaching/cohorts')).cohorts;
 }

@@ -16,7 +16,7 @@ type WaitlistCardProps = {
   isOnWaitlist: boolean;
 };
 
-/** Not designed: no start date takes sign-ups, so offer the waitlist (they choose first). */
+/** Not designed: no cohort takes sign-ups, so offer the waitlist (they join first). */
 export function WaitlistCard({ signupsOpenAt, isOnWaitlist }: WaitlistCardProps) {
   const join = useMutation({ mutationFn: joinWaitlist });
   // The admin app can switch the waitlist off (flag `coaching.waitlist`).
@@ -28,7 +28,7 @@ export function WaitlistCard({ signupsOpenAt, isOnWaitlist }: WaitlistCardProps)
     return (
       <Alert tone="success" title="You're on the waitlist">
         {position ? `You're number ${position}. ` : ''}We&apos;ll email you when sign-ups open, and
-        you&apos;ll choose your start date first for 48 hours.
+        you&apos;ll get 48 hours to join before anyone else.
       </Alert>
     );
   }
@@ -37,7 +37,7 @@ export function WaitlistCard({ signupsOpenAt, isOnWaitlist }: WaitlistCardProps)
       <h2 className="text-h3 text-heading">No start dates are open right now</h2>
       <p className="mt-2 text-body-md text-muted">
         {hasWaitlist
-          ? `Join the waitlist and you'll choose first when the next cohort opens.${opens}`
+          ? `Join the waitlist and you'll get to join first when the next cohort opens.${opens}`
           : opens.trim() || 'New start dates open soon.'}
       </p>
       {hasWaitlist && <JoinButton join={join} />}

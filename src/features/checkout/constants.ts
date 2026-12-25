@@ -1,3 +1,5 @@
+import { FROM_PARAM } from '@/lib/next-path';
+
 export const HELP_HREF = '/contact';
 export const BOOK_HREF = '/book';
 /** `?only=consultations`: Choose with the consultations alone ("Book a consultation" buttons). */
@@ -9,7 +11,7 @@ export const FOOTER_COPYRIGHT = '© Reclaim Your Health';
 export const FOOTER_TAGLINE = 'Education for your everyday wellbeing';
 
 /** `?from=profile` marks a booking that started from the assessment profile. */
-export const ORIGIN_PARAM = 'from';
+export const ORIGIN_PARAM = FROM_PARAM;
 export const PROFILE_ORIGIN = 'profile';
 /** `?option=` is what's picked on Choose (S1): fit, strategy, reset, course or masterclass. */
 export const OPTION_PARAM = 'option';

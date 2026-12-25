@@ -38,7 +38,10 @@ describe('AboutPage', () => {
     const assessment = screen.getAllByRole('link', { name: 'Take the free assessment' });
     expect(assessment).toHaveLength(2);
     assessment.forEach((link) => expect(link).toHaveAttribute('href', '/assessment'));
-    expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/contact');
+    expect(screen.getByRole('link', { name: 'Talk to the care team' })).toHaveAttribute(
+      'href',
+      '/contact',
+    );
   });
 
   it('tells the story as a closed timeline whose steps open one at a time', async () => {
@@ -76,17 +79,17 @@ describe('AboutPage', () => {
     render(<AboutPage />);
     const physician = within(screen.getByRole('region', { name: 'Dr. Dieter Wefuan, MD' }));
 
-    expect(physician.getByRole('img', { name: '5 out of 5 stars' })).toBeVisible();
-    expect(physician.getByText('4.9 from members')).toBeVisible();
+    // The members' rating is gone from the redrawn photo (new fixes, 2026-12-24).
+    expect(physician.queryByText(/from members/)).not.toBeInTheDocument();
     expect(physician.getByText('The Stubborn Weight Doctor')).toBeVisible();
     const facts = physician.getAllByRole('listitem');
     expect(facts.map((fact) => fact.textContent)).toEqual([
       '2×TwiceBoard-certifiedInternal medicine & pediatrics',
       '16+Years in medicineAdults and families',
-      'WeeklyLive group coachingLed by Dr. Dieter himself',
+      'WeeklyLive group meetingsLed by Dr. Dieter himself',
       'Fort WorthTexasConsultations are online',
     ]);
-    expect(physician.getByText(/^His approach:/)).toBeVisible();
+    expect(physician.getByText(/^His approach: understand why we are sick/)).toBeVisible();
     expect(physician.getByRole('link', { name: 'Book a consultation' })).toHaveAttribute(
       'href',
       CTA_ROUTES.book,

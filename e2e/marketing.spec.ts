@@ -194,7 +194,8 @@ test('Services opens the three ways to work with Dr. Dieter', async ({ page }) =
     .boundingBox();
   if (!title) throw new Error('The program card is not showing');
   await page.mouse.click(title.x + title.width / 2, title.y + title.height / 2);
-  await expect(page).toHaveURL('/enroll/check');
+  // Its Back returns to the page the menu was opened on.
+  await expect(page).toHaveURL('/enroll/check?from=%2Fcoaching');
 });
 
 test('on phones Services opens inside the menu', async ({ page }) => {
@@ -267,7 +268,7 @@ test('the landing page leads from its courses to the full catalogue', async ({ p
 
 test('the pages point people to contact and to the privacy notice', async ({ page }) => {
   await page.goto('/about');
-  await page.getByRole('main').getByRole('link', { name: 'Contact us' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Talk to the care team' }).click();
   await expectOn(page, '/contact');
 
   await page.getByRole('link', { name: 'privacy notice' }).click();

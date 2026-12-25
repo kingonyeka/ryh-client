@@ -207,11 +207,11 @@ describe('ProgramPaymentScreen', () => {
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/enroll/cohort'));
   });
 
-  it('asks for a start date first without a hold in the link', () => {
+  it('asks them to hold a place first without a hold in the link', () => {
     mockSearch = '';
     renderWithClient(<ProgramPaymentScreen />);
 
-    expect(screen.getByRole('link', { name: 'Pick a start date' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Hold a place in the next cohort' })).toHaveAttribute(
       'href',
       '/enroll/cohort',
     );

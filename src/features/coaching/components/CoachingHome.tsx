@@ -7,7 +7,7 @@ import { useProgram, useWaitlist } from '@/features/enrollment';
 import { useCoaching } from '../hooks/useCoaching';
 import { CoachingSkeleton } from './CoachingSkeleton';
 import { CoachingHero } from './join/CoachingHero';
-import { CoachingQuote, NextCohortCard, OtherDates } from './join/NextCohortCard';
+import { CoachingQuote, NextCohortCard } from './join/NextCohortCard';
 import { LockedWeeks, WeekLooksLike } from './join/ProgramDetails';
 import { NoCohortOpen, OnWaitlist } from './join/Waitlist';
 import { WhileYouWait } from './join/WhileYouWait';
@@ -58,9 +58,6 @@ export function CoachingHome() {
           </div>
           <div className="flex flex-col gap-6">
             <NextCohortCard cohort={next} />
-            {program.data.otherCohorts.length > 0 && (
-              <OtherDates cohorts={program.data.otherCohorts} />
-            )}
             <CoachingQuote />
           </div>
         </div>

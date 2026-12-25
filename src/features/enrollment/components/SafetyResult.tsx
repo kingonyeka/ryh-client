@@ -12,10 +12,13 @@ import {
   CheckCircleIcon,
 } from '@/components/ui/icons';
 
-import { ENROLL_ROUTES, SAFETY_CHECK, safetyStepHref, SIGN_UP_FIRST } from '../content';
+import { withFrom } from '@/lib/next-path';
+
+import { ENROLL_ROUTES, SAFETY_CHECK, safetyStepHref, signUpFirstHref } from '../content';
+import { joinCohortLabel, nextOpenCohort, placesLeftLabel } from '../cohorts';
+import { formatShortStartDate } from '../format';
 import { useCohorts } from '../hooks/useEnrollment';
 import { SEX_STEP } from '../safety-steps';
-import { isPickable } from './CohortChoice';
 
 type ResultCardProps = {
   picture: ReactNode;
@@ -24,11 +27,22 @@ type ResultCardProps = {
   /** What's next: an icon, a line or two, and a chip. */
   next: { icon: ReactNode; eyebrow: string; title: string; detail?: string; chip?: string };
   backHref: string;
+  /** "Change my answers" starts the check again from here. */
+  changeHref: string;
   action: { label: string; href: string };
   children?: ReactNode;
 };
 
-function ResultCard({ picture, title, body, next, backHref, action, children }: ResultCardProps) {
+function ResultCard({
+  picture,
+  title,
+  body,
+  next,
+  backHref,
+  changeHref,
+  action,
+  children,
+}: ResultCardProps) {
   return (
     <div className="px-6 pt-6 pb-12 md:px-8 md:pt-18 md:pb-16">
       <section
@@ -72,7 +86,7 @@ function ResultCard({ picture, title, body, next, backHref, action, children }: 
         </div>
       </section>
       <p className="mt-5 text-center">
-        <ButtonLink href={safetyStepHref(SEX_STEP)} variant="tertiary" size="md">
+        <ButtonLink href={changeHref} variant="tertiary" size="md">
           {SAFETY_CHECK.change}
         </ButtonLink>
       </p>
@@ -85,11 +99,16 @@ type SafetyPassedProps = {
   sections: readonly string[];
   isGuest: boolean;
   backHref: string;
+  /** The page that opened the check (`?from=`), kept for the start dates' Back. */
+  from: string | null;
 };
 
 /** SC2·07: nothing stops them joining. Guests sign up before they pick a date. */
-export function SafetyPassed({ sections, isGuest, backHref }: SafetyPassedProps) {
-  const open = useCohorts().data?.filter(isPickable).length ?? 0;
+export function SafetyPassed({ sections, isGuest, backHref, from }: SafetyPassedProps) {
+  // The date is set: they join the next open cohort (user, 2026-12-24).
+  const next = nextOpenCohort(useCohorts().data);
+  const join = joinCohortLabel(next);
+  const starts = next && `Starts ${formatShortStartDate(next.startsOn)}`;
 
   return (
     <ResultCard
@@ -110,14 +129,16 @@ export function SafetyPassed({ sections, isGuest, backHref }: SafetyPassedProps)
       next={{
         icon: <CalendarIcon className="size-7" />,
         eyebrow: 'Up next',
-        title: SAFETY_CHECK.pickDate,
-        detail: isGuest ? SAFETY_CHECK.signUpNote : undefined,
-        chip: open > 0 ? `${open} ${open === 1 ? 'cohort' : 'cohorts'} open` : undefined,
+        title: join,
+        detail:
+          [starts, isGuest && SAFETY_CHECK.signUpNote].filter(Boolean).join('. ') || undefined,
+        chip: next && placesLeftLabel(next),
       }}
       backHref={backHref}
+      changeHref={safetyStepHref(SEX_STEP, from)}
       action={{
-        label: SAFETY_CHECK.pickDate,
-        href: isGuest ? SIGN_UP_FIRST : ENROLL_ROUTES.cohort,
+        label: join,
+        href: isGuest ? signUpFirstHref(from) : withFrom(ENROLL_ROUTES.cohort, from),
       }}
     >
       {sections.length > 0 && (

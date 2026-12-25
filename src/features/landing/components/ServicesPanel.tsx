@@ -83,14 +83,20 @@ function ServiceCard({ service, onNavigate }: ServiceCardProps) {
 }
 
 /** WEB·S1: the three services, the assessment for anyone unsure, and how it works. */
-export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
+type ServicesPanelProps = {
+  /** The page the menu is open on: "Join the program"'s Back returns there. */
+  from: string;
+  onNavigate: () => void;
+};
+
+export function ServicesPanel({ from, onNavigate }: ServicesPanelProps) {
   // Only ever rendered after a click, so today's date can't differ from the server's.
-  const [services] = useState(() => getServices(getNextCohort(new Date())));
+  const [services] = useState(() => getServices(getNextCohort(new Date()), from));
   const { eyebrow, intro, help, facts, contact } = SERVICES_MENU;
 
   return (
     <>
-      <div className="px-12 py-8 xl:px-page xl:py-10">
+      <div className="px-page py-8 xl:py-10">
         <p className="flex items-baseline gap-3">
           <span className="text-eyebrow text-primary uppercase">{eyebrow}</span>
           <span className="text-body-sm text-muted">{intro}</span>
@@ -136,7 +142,7 @@ export function ServicesPanel({ onNavigate }: { onNavigate: () => void }) {
         </div>
       </div>
       <div className="bg-surface">
-        <div className="flex items-center justify-between gap-6 px-12 py-3 text-body-sm text-muted xl:px-page">
+        <div className="flex items-center justify-between gap-6 px-page py-3 text-body-sm text-muted">
           <ul className="flex gap-6">
             <li className="flex items-center gap-2">
               <VideoIcon className="size-4" />

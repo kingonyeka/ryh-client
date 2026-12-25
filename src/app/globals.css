@@ -500,17 +500,6 @@
   translate: 0 0;
 }
 
-/* Accent lines that draw in once their block is shown. */
-[data-motion='on'] [data-reveal] [data-draw] {
-  transform-origin: left;
-  scale: 0 1;
-  transition: scale 0.8s ease-out calc(var(--reveal-delay, 0ms) + 0.25s);
-}
-
-[data-motion='on'] [data-reveal][data-shown] [data-draw] {
-  scale: 1 1;
-}
-
 [data-motion='on'] [data-story-line] {
   display: block;
   height: var(--story-line-length, 0);
