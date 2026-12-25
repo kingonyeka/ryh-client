@@ -32,6 +32,18 @@ describe('chatReducer', () => {
     expect(chatReducer(INITIAL_CHAT_STATE, { type: 'close' }).isOpen).toBe(false);
   });
 
+  it('keeps a page’s own questions only for the opening that brought them', () => {
+    const fromPost = chatReducer(INITIAL_CHAT_STATE, {
+      type: 'open',
+      view: 'home',
+      questions: ['What is a normal A1c?'],
+    });
+    expect(fromPost.questions).toEqual(['What is a normal A1c?']);
+
+    expect(chatReducer(fromPost, { type: 'open' }).questions).toBeNull();
+    expect(chatReducer(INITIAL_CHAT_STATE, { type: 'open', questions: [] }).questions).toBeNull();
+  });
+
   it('shows the visitor’s message at once and adds Chelsea’s replies once sent', () => {
     const sending = chatReducer(INITIAL_CHAT_STATE, {
       type: 'sending',

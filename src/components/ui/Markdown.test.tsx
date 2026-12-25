@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 
-import { Markdown } from './Markdown';
+import { Markdown, parseMarkdown } from './Markdown';
 
 describe('Markdown', () => {
   it('shows headings, lists, emphasis and safe links as page text', () => {
@@ -35,5 +35,51 @@ describe('Markdown', () => {
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(container).toHaveTextContent('click and here');
+  });
+
+  it('shows quotes and tables, and leaves placeholders to the page', () => {
+    const { container } = render(
+      <Markdown
+        source={[
+          '> Look at the direction it’s moving.',
+          '| A1c | Means |\n| --- | --- |\n| Below 5.7% | Normal range |',
+          '[[ask-chelsea]]',
+        ].join('\n\n')}
+      />,
+    );
+
+    expect(container.querySelector('blockquote')).toHaveTextContent('Look at the direction');
+    expect(screen.getByRole('columnheader', { name: 'A1c' })).toBeVisible();
+    expect(screen.getByRole('cell', { name: 'Normal range' })).toBeVisible();
+    expect(container).not.toHaveTextContent('ask-chelsea');
+  });
+});
+
+describe('parseMarkdown', () => {
+  it('reads tables with or without a header row, quotes and placeholders', () => {
+    expect(
+      parseMarkdown(
+        [
+          '| Below 5.7% | Normal range |\n| 6.5% or higher | Diabetes range |',
+          '| A1c | Means |\n|---|---|\n| 5.7% to 6.4% | Prediabetes |',
+          '> One\n> — Dr. Dieter',
+          '[[ask-chelsea]]',
+          '[[not a placeholder]]',
+        ].join('\n\n'),
+      ),
+    ).toEqual([
+      {
+        kind: 'table',
+        header: null,
+        rows: [
+          ['Below 5.7%', 'Normal range'],
+          ['6.5% or higher', 'Diabetes range'],
+        ],
+      },
+      { kind: 'table', header: ['A1c', 'Means'], rows: [['5.7% to 6.4%', 'Prediabetes']] },
+      { kind: 'quote', lines: ['One', '— Dr. Dieter'] },
+      { kind: 'directive', name: 'ask-chelsea' },
+      { kind: 'paragraph', text: '[[not a placeholder]]' },
+    ]);
   });
 });

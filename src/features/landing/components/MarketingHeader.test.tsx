@@ -15,6 +15,7 @@ const NAV = [
   ['Courses', '/courses'],
   ['Products', '/products'],
   ['Contact', '/contact'],
+  ['Blog', '/blog'],
 ];
 
 describe('MarketingHeader', () => {

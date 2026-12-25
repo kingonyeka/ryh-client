@@ -49,6 +49,7 @@ describe('MobileMenu', () => {
       'Courses',
       'Products',
       'Contact',
+      'Blog',
     ]);
     expect(nav.getByRole('link', { name: 'Courses' })).toHaveAttribute('aria-current', 'page');
     expect(nav.getByRole('link', { name: 'About' })).not.toHaveAttribute('aria-current');

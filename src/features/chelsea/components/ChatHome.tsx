@@ -25,13 +25,17 @@ const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visi
 
 type ChatHomeProps = {
   isSending: boolean;
+  /** The page's own questions (a blog post's), in place of the popular ones. */
+  pageQuestions?: readonly string[] | null;
   onAsk: () => void;
   onSend: (text: string) => void;
   onClose: () => void;
 };
 
 /** CW·02: a welcome, the popular questions and shortcuts. Every one starts the conversation. */
-export function ChatHome({ isSending, onAsk, onSend, onClose }: ChatHomeProps) {
+export function ChatHome({ isSending, pageQuestions, onAsk, onSend, onClose }: ChatHomeProps) {
+  const questions = pageQuestions ?? POPULAR_QUESTIONS;
+
   return (
     <>
       <header className="shrink-0 bg-brand-deep p-6">
@@ -74,10 +78,10 @@ export function ChatHome({ isSending, onAsk, onSend, onClose }: ChatHomeProps) {
 
         <section aria-labelledby="chelsea-popular" className={CARD}>
           <h3 id="chelsea-popular" className={CARD_TITLE}>
-            {CHAT_COPY.popularTitle}
+            {pageQuestions ? CHAT_COPY.pageQuestionsTitle : CHAT_COPY.popularTitle}
           </h3>
           <ul className="mt-1">
-            {POPULAR_QUESTIONS.map((question) => (
+            {questions.map((question) => (
               <li key={question}>
                 <button
                   type="button"

@@ -40,7 +40,8 @@ type ChelseaContextValue = {
   ask: (text: string) => void;
   /** Sends a failed message again. */
   retry: (localId: string) => void;
-  open: (view?: ChatView) => void;
+  /** Opens the chat; `questions` replace the popular ones on its home view (a blog post's). */
+  open: (view?: ChatView, questions?: readonly string[]) => void;
   close: () => void;
   startNewChat: () => void;
 };
@@ -136,7 +137,7 @@ export function ChelseaProvider({ children }: { children: ReactNode }) {
     ask: (text) =>
       text === TALK_TO_TEAM_LABEL ? send(TALK_TO_TEAM_TEXT, { isHandoff: true }) : send(text),
     retry,
-    open: (view) => dispatch({ type: 'open', view }),
+    open: (view, questions) => dispatch({ type: 'open', view, questions }),
     close: () => dispatch({ type: 'close' }),
     startNewChat,
   };

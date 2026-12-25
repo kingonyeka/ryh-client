@@ -9,6 +9,7 @@ import { PriceText } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
 import { BOOK_CONSULTATION_LABEL, CTA_ROUTES, NAV_LINKS } from '../constants';
+import { isCurrentPage } from '../current-page';
 import { getNextCohort } from '../content/cohort';
 import { getServices, SERVICES_MENU } from '../content/services';
 import { useHeaderMenu } from '@/hooks/useHeaderMenu';
@@ -128,7 +129,7 @@ export function MobileMenu() {
             <nav aria-label="Main">
               <ul>
                 {NAV_LINKS.map(({ label, href, hasMenu }) => {
-                  const isCurrent = href === pathname;
+                  const isCurrent = isCurrentPage(href, pathname);
 
                   if (hasMenu) {
                     return (
