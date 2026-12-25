@@ -1,7 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 
-import { makePostList, makePostSummary } from '../test-data';
+import { renderWithClient } from '@/test/render';
+
+import { makeAd, makePostList, makePostSummary } from '../test-data';
 
 import { BlogIndexPage } from './BlogIndexPage';
 import { BlogIndexSkeleton } from './BlogIndexSkeleton';
@@ -19,7 +21,7 @@ const post = (slug: string, title = slug) => makePostSummary({ slug, title });
 
 describe('BlogIndexPage', () => {
   it('opens with the promise, a search box and the topics with their counts', () => {
-    render(<BlogIndexPage list={makePostList()} filters={FIRST_PAGE} />);
+    renderWithClient(<BlogIndexPage list={makePostList()} filters={FIRST_PAGE} />);
 
     expect(
       screen.getByRole('heading', {
@@ -45,7 +47,7 @@ describe('BlogIndexPage', () => {
   });
 
   it('features a post with two beside it, and lists the rest without repeating them', () => {
-    render(
+    renderWithClient(
       <BlogIndexPage
         list={makePostList({
           total: 5,
@@ -78,8 +80,48 @@ describe('BlogIndexPage', () => {
     expect(latest.getByRole('link', { name: 'Older post' })).toBeVisible();
   });
 
+  it('mixes in the Sunday read, the consultation band and a partner’s ad, as drawn', () => {
+    const posts = Array.from({ length: 9 }, (_, index) => post(`post-${index + 1}`));
+    renderWithClient(
+      <BlogIndexPage
+        list={makePostList({ total: 30, posts })}
+        filters={{ page: 2 }}
+        ad={makeAd({ placement: 'blog_top' })}
+      />,
+    );
+
+    const latest = within(screen.getByRole('region', { name: 'Latest articles' }));
+    const [before, after] = latest.getAllByRole('list');
+    const firstRows = within(before as HTMLElement).getAllByRole('listitem');
+    expect(firstRows).toHaveLength(6);
+    expect(
+      within(firstRows[5] as HTMLElement).getByRole('region', {
+        name: 'One short, practical read every Sunday.',
+      }),
+    ).toBeVisible();
+
+    const band = within(
+      screen.getByRole('complementary', { name: 'Talk to a doctor about your numbers' }),
+    );
+    expect(band.getByRole('link', { name: 'Book a call' })).toHaveAttribute(
+      'href',
+      '/book/time?type=fit',
+    );
+    expect(band.getByText('$149 · 30 minutes')).toBeVisible();
+
+    const laterRows = within(after as HTMLElement).getAllByRole('listitem');
+    const ad = within(within(laterRows[2] as HTMLElement).getByRole('complementary'));
+    expect(ad.getByText('Paid partner')).toBeVisible();
+    expect(ad.getByRole('heading', { name: 'Fresh salads, delivered' })).toBeVisible();
+    expect(ad.getByRole('img', { name: 'Green Bowl salads, delivered' })).toBeVisible();
+    const link = ad.getByRole('link', { name: 'Learn more (opens in a new tab)' });
+    expect(link).toHaveAttribute('href', 'https://greenbowl.example/');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'sponsored noopener noreferrer');
+  });
+
   it('shows what was searched for, with the count and no top band', () => {
-    render(
+    renderWithClient(
       <BlogIndexPage
         list={makePostList({ total: 1, posts: [post('a1c', 'How to read your A1c result')] })}
         filters={{ q: 'a1c', page: 1 }}
@@ -93,7 +135,7 @@ describe('BlogIndexPage', () => {
   });
 
   it('names the topic or tag being shown', () => {
-    const { rerender } = render(
+    const { rerender } = renderWithClient(
       <BlogIndexPage list={makePostList()} filters={{ category: 'Food', page: 1 }} />,
     );
     expect(screen.getByRole('heading', { level: 2, name: 'Food' })).toBeVisible();
@@ -104,7 +146,7 @@ describe('BlogIndexPage', () => {
   });
 
   it('pages through the posts, keeping the filters', () => {
-    render(
+    renderWithClient(
       <BlogIndexPage
         list={makePostList({ total: 30, posts: [post('a')] })}
         filters={{ category: 'Food', page: 2 }}
@@ -124,44 +166,44 @@ describe('BlogIndexPage', () => {
   });
 
   it('says when nothing matches, with a way back to everything', () => {
-    render(
+    renderWithClient(
       <BlogIndexPage
         list={makePostList({ total: 0, posts: [] })}
         filters={{ q: 'zzz', page: 1 }}
       />,
     );
 
-    expect(screen.getByRole('status')).toHaveTextContent('No posts match');
+    expect(screen.getByText('No posts match')).toHaveAttribute('role', 'status');
     expect(screen.getByRole('link', { name: 'Clear filters' })).toHaveAttribute('href', '/blog');
   });
 
   it('says when there are no posts yet', () => {
-    render(
+    renderWithClient(
       <BlogIndexPage
         list={makePostList({ total: 0, categoryCounts: [], posts: [] })}
         filters={FIRST_PAGE}
       />,
     );
 
-    expect(screen.getByRole('status')).toHaveTextContent('No posts yet');
+    expect(screen.getByText('No posts yet')).toHaveAttribute('role', 'status');
     expect(screen.queryByRole('link', { name: 'Clear filters' })).not.toBeInTheDocument();
   });
 
   it('treats a page past the last one like a search with no results', () => {
-    render(<BlogIndexPage list={makePostList({ posts: [] })} filters={{ page: 9 }} />);
+    renderWithClient(<BlogIndexPage list={makePostList({ posts: [] })} filters={{ page: 9 }} />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('No posts match');
+    expect(screen.getByText('No posts match')).toHaveAttribute('role', 'status');
   });
 
   it('leaves out the grid when the top band shows every post', () => {
-    render(<BlogIndexPage list={makePostList()} filters={FIRST_PAGE} />);
+    renderWithClient(<BlogIndexPage list={makePostList()} filters={FIRST_PAGE} />);
 
     expect(screen.queryByRole('region', { name: 'Latest articles' })).not.toBeInTheDocument();
   });
 
   it('shows covers the app can load, and the topic panel otherwise', () => {
     const cover = 'https://res.cloudinary.com/reclaim/image/upload/a1c.jpg';
-    const { container } = render(
+    const { container } = renderWithClient(
       <BlogIndexPage
         list={makePostList({
           total: 4,
@@ -183,7 +225,7 @@ describe('BlogIndexPage', () => {
 
 describe('BlogIndexSkeleton', () => {
   it('keeps the hero and announces the rest as loading', () => {
-    render(<BlogIndexSkeleton />);
+    renderWithClient(<BlogIndexSkeleton />);
 
     expect(screen.getByRole('heading', { level: 1 })).toBeVisible();
     expect(screen.getByRole('status', { name: 'Loading the journal' })).toBeInTheDocument();

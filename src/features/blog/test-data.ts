@@ -1,4 +1,7 @@
-import type { Post, PostList, PostSummary } from './schemas';
+import type { Cohort } from '@/features/landing';
+
+import type { CourseWithPrice, InlinePromo, SidePromo } from './promos';
+import type { Ad, Post, PostList, PostSummary } from './schemas';
 
 // Shaped like ryh-api's answers (BlogService.publicSummary / publicList / publicPost).
 
@@ -101,3 +104,41 @@ export function makePost(overrides: Partial<Post> = {}): Post {
     ...overrides,
   };
 }
+
+/** A live ad (GET /v1/blog/ads), shaped like ryh-api's AdsService.publicAd. */
+export function makeAd(overrides: Partial<Ad> = {}): Ad {
+  return {
+    id: 'b23cc99d-aae9-4fe5-a6f4-4e822f7cd80e',
+    placement: 'blog_sidebar',
+    imageUrl: 'https://res.cloudinary.com/demo/image/upload/green-bowl.png',
+    imageAlt: 'Green Bowl salads, delivered',
+    headline: 'Fresh salads, delivered',
+    linkUrl: 'https://greenbowl.example/',
+    ...overrides,
+  };
+}
+
+/** GET /v1/courses/:slug's fields for the "Related course" card, with its price. */
+export function makeRelatedCourse(overrides: Partial<CourseWithPrice> = {}): CourseWithPrice {
+  return {
+    slug: 'blood-sugar-basics',
+    title: 'Blood Sugar Basics',
+    tier: 'premium',
+    thumbnailUrl: null,
+    lessons: 12,
+    minutes: 97,
+    purchase: { kind: 'course', refId: 'blood-sugar-basics' },
+    includes: { certificate: true },
+    price: '$97',
+    ...overrides,
+  };
+}
+
+/** The 12-week program's next cohort, for its promo. */
+export const COHORT: Cohort = { startDate: '2027-01-11', capacity: 12, instalments: 3 };
+
+/** ArticlePage's promos when no partner booked a spot and the post has no related course. */
+export const PROMOS_NONE = {
+  promos: { side: { kind: 'program' }, inline: null },
+  cohort: COHORT,
+} satisfies { promos: { side: SidePromo; inline: InlinePromo }; cohort: Cohort };

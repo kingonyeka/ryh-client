@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { CORS_HEADERS } from './support/mock-identity-api';
+
 // The journal is read on the server, so the browser can't be given a fake API: these run against
 // a real ryh-api with its demo posts (references/local-backend.md), and are skipped without one.
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/v1';
@@ -80,4 +82,31 @@ test('an unknown post says so and leads back to the journal', async ({ page }) =
   await expect(page.getByRole('heading', { level: 1, name: 'This post isn’t here' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to the journal' }).click();
   await expect(page).toHaveURL(/\/blog$/);
+});
+
+test('the Sunday read card signs up from the journal', async ({ page }) => {
+  // The sign-up goes from the browser, so it's faked: no test address joins a real list.
+  const sent: unknown[] = [];
+  await page.route('**/v1/newsletter/subscribe', async (route) => {
+    if (route.request().method() === 'OPTIONS') {
+      return route.fulfill({ status: 204, headers: CORS_HEADERS });
+    }
+    sent.push(route.request().postDataJSON());
+    return route.fulfill({
+      status: 202,
+      headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
+      body: JSON.stringify({ status: 'check_your_email' }),
+    });
+  });
+  await page.goto('/blog');
+
+  const card = page.getByRole('region', { name: 'One short, practical read every Sunday.' });
+  await card.getByRole('textbox', { name: 'Your email' }).fill('test@example.com');
+  await card.getByRole('button', { name: 'Subscribe' }).click();
+
+  await expect(card.getByText('Check your inbox to confirm.')).toBeVisible();
+  expect(sent).toEqual([{ email: 'test@example.com', source: 'blog' }]);
+  await expect(
+    page.getByRole('complementary', { name: 'Talk to a doctor about your numbers' }),
+  ).toBeVisible();
 });

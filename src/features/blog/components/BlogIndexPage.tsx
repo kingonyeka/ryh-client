@@ -1,21 +1,63 @@
 import { POSTS_PER_PAGE, type PostFilters } from '../api';
+import { cn } from '@/lib/utils';
+
 import { hasFilters } from '../blog-links';
 import { BLOG_INDEX } from '../content';
+import { layOutGrid, type GridCell } from '../grid-cells';
 import { pickTopBand, withoutTopBand } from '../top-band';
 
-import type { PostList } from '../schemas';
+import type { Ad, PostList } from '../schemas';
 
+import { AdCard } from './AdCard';
 import { BlogEmpty } from './BlogEmpty';
 import { BlogHero } from './BlogHero';
 import { BlogPagination } from './BlogPagination';
 import { CategoryChips } from './CategoryChips';
+import { ConsultationBand } from './ConsultationBand';
 import { PostCard } from './PostCard';
+import { SundayReadCard } from './SundayReadCard';
 import { TopBand } from './TopBand';
 
 type BlogIndexPageProps = {
   list: PostList;
   filters: PostFilters & { page: number };
+  /** A partner's booked grid spot ("Paid partner"), if any. */
+  ad?: Ad | undefined;
 };
+
+const GRID_CLASSES = 'grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3';
+
+function cellKey(cell: GridCell) {
+  return cell.kind === 'post'
+    ? cell.post.slug
+    : cell.kind === 'ad'
+      ? `ad-${cell.ad.id}`
+      : cell.kind;
+}
+
+function Cell({ cell }: { cell: GridCell }) {
+  switch (cell.kind) {
+    case 'post':
+      return <PostCard post={cell.post} />;
+    case 'sunday':
+      return <SundayReadCard />;
+    case 'ad':
+      return <AdCard ad={cell.ad} layout="grid" />;
+  }
+}
+
+function GridCells({ cells, className }: { cells: readonly GridCell[]; className?: string }) {
+  if (cells.length === 0) return null;
+  return (
+    <ul className={cn(GRID_CLASSES, className)}>
+      {cells.map((cell) => (
+        <li key={cellKey(cell)}>
+          <Cell cell={cell} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** What the grid's heading says: the latest posts, or what the visitor searched or picked. */
 function gridTitle({ category, tag, q }: PostFilters) {
@@ -26,16 +68,17 @@ function gridTitle({ category, tag, q }: PostFilters) {
 
 /**
  * BL4·01, the journal: the hero with search and topics, the top band (first page, no filters),
- * then the latest posts with page numbers. The Sunday read card, the consultation band and the
- * partner ads come in slice 2 (references/blog/plan.md).
+ * then the latest posts with the Sunday read card, the consultation band and a partner's ad
+ * among them, and page numbers.
  */
-export function BlogIndexPage({ list, filters }: BlogIndexPageProps) {
+export function BlogIndexPage({ list, filters, ad }: BlogIndexPageProps) {
   const isFiltered = hasFilters(filters);
   const band = !isFiltered && filters.page === 1 ? pickTopBand(list) : null;
   const posts = withoutTopBand(list.posts, band);
   const pageCount = Math.ceil(list.total / POSTS_PER_PAGE);
   // With three posts or fewer, the top band shows them all.
   const hasGrid = posts.length > 0 || !band;
+  const grid = layOutGrid(posts, ad);
 
   return (
     <main className="flex-1">
@@ -60,13 +103,11 @@ export function BlogIndexPage({ list, filters }: BlogIndexPageProps) {
           </div>
 
           {posts.length > 0 ? (
-            <ul className="mt-10 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
-              {posts.map((post) => (
-                <li key={post.slug}>
-                  <PostCard post={post} />
-                </li>
-              ))}
-            </ul>
+            <div className="mt-10">
+              <GridCells cells={grid.before} />
+              <ConsultationBand className="mt-10" />
+              <GridCells cells={grid.after} className="mt-10" />
+            </div>
           ) : (
             <div className="mt-10">
               {/* A page past the last one reads like a search with no results. */}

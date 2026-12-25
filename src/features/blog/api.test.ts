@@ -1,7 +1,18 @@
 import { api, ApiError } from '@/lib/api-client';
 
-import { getPost, getPosts, sendFeedback, sendPostStat } from './api';
-import { makePost, makePostList } from './test-data';
+import {
+  answerNewsletterLink,
+  getAds,
+  getPost,
+  getPosts,
+  getRelatedCourse,
+  sendAdClick,
+  sendAdImpression,
+  sendFeedback,
+  sendPostStat,
+  subscribeNewsletter,
+} from './api';
+import { makeAd, makePost, makePostList } from './test-data';
 
 jest.mock('@/lib/api-client', () => ({
   ...jest.requireActual('@/lib/api-client'),
@@ -71,6 +82,138 @@ describe('blog api', () => {
       method: 'POST',
       auth: false,
       body: { helpful: false },
+    });
+  });
+});
+
+/** GET /v1/courses/:slug, as the video service answers a visitor (no progress). */
+const COURSE = {
+  id: '37407a48-b06f-410a-a4ee-dbfaa1b22374',
+  slug: 'blood-sugar-basics',
+  title: 'Blood Sugar Basics',
+  subtitle: 'What your numbers mean and the first habits that move them',
+  kind: 'self_paced',
+  tier: 'premium',
+  thumbnailUrl: null,
+  includedWithProgram: false,
+  lessons: 12,
+  minutes: 97,
+  purchase: { kind: 'course', refId: 'blood-sugar-basics' },
+  includes: { modules: 4, lessons: 12, minutes: 97, workbook: false, certificate: true },
+  modules: [],
+  access: { hasAccess: false, source: null },
+  progress: null,
+  certificate: null,
+};
+
+/** GET /v1/products: the commerce product that sells it. */
+const PRODUCTS = {
+  products: [
+    {
+      id: 'product-1',
+      slug: 'blood-sugar-basics',
+      kind: 'course',
+      refId: 'blood-sugar-basics',
+      name: 'Blood Sugar Basics',
+      prices: [{ currency: 'USD', unitAmount: 9_700 }],
+    },
+  ],
+};
+
+describe('blog adverts and the related course', () => {
+  beforeEach(() => mockApi.mockReset());
+
+  it('reads a spot’s live ads for the post’s topic, without a token', async () => {
+    mockApi.mockResolvedValue({ ads: [{ ...makeAd(), sponsored: true }] });
+
+    await expect(getAds('blog_sidebar', 'Blood sugar')).resolves.toEqual([makeAd()]);
+    expect(mockApi).toHaveBeenCalledWith('/blog/ads?placement=blog_sidebar&category=Blood+sugar', {
+      auth: false,
+      next: { revalidate: 300 },
+      signal: expect.any(AbortSignal),
+    });
+  });
+
+  it('shows no ads when they can’t be read, rather than breaking the page', async () => {
+    mockApi.mockRejectedValue(new ApiError(503, { status: 503 }));
+
+    await expect(getAds('blog_top')).resolves.toEqual([]);
+    expect(mockApi).toHaveBeenCalledWith('/blog/ads?placement=blog_top', expect.anything());
+  });
+
+  it('reads the related course with its price', async () => {
+    mockApi.mockImplementation(async (path) => (path === '/products' ? PRODUCTS : COURSE));
+
+    await expect(getRelatedCourse('blood-sugar-basics')).resolves.toMatchObject({
+      title: 'Blood Sugar Basics',
+      lessons: 12,
+      includes: { certificate: true },
+      price: '$97',
+    });
+    expect(mockApi).toHaveBeenCalledWith('/courses/blood-sugar-basics', expect.anything());
+  });
+
+  it('still shows the course without a price when commerce can’t be read', async () => {
+    mockApi.mockImplementation(async (path) => {
+      if (path === '/products') throw new ApiError(503, { status: 503 });
+      return COURSE;
+    });
+
+    await expect(getRelatedCourse('blood-sugar-basics')).resolves.toMatchObject({
+      price: undefined,
+    });
+  });
+
+  it('has no related course when the post names none, or it can’t be read', async () => {
+    await expect(getRelatedCourse(null)).resolves.toBeNull();
+    expect(mockApi).not.toHaveBeenCalled();
+
+    mockApi.mockRejectedValue(new ApiError(404, { status: 404, code: 'course_not_found' }));
+    await expect(getRelatedCourse('gone')).resolves.toBeNull();
+  });
+
+  it('counts views and clicks, never bothering the reader when that fails', async () => {
+    mockApi.mockRejectedValue(new ApiError(429, { status: 429 }));
+
+    await expect(sendAdImpression('ad-1')).resolves.toBeUndefined();
+    expect(mockApi).toHaveBeenCalledWith('/blog/ads/ad-1/impression', {
+      method: 'POST',
+      auth: false,
+    });
+    await expect(sendAdClick('ad-1')).resolves.toBeUndefined();
+    expect(mockApi).toHaveBeenLastCalledWith('/blog/ads/ad-1/click', {
+      method: 'POST',
+      auth: false,
+      keepalive: true,
+    });
+  });
+});
+
+describe('newsletter', () => {
+  beforeEach(() => mockApi.mockReset());
+
+  it('signs up from the blog', async () => {
+    mockApi.mockResolvedValue({ status: 'check_your_email' });
+
+    await subscribeNewsletter('jane.test@example.com');
+    expect(mockApi).toHaveBeenCalledWith('/newsletter/subscribe', {
+      method: 'POST',
+      auth: false,
+      body: { email: 'jane.test@example.com', source: 'blog' },
+    });
+  });
+
+  it('confirms or unsubscribes with the email’s token', async () => {
+    mockApi.mockResolvedValue({ status: 'unsubscribed', email: 'jane.test@example.com' });
+
+    await expect(answerNewsletterLink('unsubscribe', 'token-1234567890')).resolves.toEqual({
+      status: 'unsubscribed',
+      email: 'jane.test@example.com',
+    });
+    expect(mockApi).toHaveBeenCalledWith('/newsletter/unsubscribe', {
+      method: 'POST',
+      auth: false,
+      body: { token: 'token-1234567890' },
     });
   });
 });

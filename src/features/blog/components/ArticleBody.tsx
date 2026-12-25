@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 import { CheckCircleIcon } from '@/components/ui/icons';
 import { inline } from '@/components/ui/Markdown';
@@ -148,24 +148,58 @@ function Block({ block, post }: { block: ArticleBlock; post: Post }): ReactNode 
   }
 }
 
+/** Something placed in the text after a section (1 = after the first), e.g. a promo. */
+export type BodyInsert = { afterSection: number; key: string; node: ReactNode };
+
+const isSectionHeading = (block: ArticleBlock) => block.kind === 'heading' && block.level <= 2;
+
+/**
+ * The body in reading order, with each insert just before the heading that starts the section
+ * after its own. Inserts past the last section follow the text.
+ */
+function withInserts(blocks: readonly ArticleBlock[], inserts: readonly BodyInsert[]) {
+  const pending = [...inserts].sort((a, b) => a.afterSection - b.afterSection);
+  const items: ({ kind: 'block'; block: ArticleBlock } | { kind: 'insert'; insert: BodyInsert })[] =
+    [];
+  let sections = 0;
+  for (const block of blocks) {
+    if (isSectionHeading(block)) {
+      while (pending[0] && pending[0].afterSection <= sections && sections > 0) {
+        const insert = pending.shift();
+        if (insert) items.push({ kind: 'insert', insert });
+      }
+      sections += 1;
+    }
+    items.push({ kind: 'block', block });
+  }
+  for (const insert of pending) items.push({ kind: 'insert', insert });
+  return items;
+}
+
 type ArticleBodyProps = {
   post: Post;
   outline: OutlinedArticle;
   id: string;
+  inserts?: readonly BodyInsert[];
   className?: string;
 };
 
 /**
- * BL4·02's article: the takeaways box, then the post's Markdown in the article's styles. Links
- * in the text go through the shared Markdown reader, so only safe addresses become links.
+ * BL4·02's article: the takeaways box, then the post's Markdown in the article's styles, with
+ * the promos placed between sections. Links in the text go through the shared Markdown reader,
+ * so only safe addresses become links.
  */
-export function ArticleBody({ post, outline, id, className }: ArticleBodyProps) {
+export function ArticleBody({ post, outline, id, inserts = [], className }: ArticleBodyProps) {
   return (
     <div id={id} className={cn('flex flex-col gap-6', className)}>
       {outline.takeaways && <Takeaways takeaways={outline.takeaways} />}
-      {outline.blocks.map((block, index) => (
-        <Block key={index} block={block} post={post} />
-      ))}
+      {withInserts(outline.blocks, inserts).map((item, index) =>
+        item.kind === 'block' ? (
+          <Block key={index} block={item.block} post={post} />
+        ) : (
+          <Fragment key={item.insert.key}>{item.insert.node}</Fragment>
+        ),
+      )}
     </div>
   );
 }

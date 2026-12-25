@@ -1,10 +1,14 @@
+import type { Cohort } from '@/features/landing';
+
 import { outlineArticle } from '../article-outline';
 
+import type { InlinePromo, SidePromo } from '../promos';
 import type { Post } from '../schemas';
 
-import { ArticleBody } from './ArticleBody';
+import { ArticleBody, type BodyInsert } from './ArticleBody';
 import { ArticleHeader } from './ArticleHeader';
 import { ArticleOutline } from './ArticleOutline';
+import { InlinePromoCard, SidePromoCard } from './ArticlePromos';
 import { AuthorCard } from './AuthorCard';
 import { HelpfulPrompt } from './HelpfulPrompt';
 import { PostCover } from './PostCover';
@@ -23,13 +27,44 @@ const BODY_ID = 'article-body';
 export const ARTICLE_COLUMNS =
   'lg:grid-cols-[minmax(10rem,13.75rem)_minmax(0,39rem)_minmax(12rem,16.25rem)] lg:justify-between lg:gap-12';
 
+/** BL4·02: the promo in the text follows the second section. */
+const INLINE_PROMO_AFTER = 2;
+/** M·BL4·02: without a side column, the side card follows the first section. */
+const SIDE_PROMO_AFTER = 1;
+
+type ArticlePageProps = {
+  post: Post;
+  promos: { side: SidePromo; inline: InlinePromo };
+  /** The 12-week program's next start, for its promo. */
+  cohort: Cohort;
+};
+
 /**
  * BL4·02/03 and M·BL4·02, a post. A document column (75rem at most) on the page margin. Phones and
- * tablets drop "On this page" and put Share under the article. The side card and the in-article
- * adverts come in slice 2 (references/blog/plan.md).
+ * tablets drop "On this page", move the side card into the text and put Share under the article.
  */
-export function ArticlePage({ post }: { post: Post }) {
+export function ArticlePage({ post, promos, cohort }: ArticlePageProps) {
   const outline = outlineArticle(post.body);
+  const inserts: BodyInsert[] = [
+    {
+      afterSection: SIDE_PROMO_AFTER,
+      key: 'side-promo',
+      node: (
+        <div className="lg:hidden">
+          <SidePromoCard promo={promos.side} cohort={cohort} />
+        </div>
+      ),
+    },
+    ...(promos.inline
+      ? [
+          {
+            afterSection: INLINE_PROMO_AFTER,
+            key: 'inline-promo',
+            node: <InlinePromoCard promo={promos.inline} />,
+          },
+        ]
+      : []),
+  ];
 
   return (
     <main className="flex-1 bg-background">
@@ -56,14 +91,17 @@ export function ArticlePage({ post }: { post: Post }) {
             )}
           </div>
           <div className="mx-auto w-full max-w-156 lg:max-w-none">
-            <ArticleBody post={post} outline={outline} id={BODY_ID} />
+            <ArticleBody post={post} outline={outline} id={BODY_ID} inserts={inserts} />
             <HelpfulPrompt slug={post.slug} className="mt-6" />
             <TagList tags={post.tags} className="mt-5" />
             {post.author && <AuthorCard author={post.author} className="mt-5" />}
             <ShareButtons title={post.title} className="mt-8 lg:hidden" />
           </div>
           <div className="hidden lg:block">
-            <ShareButtons title={post.title} className="sticky top-28" />
+            <div className="sticky top-28 flex flex-col gap-4">
+              <ShareButtons title={post.title} />
+              <SidePromoCard promo={promos.side} cohort={cohort} />
+            </div>
           </div>
         </div>
       </article>

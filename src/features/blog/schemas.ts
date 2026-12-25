@@ -52,6 +52,44 @@ export const postSchema = postSummarySchema.extend({
   related: z.array(postSummarySchema).catch([]),
 });
 
+/**
+ * GET /v1/blog/ads: paid spots (Blog adverts), checked against ryh-api's AdsService.publicAd.
+ * `sponsored` is always true, so it isn't read.
+ */
+const adSchema = z.object({
+  id: z.string(),
+  placement: z.string(),
+  imageUrl: optionalText,
+  imageAlt: optionalText,
+  headline: optionalText,
+  linkUrl: z.string(),
+});
+
+export const adListSchema = z.object({
+  ads: z.array(adSchema).catch([]),
+});
+
+/** GET /v1/courses/:slug (video service), the fields the "Related course" card shows. */
+export const relatedCourseSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  tier: z.string(),
+  thumbnailUrl: optionalText,
+  lessons: z.number().int().nonnegative(),
+  minutes: z.number().int().nonnegative(),
+  purchase: z.object({ kind: z.string(), refId: z.string() }).nullish(),
+  includes: z.object({ certificate: z.boolean().optional() }).nullish(),
+});
+
+/** POST /v1/newsletter/confirm · /unsubscribe. */
+export const newsletterAnswerSchema = z.object({
+  status: z.enum(['subscribed', 'unsubscribed']),
+  email: z.string(),
+});
+
+export type Ad = z.infer<typeof adSchema>;
+export type RelatedCourse = z.infer<typeof relatedCourseSchema>;
+export type NewsletterAnswer = z.infer<typeof newsletterAnswerSchema>;
 export type PostSummary = z.infer<typeof postSummarySchema>;
 export type PostList = z.infer<typeof postListSchema>;
 export type Post = z.infer<typeof postSchema>;

@@ -6,7 +6,7 @@ import { useAccount } from '@/hooks/useAccount';
 import { api, ApiError } from '@/lib/api-client';
 import { renderWithClient } from '@/test/render';
 
-import { makePost } from '../test-data';
+import { COHORT, makeAd, makePost, makeRelatedCourse, PROMOS_NONE } from '../test-data';
 
 import { ArticleNotFound } from './ArticleNotFound';
 import { ArticlePage } from './ArticlePage';
@@ -41,7 +41,7 @@ describe('ArticlePage', () => {
   });
 
   it('shows the breadcrumb, title, byline and the post in its blocks', () => {
-    renderWithClient(<ArticlePage post={makePost()} />);
+    renderWithClient(<ArticlePage {...PROMOS_NONE} post={makePost()} />);
 
     const crumbs = within(screen.getByRole('navigation', { name: 'Breadcrumb' }));
     expect(crumbs.getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blog');
@@ -70,7 +70,7 @@ describe('ArticlePage', () => {
   });
 
   it('lists the sections in "On this page", linking to each', () => {
-    renderWithClient(<ArticlePage post={makePost()} />);
+    renderWithClient(<ArticlePage {...PROMOS_NONE} post={makePost()} />);
 
     const outline = within(screen.getByRole('navigation', { name: 'On this page' }));
     expect(outline.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
@@ -82,7 +82,7 @@ describe('ArticlePage', () => {
   });
 
   it('counts the view once', async () => {
-    renderWithClient(<ArticlePage post={makePost()} />);
+    renderWithClient(<ArticlePage {...PROMOS_NONE} post={makePost()} />);
 
     await waitFor(() => expect(posted(`/blog/posts/${SLUG}/stats`)).toHaveLength(1));
     expect(posted(`/blog/posts/${SLUG}/stats`)[0]?.[1]).toMatchObject({
@@ -95,7 +95,7 @@ describe('ArticlePage', () => {
     const user = userEvent.setup();
     renderWithClient(
       <>
-        <ArticlePage post={makePost()} />
+        <ArticlePage {...PROMOS_NONE} post={makePost()} />
         <ChelseaWidget audience="visitor" />
       </>,
     );
@@ -115,14 +115,14 @@ describe('ArticlePage', () => {
   });
 
   it('leaves out the Ask Chelsea box when the post has it switched off', () => {
-    renderWithClient(<ArticlePage post={makePost({ askChelsea: null })} />);
+    renderWithClient(<ArticlePage {...PROMOS_NONE} post={makePost({ askChelsea: null })} />);
 
     expect(screen.queryByRole('complementary', { name: 'Ask Chelsea' })).not.toBeInTheDocument();
   });
 
   it('sends "Was this helpful?" and thanks the reader', async () => {
     const user = userEvent.setup();
-    renderWithClient(<ArticlePage post={makePost()} />);
+    renderWithClient(<ArticlePage {...PROMOS_NONE} post={makePost()} />);
 
     await user.click(screen.getByRole('button', { name: 'Not really' }));
 
@@ -138,7 +138,7 @@ describe('ArticlePage', () => {
       if (path.endsWith('/feedback')) throw new ApiError(429, { code: 'rate_limited' });
       return undefined;
     });
-    renderWithClient(<ArticlePage post={makePost()} />);
+    renderWithClient(<ArticlePage {...PROMOS_NONE} post={makePost()} />);
 
     await user.click(screen.getByRole('button', { name: 'Yes' }));
 
@@ -147,7 +147,7 @@ describe('ArticlePage', () => {
   });
 
   it('ends with the tags, the author and more posts on the topic', () => {
-    renderWithClient(<ArticlePage post={makePost()} />);
+    renderWithClient(<ArticlePage {...PROMOS_NONE} post={makePost()} />);
 
     const tags = within(screen.getByRole('list', { name: 'Tags' }));
     expect(tags.getByRole('link', { name: 'Lab results' })).toHaveAttribute(
@@ -171,6 +171,7 @@ describe('ArticlePage', () => {
   it('copes with a post that has no author, tags, subtitle or related posts', () => {
     renderWithClient(
       <ArticlePage
+        {...PROMOS_NONE}
         post={makePost({
           author: null,
           authorName: null,
@@ -188,6 +189,92 @@ describe('ArticlePage', () => {
     expect(screen.queryByRole('region', { name: /Written by/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /More on/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'On this page' })).not.toBeInTheDocument();
+  });
+});
+
+describe('ArticlePage promos', () => {
+  beforeEach(() => {
+    jest.resetAllMocks();
+    jest
+      .mocked(useAccount)
+      .mockReturnValue({ data: null } as unknown as ReturnType<typeof useAccount>);
+    mockApi.mockResolvedValue(undefined);
+  });
+
+  const follows = (later: Element, earlier: Element) =>
+    Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it('fills empty spots with the 12-week program and the course, between the sections', () => {
+    renderWithClient(
+      <ArticlePage
+        post={makePost()}
+        cohort={COHORT}
+        promos={{ side: { kind: 'program' }, inline: { kind: 'course' } }}
+      />,
+    );
+
+    // One side card in the side column (desktop) and one in the text (phones and tablets).
+    const programs = screen
+      .getAllByRole('complementary', { name: 'Advert' })
+      .filter((card) => within(card).queryByRole('heading', { name: '12-Week Metabolic Reset' }));
+    expect(programs).toHaveLength(2);
+    const program = within(programs[0] as HTMLElement);
+    expect(program.getByText('Live weekly coaching with Dr. Dieter. Starts Jan 11.')).toBeVisible();
+    expect(program.getByText('$1,497')).toBeVisible();
+    expect(program.getByRole('link', { name: 'See dates' })).toHaveAttribute('href', '/coaching');
+
+    const course = screen
+      .getAllByRole('complementary', { name: 'Advert' })
+      .find((card) =>
+        within(card).queryByRole('heading', { name: 'The Complete Metabolic Course' }),
+      );
+    expect(course).toBeDefined();
+    expect(within(course as HTMLElement).getByText('$297')).toBeVisible();
+
+    // In the text: the side card after the first section, the course after the second.
+    const second = screen.getByRole('heading', { level: 2, name: 'What the numbers mean' });
+    const third = screen.getByRole('heading', { level: 2, name: 'Questions for your doctor' });
+    const inText = programs.find((card) => card.closest('#article-body')) as Element;
+    expect(follows(second, inText)).toBe(true);
+    expect(follows(course as Element, second)).toBe(true);
+    expect(follows(third, course as Element)).toBe(true);
+  });
+
+  it('shows the related course in the side card, with what it includes', () => {
+    renderWithClient(
+      <ArticlePage
+        post={makePost()}
+        cohort={COHORT}
+        promos={{ side: { kind: 'course', course: makeRelatedCourse() }, inline: null }}
+      />,
+    );
+
+    const [card] = screen.getAllByRole('complementary', { name: 'Related course' });
+    const course = within(card as HTMLElement);
+    expect(course.getByRole('heading', { name: 'Blood Sugar Basics' })).toBeVisible();
+    expect(course.getByText('12 lessons · 1h 37m · Certificate')).toBeVisible();
+    expect(course.getByText('$97')).toBeVisible();
+    expect(course.getByRole('link', { name: 'View course' })).toHaveAttribute('href', '/courses');
+    expect(screen.queryByRole('heading', { name: 'The Complete Metabolic Course' })).toBeNull();
+  });
+
+  it('shows a partner’s ad on the side and in the text', () => {
+    renderWithClient(
+      <ArticlePage
+        post={makePost()}
+        cohort={COHORT}
+        promos={{
+          side: { kind: 'ad', ad: makeAd() },
+          inline: { kind: 'ad', ad: makeAd({ id: 'ad-2', headline: 'Walk with us' }) },
+        }}
+      />,
+    );
+
+    expect(screen.getAllByRole('heading', { name: 'Fresh salads, delivered' })).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'Walk with us' })).toBeVisible();
+    expect(screen.getAllByRole('link', { name: 'Learn more (opens in a new tab)' })).toHaveLength(
+      3,
+    );
   });
 });
 

@@ -56,3 +56,4 @@ export { useCredits } from './hooks/useCredits';
 export { PRODUCTS_QUERY_KEY, useProducts } from './hooks/useProducts';
 export { creditFor, formatPrice, priceCurrency, priceOf } from './products';
 export type { Credit, Installment, Order, Payment, Product, ProductPrice, Quote } from './schemas';
+export { productListSchema } from './schemas';

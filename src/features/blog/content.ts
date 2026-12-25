@@ -80,3 +80,83 @@ export const ARTICLE = {
   loading: 'Loading the post',
   shareSubject: (title: string) => `From the Reclaim Journal: ${title}`,
 } as const;
+
+/** BL4·01's orange card in the grid: the newsletter sign-up. */
+export const SUNDAY_READ = {
+  eyebrow: 'The Sunday read',
+  title: 'One short, practical read every Sunday.',
+  text: 'Plain-English answers from Dr. Dieter, straight to your inbox.',
+  emailLabel: 'Your email',
+  button: 'Subscribe',
+  note: 'No spam. Unsubscribe anytime.',
+  sent: {
+    title: 'Check your inbox to confirm.',
+    text: 'We’ve sent you a link. The Sunday read starts once you press it.',
+  },
+  errors: {
+    invalid: 'Enter an email address like name@example.com.',
+    tooMany: 'Too many tries. Please wait a minute and try again.',
+    failed: 'We couldn’t sign you up just now. Please try again.',
+  },
+} as const;
+
+/** BL4·01's navy band after the grid's second row. `{fit}` is filled in by PriceText. */
+export const CONSULTATION_BAND = {
+  label: 'Advert',
+  title: 'Talk to a doctor about your numbers',
+  text: 'A 30-minute video call with Dr. Dieter. Bring your lab results and leave with a plan.',
+  button: 'Book a call',
+  terms: '{fit} · 30 minutes',
+} as const;
+
+/** Labels on paid spots (BL4·01–02), and our own promos that fill them when none is booked. */
+export const PROMOS = {
+  advert: 'Advert',
+  partner: 'Paid partner',
+  learnMore: 'Learn more',
+  newTab: '(opens in a new tab)',
+  relatedCourse: 'Related course',
+  viewCourse: 'View course',
+  certificate: 'Certificate',
+  lessons: (count: number) => `${count} ${count === 1 ? 'lesson' : 'lessons'}`,
+  /** `{program}` and `{course}` are filled in by PriceText. */
+  program: {
+    title: '12-Week Metabolic Reset',
+    text: (starts: string) => `Live weekly coaching with Dr. Dieter. Starts ${starts}.`,
+    price: '{program}',
+    button: 'See dates',
+  },
+  course: {
+    title: 'The Complete Metabolic Course',
+    text: 'Learn what your numbers mean and how to move them, one short lesson at a time.',
+    price: '{course}',
+    button: 'View course',
+  },
+} as const;
+
+/** The pages the newsletter's emails link to (not drawn: simple pages, user 2026-12-25). */
+export const NEWSLETTER_LINKS = {
+  confirm: {
+    metaTitle: 'Confirm your subscription',
+    title: 'Confirm your subscription',
+    text: 'Press the button to start getting the Sunday read: one short email a week from Dr. Dieter.',
+    button: 'Confirm my subscription',
+    doneTitle: 'You’re subscribed',
+    doneText: (email: string) => `The Sunday read will go to ${email} every Sunday.`,
+  },
+  unsubscribe: {
+    metaTitle: 'Unsubscribe',
+    title: 'Unsubscribe from the Sunday read?',
+    text: 'You’ll stop getting our Sunday email. You can sign up again at any time.',
+    button: 'Unsubscribe',
+    doneTitle: 'You’re unsubscribed',
+    doneText: (email: string) => `We won’t send the Sunday read to ${email} again.`,
+  },
+  invalid: {
+    title: 'This link isn’t valid',
+    text: 'It may be incomplete. Copy the whole link from the email, or sign up again from the journal.',
+  },
+  tooMany: 'Too many tries. Please wait a minute and try again.',
+  failed: 'We couldn’t do that just now. Please try again.',
+  toJournal: 'Read the journal',
+} as const;
