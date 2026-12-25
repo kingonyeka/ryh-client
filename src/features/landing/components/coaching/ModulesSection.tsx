@@ -2,21 +2,23 @@ import { Accordion } from '@/components/ui/Accordion';
 
 import { COACHING_MODULES, MODULES_SECTION_ID } from '../../content/coaching';
 import { SectionHeader } from '../shared/SectionHeader';
+import { ModulesGrid } from './ModulesGrid';
 
 const TITLE_ID = 'modules-title';
 
 type Module = (typeof COACHING_MODULES.phases)[number]['modules'][number];
 
-/** An open week: what it's about, the question it answers and the message to take away. */
+/**
+ * An open week: its topic on one line and the question it answers on two, so every week is the
+ * same three lines and a card grows by the same amount whichever week opens (user). Long lines
+ * end in an ellipsis on screen; screen readers still get the whole text. On phones the text
+ * wraps in full, so the narrow column doesn't cut most of it.
+ */
 function ModuleDetail({ module }: { module: Module }) {
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-body-md font-semibold text-on-brand">{module.subtitle}</p>
-      <p className="text-body-compact text-on-brand">
-        <span className="block text-caption font-bold text-primary uppercase">Core question</span>
-        {module.question}
-      </p>
-      <p className="text-body-compact text-on-brand-muted">{module.message}</p>
+    <div className="flex flex-col gap-1">
+      <p className="text-body font-semibold text-on-brand md:truncate">{module.subtitle}</p>
+      <p className="text-body-sm text-on-brand-muted md:line-clamp-2">{module.question}</p>
     </div>
   );
 }
@@ -41,8 +43,9 @@ export function ModulesSection() {
           tone="dark"
           className="max-w-180"
         />
-        {/* Cards keep their own height, so opening a week grows only its phase. */}
-        <ul className="mt-10 grid items-start gap-6 lg:grid-cols-3">
+        {/* No room inside the cards: a card grows as its week opens, on its own (user: no empty
+            space under the weeks). On desktop the grid keeps room for that, so the section doesn't. */}
+        <ModulesGrid className="mt-10 lg:grid-cols-3">
           {COACHING_MODULES.phases.map((phase) => (
             <li key={phase.title} data-reveal className="rounded-2xl bg-brand px-7 pt-7 pb-2">
               <p className="text-caption font-bold text-primary">{phase.weeks}</p>
@@ -55,7 +58,7 @@ export function ModulesSection() {
                 classNames={{
                   item: 'border-t border-brand-raised',
                   title: 'min-h-15 py-4 text-body-md text-on-brand',
-                  content: 'pb-5',
+                  content: 'pb-4',
                   icon: 'text-primary',
                 }}
                 items={phase.modules.map((module) => ({
@@ -73,7 +76,7 @@ export function ModulesSection() {
               />
             </li>
           ))}
-        </ul>
+        </ModulesGrid>
       </div>
     </section>
   );
