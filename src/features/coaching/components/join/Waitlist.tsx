@@ -113,6 +113,9 @@ type OnWaitlistProps = { program: Program; waitlist: Waitlist; email: string };
 export function OnWaitlist({ program, waitlist, email }: OnWaitlistProps) {
   const { leave } = useWaitlistChange();
   const [isLeaving, setIsLeaving] = useState(false);
+  // The file is made in the browser, so nothing can tell whether it was added: this only says it
+  // was downloaded, until they leave the page.
+  const [hasSavedReminder, setHasSavedReminder] = useState(false);
   const opensAt = waitlist.signupsOpenAt ?? program.nextSignupsOpenAt;
   const startsOn = waitlist.cohort?.startsOn ?? program.nextSignupsCohortStartsOn;
   const facts = [
@@ -143,12 +146,27 @@ export function OnWaitlist({ program, waitlist, email }: OnWaitlistProps) {
       )}
       <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
         {opensAt && (
-          <Button variant="primary" size="md" onClick={() => saveReminder(opensAt, program.title)}>
-            Add reminder to calendar
+          <Button
+            variant={hasSavedReminder ? 'secondary' : 'primary'}
+            size="md"
+            onClick={() => {
+              saveReminder(opensAt, program.title);
+              setHasSavedReminder(true);
+            }}
+          >
+            {hasSavedReminder ? 'Download reminder again' : 'Add reminder to calendar'}
           </Button>
         )}
         {BROWSE}
       </div>
+      <p role="status" className="mt-4 text-caption text-muted empty:hidden">
+        {hasSavedReminder && (
+          <span className="inline-flex items-center gap-2">
+            <CheckCircleIcon className="size-4 text-success-strong" />
+            Reminder downloaded. Open the file to add it to your calendar.
+          </span>
+        )}
+      </p>
       <Button
         variant="tertiary"
         size="sm"
