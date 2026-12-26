@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { api, apiBlob, ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { saveFile } from '@/lib/save-file';
+import { FEED_LINK, syncedFeed } from '@/features/calendar-sync/test-data';
 import { makeReport } from '@/features/reports/test-data';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
@@ -127,31 +128,35 @@ describe('ConsultationScreen', () => {
       expect(screen.queryByText(/^Free to reschedule/)).not.toBeInTheDocument();
     });
 
-    it('opens Google Calendar with the same link every time', async () => {
+    it('opens Google Calendar with the one link', async () => {
       const user = userEvent.setup();
-      answerWith({
-        ...answers(),
-        '/bookings/calendar-feed': {
-          url: 'https://api.example.com/v1/calendar/tok.ics',
-          webcalUrl: 'webcal://api.example.com/v1/calendar/tok.ics',
-        },
-      });
+      answerWith({ ...answers(), '/calendar-feed': FEED_LINK });
       renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
 
       await user.click(await screen.findByRole('button', { name: 'Sync calendar' }));
       const dialog = screen.getByRole('dialog', { name: 'Sync your calendar' });
-      expect(dialog).toHaveTextContent('it keeps itself up to date');
+      expect(dialog).toHaveTextContent('Moved and cancelled ones update by themselves');
 
       expect(
         await within(dialog).findByRole('link', { name: /Add to Google Calendar/ }),
-      ).toHaveAttribute(
-        'href',
-        'https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fapi.example.com%2Fv1%2Fcalendar%2Ftok.ics',
-      );
+      ).toHaveAttribute('href', FEED_LINK.googleUrl);
       expect(within(dialog).queryByRole('link', { name: /Apple/ })).not.toBeInTheDocument();
 
       await user.click(within(dialog).getByRole('button', { name: 'Close' }));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    it('has nothing to add once their calendar has synced', async () => {
+      answerWith({ ...answers(), '/calendar-feed': syncedFeed() });
+      renderWithClient(<ConsultationScreen bookingId={NEXT_ID} />);
+
+      expect(await screen.findByRole('button', { name: 'Join call' })).toBeInTheDocument();
+      await waitFor(() =>
+        expect(
+          screen.queryByRole('status', { name: 'Checking your calendar' }),
+        ).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByRole('button', { name: 'Sync calendar' })).not.toBeInTheDocument();
     });
 
     it('says when the calendar link could not be made', async () => {
@@ -162,9 +167,8 @@ describe('ConsultationScreen', () => {
       await user.click(await screen.findByRole('button', { name: 'Sync calendar' }));
 
       const dialog = screen.getByRole('dialog', { name: 'Sync your calendar' });
-      const visits = within(dialog).getByRole('region', { name: 'Your consultations' });
       expect(
-        await within(visits).findByText("We couldn't make your calendar link"),
+        await within(dialog).findByText("We couldn't make your calendar link"),
       ).toBeInTheDocument();
     });
   });

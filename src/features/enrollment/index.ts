@@ -1,7 +1,6 @@
 export {
   answerQuiz,
   getAssignment,
-  getCalendarLinks,
   getClass,
   getClassTranscript,
   joinClass,

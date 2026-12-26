@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 
+import { NO_FEED, syncedFeed } from '@/features/calendar-sync/test-data';
 import type { Enrolment } from '@/features/enrollment';
 import { makeEnrolment, makeMe, makeSession } from '@/features/enrollment/test-data';
 import { api, ApiError } from '@/lib/api-client';
@@ -212,8 +213,24 @@ describe('Coaching for members', () => {
     expect(tonight).toHaveTextContent('Tonight');
 
     const calendar = screen.getByRole('region', { name: 'Add all 12 classes to your calendar' });
-    await user.click(within(calendar).getByRole('button', { name: 'Sync calendar' }));
+    await user.click(await within(calendar).findByRole('button', { name: 'Sync calendar' }));
     expect(await screen.findByRole('dialog')).toBeVisible();
+  });
+
+  it('says the classes are in their calendar once it has synced', async () => {
+    // The older program-only link counts too.
+    await renderTab('/learn/coaching/schedule', <ScheduleTab />, {
+      ...memberAnswers(),
+      '/calendar-feed': NO_FEED,
+      '/coaching/calendar': syncedFeed(),
+    });
+
+    const calendar = await screen.findByRole('region', {
+      name: 'Your 12 classes are in your calendar',
+    });
+    expect(within(calendar).getByRole('button', { name: 'Calendar synced' })).toBeVisible();
+    const list = screen.getByRole('region', { name: '12 live classes' });
+    expect(within(list).queryByRole('button', { name: 'Sync calendar' })).not.toBeInTheDocument();
   });
 
   it('shows what is due, waiting, reviewed and to come (MT·12)', async () => {
@@ -262,7 +279,7 @@ describe('Coaching for members', () => {
     expect(soon).toHaveTextContent('Welcome callFri 27 Nov · 12:00 AM GMT+0');
     expect(soon).toHaveTextContent('Week 1 live classTue 1 Dec · 12:00 AM GMT+0');
     expect(soon).toHaveTextContent('First assignment due');
-    expect(within(soon).getByRole('button', { name: 'Sync calendar' })).toBeVisible();
+    expect(await within(soon).findByRole('button', { name: 'Sync calendar' })).toBeVisible();
   });
 
   it('shows open, taken and coming quizzes with the scores (MT·14)', async () => {

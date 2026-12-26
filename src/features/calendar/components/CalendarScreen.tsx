@@ -9,8 +9,8 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { HistoryBackButton } from '@/components/ui/HistoryBackButton';
 import { ArrowLeftIcon, ArrowRightIcon } from '@/components/ui/icons';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { AddToCalendarButton } from '@/features/calendar-sync';
 import { BOOK_CONSULTATION_HREF } from '@/features/checkout';
-import { AddToCalendarButton } from '@/features/consultations';
 import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { zoneName } from '@/lib/time-zone';
@@ -171,7 +171,7 @@ export function CalendarScreen() {
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 md:flex-row">
-            <AddToCalendarButton variant="secondary" />
+            <AddToCalendarButton variant="secondary" whenSynced="show" />
             <ButtonLink href={BOOK_CONSULTATION_HREF} size="md">
               Book a consultation
             </ButtonLink>

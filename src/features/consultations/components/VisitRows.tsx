@@ -3,11 +3,11 @@ import Link from 'next/link';
 import { Badge, type BadgeTone } from '@/components/ui/Badge';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { DateTile } from '@/components/ui/DateTile';
+import { AddToCalendarButton } from '@/features/calendar-sync';
 import { daysUntil, formatDay, formatTime } from '@/lib/dates';
 
 import type { MemberBooking } from '../schemas';
 import { consultationHref, visitStatus, type VisitStatus } from '../visit-state';
-import { AddToCalendarButton } from './CalendarSyncDialog';
 import { CancelAction, RescheduleAction } from './ChangeActions';
 
 /** "Today", "Tomorrow" or "In 9 days" */
@@ -52,7 +52,7 @@ export function NextVisitCard({ booking, now }: VisitProps) {
         </span>
       </div>
       <div className="mt-8 flex flex-col gap-2 md:flex-row">
-        <AddToCalendarButton size="sm" />
+        <AddToCalendarButton size="sm" tone="brand" />
         <RescheduleAction booking={booking} now={now} size="sm" />
         <ButtonLink
           href={href}

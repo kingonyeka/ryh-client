@@ -1,12 +1,8 @@
 import Link from 'next/link';
 
 import { Countdown } from '@/components/ui/Countdown';
-import {
-  AddToCalendarButton,
-  consultationHref,
-  RescheduleAction,
-  type MemberBooking,
-} from '@/features/consultations';
+import { AddToCalendarButton } from '@/features/calendar-sync';
+import { consultationHref, RescheduleAction, type MemberBooking } from '@/features/consultations';
 import { countdownParts, formatDay, formatTime } from '@/lib/dates';
 
 import { HeroPanel } from './HeroPanel';
@@ -51,7 +47,7 @@ export function NextVisitHero({ booking, now }: { booking: MemberBooking; now: D
         </p>
       </div>
       <div className="mt-6 flex w-full flex-col gap-2 @md:flex-row">
-        <AddToCalendarButton className="@md:px-5" />
+        <AddToCalendarButton tone="brand" className="@md:px-5" />
         <RescheduleAction booking={booking} now={now} className="@md:px-5" />
       </div>
     </HeroPanel>

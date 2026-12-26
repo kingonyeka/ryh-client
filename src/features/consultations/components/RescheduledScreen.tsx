@@ -7,6 +7,7 @@ import { ButtonLink } from '@/components/ui/ButtonLink';
 import { ContentImage } from '@/components/ui/ContentImage';
 import {
   ArrowRightIcon,
+  CalendarCheckIcon,
   CalendarIcon,
   CheckCircleIcon,
   HomeIcon,
@@ -15,13 +16,13 @@ import {
   VideoIcon,
 } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
+import { AddToCalendarButton, useCalendarSync } from '@/features/calendar-sync';
 import { Confetti } from '@/features/booking';
 import { dayPhrase } from '@/lib/dates';
 import { maskEmail } from '@/lib/mask-email';
 
 import { formatWhen, readTime, readZone, rescheduledHref, WAS_PARAM } from '../change-visit';
 import { consultationHref, CONSULTATIONS_HREF } from '../visit-state';
-import { AddToCalendarButton } from './CalendarSyncDialog';
 import { ChangePage, GoTo } from './ChangePage';
 
 const TITLE = "You're rescheduled";
@@ -46,6 +47,33 @@ function RescheduledSkeleton() {
 }
 
 /** RS·03 `/consultations/:id/rescheduled`: the new time, and the one it was. */
+/** "Add to calendar", or one line once their calendar has synced: the new time is in it already. */
+function CalendarCard() {
+  const isSynced = useCalendarSync('consultations').status === 'synced';
+
+  return (
+    <section
+      aria-label="Your calendar"
+      className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-background p-5 md:px-6"
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-warning-400 text-heading">
+        {isSynced ? <CalendarCheckIcon className="size-5" /> : <CalendarIcon className="size-5" />}
+      </span>
+      {isSynced ? (
+        <p className="min-w-0 flex-1 basis-44 text-body font-bold text-heading">
+          Your calendar updates by itself.
+        </p>
+      ) : (
+        <div className="min-w-0 flex-1 basis-44">
+          <h2 className="text-body font-bold text-heading">Add to calendar</h2>
+          <p className="text-caption text-muted">Moved and cancelled calls update by themselves.</p>
+        </div>
+      )}
+      <AddToCalendarButton variant="secondary" size="sm" />
+    </section>
+  );
+}
+
 export function RescheduledScreen({ bookingId }: { bookingId: string }) {
   const searchParams = useSearchParams();
   const was = readTime(searchParams, WAS_PARAM);
@@ -108,21 +136,7 @@ export function RescheduledScreen({ bookingId }: { bookingId: string }) {
             </div>
 
             <div className="mt-6 grid gap-4 md:mt-10 md:grid-cols-[minmax(0,1fr)_22.5rem]">
-              <section
-                aria-label="Add to calendar"
-                className="flex flex-wrap items-center gap-4 rounded-lg border border-border bg-background p-5 md:px-6"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-warning-400 text-heading">
-                  <CalendarIcon className="size-5" />
-                </span>
-                <div className="min-w-0 flex-1 basis-44">
-                  <h2 className="text-body font-bold text-heading">Add to calendar</h2>
-                  <p className="text-caption text-muted">
-                    Google, Apple or Outlook. Already synced? It updates by itself.
-                  </p>
-                </div>
-                <AddToCalendarButton variant="secondary" size="sm" />
-              </section>
+              <CalendarCard />
               <div className="flex items-center gap-4 rounded-lg border border-border bg-background p-5 md:px-6">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-md bg-navy-100 text-heading">
                   <MailIcon className="size-5" />

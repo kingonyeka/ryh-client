@@ -5,12 +5,12 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { DateTile } from '@/components/ui/DateTile';
 import { VideoIcon } from '@/components/ui/icons';
+import { AddToCalendarButton } from '@/features/calendar-sync';
 import { reportHref, type ReportSummary } from '@/features/reports';
 import { daysUntil, formatClock, formatDay, formatTime, formatWait } from '@/lib/dates';
 
 import type { MemberBooking } from '../schemas';
 import { canJoin, visitHref } from '../visit-state';
-import { AddToCalendarButton } from './CalendarSyncDialog';
 import { RescheduleAction } from './ChangeActions';
 import { BeforeYourVisit } from './BeforeYourVisit';
 
@@ -49,7 +49,11 @@ function VisitBanner({ booking, now }: { booking: MemberBooking; now: Date }) {
       </div>
       <div className="flex flex-col gap-3 @sm:flex-row">
         {/* Orange until the call can be joined, which then takes its place (user, 2026-12-17). */}
-        <AddToCalendarButton variant={isOpen ? 'secondary' : 'primary'} className="@3xl:px-6" />
+        <AddToCalendarButton
+          variant={isOpen ? 'secondary' : 'primary'}
+          tone="brand"
+          className="@3xl:px-6"
+        />
         {isOpen ? (
           <ButtonLink href={visitHref(booking.id)} size="md" className="@3xl:px-6">
             <VideoIcon />

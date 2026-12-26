@@ -182,6 +182,12 @@ describe('Coaching before joining', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add reminder to calendar' }));
     expect(saveFile).toHaveBeenCalledWith(expect.any(Blob), 'coaching-signups-open.ics');
+    // A file can't report back, so it only says it was downloaded, and can be again.
+    expect(
+      screen.getByText('Reminder downloaded. Open the file to add it to your calendar.'),
+    ).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Download reminder again' }));
+    expect(saveFile).toHaveBeenCalledTimes(2);
 
     await user.click(screen.getByRole('button', { name: 'Leave the waitlist' }));
     const dialog = screen.getByRole('dialog', { name: 'Leave the waitlist?' });

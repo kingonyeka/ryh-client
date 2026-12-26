@@ -10,8 +10,15 @@ const COURSES_HREF = '/courses';
 
 type Step = { icon: ComponentType<IconProps>; title: string; href?: string; text: string };
 
+type NextStepsProps = {
+  cohort: Cohort | undefined;
+  /** Their calendar already has the sessions, so there's nothing to add. */
+  isCalendarSynced?: boolean;
+};
+
 /** S6 "What happens next": the course, the welcome call (when there is one), the calendar. */
-export function NextSteps({ cohort }: { cohort: Cohort | undefined }) {
+export function NextSteps({ cohort, isCalendarSynced = false }: NextStepsProps) {
+  const sessions = `${cohort?.classCount ?? 12} sessions`;
   const steps: Step[] = [
     {
       icon: BrainIcon,
@@ -30,7 +37,9 @@ export function NextSteps({ cohort }: { cohort: Cohort | undefined }) {
       : []),
     {
       icon: CalendarIcon,
-      title: `Add your ${cohort?.classCount ?? 12} sessions to your calendar`,
+      title: isCalendarSynced
+        ? `Your ${sessions} are in your calendar`
+        : `Add your ${sessions} to your calendar`,
       text: "We'll also remind you the day before each one.",
     },
   ];

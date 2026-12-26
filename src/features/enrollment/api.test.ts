@@ -27,7 +27,6 @@ import {
   submitAssignment,
   submitQuiz,
   uploadAssignmentFile,
-  getCalendarLinks,
   getAssignments,
   getCoachingMe,
   getCohorts,
@@ -83,20 +82,16 @@ describe('signing up for the program', () => {
     expect(api).toHaveBeenLastCalledWith('/coaching/holds/hold-1', { method: 'DELETE' });
   });
 
-  it('reads their places, joins the waitlist and makes calendar links', async () => {
+  it('reads their places and joins the waitlist', async () => {
     const me = makeMe();
-    const links = { webcalUrl: 'webcal://x', googleUrl: 'https://g', outlookUrl: 'https://o' };
     jest
       .mocked(api)
       .mockResolvedValueOnce(me)
-      .mockResolvedValueOnce({ onWaitlist: true, position: 3 })
-      .mockResolvedValueOnce(links);
+      .mockResolvedValueOnce({ onWaitlist: true, position: 3 });
 
     await expect(getCoachingMe()).resolves.toEqual(me);
     await expect(joinWaitlist()).resolves.toEqual({ onWaitlist: true, position: 3 });
     expect(api).toHaveBeenLastCalledWith('/coaching/waitlist', { method: 'POST' });
-    await expect(getCalendarLinks()).resolves.toEqual(links);
-    expect(api).toHaveBeenLastCalledWith('/coaching/calendar', { method: 'POST' });
   });
 });
 

@@ -1,8 +1,3 @@
-export {
-  AddToCalendarButton,
-  CalendarSyncDialog,
-  type CalendarFeed,
-} from './components/CalendarSyncDialog';
 export { CancelledScreen } from './components/CancelledScreen';
 export { RescheduleAction } from './components/ChangeActions';
 export { ConfirmRescheduleScreen } from './components/ConfirmRescheduleScreen';

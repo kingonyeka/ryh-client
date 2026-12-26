@@ -62,9 +62,6 @@ export const intakeSchema = z.object({
   questions: z.array(intakeQuestionSchema),
 });
 
-/** POST /bookings/calendar-feed → 201: a subscription with every visit. */
-export const calendarFeedSchema = z.object({ url: z.string(), webcalUrl: z.string() });
-
 /** GET /bookings: upcoming soonest first, past latest first (cancelled ones are in `past`). */
 export const bookingListSchema = z.object({
   upcoming: z.array(memberBookingSchema),
