@@ -279,7 +279,7 @@ describe('Coaching for members', () => {
     expect(soon).toHaveTextContent('Welcome callFri 27 Nov · 12:00 AM GMT+0');
     expect(soon).toHaveTextContent('Week 1 live classTue 1 Dec · 12:00 AM GMT+0');
     expect(soon).toHaveTextContent('First assignment due');
-    expect(within(soon).getByRole('button', { name: 'Sync calendar' })).toBeVisible();
+    expect(await within(soon).findByRole('button', { name: 'Sync calendar' })).toBeVisible();
   });
 
   it('shows open, taken and coming quizzes with the scores (MT·14)', async () => {
