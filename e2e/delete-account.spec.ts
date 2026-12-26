@@ -107,6 +107,8 @@ test('after logging out, nothing of the member is asked for or left behind', asy
   await mockIdentityApi(page);
   await page.goto('/login');
   await logIn(page);
+  // Wait for the session before navigating, or the jump can cut the log-in short.
+  await expect(page).toHaveURL('/home');
   await page.goto('/profile/payments');
   await expect(page.getByText('12-Week Metabolic Reset').first()).toBeVisible();
 
