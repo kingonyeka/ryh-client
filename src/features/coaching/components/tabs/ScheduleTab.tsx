@@ -1,7 +1,7 @@
 'use client';
 
-import { CalendarIcon, ClockIcon } from '@/components/ui/icons';
-import { AddToCalendarButton } from '@/features/consultations';
+import { CalendarCheckIcon, CalendarIcon, ClockIcon } from '@/components/ui/icons';
+import { AddToCalendarButton, useCalendarSync } from '@/features/calendar-sync';
 import { useSchedule, type Schedule, type ScheduledClass } from '@/features/enrollment';
 import { formatTimeRange } from '@/lib/dates';
 import { cn } from '@/lib/utils';
@@ -64,7 +64,7 @@ function ClassAction({ session }: { session: ScheduledClass }) {
       </>
     );
   }
-  return <AddToCalendarButton first="program" variant="tertiary" className="md:w-46" />;
+  return <AddToCalendarButton calendar="program" variant="tertiary" className="md:w-46" />;
 }
 
 function ClassRow({ session, coach }: { session: ScheduledClass; coach: string }) {
@@ -107,6 +107,41 @@ function scheduleLine(first: ScheduledClass | undefined) {
   return `${weekdays(first.startsAt)} · ${range} ${long ?? ''}${short ? ` (${short})` : ''}`;
 }
 
+/** "Add all 12 classes to your calendar", or that they're in it once their calendar has synced. */
+function CalendarCard({ count, zone }: { count: number; zone: string }) {
+  const isSynced = useCalendarSync('program').status === 'synced';
+
+  return (
+    <SideCard
+      id="calendar-card-title"
+      icon={isSynced ? CalendarCheckIcon : CalendarIcon}
+      title={
+        isSynced
+          ? `Your ${count} classes are in your calendar`
+          : `Add all ${count} classes to your calendar`
+      }
+      lead={
+        isSynced
+          ? 'We keep them updated if a time changes, with assignment and quiz deadlines.'
+          : "We'll keep them updated if a time changes. Assignment and quiz deadlines are included."
+      }
+    >
+      <AddToCalendarButton
+        calendar="program"
+        variant="secondary"
+        whenSynced="show"
+        className="mt-4 w-full"
+      />
+      {zone && (
+        <p className="mt-4 flex items-center gap-2 text-caption text-muted">
+          <ClockIcon className="size-4" />
+          Times shown in your time zone ({zone})
+        </p>
+      )}
+    </SideCard>
+  );
+}
+
 function ScheduleView({ schedule, coach }: { schedule: Schedule; coach: string }) {
   // Week 0 is the welcome call, which isn't one of the weekly classes.
   const classes = schedule.sessions.filter(({ week }) => week > 0);
@@ -131,20 +166,7 @@ function ScheduleView({ schedule, coach }: { schedule: Schedule; coach: string }
         ))}
       </TabCard>
       <div className="flex flex-col gap-6">
-        <SideCard
-          id="calendar-card-title"
-          icon={CalendarIcon}
-          title={`Add all ${classes.length} classes to your calendar`}
-          lead="We'll keep them updated if a time changes. Assignment and quiz deadlines are included."
-        >
-          <AddToCalendarButton first="program" variant="secondary" className="mt-4 w-full" />
-          {zone && (
-            <p className="mt-4 flex items-center gap-2 text-caption text-muted">
-              <ClockIcon className="size-4" />
-              Times shown in your time zone ({zone})
-            </p>
-          )}
-        </SideCard>
+        <CalendarCard count={classes.length} zone={zone} />
         <div className="px-6">
           <h2 className="text-body font-semibold text-heading">Can&apos;t make a class?</h2>
           <p className="mt-3 text-caption text-muted">

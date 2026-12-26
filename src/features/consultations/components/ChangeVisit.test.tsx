@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TEST_AVAILABILITY } from '@/features/booking/test-data';
+import { syncedFeed } from '@/features/calendar-sync/test-data';
 import { api, ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
@@ -301,7 +302,18 @@ describe('RescheduledScreen (RS·03)', () => {
     expect(screen.getByRole('heading', { level: 1, name: "You're rescheduled" })).toBeVisible();
     expect(screen.getByText(/^Was Tue 24 Nov/)).toBeVisible();
     expect(screen.getByText('t•••@example.com')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Sync calendar' })).toBeVisible();
+    const card = screen.getByRole('region', { name: 'Your calendar' });
+    expect(card).toHaveTextContent('Add to calendar');
+    expect(await within(card).findByRole('button', { name: 'Sync calendar' })).toBeVisible();
+  });
+
+  it('says the calendar updates by itself once it has synced', async () => {
+    answerWith(visit({ startsAt: NEW_TIME }), { '/calendar-feed': syncedFeed() });
+    renderWithClient(<RescheduledScreen bookingId={ID} />);
+
+    const card = await screen.findByRole('region', { name: 'Your calendar' });
+    expect(await within(card).findByText('Your calendar updates by itself.')).toBeVisible();
+    expect(within(card).queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('goes to the visit when it is not booked any more', async () => {

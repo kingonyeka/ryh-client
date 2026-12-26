@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { FEED_LINK, syncedFeed } from '@/features/calendar-sync/test-data';
 import { consultationAnswers } from '@/features/consultations/test-answers';
 import { makeMemberBooking } from '@/features/consultations/test-data';
 import { makeMe } from '@/features/enrollment/test-data';
@@ -142,16 +143,27 @@ describe('CalendarScreen', () => {
     expect(await screen.findByText('Nothing in August 2027.')).toBeInTheDocument();
   });
 
-  it('offers both calendars to someone in the program', async () => {
+  it('offers one calendar link for consultations and classes', async () => {
     const user = userEvent.setup();
+    answerWith({ ...consultationAnswers(NOW), '/calendar-feed': FEED_LINK });
     renderWithClient(<CalendarScreen />);
     await calendar();
 
-    await user.click(screen.getByRole('button', { name: 'Sync calendar' }));
+    await user.click(await screen.findByRole('button', { name: 'Sync calendar' }));
 
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByRole('region', { name: 'Your consultations' })).toBeInTheDocument();
-    expect(await within(dialog).findByRole('region', { name: 'Your program' })).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: 'Sync your calendar' });
+    expect(dialog).toHaveTextContent("the 12-week program's classes and deadlines");
+    expect(
+      await within(dialog).findByRole('link', { name: /Add to Google Calendar/ }),
+    ).toHaveAttribute('href', FEED_LINK.googleUrl);
+  });
+
+  it('says the calendar is synced once Google reads it', async () => {
+    answerWith({ ...consultationAnswers(NOW), '/calendar-feed': syncedFeed() });
+    renderWithClient(<CalendarScreen />);
+
+    expect(await screen.findByRole('button', { name: 'Calendar synced' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Sync calendar' })).not.toBeInTheDocument();
   });
 
   it('says when nothing is booked', async () => {

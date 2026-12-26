@@ -6,6 +6,7 @@ import {
   programCompleteAnswers,
   type HomeAnswers,
 } from '../src/features/portal/test-data';
+import { FEED_LINK, NO_FEED, syncedFeed } from '../src/features/calendar-sync/test-data';
 import { logIn } from './support/log-in';
 import { CORS_HEADERS, mockIdentityApi } from './support/mock-identity-api';
 import { mockPortalApi } from './support/mock-portal-api';
@@ -67,4 +68,44 @@ test('a member who finished the program downloads their certificate', async ({ p
   await page.getByRole('button', { name: 'Download certificate' }).click();
 
   expect((await download).suggestedFilename()).toBe('RYH-MR-1001.pdf');
+});
+
+test('Sync calendar goes away once Google has read the calendar link', async ({ page }) => {
+  // The API knows a calendar has it once a calendar app fetches the link (syncedAt).
+  let isSynced = false;
+  await mockIdentityApi(page);
+  await mockPortalApi(page, nextVisitAnswers(new Date()));
+  await page.route(/\/v1\/(calendar-feed|coaching\/calendar)$/, (route) => {
+    const request = route.request();
+    if (request.method() === 'OPTIONS')
+      return route.fulfill({ status: 204, headers: CORS_HEADERS });
+    const isPost = request.method() === 'POST';
+    const isOneLink = request.url().endsWith('/calendar-feed');
+    const body = isPost ? FEED_LINK : isOneLink && isSynced ? syncedFeed() : NO_FEED;
+    return route.fulfill({
+      status: isPost ? 201 : 200,
+      headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  });
+  await page.goto('/login');
+  await logIn(page);
+  await expect(page).toHaveURL('/home');
+
+  const hero = page.getByRole('region', { name: 'Metabolic Reset Fit Consultation' });
+  await hero.getByRole('button', { name: 'Sync calendar' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Sync your calendar' });
+  await expect(dialog.getByRole('link', { name: /Add to Google Calendar/ })).toHaveAttribute(
+    'href',
+    FEED_LINK.googleUrl,
+  );
+
+  // Google reads it while the dialog is open: the dialog checks every few seconds.
+  isSynced = true;
+  await expect(dialog.getByText('Your calendar is synced')).toBeVisible({ timeout: 15_000 });
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(hero.getByRole('button', { name: 'Sync calendar' })).toHaveCount(0);
+
+  await page.goto('/calendar');
+  await expect(page.getByRole('button', { name: 'Calendar synced' })).toBeVisible();
 });

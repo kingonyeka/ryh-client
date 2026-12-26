@@ -8,7 +8,7 @@ import {
   PlayCircleIcon,
   VideoIcon,
 } from '@/components/ui/icons';
-import { AddToCalendarButton } from '@/features/consultations';
+import { AddToCalendarButton } from '@/features/calendar-sync';
 import { useReplays, type Enrolment, type Replay, type ReplayList } from '@/features/enrollment';
 import { formatDay, formatTime } from '@/lib/dates';
 
@@ -173,7 +173,7 @@ function ReplaysView({ list, enrolment }: { list: ReplayList; enrolment: Enrolme
             lead={`Every live class is recorded. Your first replay will appear here about ${list.readyWithinHours} hours after Week 1 ends${firstClass?.classAt ? ` on ${formatDay(firstClass.classAt)}` : ''}.`}
             actions={
               <>
-                <AddToCalendarButton first="program" variant="primary" />
+                <AddToCalendarButton calendar="program" variant="primary" />
                 <ButtonLink href={COACHING_HREFS.schedule} variant="secondary" size="md">
                   View schedule
                 </ButtonLink>

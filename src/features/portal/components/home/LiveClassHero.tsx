@@ -1,5 +1,5 @@
 import { ClockIcon } from '@/components/ui/icons';
-import { AddToCalendarButton } from '@/features/consultations';
+import { AddToCalendarButton } from '@/features/calendar-sync';
 import type { ClassSession, Enrolment } from '@/features/enrollment';
 import { classHref } from '@/features/learning';
 import {
@@ -81,7 +81,12 @@ export function LiveClassHero({ session, members, now }: LiveClassHeroProps) {
         <PortalAction href={classHref(session.id)} className="@md:w-46">
           Join live class
         </PortalAction>
-        <AddToCalendarButton first="program" variant="secondary" className="@md:w-46" />
+        <AddToCalendarButton
+          calendar="program"
+          variant="secondary"
+          tone="brand"
+          className="@md:w-46"
+        />
         {!isJoinOpen && (
           <p className="text-caption text-on-brand-muted">
             Join opens at {formatClock(session.joinOpensAt)}

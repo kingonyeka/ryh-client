@@ -9,12 +9,12 @@ import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { CheckCircleIcon } from '@/components/ui/icons';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
+import { createFeed, useCalendarSync } from '@/features/calendar-sync';
 import { formatPrice, getOrder, PaymentFrame } from '@/features/checkout';
 import { useAccount } from '@/hooks/useAccount';
 import { retryTemporary } from '@/lib/retry';
 import { cn } from '@/lib/utils';
 
-import { getCalendarLinks } from '../api';
 import { DASHBOARD_HREF } from '../content';
 import { formatStartDate } from '../format';
 import { useCohorts } from '../hooks/useEnrollment';
@@ -44,7 +44,10 @@ export function EnrolledScreen() {
     .find((id): id is string => typeof id === 'string');
   const cohorts = useCohorts(Boolean(cohortId));
   const cohort = cohorts.data?.find((item) => item.id === cohortId);
-  const calendar = useMutation({ mutationFn: getCalendarLinks });
+  const calendar = useMutation({ mutationFn: createFeed });
+  // Watched once the links are out, so it says "synced" as soon as their calendar reads it.
+  const sync = useCalendarSync('program', { isWatching: Boolean(calendar.data) });
+  const isSynced = sync.status === 'synced';
 
   if (!orderId || order.isLoadingError) {
     return (
@@ -129,7 +132,7 @@ export function EnrolledScreen() {
           </div>
         ))}
       </dl>
-      <NextSteps cohort={cohort} />
+      <NextSteps cohort={cohort} isCalendarSynced={isSynced} />
       {calendar.isError && (
         <Alert tone="error" title="We couldn't make your calendar link">
           Please try again in a moment.
@@ -139,7 +142,12 @@ export function EnrolledScreen() {
         <ButtonLink href={DASHBOARD_HREF} size="md" className="md:flex-1">
           Go to my dashboard
         </ButtonLink>
-        {!calendar.data && (
+        {sync.status === 'checking' && (
+          <SkeletonGroup label="Checking your calendar" className="flex md:flex-1">
+            <Skeleton className="h-12 w-full" />
+          </SkeletonGroup>
+        )}
+        {sync.status === 'not-synced' && !calendar.data && (
           <Button
             variant="secondary"
             size="md"
@@ -152,7 +160,12 @@ export function EnrolledScreen() {
           </Button>
         )}
       </div>
-      {calendar.data && (
+      {calendar.data && isSynced && (
+        <Alert tone="success" title="Your calendar is synced">
+          Every session is in it, and it updates by itself.
+        </Alert>
+      )}
+      {calendar.data && !isSynced && (
         <section aria-label="Add to calendar" className="flex flex-col gap-3">
           <p className="text-body-compact font-semibold text-heading">
             Add every session to your calendar:
@@ -173,6 +186,9 @@ export function EnrolledScreen() {
               </ButtonLink>
             ))}
           </div>
+          <p className="text-caption text-muted">
+            Added it? This says so once your calendar first reads it, usually within a few minutes.
+          </p>
         </section>
       )}{' '}
     </PaymentFrame>

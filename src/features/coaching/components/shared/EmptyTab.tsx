@@ -2,7 +2,7 @@ import type { ComponentType, ReactNode } from 'react';
 
 import type { IconProps } from '@/components/ui/icons';
 import { CalendarIcon } from '@/components/ui/icons';
-import { AddToCalendarButton } from '@/features/consultations';
+import { AddToCalendarButton } from '@/features/calendar-sync';
 import type { Enrolment } from '@/features/enrollment';
 import { formatDay, formatTime } from '@/lib/dates';
 
@@ -89,7 +89,7 @@ export function StartsSoonCard({ enrolment, first }: StartsSoonCardProps) {
       <div className="mt-2">
         <FactRows rows={rows} />
       </div>
-      <AddToCalendarButton first="program" variant="secondary" className="mt-2 w-full" />
+      <AddToCalendarButton calendar="program" variant="secondary" className="mt-2 w-full" />
     </SideCard>
   );
 }

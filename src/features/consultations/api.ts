@@ -1,12 +1,6 @@
 import { api } from '@/lib/api-client';
 
-import {
-  bookingListSchema,
-  calendarFeedSchema,
-  intakeSchema,
-  visitPrepSchema,
-  memberBookingSchema,
-} from './schemas';
+import { bookingListSchema, intakeSchema, visitPrepSchema, memberBookingSchema } from './schemas';
 
 // The signed-in member's consultations (api() sends their token).
 
@@ -47,22 +41,6 @@ export async function saveIntake(id: string, body: IntakeAnswers) {
   return intakeSchema.parse(
     await api<unknown>(`${bookingPath(id)}/intake`, { method: 'PUT', body }),
   );
-}
-
-/**
- * A calendar subscription with every consultation. The API gives the same link every time, so a
- * calendar can't get the visits twice (`POST …/calendar-feed/reset` would make a new one).
- */
-export async function createVisitsFeed() {
-  const { url, webcalUrl } = calendarFeedSchema.parse(
-    await api<unknown>('/bookings/calendar-feed', { method: 'POST' }),
-  );
-  return {
-    webcalUrl,
-    // The same addresses the coaching API gives for its own feed.
-    googleUrl: `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcalUrl)}`,
-    outlookUrl: `https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(url)}&name=${encodeURIComponent('Reclaim consultations')}`,
-  };
 }
 
 /**

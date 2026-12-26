@@ -435,13 +435,6 @@ export const waitlistSchema = z.object({
   cohort: z.object({ id: z.string(), name: z.string(), startsOn: z.string() }).nullish(),
 });
 
-/** POST /coaching/calendar: every class, as a calendar subscription. */
-export const calendarLinksSchema = z.object({
-  webcalUrl: z.string(),
-  googleUrl: z.string(),
-  outlookUrl: z.string(),
-});
-
 /**
  * The health answers (GET / POST /coaching/screening). `flags` are the keys answered "yes", for
  * the care team; they never stop anyone joining (ryh-api, 2026-12-18).
@@ -488,7 +481,6 @@ export type QuizAttempt = z.infer<typeof quizAttemptSchema>;
 export type QuizResult = z.infer<typeof quizResultSchema>;
 export type ReplayList = z.infer<typeof replayListSchema>;
 export type Waitlist = z.infer<typeof waitlistSchema>;
-export type CalendarLinks = z.infer<typeof calendarLinksSchema>;
 export type Screening = z.infer<typeof screeningSchema>;
 export type ScreeningAnswer = z.infer<typeof screeningAnswerSchema>;
 export type ScreeningResult = z.infer<typeof screeningResultSchema>;

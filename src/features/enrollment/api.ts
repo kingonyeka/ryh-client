@@ -5,7 +5,6 @@ import { api } from '@/lib/api-client';
 import {
   assignmentDetailSchema,
   assignmentListSchema,
-  calendarLinksSchema,
   classJoinSchema,
   classLobbySchema,
   classTranscriptSchema,
@@ -293,9 +292,4 @@ export async function joinWaitlist() {
 /** "Leave the waitlist" → 204. */
 export async function leaveWaitlist() {
   await api<void>('/coaching/waitlist', { method: 'DELETE' });
-}
-
-/** "Sync calendar": a subscription with every class, deadline and quiz; always the same link. */
-export async function getCalendarLinks() {
-  return calendarLinksSchema.parse(await api<unknown>('/coaching/calendar', { method: 'POST' }));
 }

@@ -8,7 +8,7 @@ import { OverviewTab } from './OverviewTab';
 import { ThisWeekClass } from './ThisWeekClass';
 import { WeekByWeek } from './WeekByWeek';
 
-jest.mock('@/features/consultations', () => ({ AddToCalendarButton: () => null }));
+jest.mock('@/features/calendar-sync', () => ({ AddToCalendarButton: () => null }));
 
 const NOW = new Date('2026-11-24T12:00:00.000Z');
 
