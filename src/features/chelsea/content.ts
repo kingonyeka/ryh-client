@@ -16,6 +16,8 @@ export const CHAT_COPY = {
   askTitle: 'Ask Chelsea a question',
   askNote: 'Usually replies in a few seconds',
   popularTitle: 'Popular questions',
+  /** Over a blog post's own questions (opened from its "Ask Chelsea" box). */
+  pageQuestionsTitle: 'About this post',
   shortcutsTitle: 'Shortcuts',
   homeTab: 'Home',
   messagesTab: 'Messages',

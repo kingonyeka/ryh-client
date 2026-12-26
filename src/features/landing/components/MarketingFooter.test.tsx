@@ -24,6 +24,7 @@ describe('MarketingFooter', () => {
       ['All courses', '/courses'],
       ['About', '/about'],
       ['Our physician', '/about#physician'],
+      ['Blog', '/blog'],
       ['Contact', '/contact'],
       ['Privacy', '/privacy'],
       ['Terms', '/terms'],

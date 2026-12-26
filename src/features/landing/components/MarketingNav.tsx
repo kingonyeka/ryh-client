@@ -7,6 +7,7 @@ import { ChevronDownIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
 import { NAV_LINKS } from '../constants';
+import { isCurrentPage } from '../current-page';
 import { useHeaderMenu } from '@/hooks/useHeaderMenu';
 
 import { ServicesPanel } from './ServicesPanel';
@@ -38,7 +39,7 @@ export function MarketingNav() {
     <nav aria-label="Main">
       <ul className="flex items-center gap-6 xl:gap-9">
         {NAV_LINKS.map(({ label, href, hasMenu }) => {
-          const isCurrent = href === pathname;
+          const isCurrent = isCurrentPage(href, pathname);
 
           if (hasMenu) {
             return (

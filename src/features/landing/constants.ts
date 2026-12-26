@@ -8,6 +8,7 @@ export const MARKETING_ROUTES = {
   products: '/products',
   about: '/about',
   contact: '/contact',
+  blog: '/blog',
   privacy: '/privacy',
   terms: '/terms',
   medicalDisclaimer: '/medical-disclaimer',
@@ -26,6 +27,7 @@ export const NAV_LINKS: readonly NavLink[] = [
   { label: 'Courses', href: MARKETING_ROUTES.courses },
   { label: 'Products', href: MARKETING_ROUTES.products },
   { label: 'Contact', href: MARKETING_ROUTES.contact },
+  { label: 'Blog', href: MARKETING_ROUTES.blog },
 ];
 
 /** The legal pages' tabs (frames 07–09). */
@@ -67,6 +69,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
     links: [
       { label: 'About', href: MARKETING_ROUTES.about },
       { label: 'Our physician', href: `${MARKETING_ROUTES.about}#physician` },
+      { label: 'Blog', href: MARKETING_ROUTES.blog },
       { label: 'Contact', href: MARKETING_ROUTES.contact },
     ],
   },

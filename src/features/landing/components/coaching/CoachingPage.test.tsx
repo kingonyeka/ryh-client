@@ -111,7 +111,7 @@ describe('CoachingPage', () => {
     expect(
       answer.getByText(/why does my body not simply use it\?/, { exact: false }),
     ).toBeVisible();
-    expect(answer.getByText(/support flexible use of incoming and stored energy/)).toBeVisible();
+    expect(answer.queryByText(/support flexible use of incoming and stored energy/)).toBeNull();
 
     // Same phase: W3 replaces W2. Another phase: W5 opens beside it.
     await user.click(engine);

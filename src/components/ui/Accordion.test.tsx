@@ -123,24 +123,24 @@ describe('Accordion', () => {
     it('stays as tall as the closed questions plus the longest answer', () => {
       const { container } = render(<Accordion items={ITEMS} mode="single" isHeightReserved />);
       const list = container.firstElementChild as HTMLElement;
-      // Each item is a 60px question row; the answers are 40px and 120px tall; gaps are 12px.
-      const sizes = new Map<Element, { offsetHeight?: number; scrollHeight?: number }>();
-      list.querySelectorAll('[data-accordion-item]').forEach((item) => {
-        sizes.set(item, { offsetHeight: 60 });
-      });
-      const inners = list.querySelectorAll('[data-accordion-inner]');
-      sizes.set(inners[0]!, { scrollHeight: 40 });
-      sizes.set(inners[1]!, { scrollHeight: 120 });
-      for (const [element, size] of sizes) {
-        for (const [key, value] of Object.entries(size)) {
-          Object.defineProperty(element, key, { configurable: true, value });
-        }
+      // Each item is a 60.4px question row (a scaled root font gives fractions); the answers are
+      // 40px and 120.3px tall; gaps are 12px. Shut panels are 0px.
+      const heights = new Map<Element, number>();
+      list.querySelectorAll('[data-accordion-item]').forEach((item) => heights.set(item, 60.4));
+      const answers = [...list.querySelectorAll('[data-accordion-inner]')].map(
+        (inner) => inner.firstElementChild!,
+      );
+      heights.set(answers[0]!, 40);
+      heights.set(answers[1]!, 120.3);
+      for (const [element, height] of heights) {
+        element.getBoundingClientRect = () => ({ height }) as DOMRect;
       }
       list.style.rowGap = '12px';
 
       act(() => resize());
 
-      expect(list).toHaveStyle({ minHeight: '252px' });
+      // 60.4 + 60.4 + 12 + 120.3 = 253.1, rounded up so the tallest answer always fits.
+      expect(list).toHaveStyle({ minHeight: '254px' });
     });
 
     it('leaves the height alone where sizes cannot be watched', () => {

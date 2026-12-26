@@ -154,7 +154,7 @@ test('the header reaches every page and the logo comes back home', async ({ page
   await expectOn(page, '/');
 });
 
-test('the header items run Home to Contact in the drawn order', async ({ page }) => {
+test('the header items run Home to Blog in the drawn order', async ({ page }) => {
   await page.goto('/');
 
   await expect(mainNav(page).locator('ul > li > :is(a, button)')).toHaveText([
@@ -164,6 +164,7 @@ test('the header items run Home to Contact in the drawn order', async ({ page })
     'Courses',
     'Products',
     'Contact',
+    'Blog',
   ]);
 });
 

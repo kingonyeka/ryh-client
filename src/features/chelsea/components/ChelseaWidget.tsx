@@ -127,6 +127,7 @@ export function ChelseaWidget({ audience }: ChelseaWidgetProps) {
             <>
               <ChatHome
                 isSending={isSending}
+                pageQuestions={state.questions}
                 onAsk={() => dispatch({ type: 'view', view: 'chat' })}
                 onSend={ask}
                 onClose={handleClose}

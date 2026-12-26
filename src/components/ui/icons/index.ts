@@ -43,6 +43,7 @@ export { InfoIcon } from './InfoIcon';
 export { InstagramIcon } from './InstagramIcon';
 export { KeyIcon } from './KeyIcon';
 export { LayersIcon } from './LayersIcon';
+export { LinkIcon } from './LinkIcon';
 export { LockIcon } from './LockIcon';
 export { LogOutIcon } from './LogOutIcon';
 export { MailIcon } from './MailIcon';

@@ -27,21 +27,45 @@ const PARTS = {
   inner: 'data-accordion-inner',
 } as const;
 
+/** Fractional heights: above 1920px the root font scales, and whole-pixel sums fall short. */
+const heightOf = (element: Element | null | undefined) =>
+  element?.getBoundingClientRect().height ?? 0;
+
+/** The answer's own box keeps its full height while the inner box clips it shut. */
+function answerHeight(item: Element) {
+  const inner = item.querySelector<HTMLElement>(`[${PARTS.inner}]`);
+  const answer = inner?.firstElementChild;
+  return answer ? heightOf(answer) : (inner?.scrollHeight ?? 0);
+}
+
 function measureReservedHeight(list: HTMLElement) {
   const items = list.querySelectorAll<HTMLElement>(`[${PARTS.item}]`);
   let closedHeight = 0;
   let tallestAnswer = 0;
 
   items.forEach((item) => {
-    const panel = item.querySelector<HTMLElement>(`[${PARTS.panel}]`);
-    const inner = item.querySelector<HTMLElement>(`[${PARTS.inner}]`);
     // The item without its panel: the question row, padding and borders.
-    closedHeight += item.offsetHeight - (panel?.offsetHeight ?? 0);
-    tallestAnswer = Math.max(tallestAnswer, inner?.scrollHeight ?? 0);
+    closedHeight += heightOf(item) - heightOf(item.querySelector(`[${PARTS.panel}]`));
+    tallestAnswer = Math.max(tallestAnswer, answerHeight(item));
   });
 
   const gap = Number.parseFloat(getComputedStyle(list).rowGap) || 0;
   return Math.ceil(closedHeight + gap * Math.max(0, items.length - 1) + tallestAnswer);
+}
+
+/**
+ * How tall `container` would be with the tallest answer inside it open, for a layout that keeps
+ * room around a one-at-a-time accordion (the coaching modules): its height now, less the panels
+ * open now (even mid-animation), plus that answer.
+ */
+export function heightWithTallestOpen(container: Element) {
+  let openPanels = 0;
+  let tallestAnswer = 0;
+  container.querySelectorAll(`[${PARTS.item}]`).forEach((item) => {
+    openPanels += heightOf(item.querySelector(`[${PARTS.panel}]`));
+    tallestAnswer = Math.max(tallestAnswer, answerHeight(item));
+  });
+  return heightOf(container) - openPanels + tallestAnswer;
 }
 
 /**

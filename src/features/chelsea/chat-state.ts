@@ -45,6 +45,11 @@ export type ChatState = {
   /** The newest of those, shown as a teaser next to the closed button. */
   teaserMessageId: string | null;
   greeting: GreetingTeaser;
+  /**
+   * The page's own suggested questions (a blog post's "Ask Chelsea"), shown on the home view in
+   * place of the popular ones. Null when the chat was opened from its button.
+   */
+  questions: readonly string[] | null;
   /** Bumped by "Start a new chat", so answers to the old chat are ignored. */
   generation: number;
 };
@@ -60,10 +65,11 @@ export const INITIAL_CHAT_STATE: ChatState = {
   teaserMessageId: null,
   greeting: 'waiting',
   generation: 0,
+  questions: null,
 };
 
 export type ChatAction =
-  | { type: 'open'; view?: ChatView }
+  | { type: 'open'; view?: ChatView; questions?: readonly string[] }
   | { type: 'close' }
   | { type: 'view'; view: ChatView }
   | { type: 'sending'; localId: string; text: string; sendOptions: SendOptions }
@@ -109,6 +115,7 @@ export function chatReducer(state: ChatState, action: ChatAction): ChatState {
         greeting: 'done',
         unread: isRead ? 0 : state.unread,
         teaserMessageId: null,
+        questions: action.questions?.length ? action.questions : null,
       };
     }
     case 'close':
