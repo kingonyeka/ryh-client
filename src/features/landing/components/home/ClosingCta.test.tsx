@@ -13,10 +13,10 @@ describe('ClosingCta', () => {
       'href',
       '/assessment',
     );
-    expect(screen.getByRole('link', { name: 'Join our community' })).toHaveAttribute(
-      'href',
-      'https://community.reclaimyourhealth.us/',
-    );
+    const community = screen.getByRole('link', { name: 'Join our community (opens in a new tab)' });
+    expect(community).toHaveAttribute('href', 'https://community.reclaimyourhealth.us/');
+    expect(community).toHaveAttribute('target', '_blank');
+    expect(community).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.queryByRole('link', { name: /12-week program/ })).not.toBeInTheDocument();
   });
 });
