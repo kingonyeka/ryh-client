@@ -13,7 +13,7 @@ const HOURS_PER_DAY = 24;
 /** Learn / Coaching / Week 3 / Assignment (MT·08). */
 export function Breadcrumbs({ week }: { week: number }) {
   const crumbs = [
-    ['Learn', LEARN_HREFS.courses],
+    ['Learn', LEARN_HREFS.all],
     ['Coaching', COACHING_HREFS.overview],
     [`Week ${week}`, COACHING_HREFS.overview],
   ] as const;
@@ -22,7 +22,7 @@ export function Breadcrumbs({ week }: { week: number }) {
       <ol className="flex flex-wrap items-center gap-2 text-caption text-muted">
         {crumbs.map(([label, href]) => (
           <li key={label} className="flex items-center gap-2">
-            <Link href={href} className="hover:text-heading hover:underline">
+            <Link href={href} className="hover:text-heading">
               {label}
             </Link>
             <span aria-hidden="true">/</span>

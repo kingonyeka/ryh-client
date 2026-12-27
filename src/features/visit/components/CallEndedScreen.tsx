@@ -159,7 +159,7 @@ export function CallEndedScreen({ bookingId }: { bookingId: string }) {
         <p className="mt-5">
           <Link
             href={newMessageHref('consultation')}
-            className="inline-flex items-center gap-2 rounded-sm text-body font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="inline-flex items-center gap-2 rounded-sm text-body font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <MessageIcon className="size-5" />
             Questions you didn&apos;t get to ask?

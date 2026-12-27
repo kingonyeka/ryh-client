@@ -35,7 +35,7 @@ export function PostCard({ post, headingLevel = 3, className }: PostCardProps) {
       <Heading className="mt-3 text-subheading font-semibold text-foreground">
         <Link
           href={postHref(post.slug)}
-          className="rounded-sm group-hover:text-action-text group-hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded-sm group-hover:text-action-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {/* The whole card is the link's target. */}
           <span aria-hidden="true" className="absolute inset-0" />

@@ -56,7 +56,7 @@ export function AuthCard({
               ) : (
                 <Link
                   href={part.href}
-                  className="rounded-sm underline-offset-2 hover:text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  className="rounded-sm hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                 >
                   {part.label}
                 </Link>

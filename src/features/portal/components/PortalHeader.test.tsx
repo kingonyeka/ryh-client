@@ -113,6 +113,16 @@ describe('PortalTabs', () => {
     expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
   });
 
+  it.each(['/certificates', '/certificates/cert-1'])(
+    'keeps Learn current on the certificates (%s)',
+    (pathname) => {
+      mockPathname = pathname;
+      renderWithClient(<PortalTabs variant="top" />);
+
+      expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current', 'page');
+    },
+  );
+
   it('does not mark Home as current on a page outside the tabs', () => {
     mockPathname = '/profile';
     renderWithClient(<PortalTabs variant="top" />);

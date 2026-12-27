@@ -54,12 +54,12 @@ jest.mock('@stripe/react-stripe-js', () => ({
 }));
 
 const mockCreate = jest.mocked(createCheckout);
-const payButton = () => screen.getByRole('button', { name: /^Pay \$149/ });
+const stripeForm = () => screen.findByText('Stripe card form');
 
 async function renderPayment() {
   renderWithClient(<PaymentScreen />);
   await screen.findByRole('heading', { level: 1 });
-  await screen.findByRole('region', { name: 'Your order' });
+  await screen.findByRole('region', { name: 'Your booking' });
 }
 
 describe('PaymentScreen', () => {
@@ -75,37 +75,45 @@ describe('PaymentScreen', () => {
     mockCreate.mockResolvedValue({ order: makeOrder(), payment: EMBEDDED_PAYMENT });
   });
 
-  it('shows what is paid for, the held time and the credit, ready to pay', async () => {
-    const user = userEvent.setup();
+  it('checks what is booked beside the card form, which opens by itself (BK·04)', async () => {
     await renderPayment();
 
-    expect(screen.getByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
-    expect(screen.getByText('Fit Consultation with Dr. Dieter')).toBeInTheDocument();
-    expect(screen.getByText(/^Time held/)).toBeInTheDocument();
-    const order = screen.getByRole('region', { name: 'Your order' });
-    expect(order).toHaveTextContent('Fit Consultation · $149');
-    expect(order).toHaveTextContent('Mon, Nov 23 · 9:00 AM ET · 30 min');
+    expect(screen.getByRole('heading', { level: 1, name: 'Check and pay' })).toBeVisible();
     expect(
-      screen.getByText(/toward the 12-week program if you enroll within 90 days/),
+      screen.getByText('Make sure everything is right. You can still change the type or time.'),
     ).toBeVisible();
+    expect(screen.getByText(/^Time held/)).toBeInTheDocument();
+    const booking = screen.getByRole('region', { name: 'Your booking' });
+    expect(booking).toHaveTextContent('ConsultationFit Consultation');
+    expect(booking).toHaveTextContent('Length30 min · video call');
+    expect(booking).toHaveTextContent('Date and timeMon, Nov 23 · 9:00 AM ET');
+    expect(booking).toHaveTextContent('WithDr. Dieter, Lead Physician');
+    expect(await within(booking).findByText('$149.00 USD')).toBeVisible();
+    expect(within(booking).getByRole('link', { name: 'Change type' })).toHaveAttribute(
+      'href',
+      '/book?option=fit',
+    );
+    expect(within(booking).getByRole('link', { name: 'Change time' })).toHaveAttribute(
+      'href',
+      `/book/time?type=fit&booking=${TEST_BOOKING_ID}`,
+    );
+    expect(
+      screen.getByText('Your $149 counts toward the 12-week Reset if you join within 90 days.'),
+    ).toBeVisible();
+    expect(
+      screen.getByText('Free to change or cancel up to 24 hours before the call.'),
+    ).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Pay securely' })).toBeVisible();
+    expect(screen.getByText('Card form by Stripe · stays on this page')).toBeVisible();
     expect(screen.getByText('Processed by Stripe · encrypted end to end')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Back/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Back to your details' })).toHaveAttribute(
       'href',
       `/book/details?booking=${TEST_BOOKING_ID}`,
     );
     expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'US' });
 
-    await user.click(within(order).getByRole('button', { name: 'Details' }));
-    expect(order).toHaveTextContent('Metabolic Reset Fit Consultation$149');
-    expect(order).toHaveTextContent('Due today$149');
-  });
-
-  it("opens Stripe's card form, sending the booking and the guest details", async () => {
-    const user = userEvent.setup();
-    await renderPayment();
-
-    await user.click(payButton());
-
+    expect(await stripeForm()).toBeInTheDocument();
+    expect(mockCreate).toHaveBeenCalledTimes(1);
     expect(mockCreate).toHaveBeenCalledWith(
       {
         country: 'US',
@@ -114,23 +122,27 @@ describe('PaymentScreen', () => {
       },
       expect.any(String),
     );
-    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
+  });
+
+  it('keeps the profile flow in the change links', async () => {
+    mockSearch = `booking=${TEST_BOOKING_ID}&from=profile`;
+    await renderPayment();
+
+    expect(screen.getByRole('link', { name: 'Change type' })).toHaveAttribute(
+      'href',
+      '/book?option=fit&from=profile',
+    );
   });
 
   it('refuses to open anything but Stripe, and says so', async () => {
-    const user = userEvent.setup();
     mockCreate.mockResolvedValue({ order: makeOrder(), payment: NOT_STRIPE_PAYMENT });
     await renderPayment();
-
-    await user.click(payButton());
 
     expect(await screen.findByText(/We couldn't open the card form/)).toBeVisible();
     expect(screen.queryByText('Stripe card form')).not.toBeInTheDocument();
   });
 
   it("keeps Stripe's form when the hold ends, and says paying still works", async () => {
-    const user = userEvent.setup();
-    mockCreate.mockResolvedValue({ order: makeOrder(), payment: EMBEDDED_PAYMENT });
     jest.mocked(getBooking).mockResolvedValue(
       makeBooking({
         checkout: READY_CHECKOUT,
@@ -138,8 +150,7 @@ describe('PaymentScreen', () => {
       }),
     );
     await renderPayment();
-    await user.click(payButton());
-    await screen.findByText('Stripe card form');
+    await stripeForm();
 
     expect(
       await screen.findByText("We're no longer holding this time", {}, { timeout: 4000 }),
@@ -155,8 +166,7 @@ describe('PaymentScreen', () => {
     await renderPayment();
 
     expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'US' });
-    expect(screen.getByRole('button', { name: /^Pay \$149/ })).toBeInTheDocument();
-    expect(screen.getByText('Processed by Stripe · encrypted end to end')).toBeInTheDocument();
+    expect(await stripeForm()).toBeInTheDocument();
   });
 
   it("quotes a member by their address, wherever the booking's time zone is", async () => {
@@ -173,20 +183,18 @@ describe('PaymentScreen', () => {
     });
     await renderPayment();
 
-    expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'NG' });
+    await waitFor(() =>
+      expect(getQuote).toHaveBeenCalledWith({ productId: 'id-fit-consultation', country: 'NG' }),
+    );
   });
 
   it('keeps the new order in the address, so a refresh carries on with it', async () => {
-    const user = userEvent.setup();
     await renderPayment();
-
-    await user.click(payButton());
 
     await waitFor(() => expect(window.location.search).toBe('?order=order-1'));
   });
 
   it('carries on with an unfinished order at its own price, instead of making another', async () => {
-    const user = userEvent.setup();
     mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1`;
     jest.mocked(getOrder).mockResolvedValue(
       makeOrder({
@@ -198,14 +206,9 @@ describe('PaymentScreen', () => {
     jest.mocked(payInstallment).mockResolvedValue(EMBEDDED_PAYMENT);
     await renderPayment();
 
-    expect(screen.getByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Details' }));
-    const order = screen.getByRole('region', { name: 'Your order' });
-    expect(order).toHaveTextContent('Fit Consultation$149');
-    expect(order).toHaveTextContent('Credit-$100');
-    expect(order).toHaveTextContent('Due today$49');
-
-    await user.click(screen.getByRole('button', { name: /^Pay \$49/ }));
+    expect(screen.getByRole('heading', { name: 'Check and pay' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Your booking' })).toHaveTextContent('$49.00 USD');
+    expect(await stripeForm()).toBeInTheDocument();
     expect(payInstallment).toHaveBeenCalledWith('order-1', 1, expect.any(String));
     expect(mockCreate).not.toHaveBeenCalled();
   });
@@ -218,19 +221,22 @@ describe('PaymentScreen', () => {
     await waitFor(() =>
       expect(mockReplace).toHaveBeenCalledWith('/checkout/complete?order=order-1'),
     );
-    expect(screen.queryByRole('button', { name: /^Pay/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Stripe card form')).not.toBeInTheDocument();
   });
 
   it('starts again when the old order was cancelled', async () => {
-    const user = userEvent.setup();
     mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1&declined=1`;
     jest
       .mocked(getOrder)
       .mockResolvedValue(makeOrder({ status: 'cancelled', pendingPayment: null }));
+    mockCreate.mockResolvedValue({
+      order: makeOrder({ id: 'order-2' }),
+      payment: EMBEDDED_PAYMENT,
+    });
     await renderPayment();
 
-    expect(screen.getByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
-    await user.click(payButton());
+    expect(screen.getByRole('heading', { name: 'Check and pay' })).toBeInTheDocument();
+    await stripeForm();
     expect(mockCreate).toHaveBeenCalled();
     expect(payInstallment).not.toHaveBeenCalled();
   });
@@ -240,13 +246,13 @@ describe('PaymentScreen', () => {
     mockCreate.mockRejectedValueOnce(new ApiError(502, { code: 'payment_provider_unavailable' }));
     await renderPayment();
 
-    await user.click(payButton());
     expect(await screen.findByRole('alert')).toHaveTextContent(
       "The payment provider didn't answer. Please try again.",
     );
-    await user.click(payButton());
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(2));
+    expect(await stripeForm()).toBeInTheDocument();
+    expect(mockCreate).toHaveBeenCalledTimes(2);
     expect(mockCreate.mock.calls[1]?.[1]).toBe(mockCreate.mock.calls[0]?.[1]);
   });
 
@@ -261,7 +267,10 @@ describe('PaymentScreen', () => {
       'href',
       `/book/time?type=fit&booking=${TEST_BOOKING_ID}`,
     );
-    expect(payButton()).toBeDisabled();
+    expect(
+      screen.getByText('The card form opens here once your time is held and your details are in.'),
+    ).toBeVisible();
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 
   it('asks for the details first when they are missing', async () => {
@@ -272,28 +281,26 @@ describe('PaymentScreen', () => {
       'href',
       `/book/details?booking=${TEST_BOOKING_ID}`,
     );
-    expect(screen.getByRole('button', { name: /^Pay/ })).toBeDisabled();
+    expect(mockCreate).not.toHaveBeenCalled();
   });
 
-  it('retries a declined card on the same order (50)', async () => {
-    const user = userEvent.setup();
+  it('retries a declined card on the same order', async () => {
     mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1&declined=1&from=profile`;
     jest.mocked(payInstallment).mockResolvedValue(EMBEDDED_PAYMENT);
     await renderPayment();
 
     expect(screen.getByRole('heading', { name: 'Payment declined' })).toBeInTheDocument();
     expect(screen.getByRole('alert')).toHaveTextContent('You were not charged');
-    expect(screen.queryByText(/credited/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/counts toward/)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /^Retry \$149/ }));
-
+    expect(await stripeForm()).toBeInTheDocument();
     expect(payInstallment).toHaveBeenCalledWith('order-1', 1, expect.any(String));
     expect(mockCreate).not.toHaveBeenCalled();
-    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
   });
 
   it('offers another time and the care team, and after 3 declines suggests the bank', async () => {
     mockSearch = `booking=${TEST_BOOKING_ID}&order=order-1&declined=1`;
+    jest.mocked(payInstallment).mockResolvedValue(EMBEDDED_PAYMENT);
     countDecline('order-1');
     countDecline('order-1');
     await renderPayment();
@@ -323,7 +330,7 @@ describe('PaymentScreen', () => {
     expect(await screen.findByText("We couldn't load the price")).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByRole('region', { name: 'Your order' })).toBeInTheDocument();
+    expect(await stripeForm()).toBeInTheDocument();
   });
 
   it('offers to try again when the products fail to load, instead of loading forever', async () => {
@@ -334,7 +341,7 @@ describe('PaymentScreen', () => {
     expect(await screen.findByText("We couldn't load the price")).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByRole('region', { name: 'Your order' })).toBeInTheDocument();
+    expect(await stripeForm()).toBeInTheDocument();
   });
 
   it('says when the consultation has no product to pay for online', async () => {
@@ -354,7 +361,7 @@ describe('PaymentScreen', () => {
     expect(await screen.findByText("We couldn't load your booking")).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByRole('heading', { name: 'Pay securely' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Check and pay' })).toBeInTheDocument();
   });
 
   describe("a booking that isn't there, or isn't theirs", () => {

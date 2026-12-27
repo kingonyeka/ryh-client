@@ -121,3 +121,11 @@ export async function getCertificate(id: string) {
 export function downloadCertificatePdf(id: string) {
   return apiBlob(`/certificates/${encodeURIComponent(id)}/pdf`);
 }
+
+/**
+ * "Rate the course": the review goes to the team for approval (`409 review_too_early` before
+ * module 2, `403 course_locked` without the course).
+ */
+export async function rateCourse(slug: string, review: { rating: number; body: string }) {
+  await api<unknown>(`${coursePath(slug)}/review`, { method: 'PUT', body: review });
+}

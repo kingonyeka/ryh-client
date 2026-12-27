@@ -8,7 +8,7 @@ import type { PostSummary } from '../schemas';
 import { PostCover } from './PostCover';
 
 const CARD_LINK =
-  'rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /** BL4·02's "More on blood sugar": up to three posts in the same topic, and "See all posts". */
 export function RelatedPosts({ category, posts }: { category: string; posts: PostSummary[] }) {
@@ -23,7 +23,7 @@ export function RelatedPosts({ category, posts }: { category: string; posts: Pos
           </h2>
           <Link
             href={blogHref({ category })}
-            className="shrink-0 rounded-sm text-body-compact font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="shrink-0 rounded-sm text-body-compact font-semibold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {ARTICLE.seeAll}
           </Link>

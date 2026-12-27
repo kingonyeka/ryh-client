@@ -12,7 +12,7 @@ export function eventTime({ startsAt, endsAt }: CalendarEvent) {
 }
 
 const LINK_CLASSES =
-  'rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 type EventRowProps = {
   event: CalendarEvent;

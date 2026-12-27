@@ -15,7 +15,7 @@ import { PaymentFrame } from './PaymentFrame';
 import { StripeCheckout } from './StripeCheckout';
 
 const BACK_CLASSES =
-  'flex items-center gap-2 self-start rounded-md text-body-md font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'flex items-center gap-2 self-start rounded-md text-body-md font-bold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 type PayCardProps = {
   /** "Pay securely" or "Payment declined". */

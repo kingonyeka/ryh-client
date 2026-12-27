@@ -43,3 +43,8 @@ export function creditFor(
 export function formatPrice(cents: number, currency: string) {
   return formatMoney(cents, currency, { isTrimmingWholeAmounts: true });
 }
+
+/** "$149.00": order summaries and receipts always show the cents. */
+export function formatExactPrice(cents: number, currency: string) {
+  return formatMoney(cents, currency);
+}

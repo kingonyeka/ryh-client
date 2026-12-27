@@ -105,7 +105,7 @@ export function NoteRow({ note, time, isSaving, onEdit, onDelete }: NoteRowProps
           type="button"
           onClick={() => setDraft(note.body)}
           aria-label={`Edit note: ${note.body}`}
-          className="shrink-0 rounded-md px-2 py-1 text-body font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+          className="shrink-0 rounded-md px-2 py-1 text-body font-bold text-heading focus-visible:outline-2 focus-visible:outline-focus"
         >
           Edit
         </button>

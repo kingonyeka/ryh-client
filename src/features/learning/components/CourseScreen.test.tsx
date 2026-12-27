@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { TEST_PRODUCTS } from '@/features/checkout/test-data';
@@ -34,9 +34,12 @@ const SLUG = 'complete-metabolic-reset-course';
 const COURSE_PATH = `/courses/${SLUG}`;
 const mockApi = jest.mocked(api);
 
-function answerWith(course: CourseDetail | (() => never)) {
+function answerWith(
+  course: CourseDetail | (() => never),
+  products: unknown[] = [...TEST_PRODUCTS, ...COURSE_PRODUCTS],
+) {
   mockApi.mockImplementation(async (path) => {
-    if (path === '/products') return { products: [...TEST_PRODUCTS, ...COURSE_PRODUCTS] };
+    if (path === '/products') return { products };
     if (path === COURSE_PATH) return typeof course === 'function' ? course() : course;
     const lesson = /\/lessons\/(.+)$/.exec(path)?.[1];
     if (lesson === 'lesson-14') {
@@ -47,74 +50,145 @@ function answerWith(course: CourseDetail | (() => never)) {
   });
 }
 
-async function renderCourse(course: CourseDetail | (() => never) = makeCourseDetail()) {
-  answerWith(course);
+async function renderCourse(
+  course: CourseDetail | (() => never) = makeCourseDetail(),
+  products?: unknown[],
+) {
+  answerWith(course, products);
   const view = renderWithClient(<CourseScreen slug={SLUG} />);
   return view;
 }
 
 const player = () => screen.findByTitle(/^1\.1|^\d\.\d/);
+const side = () => screen.findByRole('complementary');
+
+/** BC·02: a $449 course that can be paid in 3 monthly payments. */
+const MONTHLY_PRODUCT = {
+  ...COURSE_PRODUCTS[0]!,
+  prices: [
+    {
+      currency: 'USD',
+      unitAmount: 44_900,
+      plans: [
+        { installments: 1, amount: 44_900, total: 44_900 },
+        { installments: 3, amount: 14_967, total: 44_900 },
+      ],
+    },
+  ],
+};
 
 describe('CourseScreen', () => {
   beforeEach(() => {
     // jsdom doesn't scroll.
     Element.prototype.scrollIntoView = jest.fn();
+    jest.useFakeTimers({ now: new Date('2026-12-21T12:00:00Z'), advanceTimers: true });
     mockApi.mockReset();
     mockReplace.mockClear();
     mockSearch = '';
     jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
   });
 
-  it('plays the first free preview and shows what unlocking costs (L·A2)', async () => {
-    await renderCourse();
+  afterEach(() => jest.useRealTimers());
+
+  it('shows the course, its free preview on the picture and what it costs (BC·03)', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    const view = await renderCourse();
 
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Complete Metabolic Reset Course' }),
     ).toBeVisible();
-    const video = await player();
-    expect(video).toHaveAttribute(
-      'src',
-      'https://player.vimeo.com/video/1029384756?h=abc#lesson-11',
+    expect(screen.getByText('Self-paced')).toBeVisible();
+    expect(screen.getByText('Locked · 2 free preview lessons')).toBeVisible();
+    expect(screen.getByText('5 modules · 48 lessons')).toBeVisible();
+    expect(screen.getByText('6h 40m')).toBeVisible();
+    expect(screen.getByText('Certificate when you finish')).toBeVisible();
+    expect(screen.getByRole('region', { name: "What you'll learn" })).toHaveTextContent(
+      'Why eating less stops working',
     );
-    expect(mockApi).toHaveBeenCalledWith(`${COURSE_PATH}/lessons/lesson-11`);
-    expect(screen.getByText('Free preview · 1.1 Welcome: finding your why')).toBeVisible();
 
-    const side = screen.getByRole('complementary');
-    expect(side).toHaveTextContent("You're watching a free preview");
-    expect(side).toHaveTextContent('$297one-time');
-    expect(within(side).getByRole('link', { name: 'Unlock full course · $297' })).toHaveAttribute(
+    const price = await side();
+    expect(await within(price).findByText('$297')).toBeVisible();
+    expect(price).toHaveTextContent('USD · one payment');
+    expect(price).toHaveTextContent('Monthly payments are offered on courses of $400 and up.');
+    expect(within(price).queryByRole('radio')).not.toBeInTheDocument();
+    expect(within(price).getByRole('link', { name: 'Buy for $297' })).toHaveAttribute(
       'href',
       `/learn/${SLUG}/unlock`,
     );
-    expect(side).toHaveTextContent('48 video and reading lessons');
-    expect(side).toHaveTextContent('Downloadable workbook');
-    expect(side).toHaveTextContent('Counts toward the 12-Week Program if you join later');
-    expect(screen.getByText('Why eating less stops working')).toBeVisible();
-    expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-      'Learn / Complete Metabolic Reset Course',
+    for (const item of [
+      '48 lessons with transcripts',
+      'Workbook (PDF)',
+      'Lifetime access, on phone and computer',
+      'Certificate signed by Dr. Dieter',
+      'Secure payment by Stripe',
+    ]) {
+      expect(price).toHaveTextContent(item);
+    }
+    // Nothing plays until asked.
+    expect(mockApi).not.toHaveBeenCalledWith(expect.stringContaining('/lessons/'));
+
+    await user.click(screen.getByRole('button', { name: 'Play free preview · 1.1' }));
+    expect(mockReplace).toHaveBeenCalledWith('?lesson=lesson-11', { scroll: false });
+    view.rerender(<CourseScreen slug={SLUG} />);
+    expect(await player()).toHaveAttribute(
+      'src',
+      'https://player.vimeo.com/video/1029384756?h=abc#lesson-11',
     );
+    expect(screen.getByText('Now playing')).toBeVisible();
   });
 
-  it('moves through the previews, and keeps the rest locked', async () => {
-    const user = userEvent.setup();
-    const { rerender } = await renderCourse();
-    await player();
+  it('offers 3 monthly payments on a course of $400 and up (BC·01, BC·02)', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await renderCourse(makeCourseDetail(), [MONTHLY_PRODUCT]);
 
-    await user.click(screen.getByRole('button', { name: 'Watch next free preview' }));
+    const price = await side();
+    const full = await within(price).findByRole('radio', { name: /Pay in full/ });
+    expect(full).toBeChecked();
+    expect(full).toHaveAccessibleName(/One payment today/);
+    expect(within(price).getByRole('link', { name: 'Buy for $449' })).toHaveAttribute(
+      'href',
+      `/learn/${SLUG}/unlock`,
+    );
+    expect(price).not.toHaveTextContent('Monthly payments are offered');
+
+    await user.click(within(price).getByRole('radio', { name: /3 monthly payments/ }));
+    expect(price).toHaveTextContent('$149.67USD a month · 3 payments');
+    expect(price).toHaveTextContent('About $149.67 a month');
+    expect(within(price).getByRole('link', { name: 'Buy · $149.67 today' })).toHaveAttribute(
+      'href',
+      `/learn/${SLUG}/unlock?plan=3`,
+    );
+    expect(
+      within(price).getByText(
+        'Then $149.67 on 21 Jan and $149.66 on 21 Feb 2027. Total $449. You keep full access while you pay.',
+      ),
+    ).toBeVisible();
+  });
+
+  it('opens the first module, plays its previews and keeps the rest locked', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await renderCourse();
+
+    const outline = await screen.findByRole('region', { name: 'Modules and lessons' });
+    expect(outline).toHaveTextContent('48 lessons · 6h 40m');
+    const first = within(outline).getByRole('button', { name: /^Module 1/ });
+    expect(first).toHaveAttribute('aria-expanded', 'true');
+    expect(within(outline).getAllByText('Free preview')).toHaveLength(2);
+    await user.click(within(outline).getByRole('button', { name: 'Play preview: 1.2 Lesson 1.2' }));
     expect(mockReplace).toHaveBeenCalledWith('?lesson=lesson-12', { scroll: false });
-    rerender(<CourseScreen slug={SLUG} />);
-    await waitFor(() => expect(mockApi).toHaveBeenCalledWith(`${COURSE_PATH}/lessons/lesson-12`));
 
-    // Locked lessons and readings can't be played here.
-    expect(screen.queryByRole('button', { name: /1\.3 Lesson 1\.3/ })).not.toBeInTheDocument();
-    expect(screen.getByText('+ 1 more module · unlock with the course')).toBeVisible();
-    await user.click(screen.getByRole('button', { name: /Module 2/ }));
-    expect(screen.getByText('2.1 Lesson 2.1').closest('div')).toHaveTextContent('Locked');
-    await user.click(screen.getByRole('button', { name: 'Expand all' }));
-    expect(screen.getByRole('button', { name: 'Collapse all' })).toBeVisible();
+    const second = within(outline).getByRole('button', { name: /^Module 2/ });
+    expect(second).toHaveAttribute('aria-expanded', 'false');
+    expect(second).toHaveTextContent('3 lessons · 26 min');
+    expect(second).toHaveTextContent('Locked');
+    await user.click(second);
+    expect(second).toHaveAttribute('aria-expanded', 'true');
+    expect(within(outline).getByText('2.1 Lesson 2.1')).toBeVisible();
+    await user.click(first);
+    expect(first).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('shows their progress and opens the lesson player when the course is theirs', async () => {
+  it('opens the lesson player when the course comes with their program (BC·04)', async () => {
     const owned = makeCourseDetail({
       access: { hasAccess: true, source: 'program' },
       modules: makeCourseDetail().modules.map((module) => ({
@@ -134,31 +208,67 @@ describe('CourseScreen', () => {
     });
     await renderCourse(owned);
 
-    const side = await screen.findByRole('complementary');
-    expect(side).toHaveTextContent('Included with your coaching');
-    expect(side).toHaveTextContent('38% complete');
-    expect(side).toHaveTextContent('18 of 48 lessons · 4h 7m left');
-    expect(side).not.toHaveTextContent('Unlock');
-    expect(within(side).getByRole('button', { name: 'Download certificate' })).toBeVisible();
-    expect(screen.queryByText(/more modules/)).not.toBeInTheDocument();
+    const card = await side();
+    expect(card).toHaveTextContent('Included with your program');
+    expect(card).toHaveTextContent('Part of your 12-Week Metabolic Reset. Nothing to pay.');
+    expect(card).toHaveTextContent('38% · 18 of 48 lessons · 4h 7m left');
+    expect(card).toHaveTextContent('Comes with your program membership');
+    expect(card).not.toHaveTextContent('Buy');
+    expect(within(card).getByRole('button', { name: 'Download certificate' })).toBeVisible();
 
-    const player = `/learn/${SLUG}/lessons/lesson-22`;
-    expect(within(side).getByRole('link', { name: 'Continue lesson' })).toHaveAttribute(
+    const lessonPage = `/learn/${SLUG}/lessons/lesson-22`;
+    expect(within(card).getByRole('link', { name: 'Continue course' })).toHaveAttribute(
       'href',
-      player,
+      lessonPage,
     );
-    expect(screen.getByRole('link', { name: 'Continue the course' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Continue lesson 2.2' })).toHaveAttribute(
       'href',
-      player,
+      lessonPage,
     );
+    expect(screen.queryByText('Free preview')).not.toBeInTheDocument();
     // Nothing plays here: progress is saved in the player.
     expect(mockApi).not.toHaveBeenCalledWith(expect.stringContaining('/lessons/'));
-    // Modules start closed; every lesson opens in the player.
-    await userEvent.setup().click(screen.getByRole('button', { name: /^Module 1/ }));
-    expect(screen.getByRole('link', { name: /1\.3 Lesson 1\.3/ })).toHaveAttribute(
+    expect(
+      screen.getByRole('link', { name: 'Play: 1.1 Welcome: finding your why' }),
+    ).toHaveAttribute('href', `/learn/${SLUG}/lessons/lesson-11`);
+    expect(screen.getByRole('link', { name: 'Read: 1.3 Lesson 1.3' })).toHaveAttribute(
       'href',
       `/learn/${SLUG}/lessons/lesson-13`,
     );
+  });
+
+  it('starts a course they bought at its first lesson', async () => {
+    await renderCourse(
+      makeCourseDetail({
+        access: { hasAccess: true, source: 'purchase' },
+        progress: { ...makeCourseDetail().progress!, nextLessonId: null },
+      }),
+    );
+
+    const card = await side();
+    expect(card).toHaveTextContent('This course is yours');
+    expect(card).not.toHaveTextContent('Comes with your program membership');
+    expect(within(card).getByRole('link', { name: 'Start course' })).toHaveAttribute(
+      'href',
+      `/learn/${SLUG}/lessons/lesson-11`,
+    );
+    expect(screen.getByRole('link', { name: 'Play lesson 1.1' })).toBeVisible();
+  });
+
+  it('says when a course is not on sale, or its price did not load', async () => {
+    const { unmount } = await renderCourse(makeCourseDetail(), TEST_PRODUCTS);
+    expect(await screen.findByText("This course isn't on sale right now")).toBeVisible();
+    expect(screen.queryByRole('link', { name: /^Buy/ })).not.toBeInTheDocument();
+    unmount();
+
+    mockApi.mockImplementation(async (path) => {
+      if (path === COURSE_PATH) return makeCourseDetail();
+      throw new ApiError(503, { status: 503 });
+    });
+    renderWithClient(<CourseScreen slug={SLUG} />);
+    expect(
+      await screen.findByText("This course isn't on sale right now", {}, { timeout: 8000 }),
+    ).toBeVisible();
   });
 
   it("says when a lesson's video isn't ready", async () => {

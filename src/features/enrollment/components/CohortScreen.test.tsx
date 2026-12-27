@@ -121,9 +121,9 @@ describe('CohortScreen', () => {
     expect(screen.getByText('$549 / month')).toBeInTheDocument();
     expect(sidebar()).toHaveTextContent('CohortStarts Mon, Jan 11');
     expect(sidebar()).toHaveTextContent('Saving-$150');
-    expect(screen.getByRole('link', { name: /Back to options/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Back to coaching/ })).toHaveAttribute(
       'href',
-      '/book?option=reset',
+      '/coaching',
     );
     expect(getQuote).toHaveBeenCalledWith({
       productId: 'id-12-week-reset',
@@ -235,7 +235,7 @@ describe('CohortScreen', () => {
     const { unmount } = renderWithClient(<CohortScreen />);
 
     expect(await screen.findByRole('link', { name: 'Back' })).toHaveAttribute('href', '/coaching');
-    expect(screen.queryByRole('link', { name: /Back to options/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Back to coaching/ })).not.toBeInTheDocument();
     unmount();
 
     jest.mocked(getCurrentAccount).mockResolvedValue(null);
@@ -246,14 +246,14 @@ describe('CohortScreen', () => {
   it('ignores a "from" that leaves the site or points back into enrollment', async () => {
     mockSearch = 'from=https%3A%2F%2Fevil.example';
     const { unmount } = renderWithClient(<CohortScreen />);
-    expect(await screen.findByRole('link', { name: /Back to options/ })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /Back to coaching/ })).toHaveAttribute(
       'href',
-      '/book?option=reset',
+      '/coaching',
     );
     unmount();
 
     mockSearch = 'from=%2Fenroll%2Fcheck';
     renderWithClient(<CohortScreen />);
-    expect(await screen.findByRole('link', { name: /Back to options/ })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Back to coaching/ })).toBeInTheDocument();
   });
 });

@@ -51,7 +51,7 @@ export function OrderPayments({ order, timeZone, onOpenReceipt }: OrderPaymentsP
               <button
                 type="button"
                 onClick={() => onOpenReceipt(row)}
-                className="rounded-sm text-body font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="rounded-sm text-body font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Receipt
                 <span className="sr-only"> for payment {row.number}</span>

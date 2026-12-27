@@ -2,53 +2,75 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { CheckIcon } from '@/components/ui/icons';
-import { ProgressBar } from '@/components/ui/ProgressBar';
-import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
-import { currentAmount, formatPrice, getOrder } from '@/features/checkout';
+import {
+  countDecline,
+  currentAmount,
+  formatExactPrice,
+  orderOutcome,
+  PaymentResultCard,
+  useOrderProgress,
+  type Order,
+  type ResultRow,
+} from '@/features/checkout';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 import { maskEmail } from '@/lib/mask-email';
 
 import { getCourse } from '../api';
-import { courseHref, lessonHref, lessonKindLabel, unlockedHref } from '../course-format';
+import { courseHref, lessonHref, unlockedHref, unlockHref } from '../course-format';
+import { PAY_IN_FULL, PLAN_PARAM, planLabel } from '../course-plans';
 import type { CourseDetail } from '../schemas';
-import { CourseImage } from './CourseImage';
 
 // Access arrives by event a second or two after the payment (references/api-reference.md).
 const POLL_MS = 2000;
 /** Past this, say it's taking longer (still checking). */
 export const SLOW_AFTER_MS = 60_000;
-const PERCENT = 100;
-const CARD_CLASSES =
-  'mx-auto w-full max-w-150 rounded-lg border border-border bg-background px-6 py-10 text-center md:px-12';
+const CONTACT_HREF = '/contact';
 
 function nextLesson(course: CourseDetail) {
-  const id = course.progress?.nextLessonId;
-  return course.modules.flatMap((module) => module.lessons).find((lesson) => lesson.id === id);
+  const lessons = course.modules.flatMap((module) => module.lessons);
+  return lessons.find((lesson) => lesson.id === course.progress?.nextLessonId) ?? lessons[0];
 }
 
-/** L·A4 `/learn/:slug/unlocked?order=`: paid; opens once the course is theirs. */
+/** Course, Plan and Amount (BC·07–09); the amount marked "not charged" when it didn't go through. */
+function rowsOf(order: Order | undefined, course: CourseDetail | undefined, isCharged = true) {
+  const name = order?.lines.find((line) => line.kind === 'course')?.name ?? course?.title;
+  const rows: ResultRow[] = name ? [{ label: 'Course', value: name }] : [];
+  if (!order) return rows;
+  const amount = `${formatExactPrice(currentAmount(order), order.currency)} ${order.currency}`;
+  rows.push(
+    { label: 'Plan', value: planLabel(order.installmentCount ?? PAY_IN_FULL) },
+    isCharged
+      ? { label: 'Amount', value: amount }
+      : { label: 'Amount', value: `${amount} · not charged`, isError: true },
+  );
+  return rows;
+}
+
+/**
+ * BC·07–09 `/learn/:slug/unlocked?order=`: back from Stripe. Confirms the payment, then waits for
+ * the course to open; or says it didn't go through.
+ */
 export function UnlockedScreen({ slug }: { slug: string }) {
   const queryClient = useQueryClient();
   const orderId = useSearchParams().get('order') ?? undefined;
   const account = useRequireAccount(unlockedHref(slug));
+  const order = useOrderProgress(orderId);
+  const outcome = order.data ? orderOutcome(order.data) : undefined;
+  const isPaid = !orderId || outcome === 'paid';
   const course = useQuery({
     queryKey: ['courses', 'detail', slug],
     queryFn: () => getCourse(slug),
     enabled: Boolean(account.data),
-    refetchInterval: (query) => (query.state.data?.access.hasAccess ? false : POLL_MS),
-  });
-  const order = useQuery({
-    queryKey: ['order', orderId],
-    queryFn: () => getOrder(orderId ?? ''),
-    enabled: Boolean(orderId),
+    refetchInterval: (query) => (isPaid && !query.state.data?.access.hasAccess ? POLL_MS : false),
   });
   const [isSlow, setIsSlow] = useState(false);
-  const isOpen = course.data?.access.hasAccess === true;
+  const isOpen = isPaid && course.data?.access.hasAccess === true;
+  const counted = useRef(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setIsSlow(true), SLOW_AFTER_MS);
@@ -60,98 +82,99 @@ export function UnlockedScreen({ slug }: { slug: string }) {
     if (isOpen) void queryClient.invalidateQueries({ queryKey: ['courses'], refetchType: 'none' });
   }, [isOpen, queryClient]);
 
-  if (!isOpen || !course.data || !account.data) {
+  // From a few declines on, the unlock page suggests the bank or the care team.
+  useEffect(() => {
+    if (outcome !== 'declined' || !order.data || counted.current) return;
+    counted.current = true;
+    countDecline(order.data.id);
+  }, [outcome, order.data]);
+
+  if (order.isError) {
     return (
-      <main className="flex-1 px-6 py-10 md:px-8 md:py-20">
-        <SkeletonGroup label="Unlocking your course" className={CARD_CLASSES}>
-          <Skeleton className="mx-auto size-18 rounded-full" />
-          <Skeleton className="mx-auto mt-6 h-4 w-40 rounded-sm" />
-          <Skeleton className="mx-auto mt-4 h-10 w-64" />
-          <Skeleton className="mx-auto mt-4 h-5 w-full rounded-sm" />
-          <Skeleton className="mt-6 h-24 w-full" />
-          <Skeleton className="mx-auto mt-6 h-14 w-72" />
-        </SkeletonGroup>
-        {isSlow && (
-          <Alert
-            tone="info"
-            title="This is taking longer than usual"
-            className="mx-auto mt-6 max-w-150"
-          >
-            Your payment went through. We&apos;ll email you as soon as your course is open, or come
-            back to it from Learn.
-          </Alert>
-        )}
-      </main>
+      <PaymentResultCard
+        tone="error"
+        title="We couldn't find your payment"
+        text="If you paid, we'll email your confirmation. Contact us if it doesn't arrive."
+      >
+        <Button
+          isFullWidth
+          isLoading={order.isFetching}
+          loadingLabel="Checking again…"
+          onClick={() => void order.refetch()}
+        >
+          Check again
+        </Button>
+        <ButtonLink href={CONTACT_HREF} variant="tertiary" isFullWidth>
+          Contact us
+        </ButtonLink>
+      </PaymentResultCard>
     );
   }
 
-  const data = course.data;
-  const next = nextLesson(data);
-  const progress = data.progress;
-  const paid = order.data ? formatPrice(currentAmount(order.data), order.data.currency) : undefined;
-  const carriesOn = (progress?.completedLessons ?? 0) > 0;
+  if (order.data && (outcome === 'declined' || outcome === 'expired')) {
+    const isDeclined = outcome === 'declined';
+    const retry = new URLSearchParams(
+      isDeclined
+        ? { order: order.data.id, declined: '1' }
+        : { [PLAN_PARAM]: String(order.data.installmentCount ?? PAY_IN_FULL) },
+    );
+    return (
+      <PaymentResultCard
+        tone="error"
+        title={isDeclined ? "Your payment didn't go through" : "Your payment wasn't finished"}
+        text={
+          isDeclined
+            ? "Your bank didn't approve the payment, so you haven't been charged. Check your card details or try another card."
+            : "The payment page closed before it went through, so you haven't been charged."
+        }
+        rows={rowsOf(order.data, course.data, false)}
+      >
+        <ButtonLink href={`${unlockHref(slug)}?${retry.toString()}`} isFullWidth>
+          Try again
+        </ButtonLink>
+        <ButtonLink href={courseHref(slug)} variant="tertiary" isFullWidth>
+          Back to course
+        </ButtonLink>
+      </PaymentResultCard>
+    );
+  }
+
+  if (isOpen && course.data && account.data) {
+    const data = course.data;
+    const next = nextLesson(data);
+    return (
+      <PaymentResultCard
+        tone="success"
+        title="Your course is unlocked"
+        text={`${data.title} is now in Learn, ready when you are. All ${data.lessons} lessons are open.`}
+        rows={rowsOf(order.data, data)}
+        footnote={order.data && `Receipt sent to ${maskEmail(account.data.email)}`}
+      >
+        <ButtonLink href={next ? lessonHref(slug, next.id) : courseHref(slug)} isFullWidth>
+          Start learning
+        </ButtonLink>
+        <ButtonLink href="/learn" variant="tertiary" isFullWidth>
+          Back to Learn
+        </ButtonLink>
+      </PaymentResultCard>
+    );
+  }
 
   return (
-    <main className="flex-1 px-6 py-10 md:px-8 md:py-20">
-      <div className={CARD_CLASSES}>
-        <span className="mx-auto flex size-18 items-center justify-center rounded-full bg-success-50 text-success-800">
-          <CheckIcon className="size-9" strokeWidth={2.5} />
-        </span>
-        <p className="mt-6 text-overline text-success-800 uppercase">
-          Payment received{paid ? ` · ${paid}` : ''}
-        </p>
-        <h1 className="mt-4 text-h1-mobile text-heading md:text-h1">
-          You&apos;re in, {account.data.firstName}!
-        </h1>
-        <p className="mx-auto mt-4 max-w-110 text-body-lg text-muted">
-          {data.title} is unlocked.{' '}
-          {carriesOn ? 'Pick up right where your preview ended.' : 'Start whenever you like.'}
-        </p>
-        {next && (
-          <div className="mt-6 flex items-center gap-4 rounded-lg bg-surface p-4 text-left">
-            <div className="relative h-14 w-22 shrink-0 overflow-hidden rounded-md">
-              <CourseImage course={data} sizes="88px" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-overline text-accent uppercase">Up next</p>
-              <p className="text-title text-heading">
-                {next.number} {next.title}
-              </p>
-              <p className="text-caption text-muted">
-                {lessonKindLabel(next.kind)} · {next.minutes} min
-              </p>
-            </div>
-          </div>
-        )}
-        {progress && (
-          <div className="mt-6 text-left">
-            <div className="flex justify-between text-caption font-semibold">
-              <span className="text-heading">Your progress</span>
-              <span className="text-accent">
-                {progress.completedLessons} of {progress.totalLessons} · {progress.percent}%
-              </span>
-            </div>
-            <ProgressBar
-              value={progress.percent}
-              max={PERCENT}
-              label="Your progress"
-              valueText={`${progress.completedLessons} of ${progress.totalLessons} lessons`}
-              className="mt-2"
-            />
-          </div>
-        )}
-        <div className="mt-6 flex flex-col justify-center gap-3 md:flex-row">
-          <ButtonLink href={next ? lessonHref(slug, next.id) : courseHref(slug)}>
-            {next ? `Start lesson ${next.number}` : 'Open the course'}
-          </ButtonLink>
-          <ButtonLink href="/learn" variant="secondary">
-            Go to my learning
-          </ButtonLink>
-        </div>
-        <p className="mt-6 text-caption text-muted">
-          Receipt sent to {maskEmail(account.data.email)}
-        </p>
-      </div>
-    </main>
+    <PaymentResultCard
+      tone="pending"
+      title="Confirming your payment…"
+      text="This takes a few seconds. Please keep this page open."
+      rows={rowsOf(order.data, course.data)}
+      footnote="Don't refresh or go back. We'll take you to your course as soon as it's confirmed."
+    >
+      {isSlow && (
+        <Alert tone="info" title="This is taking longer than usual" className="text-left">
+          {isPaid
+            ? "Your payment went through. We'll email you as soon as your course is open, or come back to it from Learn."
+            : "You can close this page: we'll email you as soon as your course is unlocked."}
+        </Alert>
+      )}
+    </PaymentResultCard>
   );
 }

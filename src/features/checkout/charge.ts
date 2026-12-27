@@ -4,6 +4,10 @@ import type { Order, Quote } from './schemas';
 /** What the payment page is about to charge, whichever way it was worked out. */
 export type Charge = {
   currency: string;
+  /** Everything, before credits (a plan's total). */
+  subtotal: number;
+  /** A code's money off. */
+  discount?: { code: string; amount: number };
   dueToday: number;
   credit: number;
   lines: OrderLine[];
@@ -16,6 +20,8 @@ export type Charge = {
 export function chargeFromQuote(quote: Quote): Charge {
   return {
     currency: quote.currency,
+    subtotal: quote.subtotal,
+    discount: quote.discount ?? undefined,
     dueToday: quote.dueToday,
     credit: quote.credit?.applied ?? 0,
     lines: quote.items.map((item) => ({ label: item.name, amount: item.unitAmount })),
@@ -36,6 +42,8 @@ export function nextAmount(order: Order) {
 export function chargeFromOrder(order: Order): Charge {
   return {
     currency: order.currency,
+    subtotal: order.subtotal ?? order.total + (order.creditApplied ?? 0),
+    discount: order.discount ?? undefined,
     dueToday: nextAmount(order),
     credit: order.creditApplied ?? 0,
     lines: order.lines.map((line) => ({

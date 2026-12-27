@@ -57,13 +57,7 @@ export function NextSteps({ cohort, isCalendarSynced = false }: NextStepsProps) 
             </span>
             <span>
               <span className="block text-body-compact font-bold text-heading">
-                {href ? (
-                  <Link href={href} className="hover:underline">
-                    {title}
-                  </Link>
-                ) : (
-                  title
-                )}
+                {href ? <Link href={href}>{title}</Link> : title}
               </span>
               <span className="block text-caption text-muted">{text}</span>
             </span>

@@ -147,7 +147,7 @@ function WeightCard({
           <h2 id="current-weight" className="text-body-sm font-semibold tracking-wide text-muted">
             <Link
               href={WEIGHT_HREF}
-              className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               Current weight
             </Link>

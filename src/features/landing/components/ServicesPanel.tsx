@@ -73,7 +73,7 @@ function ServiceCard({ service, onNavigate }: ServiceCardProps) {
         <Link
           href={href}
           onClick={onNavigate}
-          className={`mt-2 inline-flex items-center gap-2 rounded-sm text-body-sm font-semibold text-orange-700 after:absolute after:inset-0 after:rounded-2xl hover:underline ${FOCUS_CLASSES}`}
+          className={`mt-2 inline-flex items-center gap-2 rounded-sm text-body-sm font-semibold text-orange-700 after:absolute after:inset-0 after:rounded-2xl ${FOCUS_CLASSES}`}
         >
           {action}
         </Link>
@@ -156,7 +156,7 @@ export function ServicesPanel({ from, onNavigate }: ServicesPanelProps) {
           <Link
             href={MARKETING_ROUTES.contact}
             onClick={onNavigate}
-            className={`inline-flex items-center gap-2 rounded-sm font-semibold text-orange-700 hover:underline ${FOCUS_CLASSES}`}
+            className={`inline-flex items-center gap-2 rounded-sm font-semibold text-orange-700 ${FOCUS_CLASSES}`}
           >
             {contact}
           </Link>

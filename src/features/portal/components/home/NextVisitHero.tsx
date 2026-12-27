@@ -26,7 +26,7 @@ export function NextVisitHero({ booking, now }: { booking: MemberBooking; now: D
       <h2 id={TITLE_ID} className="mt-6 max-w-90 text-h2 text-on-brand">
         <Link
           href={consultationHref(booking.id)}
-          className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {visitType.name}
         </Link>

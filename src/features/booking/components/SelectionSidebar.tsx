@@ -1,13 +1,17 @@
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ShieldIcon } from '@/components/ui/icons';
 
-import type { OptionView } from '../options';
+import { CREDIT_DAYS, type OptionView } from '../options';
 
 type SelectionSidebarProps = { option: OptionView; continueHref: string };
 
-/** S1: what's selected, its price, what happens next, and Continue. */
+/** BK·01/02 "Your selection": the consultation, its price, what happens next, and Continue. */
 export function SelectionSidebar({ option, continueHref }: SelectionSidebarProps) {
-  const { selection } = option;
+  const price = option.price;
+  const steps = [
+    'Pick a time',
+    'Add your details',
+    price ? `Check the summary and pay ${price.amount}` : 'Check the summary and pay',
+  ];
 
   return (
     <section
@@ -15,27 +19,31 @@ export function SelectionSidebar({ option, continueHref }: SelectionSidebarProps
       className="rounded-lg border border-border bg-background p-6"
     >
       <p className="text-overline text-muted uppercase">Your selection</p>
-      <h2 id="selection-title" className="mt-1 text-subheading text-heading" aria-live="polite">
+      <h2 id="selection-title" className="mt-3 text-h3 text-heading" aria-live="polite">
         {option.title}
       </h2>
-      <p className="mt-1 text-body-compact text-muted">{selection.summary}</p>
+      <p className="mt-4 text-body text-muted">{option.minutes} min video call with Dr. Dieter</p>
 
-      {selection.lines.length > 0 && (
-        <dl className="mt-5 flex flex-col gap-3 border-t border-border pt-5">
-          {selection.lines.map((line) => (
-            <div key={line.label} className="flex items-baseline justify-between gap-4">
-              <dt className="text-body-compact text-muted">{line.label}</dt>
-              <dd className="text-body-compact font-bold text-heading">{line.value}</dd>
+      {price && (
+        <dl className="mt-6 flex flex-col gap-4 border-t border-border pt-6 text-body">
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-muted">Price</dt>
+            <dd className="font-bold text-heading">{price.exact}</dd>
+          </div>
+          {option.hasCredit && (
+            <div className="flex items-baseline justify-between gap-4">
+              <dt className="text-muted">If you join the Reset in {CREDIT_DAYS} days</dt>
+              <dd className="font-bold whitespace-nowrap text-success-800">{price.amount} off</dd>
             </div>
-          ))}
+          )}
         </dl>
       )}
 
-      <div className="mt-5 border-t border-border pt-5">
-        <h3 className="text-body-compact font-bold text-heading">What happens next</h3>
-        <ol className="mt-3 flex flex-col gap-3">
-          {selection.nextSteps.map((step, index) => (
-            <li key={step} className="flex items-center gap-3 text-body-compact text-heading">
+      <div className="mt-6 border-t border-border pt-6">
+        <h3 className="text-body font-bold text-heading">What happens next</h3>
+        <ol className="mt-4 flex flex-col gap-4">
+          {steps.map((step, index) => (
+            <li key={step} className="flex items-center gap-3 text-body text-heading">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-caption font-bold">
                 {index + 1}
               </span>
@@ -45,15 +53,9 @@ export function SelectionSidebar({ option, continueHref }: SelectionSidebarProps
         </ol>
       </div>
 
-      <ButtonLink href={continueHref} size="md" isFullWidth className="mt-6">
-        Continue
+      <ButtonLink href={continueHref} isFullWidth className="mt-6">
+        {price ? `Continue · ${price.amount}` : 'Continue'}
       </ButtonLink>
-      {selection.footnote && (
-        <p className="mt-4 flex items-center justify-center gap-2 text-caption text-muted">
-          <ShieldIcon className="size-4 text-success-500" />
-          {selection.footnote}
-        </p>
-      )}
     </section>
   );
 }

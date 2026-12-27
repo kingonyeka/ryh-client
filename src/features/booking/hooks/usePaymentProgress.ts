@@ -1,35 +1,24 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useRef } from 'react';
 
-import { getOrder, syncOrder, type Order } from '@/features/checkout';
+import {
+  orderOutcome,
+  ORDER_POLL_INTERVAL_MS,
+  useOrderProgress,
+  type Order,
+} from '@/features/checkout';
 import { getCoachingMe } from '@/features/enrollment';
-import { retryTemporary } from '@/lib/retry';
 
 import { getBooking } from '../api';
 import { bookingQueryKey } from './useBookingData';
 
-// The webhook usually lands within seconds (references/api-reference.md → Payments).
-export const POLL_INTERVAL_MS = 2000;
-// Once the first payment is in, the order never goes back to "unpaid" (overdue: a later one is late).
-const PAID_STATUSES = new Set(['active', 'overdue', 'paid', 'refunded']);
+export const POLL_INTERVAL_MS = ORDER_POLL_INTERVAL_MS;
 /** A paid booking stays held (or briefly expired) until the consultation service confirms it. */
 const WAITING_BOOKING_STATUSES = new Set(['held', 'expired']);
 
 export type PaymentPhase =
   'confirming' | 'reserving' | 'confirmed' | 'declined' | 'expired' | 'conflict' | 'error';
-
-/** Where the order stands: paid, failed (declined), abandoned (expired), or still waiting. */
-export function orderOutcome(order: Order) {
-  // A later payment of a plan: the order is already active, so only the open payment says.
-  if (order.payments.length > 0 && order.pendingPayment) return 'waiting';
-  if (PAID_STATUSES.has(order.status)) return 'paid';
-  if (order.status === 'cancelled') return 'expired';
-  // A failed payment leaves nothing pending and nothing paid.
-  if (!order.pendingPayment && order.payments.length === 0) return 'declined';
-  return 'waiting';
-}
 
 /** The booking a consultation order pays for (its line's `metadata.bookingId`). */
 export function bookingIdOf(order: Order) {
@@ -55,23 +44,7 @@ export function programPlaceOf(order: Order) {
  * until it's confirmed (or, for the program, `coaching/me` until the place shows).
  */
 export function usePaymentProgress(orderId: string | undefined) {
-  const hasSynced = useRef(false);
-  const order = useQuery({
-    queryKey: ['order', orderId],
-    queryFn: async () => {
-      // istanbul ignore next -- `enabled` waits for the order id.
-      if (!orderId) throw new Error('No order to check.');
-      if (hasSynced.current) return getOrder(orderId);
-      const synced = await syncOrder(orderId);
-      hasSynced.current = true;
-      return synced;
-    },
-    enabled: Boolean(orderId),
-    // "We couldn't find your payment" must never mean "the service was still starting".
-    retry: retryTemporary,
-    refetchInterval: (query) =>
-      query.state.data && orderOutcome(query.state.data) === 'waiting' ? POLL_INTERVAL_MS : false,
-  });
+  const order = useOrderProgress(orderId);
 
   const outcome = order.data ? orderOutcome(order.data) : undefined;
   const bookingId = order.data ? bookingIdOf(order.data) : undefined;

@@ -1,53 +1,39 @@
-import type { ComponentType } from 'react';
-
-import {
-  BrainIcon,
-  CheckCircleIcon,
-  HeartPulseIcon,
-  PlaySquareIcon,
-  StethoscopeIcon,
-  UsersIcon,
-  type IconProps,
-} from '@/components/ui/icons';
+import { CheckCircleIcon, DocumentIcon, StarIcon, VideoIcon } from '@/components/ui/icons';
 import { RADIO_DOT_CLASSES, RADIO_INPUT_CLASSES } from '@/components/ui/Radio';
 import { cn } from '@/lib/utils';
 
-import type { OptionIcon, OptionView } from '../options';
+import type { OptionView } from '../options';
 
-const ICONS: Record<OptionIcon, { Icon: ComponentType<IconProps>; tile: string }> = {
-  fit: { Icon: StethoscopeIcon, tile: 'bg-orange-50 text-orange-600' },
-  strategy: { Icon: HeartPulseIcon, tile: 'bg-orange-50 text-orange-600' },
-  program: { Icon: UsersIcon, tile: 'bg-info-50 text-info-700' },
-  course: { Icon: BrainIcon, tile: 'bg-success-50 text-success-800' },
-  masterclass: { Icon: PlaySquareIcon, tile: 'bg-success-50 text-success-800' },
-};
-
-const BELOW_TITLE = 'col-span-2 md:col-span-1 md:col-start-1';
+const ICONS = { fit: VideoIcon, strategy: DocumentIcon } as const;
 
 type OptionCardProps = {
   option: OptionView;
   isSelected: boolean;
   onSelect: () => void;
+  /** BK·03: bookings are paused; shown greyed, nothing to pick. */
+  isDisabled?: boolean;
 };
 
-/** One way to start (S1): the whole card is a radio; the chosen one has an orange edge. */
-export function OptionCard({ option, isSelected, onSelect }: OptionCardProps) {
-  const { Icon, tile } = ICONS[option.icon];
+/** BK·01–03: one consultation, the whole card a radio; the chosen one is peach with an orange edge. */
+export function OptionCard({ option, isSelected, onSelect, isDisabled = false }: OptionCardProps) {
+  const Icon = ICONS[option.key];
 
   return (
     <label
       className={cn(
-        'flex gap-4 rounded-lg border border-border bg-background p-5 md:px-6',
-        'has-checked:border-primary has-checked:ring-1 has-checked:ring-primary',
-        'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
+        'group flex gap-4 rounded-lg border border-border bg-background p-6',
+        isDisabled
+          ? 'opacity-60'
+          : 'press has-checked:border-primary has-checked:bg-orange-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus',
       )}
     >
-      <span className="relative flex size-6 shrink-0 self-start md:mt-3">
+      <span className="relative flex size-6 shrink-0 self-start">
         <input
           type="radio"
           name="option"
           value={option.key}
-          checked={isSelected}
+          checked={isSelected && !isDisabled}
+          disabled={isDisabled}
           onChange={onSelect}
           className={cn(
             RADIO_INPUT_CLASSES,
@@ -57,54 +43,55 @@ export function OptionCard({ option, isSelected, onSelect }: OptionCardProps) {
         <span aria-hidden="true" className={cn(RADIO_DOT_CLASSES, 'top-2 left-2')} />
       </span>
       <span
-        className={cn(
-          'hidden size-12 shrink-0 items-center justify-center rounded-md sm:flex',
-          tile,
-        )}
+        aria-hidden="true"
+        className="hidden size-11 shrink-0 items-center justify-center rounded-md bg-orange-50 text-accent group-has-checked:bg-background sm:flex"
       >
-        <Icon className="size-6" />
+        <Icon className="size-5" />
       </span>
-      {/* The price has its own column, so a two-line price doesn't push the chips down (S1). On
-          phones it sits beside the title only, so the rest gets the card's full width. */}
-      <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4 md:gap-x-2">
+      {/* The price has its own column, so a long title doesn't push it down. On phones it sits
+          beside the title only, so the rest gets the card's full width. */}
+      <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] gap-x-4">
         <span className="flex flex-wrap items-center gap-2 self-start">
-          <span className="text-body-md font-bold text-heading">{option.title}</span>
-          {option.badge && (
-            <span className="inline-flex h-6 items-center rounded-full bg-orange-50 px-2 text-caption font-semibold whitespace-nowrap text-orange-700">
-              {option.badge}
+          <span className="text-title text-heading">{option.title}</span>
+          {option.isRecommended && !isDisabled && (
+            <span className="inline-flex h-6 items-center gap-1 rounded-sm bg-brand px-2 text-caption font-semibold whitespace-nowrap text-on-brand">
+              <StarIcon aria-hidden="true" className="size-3" />
+              Recommended for you
             </span>
           )}
         </span>
-        <span className="col-start-2 self-start text-right md:row-span-4">
+        <span className="col-start-2 row-span-1 self-start text-right md:row-span-5">
           {option.price && (
             <>
-              <span className="block text-subheading text-heading">{option.price.amount}</span>
-              <span className="block text-caption text-muted">{option.price.note}</span>
+              <span className="block text-h2 text-heading">{option.price.amount}</span>
+              <span className="block text-caption text-muted">
+                {option.price.currency} · one-time
+              </span>
             </>
           )}
         </span>
-        <span className={cn(BELOW_TITLE, 'mt-2 flex flex-wrap gap-2')}>
+        <span className="col-span-2 mt-2 flex flex-wrap gap-2 md:col-span-1 md:col-start-1">
           {option.chips.map((chip) => (
             <span
               key={chip}
-              className="inline-flex h-6 items-center rounded-full bg-slate-100 px-2 text-caption font-semibold whitespace-nowrap text-heading"
+              className="inline-flex h-6 items-center rounded-sm bg-navy-50 px-2 text-caption font-semibold whitespace-nowrap text-heading"
             >
               {chip}
             </span>
           ))}
         </span>
-        <span className={cn(BELOW_TITLE, 'mt-2 text-body-compact text-muted')}>
+        <span className="col-span-2 mt-3 text-body text-muted md:col-span-1 md:col-start-1">
           {option.description}
         </span>
         {option.creditLine && (
-          <span
-            className={cn(
-              BELOW_TITLE,
-              'mt-2 flex items-center gap-2 text-body-sm font-semibold text-success-800',
-            )}
-          >
-            <CheckCircleIcon className="size-4 shrink-0 text-success-500" />
+          <span className="col-span-2 mt-2 flex items-start gap-2 text-caption font-bold text-success-800 md:col-span-1 md:col-start-1">
+            <CheckCircleIcon className="mt-0.5 size-4 shrink-0" />
             {option.creditLine}
+          </span>
+        )}
+        {option.reason && !isDisabled && (
+          <span className="col-span-2 mt-3 text-caption text-foreground md:col-span-1 md:col-start-1">
+            {option.reason}
           </span>
         )}
       </span>

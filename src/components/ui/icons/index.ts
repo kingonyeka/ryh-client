@@ -1,5 +1,6 @@
 export { AlertTriangleIcon } from './AlertTriangleIcon';
 export { AppleIcon } from './AppleIcon';
+export { ArrowDownIcon } from './ArrowDownIcon';
 export { ArrowLeftIcon } from './ArrowLeftIcon';
 export { ArrowRightIcon } from './ArrowRightIcon';
 export { ArrowsUpDownIcon } from './ArrowsUpDownIcon';
@@ -16,6 +17,7 @@ export { CalendarIcon } from './CalendarIcon';
 export { CameraIcon } from './CameraIcon';
 export { CaptionsIcon } from './CaptionsIcon';
 export { CardIcon } from './CardIcon';
+export { CertificateIcon } from './CertificateIcon';
 export { ChartSquareIcon } from './ChartSquareIcon';
 export { CheckCircleIcon } from './CheckCircleIcon';
 export { CheckIcon } from './CheckIcon';

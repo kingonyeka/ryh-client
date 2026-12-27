@@ -185,7 +185,7 @@ export function UpcomingVisit({ booking, now, lastReport }: UpcomingVisitProps) 
               </p>
               <Link
                 href={reportHref(lastReport.id)}
-                className="mt-2 inline-block rounded-sm text-body font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                className="mt-2 inline-block rounded-sm text-body font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 Open report
               </Link>

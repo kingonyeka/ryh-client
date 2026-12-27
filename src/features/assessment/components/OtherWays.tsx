@@ -83,7 +83,7 @@ export function OtherWays({ alternatives, primarySlug, products, currency }: Oth
                 {copy.showsMasterclass && masterclass && (
                   <Link
                     href={COURSES_HREF}
-                    className="rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    className="rounded-sm text-body-compact font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                   >
                     Or start with the {formatPrice(masterclass.unitAmount, masterclass.currency)}{' '}
                     Masterclass

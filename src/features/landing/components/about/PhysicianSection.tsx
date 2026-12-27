@@ -125,7 +125,7 @@ export function PhysicianSection() {
             <ButtonLink href={CTA_ROUTES.book}>{ABOUT_PHYSICIAN.bookCta}</ButtonLink>
             <Link
               href={MARKETING_ROUTES.courses}
-              className="flex items-center gap-2 rounded-md text-body font-medium text-on-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="flex items-center gap-2 rounded-md text-body font-medium text-on-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               <PlayCircleIcon />
               {ABOUT_PHYSICIAN.lessonCta}

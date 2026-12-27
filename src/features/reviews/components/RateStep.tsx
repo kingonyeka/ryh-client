@@ -14,7 +14,7 @@ import { isPoor, MAX_STARS, RATING_WORDS, tagsFor, type ReviewDraft } from '../d
 import type { ReviewOptions } from '../schemas';
 import { tagLabel } from '../tags';
 import { CareNote, StepHeader, VisitChip } from './ReviewParts';
-import { StarPicker } from './StarPicker';
+import { StarPicker } from '@/components/ui/StarPicker';
 
 const QUESTION_ID = 'rate-question';
 const RATING_ERROR_ID = 'rate-error';

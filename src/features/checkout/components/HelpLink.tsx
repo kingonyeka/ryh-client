@@ -11,7 +11,7 @@ export function HelpLink({ className }: { className?: string }) {
     <Link
       href={HELP_HREF}
       className={cn(
-        'items-center gap-2 rounded-sm text-body-md font-semibold text-on-brand hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus',
+        'items-center gap-2 rounded-sm text-body-md font-semibold text-on-brand focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus',
         className,
       )}
     >

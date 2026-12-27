@@ -1,6 +1,5 @@
 'use client';
 
-import { BookIcon, UsersIcon } from '@/components/ui/icons';
 import { SearchField } from '@/components/ui/SearchField';
 import { SegmentedLinks } from '@/components/ui/SegmentedLinks';
 import { cn } from '@/lib/utils';
@@ -10,25 +9,20 @@ import { LEARN_HREFS, type LearnPlace } from '../learn-links';
 export const LEARN_TITLE_ID = 'learn-title';
 
 const PLACES = [
-  { label: 'Courses', href: LEARN_HREFS.courses, icon: BookIcon },
-  { label: 'Coaching', href: LEARN_HREFS.coaching, icon: UsersIcon },
+  { label: 'All', href: LEARN_HREFS.all },
+  { label: 'Coaching', href: LEARN_HREFS.coaching },
+  { label: 'Courses', href: LEARN_HREFS.courses },
 ] as const;
-
-// Each place says what it is, so courses and coaching read as different things (feedback round 5).
-const ABOUT: Record<LearnPlace, string> = {
-  courses: 'Self-paced video courses. Watch at your own pace, and keep them for life.',
-  coaching: 'Live group coaching with Dr. Dieter: weekly classes, assignments and quizzes.',
-};
 
 type LearnHeaderProps = {
   current: LearnPlace;
-  /** The course search (Courses only). */
+  /** The course search (All and Courses). */
   search?: { value: string; onChange: (value: string) => void };
-  /** Coaching's navy band: light text. */
+  /** Coaching's navy band: light text, and a line saying what coaching is. */
   isOnBrand?: boolean;
 };
 
-/** "Learn", what this place is, the course search and Courses / Coaching. */
+/** "Learn", the course search and All / Coaching / Courses (LV·01). */
 export function LearnHeader({ current, search, isOnBrand = false }: LearnHeaderProps) {
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -39,9 +33,12 @@ export function LearnHeader({ current, search, isOnBrand = false }: LearnHeaderP
         >
           Learn
         </h1>
-        <p className={cn('mt-2 text-body', isOnBrand ? 'text-on-brand-muted' : 'text-muted')}>
-          {ABOUT[current]}
-        </p>
+        {isOnBrand && (
+          // Round 5: coaching says what it is, so it reads as different from the courses.
+          <p className="mt-2 text-body text-on-brand-muted">
+            Live group coaching with Dr. Dieter: weekly classes, assignments and quizzes.
+          </p>
+        )}
       </div>
       <div className="flex flex-col gap-3 md:flex-row">
         {search && (

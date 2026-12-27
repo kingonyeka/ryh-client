@@ -145,7 +145,7 @@ describe('Coaching before joining', () => {
     expect(screen.getByText(/open on Mon 15 Mar 2027\./)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Browse self-paced courses' })).toHaveAttribute(
       'href',
-      '/learn',
+      '/learn?view=courses',
     );
 
     const wait = screen.getByRole('region', { name: 'While you wait' });
@@ -251,7 +251,11 @@ describe('Coaching before joining', () => {
 
     expect(screen.getByText(/Live group coaching with Dr. Dieter/)).toBeVisible();
     expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute('href', '/learn');
+    expect(screen.getByRole('link', { name: 'Courses' })).toHaveAttribute(
+      'href',
+      '/learn?view=courses',
+    );
+    expect(screen.getByRole('link', { name: 'All' })).toHaveAttribute('href', '/learn');
   });
 
   it('offers to try again when coaching fails to load', async () => {

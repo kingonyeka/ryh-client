@@ -101,7 +101,7 @@ export function NewSignInLinkForm() {
       </Button>
       <Link
         href={LOGIN_ROUTES.login}
-        className="mt-5 self-start rounded-sm text-caption text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:self-center"
+        className="mt-5 self-start rounded-sm text-caption text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:self-center"
       >
         <span aria-hidden="true">← </span>Back to log in
       </Link>

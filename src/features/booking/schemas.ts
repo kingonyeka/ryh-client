@@ -16,7 +16,21 @@ export const consultationTypeSchema = z.object({
   description: z.string().nullish(),
 });
 
-export const consultationTypesSchema = z.object({ types: z.array(consultationTypeSchema) });
+export const consultationTypesSchema = z.object({
+  /** false: Dr. Dieter isn't taking new bookings; Choose offers the waitlist (BK·03). */
+  acceptingBookings: z.boolean().optional(),
+  types: z.array(consultationTypeSchema),
+});
+
+/** POST /consultations/waitlist → 201 */
+export const waitlistEntrySchema = z.object({
+  id: z.string(),
+  email: z.string(),
+  visitType: z.string().nullish(),
+  position: z.number().nullish(),
+});
+
+export type ConsultationCatalogue = z.infer<typeof consultationTypesSchema>;
 
 export type ConsultationType = z.infer<typeof consultationTypeSchema>;
 

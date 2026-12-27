@@ -5,8 +5,8 @@ import { StarIcon } from '@/components/ui/icons';
 import { formatDate } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
-import { certificateHref, courseHref } from '../../course-format';
-import type { Certificate, MyCourses } from '../../schemas';
+import { certificateHref } from '../../course-format';
+import type { Certificate } from '../../schemas';
 
 type Card = {
   key: string;
@@ -15,60 +15,25 @@ type Card = {
   chip: string;
   href: string;
   isViewing: boolean;
-  isEarned: boolean;
 };
 
-/** The ones earned, then the courses on their way to one. */
-function cardsOf(
-  viewingId: string,
-  earned: readonly Certificate[],
-  mine: MyCourses | undefined,
-): Card[] {
-  const going = (mine?.inProgress ?? []).map((course) => {
-    const left = course.progress.totalLessons - course.progress.completedLessons;
-    return {
-      key: course.id,
-      title: course.title,
-      detail: `In progress · ${course.progress.completedLessons} of ${course.progress.totalLessons} lessons`,
-      chip: `Finish ${left} ${left === 1 ? 'lesson' : 'lessons'} to earn it`,
-      href: courseHref(course.slug),
-      isViewing: false,
-      isEarned: false,
-    };
-  });
-  const waiting = (mine?.notStarted ?? []).map((course) => ({
-    key: course.id,
-    title: course.title,
-    detail: 'Not started',
-    chip: 'Earn it when you finish',
-    href: courseHref(course.slug),
-    isViewing: false,
-    isEarned: false,
+/** CT·03: every certificate they earned, the one open marked "Viewing". */
+function cardsOf(viewingId: string, earned: readonly Certificate[]): Card[] {
+  return earned.map((certificate) => ({
+    key: certificate.id,
+    title: certificate.title,
+    detail: `${certificate.number} · Earned ${formatDate(certificate.completedAt)}`,
+    chip: certificate.id === viewingId ? 'Viewing' : 'View',
+    href: certificateHref(certificate.id),
+    isViewing: certificate.id === viewingId,
   }));
-  return [
-    ...earned.map((certificate) => ({
-      key: certificate.id,
-      title: certificate.title,
-      detail: `Earned ${formatDate(certificate.completedAt)}`,
-      chip: certificate.id === viewingId ? 'Viewing' : 'View',
-      href: certificateHref(certificate.id),
-      isViewing: certificate.id === viewingId,
-      isEarned: true,
-    })),
-    ...going,
-    ...waiting,
-  ];
 }
 
-type CertificatesRowProps = {
-  viewingId: string;
-  earned: readonly Certificate[];
-  mine: MyCourses | undefined;
-};
+type CertificatesRowProps = { viewingId: string; earned: readonly Certificate[] };
 
-/** CF·01 "Your certificates". */
-export function CertificatesRow({ viewingId, earned, mine }: CertificatesRowProps): ReactNode {
-  const cards = cardsOf(viewingId, earned, mine);
+/** CT·03 "Your certificates". */
+export function CertificatesRow({ viewingId, earned }: CertificatesRowProps): ReactNode {
+  const cards = cardsOf(viewingId, earned);
   if (cards.length < 2) return null;
 
   return (
@@ -84,18 +49,14 @@ export function CertificatesRow({ viewingId, earned, mine }: CertificatesRowProp
               aria-current={card.isViewing ? 'page' : undefined}
               className={cn(
                 'flex h-full items-center gap-4 rounded-lg border bg-background p-4 hover:bg-surface focus-visible:outline-2 focus-visible:outline-focus',
-                card.isViewing
-                  ? 'border-primary'
-                  : card.isEarned
-                    ? 'border-border'
-                    : 'border-dashed border-border',
+                card.isViewing ? 'border-primary' : 'border-border',
               )}
             >
               <span
                 aria-hidden="true"
                 className={cn(
                   'flex size-10 shrink-0 items-center justify-center rounded-md',
-                  card.isEarned ? 'bg-orange-100 text-accent' : 'bg-slate-100 text-muted',
+                  card.isViewing ? 'bg-orange-50 text-accent' : 'bg-slate-100 text-muted',
                 )}
               >
                 <StarIcon className="size-5" />

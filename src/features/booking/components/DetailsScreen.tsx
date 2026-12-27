@@ -18,7 +18,7 @@ import { BookingSummaryBar } from './BookingSummaryBar';
 import { DetailsForm } from './DetailsForm';
 
 const LEGAL_LINK_CLASSES =
-  'font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'font-bold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 // Full name, email and phone.
 const DETAIL_FIELDS = 3;

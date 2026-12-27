@@ -38,7 +38,7 @@ import { SignInLinkOption } from './SignInLinkOption';
 const FIELD_ERROR_CLASSES = 'mt-5';
 
 const LINK_CLASSES =
-  'rounded-sm font-bold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'rounded-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /**
  * LI·01–03: social buttons, email + password, or a sign-in link by email. Validates on submit,

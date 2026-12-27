@@ -19,25 +19,15 @@ describe('getCheckoutSteps', () => {
     expect(getCheckoutSteps('/book', params('from=somewhere-else'))?.steps[0]).toBe('Choose');
   });
 
-  it('follows the option picked on Choose', () => {
-    expect(getCheckoutSteps('/book', params('option=fit'))?.steps).toEqual([
-      'Choose',
-      'Time',
-      'Details',
-      'Payment',
-    ]);
-    expect(getCheckoutSteps('/book', params('option=reset'))?.steps).toEqual([
-      'Choose',
-      'Cohort',
-      'Details',
-      'Payment',
-    ]);
-    expect(getCheckoutSteps('/book', params('option=masterclass'))).toEqual({
-      steps: ['Choose', 'Details', 'Payment'],
-      currentIndex: 0,
-    });
-    // Only Choose reads the option.
-    expect(getCheckoutSteps('/book/time', params('option=course'))?.steps[1]).toBe('Time');
+  it('shows the booking steps on Choose whatever was picked (consultations only)', () => {
+    for (const option of ['fit', 'strategy', 'reset']) {
+      expect(getCheckoutSteps('/book', params(`option=${option}`))?.steps).toEqual([
+        'Choose',
+        'Time',
+        'Details',
+        'Payment',
+      ]);
+    }
   });
 
   it.each([

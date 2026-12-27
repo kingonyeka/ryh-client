@@ -11,7 +11,7 @@ import type { ReviewRow, ReviewSection as Section } from '../review';
 
 const EDIT_CLASSES =
   // Above the header button's stretched click area.
-  'relative z-10 inline-flex shrink-0 items-center gap-2 rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'relative z-10 inline-flex shrink-0 items-center gap-2 rounded-sm text-body-compact font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 function Row({ row }: { row: ReviewRow }) {
   const isAnswered = row.status === 'answered';

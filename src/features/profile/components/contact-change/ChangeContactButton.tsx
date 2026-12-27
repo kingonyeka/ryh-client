@@ -19,7 +19,7 @@ export function ChangeContactButton({ kind, hasCurrent }: ChangeContactButtonPro
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="press rounded-sm text-body-sm font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="press rounded-sm text-body-sm font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {verb}
         <span className="sr-only"> {LABEL[kind]}</span>

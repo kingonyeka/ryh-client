@@ -74,7 +74,7 @@ export function AssessmentIntro() {
           {INTRO.skipPrompt}{' '}
           <Link
             href={BOOK_HREF}
-            className="rounded-sm whitespace-nowrap hover:text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="rounded-sm whitespace-nowrap hover:text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {INTRO.skipLink} <span aria-hidden="true">→</span>
           </Link>

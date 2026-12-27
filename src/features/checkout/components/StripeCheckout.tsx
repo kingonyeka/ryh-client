@@ -27,7 +27,8 @@ function useStripe(publishableKey: string) {
   });
 }
 
-function CardFormSkeleton() {
+/** Stripe's form while it loads (and while the payment opens). */
+export function CardFormSkeleton() {
   return (
     <SkeletonGroup label="Loading the card form" className="flex min-h-96 flex-col gap-5">
       <Skeleton className="h-12" />

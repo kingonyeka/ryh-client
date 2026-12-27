@@ -1,8 +1,10 @@
 /** Frame 05 / 05b: Contact us and "Message sent". */
+import { CONTACT_EMAIL } from '@/lib/site-contact';
+
 import { CTA_ROUTES } from '../constants';
 
+export { CONTACT_EMAIL };
 // TODO(content): the real contact details; these are the frames' placeholders.
-export const CONTACT_EMAIL = 'hello@reclaim.example';
 export const CONTACT_PHONE = '(817) 555-0100';
 const CONTACT_PHONE_TEL = '+18175550100';
 

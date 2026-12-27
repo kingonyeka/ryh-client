@@ -1,4 +1,5 @@
 export { CertificateScreen } from './components/certificate/CertificateScreen';
+export { CertificatesScreen } from './components/certificate/CertificatesScreen';
 export { allowedImageUrl } from './components/CourseImage';
 export { CourseScreen } from './components/CourseScreen';
 export { LearnHeader } from './components/LearnHeader';
@@ -10,10 +11,13 @@ export { courseHref, formatMinutes, lessonHref, unlockedHref, unlockHref } from 
 export { coursePrice } from './course-price';
 export { featuredCourse } from './learn-view';
 export {
+  CERTIFICATES_HREF,
   classHref,
+  COURSES_VIEW,
   LEARN_HREFS,
   learnSearchHref,
   SEARCH_PARAM,
+  VIEW_PARAM,
   type LearnPlace,
 } from './learn-links';
 export {

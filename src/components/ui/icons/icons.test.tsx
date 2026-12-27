@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 
 import {
   AppleIcon,
+  ArrowDownIcon,
   ArrowLeftIcon,
   ArrowRightIcon,
   ArrowsUpDownIcon,
@@ -16,6 +17,7 @@ import {
   CalendarIcon,
   CameraIcon,
   CardIcon,
+  CertificateIcon,
   ChartSquareIcon,
   CheckCircleIcon,
   CheckIcon,
@@ -80,6 +82,7 @@ import {
 describe('icons', () => {
   it.each([
     ['AppleIcon', AppleIcon],
+    ['ArrowDownIcon', ArrowDownIcon],
     ['ArrowLeftIcon', ArrowLeftIcon],
     ['ArrowRightIcon', ArrowRightIcon],
     ['ArrowsUpDownIcon', ArrowsUpDownIcon],
@@ -94,6 +97,7 @@ describe('icons', () => {
     ['CalendarIcon', CalendarIcon],
     ['CameraIcon', CameraIcon],
     ['CardIcon', CardIcon],
+    ['CertificateIcon', CertificateIcon],
     ['ChartSquareIcon', ChartSquareIcon],
     ['CheckCircleIcon', CheckCircleIcon],
     ['CheckIcon', CheckIcon],

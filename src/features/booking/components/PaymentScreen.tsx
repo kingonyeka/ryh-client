@@ -4,28 +4,31 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 
 import { Alert } from '@/components/ui/Alert';
-import { Button } from '@/components/ui/Button';
+import { InfoIcon, ShieldIcon } from '@/components/ui/icons';
 import {
+  BOOK_HREF,
+  CardFormSkeleton,
   chargeFromOrder,
   chargeFromQuote,
   createCheckout,
-  formatPrice,
-  OrderSummary,
-  OrderSummarySkeleton,
+  DeclinedNotice,
+  HoldChip,
+  OPTION_PARAM,
   ORIGIN_PARAM,
-  PayCard,
   payInstallment,
   PaymentNotOpenableError,
+  PayPage,
   PriceProblem,
   PROFILE_ORIGIN,
+  StripePanel,
+  useDeclineCount,
   useOpenOrder,
   usePayment,
-  useDeclineCount,
   useRememberOrder,
 } from '@/features/checkout';
+import { useHoldSeconds } from '@/hooks/useHoldSeconds';
 
 import { useBooking } from '../hooks/useBookingData';
-import { useHoldSeconds } from '@/hooks/useHoldSeconds';
 import { usePaymentQuote } from '../hooks/usePaymentQuote';
 import {
   BOOKING_PARAM,
@@ -35,7 +38,8 @@ import {
   ORDER_PARAM,
   TYPE_PARAM,
 } from '../links';
-import { CREDIT_DAYS, RESET_SLUG } from '../options';
+import { RESET_SLUG } from '../options';
+import { CheckSummary } from './CheckSummary';
 import { isBookingNotFound } from './BookingNotFound';
 import { PaymentNotReady } from './PaymentNotReady';
 
@@ -52,7 +56,7 @@ type PaymentScreenProps = {
   isStaffBooked?: boolean;
 };
 
-/** 13 Pay securely, and 50 Payment declined (`?declined=1&order=`). */
+/** BK·04/05 Check and pay, and a declined card (`?declined=1&order=`). */
 export function PaymentScreen({
   bookingId: bookingIdProp,
   isStaffBooked = false,
@@ -98,6 +102,11 @@ export function PaymentScreen({
     { [BOOKING_PARAM]: bookingId },
     isFromProfile,
   );
+  const typeHref = bookingStepHref(
+    BOOK_HREF,
+    { [OPTION_PARAM]: booking.data?.visitType.key },
+    isFromProfile,
+  );
 
   if (!bookingId) return <PaymentNotReady reason="no-booking" />;
   if (booking.isPending || isChecking) return <PaymentNotReady reason="loading" />;
@@ -113,107 +122,120 @@ export function PaymentScreen({
 
   const data = booking.data;
   const charge = order ? chargeFromOrder(order) : quote.data && chargeFromQuote(quote.data);
-  const price = charge ? formatPrice(charge.dueToday, charge.currency) : '';
-  const credits = product?.creditFor?.includes(RESET_SLUG) && charge && !isDeclined;
-  const { date, time, zone } = data.local;
+  const hasCredit = Boolean(product?.creditFor?.includes(RESET_SLUG)) && !isDeclined;
+  const canPay = isHeld && Boolean(checkout) && Boolean(charge);
+  const priceProblem = charge ? undefined : products.isError ? (
+    <PriceProblem reason="error" onRetry={() => void products.refetch()} />
+  ) : products.isSuccess && checkout && !product && !isDeclined ? (
+    <PriceProblem reason="unavailable" />
+  ) : quote.isError ? (
+    <PriceProblem reason="error" onRetry={() => void quote.refetch()} />
+  ) : undefined;
+
+  const holdNotice =
+    !isHeld && payment.embedded ? (
+      // Stripe's form outlives the hold, and a payment made in it still counts.
+      <Alert tone="warning" title="We're no longer holding this time">
+        You can still finish paying now. If someone else took the time first, the care team refunds
+        you in full.
+      </Alert>
+    ) : !isHeld && isStaffBooked ? (
+      <Alert tone="warning" title="This payment link has expired">
+        The time is no longer held for you. Please{' '}
+        <Link href={CONTACT_HREF} className="font-bold underline">
+          contact your care team
+        </Link>{' '}
+        for a new link. You weren&apos;t charged.
+      </Alert>
+    ) : !isHeld ? (
+      <Alert tone="warning" title="Your hold ended">
+        We held this time for 10 minutes.{' '}
+        <Link href={timeHref} className="font-bold underline">
+          Pick a time again
+        </Link>{' '}
+        to carry on. You weren&apos;t charged.
+      </Alert>
+    ) : (
+      !checkout && (
+        <Alert tone="warning" title="Add your details first">
+          <Link href={detailsHref} className="font-bold underline">
+            Add your details
+          </Link>{' '}
+          so we can confirm your booking.
+        </Alert>
+      )
+    );
 
   return (
-    <PayCard
-      title={isDeclined ? 'Payment declined' : 'Pay securely'}
-      subtitle={
+    <PayPage
+      variant="booking"
+      back={isStaffBooked ? undefined : { href: detailsHref, label: 'Back to your details' }}
+      title={isDeclined ? 'Payment declined' : 'Check and pay'}
+      lead={
         isDeclined
           ? "Your time is still held. Let's try again."
           : isStaffBooked
-            ? `Your care team booked this ${data.visitType.shortName} with Dr. Dieter for you`
-            : `${data.visitType.shortName} with Dr. Dieter`
+            ? `Your care team booked this ${data.visitType.shortName} with Dr. Dieter for you.`
+            : 'Make sure everything is right. You can still change the type or time.'
       }
-      hold={{ label: 'Time held', secondsLeft: isHeld ? (secondsLeft ?? null) : null }}
-      isDeclined={isDeclined}
-      declined={{
-        declines,
-        // A call the care team booked keeps its time: there's nothing else to pick here.
-        change: isStaffBooked ? undefined : { href: timeHref, label: 'Choose another time' },
-      }}
-      summary={
-        charge ? (
-          <OrderSummary
-            title={`${data.visitType.shortName} · ${price}`}
-            subtitle={`${date} · ${time} ${zone} · ${data.visitType.minutes} min`}
-            currency={charge.currency}
-            tone={isDeclined ? 'grey' : 'peach'}
-            details={{
-              lines: charge.lines,
-              credit: charge.credit,
-              dueToday: charge.dueToday,
-              footnote: `Video call with Dr. Dieter · ${data.visitType.minutes} min · ${zone}`,
-            }}
-          />
-        ) : products.isError ? (
-          <PriceProblem reason="error" onRetry={() => void products.refetch()} />
-        ) : products.isSuccess && checkout && !product && !isDeclined ? (
-          <PriceProblem reason="unavailable" />
-        ) : quote.isError ? (
-          <Alert tone="error" title="We couldn't load the price">
-            <p>Please check your connection and try again.</p>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="mt-3"
-              onClick={() => void quote.refetch()}
-            >
-              Try again
-            </Button>
-          </Alert>
-        ) : (
-          <OrderSummarySkeleton />
-        )
+      titleAside={
+        <HoldChip secondsLeft={isHeld ? (secondsLeft ?? null) : null} label="Time held" />
       }
       notices={
-        !isHeld && payment.embedded ? (
-          // Stripe's form outlives the hold, and a payment made in it still counts.
-          <Alert tone="warning" title="We're no longer holding this time">
-            You can still finish paying now. If someone else took the time first, the care team
-            refunds you in full.
-          </Alert>
-        ) : !isHeld && isStaffBooked ? (
-          <Alert tone="warning" title="This payment link has expired">
-            The time is no longer held for you. Please{' '}
-            <Link href={CONTACT_HREF} className="font-bold underline">
-              contact your care team
-            </Link>{' '}
-            for a new link. You weren&apos;t charged.
-          </Alert>
-        ) : !isHeld ? (
-          <Alert tone="warning" title="Your hold ended">
-            We held this time for 10 minutes.{' '}
-            <Link href={timeHref} className="font-bold underline">
-              Pick a time again
-            </Link>{' '}
-            to carry on. You weren&apos;t charged.
-          </Alert>
-        ) : (
-          !checkout && (
-            <Alert tone="warning" title="Add your details first">
-              <Link href={detailsHref} className="font-bold underline">
-                Add your details
-              </Link>{' '}
-              so we can confirm your booking.
-            </Alert>
-          )
-        )
-      }
-      note={
-        credits && (
+        (isDeclined || holdNotice || priceProblem) && (
           <>
-            <strong>{price} credited</strong> toward the 12-week program if you enroll within{' '}
-            {CREDIT_DAYS} days.
+            {isDeclined && (
+              <DeclinedNotice
+                declines={declines}
+                // A call the care team booked keeps its time: there's nothing else to pick here.
+                change={
+                  isStaffBooked ? undefined : { href: timeHref, label: 'Choose another time' }
+                }
+              />
+            )}
+            {holdNotice}
+            {priceProblem}
           </>
         )
       }
-      price={price}
-      payment={payment}
-      canPay={isHeld && Boolean(checkout) && Boolean(charge)}
-      back={isStaffBooked ? undefined : { href: detailsHref }}
+      summary={
+        <CheckSummary
+          booking={data}
+          charge={charge}
+          changeTypeHref={isStaffBooked ? undefined : typeHref}
+          changeTimeHref={isStaffBooked ? undefined : timeHref}
+          hasCredit={hasCredit}
+        />
+      }
+      pay={
+        <StripePanel
+          title="Pay securely"
+          payment={payment}
+          canPay={canPay}
+          notReady={
+            isHeld && checkout && !priceProblem ? (
+              <CardFormSkeleton />
+            ) : (
+              <p className="text-body text-muted">
+                The card form opens here once your time is held and your details are in.
+              </p>
+            )
+          }
+          footer={
+            <>
+              <p className="flex items-start gap-3 rounded-md bg-surface p-3 text-caption text-muted">
+                <InfoIcon className="mt-0.5 size-4 shrink-0" />
+                The amount here always matches your summary. If your card is in another currency,
+                your bank converts it.
+              </p>
+              <p className="flex items-center justify-center gap-2 text-caption text-muted">
+                <ShieldIcon className="size-4" />
+                Processed by Stripe · encrypted end to end
+              </p>
+            </>
+          }
+        />
+      }
     />
   );
 }

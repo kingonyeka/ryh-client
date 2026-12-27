@@ -30,13 +30,17 @@ export async function getQuote({
   productId,
   country,
   installments,
+  discountCode,
 }: {
   productId: string;
   country: string;
   installments?: number;
+  /** "Apply": the code is checked here, and sent again with the checkout. */
+  discountCode?: string;
 }) {
   const query = new URLSearchParams({ productId, country });
   if (installments) query.set('installments', String(installments));
+  if (discountCode) query.set('discountCode', discountCode);
   return quoteSchema.parse(await api<unknown>(`/checkout/quote?${query.toString()}`));
 }
 
@@ -45,6 +49,8 @@ export type CheckoutRequest = {
   /** 1 (default) = pay in full; 3 = three monthly payments. */
   installments?: number;
   items: { productId: string; metadata?: Record<string, string> }[];
+  /** A code the quote accepted ("Apply"). */
+  discountCode?: string;
   /** Guests only: who's paying. */
   guest?: { fullName: string; email: string; phone: string | null } | null;
 };
