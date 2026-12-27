@@ -31,25 +31,31 @@ export function courseMeta(course: Pick<CourseCard, 'modules' | 'lessons' | 'min
     .join(' · ');
 }
 
+/** "4 modules · 12 lessons": what they finished (LV·04's band). */
+export function lessonCounts(course: Pick<CourseCard, 'modules' | 'lessons'>) {
+  return [course.modules > 1 && plural(course.modules, 'module'), plural(course.lessons, 'lesson')]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 const KIND_LABELS: Record<string, string> = {
-  self_paced: 'Self-paced course',
+  self_paced: 'Self-paced',
   short: 'Short course',
   mini: 'Mini course',
 };
 
 /** The small orange line above a course's title. */
-export function courseKindLabel(course: Pick<CourseCard, 'kind'>, isIncluded = false) {
-  if (isIncluded) return 'Included with coaching';
+export function courseKindLabel(course: Pick<CourseCard, 'kind'>) {
   return KIND_LABELS[course.kind] ?? 'Course';
 }
 
-/** "38% · 18 of 48 watched" */
+/** "38% · 18 of 48 lessons" */
 export function progressLine(progress: {
   percent: number;
   completedLessons: number;
   totalLessons: number;
 }) {
-  return `${progress.percent}% · ${progress.completedLessons} of ${progress.totalLessons} watched`;
+  return `${progress.percent}% · ${progress.completedLessons} of ${progress.totalLessons} lessons`;
 }
 
 /** "Video" or "Reading" */

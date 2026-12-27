@@ -1,53 +1,91 @@
-import { courseKindLabel, courseMeta, formatMinutes, lessonHref } from './course-format';
 import { coursePrice } from './course-price';
-import { featuredCourse, learnView, matchesKind, matchesSearch } from './learn-view';
+import {
+  courseKindLabel,
+  courseMeta,
+  formatMinutes,
+  lessonCounts,
+  lessonHref,
+} from './course-format';
+import {
+  closestToFinish,
+  featuredCourse,
+  learnView,
+  matchesFilter,
+  matchesSearch,
+} from './learn-view';
 import {
   CATALOGUE,
   COURSE_COMPLETED,
   COURSE_PRODUCTS,
   COURSES_IN_PROGRESS,
   makeCourse,
+  makeMyCourse,
   MASTERCLASS,
   NO_COURSES,
   STRENGTH,
 } from './test-data';
 
 describe('learnView', () => {
-  it('starts someone new with every course (L·A1)', () => {
+  it('welcomes someone with nothing yet, on the In progress tab (LV·06)', () => {
     const view = learnView({ catalogue: CATALOGUE, mine: NO_COURSES });
-    expect(view.top).toBe('start');
-    expect(view.yours).toBeUndefined();
-    expect(view.explore).toMatchObject({ title: 'Pick where to start', hasFilters: true });
-    expect(view.explore.courses).toHaveLength(3);
+    expect(view.isNew).toBe(true);
+    expect(view.defaultTab).toBe('inProgress');
+    expect(view.yoursTitle).toBe('Your courses');
+    expect(view.explore).toEqual(CATALOGUE);
+    expect(view.justCompleted).toBeUndefined();
+    expect(view.closest).toBeUndefined();
   });
 
-  it('pairs their one course with one they do not have, and leaves it out of the rest', () => {
+  it('puts what they are doing first, and leaves their courses out of Explore (LV·01)', () => {
     const view = learnView({ catalogue: CATALOGUE, mine: COURSES_IN_PROGRESS });
-    expect(view.top).toBe('continue');
-    expect(view.pairsWell?.slug).toBe(MASTERCLASS.slug);
-    expect(view.explore.courses.map((course) => course.slug)).toEqual([STRENGTH.slug]);
+    expect(view.isNew).toBe(false);
+    expect(view.defaultTab).toBe('inProgress');
+    expect(view.yoursTitle).toBe('Pick up where you left off');
+    expect(view.explore.map((course) => course.id)).toEqual(['course-3', 'course-2']);
+    expect(view.closest?.id).toBe('course-1');
   });
 
-  it('shows the latest certificate once a course is finished (L·A8)', () => {
+  it('shows a course just finished on top when nothing is going (LV·05)', () => {
     const view = learnView({ catalogue: CATALOGUE, mine: COURSE_COMPLETED });
-    expect(view.top).toBe('completed');
-    expect(view.certificate?.number).toBe('RYH-CR-0417');
-    expect(view.yours?.title).toBe('Completed');
+    expect(view.defaultTab).toBe('completed');
+    expect(view.justCompleted?.isOnTop).toBe(true);
+    expect(view.justCompleted?.finished?.certificate?.number).toBe('RYH-CR-0417');
   });
 
-  it('has nothing to pair when they already have the others', () => {
-    const owned = CATALOGUE.map((course) => ({ ...course, hasAccess: true }));
-    const view = learnView({ catalogue: owned, mine: COURSES_IN_PROGRESS });
-    expect(view.pairsWell).toBeUndefined();
+  it('puts it after their courses when something is going (LV·04)', () => {
+    const mine = {
+      ...COURSES_IN_PROGRESS,
+      justCompleted: COURSE_COMPLETED.justCompleted,
+      completed: COURSE_COMPLETED.completed,
+    };
+    expect(learnView({ catalogue: CATALOGUE, mine }).justCompleted?.isOnTop).toBe(false);
+  });
+
+  it('counts from the API when it says, else from the lists', () => {
+    const mine = { ...NO_COURSES, notStarted: [makeMyCourse()], counts: undefined };
+    const view = learnView({ catalogue: CATALOGUE, mine });
+    expect(view.counts).toEqual({ inProgress: 0, completed: 0, notStarted: 1 });
+    expect(view.defaultTab).toBe('notStarted');
+  });
+
+  it('finds the course nearest the end', () => {
+    const half = makeMyCourse({
+      id: 'b',
+      progress: { percent: 50, completedLessons: 3, totalLessons: 6 },
+    });
+    expect(closestToFinish([makeMyCourse(), half])).toBe(half);
   });
 });
 
 describe('filters', () => {
-  it('counts mini courses as short, and finds by title or subtitle', () => {
-    expect(matchesKind(STRENGTH, 'short')).toBe(true);
-    expect(matchesKind(MASTERCLASS, 'short')).toBe(true);
-    expect(matchesKind(makeCourse(), 'short')).toBe(false);
-    expect(matchesKind(makeCourse(), 'self_paced')).toBe(true);
+  it("counts mini courses as short, coaching as the program's, and finds by title or subtitle", () => {
+    expect(matchesFilter(STRENGTH, 'short')).toBe(true);
+    expect(matchesFilter(MASTERCLASS, 'short')).toBe(true);
+    expect(matchesFilter(makeCourse(), 'short')).toBe(false);
+    expect(matchesFilter(makeCourse(), 'self_paced')).toBe(true);
+    expect(matchesFilter(makeCourse(), 'coaching')).toBe(true);
+    expect(matchesFilter(STRENGTH, 'coaching')).toBe(false);
+    expect(matchesFilter(STRENGTH, 'all')).toBe(true);
     expect(matchesSearch(STRENGTH, '  MUSCLE ')).toBe(true);
     expect(matchesSearch({ title: 'Sleep', subtitle: null }, 'sleep')).toBe(true);
     expect(matchesSearch(STRENGTH, 'sleep')).toBe(false);
@@ -70,10 +108,12 @@ describe('course text', () => {
     expect(courseMeta({ modules: 1, lessons: 1, minutes: 5 })).toBe('1 lesson · 5 min');
   });
 
-  it('names the kind, or that coaching includes it', () => {
+  it('names the kind, and counts what a course has', () => {
     expect(courseKindLabel(STRENGTH)).toBe('Mini course');
+    expect(courseKindLabel(makeCourse())).toBe('Self-paced');
     expect(courseKindLabel({ kind: 'webinar' })).toBe('Course');
-    expect(courseKindLabel(makeCourse(), true)).toBe('Included with coaching');
+    expect(lessonCounts({ modules: 4, lessons: 12 })).toBe('4 modules · 12 lessons');
+    expect(lessonCounts({ modules: 1, lessons: 1 })).toBe('1 lesson');
     expect(lessonHref('a b', 'l/1')).toBe('/learn/a%20b/lessons/l%2F1');
   });
 

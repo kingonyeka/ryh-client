@@ -64,13 +64,31 @@ export const courseCardSchema = z.object({
   progress: courseProgressSchema.nullish(),
 });
 
-export const courseListSchema = z.object({ courses: z.array(courseCardSchema) });
+export const courseListSchema = z.object({
+  courses: z.array(courseCardSchema),
+  /** Explore's filter counts (Learn v2). */
+  counts: z
+    .object({
+      all: z.number(),
+      includedWithProgram: z.number(),
+      self_paced: z.number(),
+      short: z.number(),
+      mini: z.number(),
+    })
+    .optional(),
+});
 
 /** GET /courses/mine: one of the member's courses, with how far they are. */
 const myCourseSchema = courseCardSchema.extend({
   progress: courseProgressSchema,
   lastActivityAt: z.string().nullish(),
   certificate: certificateSchema.nullish(),
+  /** program ("Included with your program"), purchase or grant. */
+  accessSource: z.string().nullish(),
+  /** "Completed 20 Dec 2026" (completed courses). */
+  completedAt: z.string().nullish(),
+  /** False shows "Rate the course". */
+  rated: z.boolean().optional(),
 });
 
 const lessonHeaderSchema = z.object({
@@ -102,7 +120,33 @@ export const myCoursesSchema = z.object({
   inProgress: z.array(myCourseSchema),
   completed: z.array(myCourseSchema),
   notStarted: z.array(myCourseSchema),
+  /** The tabs' badges (Learn v2). */
+  counts: z
+    .object({ inProgress: z.number(), completed: z.number(), notStarted: z.number() })
+    .optional(),
   streakDays: z.number().optional(),
+  /** Monday to Sunday (UTC), a dot on the days they learned. */
+  thisWeek: z
+    .object({
+      days: z.array(z.object({ date: z.string(), active: z.boolean(), today: z.boolean() })),
+      lessons: z.number(),
+      minutes: z.number(),
+      learnedToday: z.boolean(),
+    })
+    .optional(),
+  certificatesEarned: z.number().optional(),
+  /** A course finished in the last 7 days, else null. */
+  justCompleted: z
+    .object({
+      course: z.object({ id: z.string(), slug: z.string(), title: z.string() }),
+      certificate: z.object({ id: z.string(), number: z.string() }).nullable(),
+      /** The next course in progress, else one not started. */
+      upNext: z
+        .object({ id: z.string(), slug: z.string(), title: z.string(), lessonsLeft: z.number() })
+        .nullable(),
+      rated: z.boolean(),
+    })
+    .nullish(),
 });
 
 const outlineLessonSchema = z.object({
@@ -243,6 +287,8 @@ export type CourseCard = z.infer<typeof courseCardSchema>;
 export type MyCourse = z.infer<typeof myCourseSchema>;
 export type MyCourses = z.infer<typeof myCoursesSchema>;
 export type ContinueLesson = NonNullable<MyCourses['continue']>;
+export type JustCompleted = NonNullable<MyCourses['justCompleted']>;
+export type ThisWeek = NonNullable<MyCourses['thisWeek']>;
 export type CourseDetail = z.infer<typeof courseDetailSchema>;
 export type OutlineLesson = z.infer<typeof outlineLessonSchema>;
 export type Lesson = z.infer<typeof lessonSchema>;

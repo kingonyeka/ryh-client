@@ -10,10 +10,13 @@ export { courseHref, formatMinutes, lessonHref, unlockedHref, unlockHref } from 
 export { coursePrice } from './course-price';
 export { featuredCourse } from './learn-view';
 export {
+  CERTIFICATES_HREF,
   classHref,
+  COURSES_VIEW,
   LEARN_HREFS,
   learnSearchHref,
   SEARCH_PARAM,
+  VIEW_PARAM,
   type LearnPlace,
 } from './learn-links';
 export {

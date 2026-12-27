@@ -1,86 +1,89 @@
-import type { Certificate, CourseCard, MyCourse, MyCourses } from './schemas';
+import type { CourseCard, JustCompleted, MyCourse, MyCourses } from './schemas';
 
-/** The top of Learn: a course to carry on with, one just finished, or none (coaching has its own place). */
-export type LearnTop = 'continue' | 'completed' | 'start';
+/** "Pick up where you left off": the member's courses by state (LV·01–03). */
+export type CourseTab = 'inProgress' | 'completed' | 'notStarted';
 
-/** "Pick where to start": the courses' kinds. */
-export type KindFilter = 'all' | 'self_paced' | 'short';
+export const COURSE_TABS: readonly CourseTab[] = ['inProgress', 'completed', 'notStarted'];
+
+/** Explore's chips: Coaching = the courses that come with the program. */
+export type ExploreFilter = 'all' | 'coaching' | 'self_paced' | 'short';
 
 export type LearnView = {
-  top: LearnTop;
-  /** The member's own courses under the top: going (L·A7, L·M1) or finished (L·A8). */
-  yours: { eyebrow?: string; title: string; courses: MyCourse[] } | undefined;
-  /** Shown beside a single course of theirs (L·M2, L·A7, L·A8). */
-  pairsWell: CourseCard | undefined;
-  /** Everything else in the catalogue. */
-  explore: { eyebrow?: string; title: string; courses: CourseCard[]; hasFilters: boolean };
-  /** The latest course certificate, for L·A8. */
-  certificate: Certificate | undefined;
+  /** Nothing started, bought or finished yet: the welcome (LV·06). */
+  isNew: boolean;
+  tabs: Record<CourseTab, MyCourse[]>;
+  counts: Record<CourseTab, number>;
+  /** The first tab with something in it (In progress when they're all empty). */
+  defaultTab: CourseTab;
+  /** "Pick up where you left off" when something is going, else "Your courses" (LV·05/06). */
+  yoursTitle: string;
+  /**
+   * A course finished this week (LV·04/05): at the top when nothing is in progress, else after the
+   * member's courses under "Nice work".
+   */
+  justCompleted: (JustCompleted & { finished: MyCourse | undefined; isOnTop: boolean }) | undefined;
+  /** Courses they don't have in any tab. */
+  explore: CourseCard[];
+  /** The course in progress nearest the end: "Finish its last 3 lessons" (LV·07). */
+  closest: MyCourse | undefined;
 };
 
-type LearnInput = {
-  catalogue: readonly CourseCard[];
-  mine: MyCourses;
-};
+type LearnInput = { catalogue: readonly CourseCard[]; mine: MyCourses };
 
-function latestCertificate(completed: readonly MyCourse[]) {
-  return completed
-    .flatMap((course) => (course.certificate ? [course.certificate] : []))
-    .sort((a, b) => Date.parse(b.completedAt) - Date.parse(a.completedAt))[0];
-}
+const YOURS_TITLES = { going: 'Pick up where you left off', idle: 'Your courses' } as const;
 
-function pickTop({ mine }: LearnInput, certificate: Certificate | undefined): LearnTop {
-  if (mine.continue) return 'continue';
-  return certificate ? 'completed' : 'start';
-}
-
-function yoursFor(top: LearnTop, mine: MyCourses): LearnView['yours'] {
-  if (top === 'continue')
-    return { eyebrow: 'Your courses', title: 'In progress', courses: mine.inProgress };
-  if (top === 'completed')
-    return { eyebrow: 'Your courses', title: 'Completed', courses: mine.completed };
-  return undefined;
-}
-
-function exploreTitle(top: LearnTop) {
-  if (top === 'start') return { eyebrow: 'All courses', title: 'Pick where to start' };
-  return { eyebrow: 'Explore more', title: 'Other courses' };
-}
-
-/** Which version of Learn to show, and what goes in each part. */
-export function learnView(input: LearnInput): LearnView {
-  const { catalogue, mine } = input;
-  const certificate = latestCertificate(mine.completed);
-  const top = pickTop(input, certificate);
-  const yours = yoursFor(top, mine);
-  const yoursIds = new Set(yours?.courses.map((course) => course.id));
-  const others = catalogue.filter((course) => !yoursIds.has(course.id));
-  const isSingle = yours?.courses.length === 1;
-  // Something they don't have yet, beside their one course (designer to confirm which).
-  const pairsWell = isSingle ? others.find((course) => !course.hasAccess) : undefined;
-
+function countsOf(mine: MyCourses): Record<CourseTab, number> {
   return {
-    top,
-    yours,
-    pairsWell,
-    explore: {
-      ...exploreTitle(top),
-      courses: others.filter((course) => course.id !== pairsWell?.id),
-      hasFilters: true,
-    },
-    certificate,
+    inProgress: mine.counts?.inProgress ?? mine.inProgress.length,
+    completed: mine.counts?.completed ?? mine.completed.length,
+    notStarted: mine.counts?.notStarted ?? mine.notStarted.length,
   };
 }
 
-/** The course to introduce on L·A1: the first with a free preview. */
+/** The course in progress with the most done. */
+export function closestToFinish(inProgress: readonly MyCourse[]) {
+  return [...inProgress].sort((a, b) => b.progress.percent - a.progress.percent)[0];
+}
+
+/** Which version of Learn to show, and what goes in each part. */
+export function learnView({ catalogue, mine }: LearnInput): LearnView {
+  const tabs = {
+    inProgress: mine.inProgress,
+    completed: mine.completed,
+    notStarted: mine.notStarted,
+  };
+  const counts = countsOf(mine);
+  const owned = new Set(COURSE_TABS.flatMap((tab) => tabs[tab].map((course) => course.id)));
+  const hasAny = COURSE_TABS.some((tab) => counts[tab] > 0);
+  const isGoing = counts.inProgress > 0;
+  const done = mine.justCompleted ?? undefined;
+
+  return {
+    isNew: !hasAny && !done,
+    tabs,
+    counts,
+    defaultTab: COURSE_TABS.find((tab) => counts[tab] > 0) ?? 'inProgress',
+    yoursTitle: isGoing ? YOURS_TITLES.going : YOURS_TITLES.idle,
+    justCompleted: done && {
+      ...done,
+      finished: mine.completed.find((course) => course.id === done.course.id),
+      isOnTop: !isGoing,
+    },
+    explore: catalogue.filter((course) => !owned.has(course.id)),
+    closest: closestToFinish(mine.inProgress),
+  };
+}
+
+/** The course to introduce on LV·06: the first with a free preview. */
 export function featuredCourse(catalogue: readonly CourseCard[]) {
   return catalogue.find((course) => course.freePreviews > 0);
 }
 
 const SHORT_KINDS = new Set(['short', 'mini']);
 
-export function matchesKind(course: CourseCard, filter: KindFilter) {
+export function matchesFilter(course: CourseCard, filter: ExploreFilter) {
   if (filter === 'all') return true;
+  if (filter === 'coaching') return course.includedWithProgram;
   if (filter === 'short') return SHORT_KINDS.has(course.kind);
   return course.kind === filter;
 }

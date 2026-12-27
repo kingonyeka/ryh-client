@@ -1,9 +1,10 @@
 import { useId } from 'react';
 
-import { StarIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
-import { MAX_STARS } from '../draft';
+import { StarIcon } from './icons';
+
+const MAX_STARS = 5;
 
 type StarPickerProps = {
   rating: number;
@@ -14,7 +15,7 @@ type StarPickerProps = {
 };
 
 /**
- * RV·01's five stars: native radios drawn as stars, so arrow keys move between them and screen
+ * Five stars to rate with (RV·01, and a course's review): native radios drawn as stars, so arrow keys move between them and screen
  * readers announce "4 stars, 4 of 5". Every star up to the chosen one fills.
  */
 export function StarPicker({ rating, onChange, labelledBy, describedBy }: StarPickerProps) {

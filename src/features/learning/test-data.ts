@@ -10,6 +10,7 @@ import type {
   MyCourse,
   MyCourses,
   OutlineLesson,
+  ThisWeek,
 } from './schemas';
 
 export function makeCourse(overrides: Partial<CourseCard> = {}): CourseCard {
@@ -85,12 +86,31 @@ export function makeMyCourse(overrides: Partial<MyCourse> = {}): MyCourse {
   };
 }
 
+/** GET /courses/mine's week: Monday 23 to Sunday 29 November 2026 (UTC), today the Monday. */
+export function makeWeek(active: number[] = [], overrides: Partial<ThisWeek> = {}): ThisWeek {
+  return {
+    days: Array.from({ length: 7 }, (_, index) => ({
+      date: `2026-11-${String(23 + index)}`,
+      active: active.includes(index),
+      today: index === 0,
+    })),
+    lessons: 0,
+    minutes: 0,
+    learnedToday: active.includes(0),
+    ...overrides,
+  };
+}
+
 export const NO_COURSES: MyCourses = {
   continue: null,
   inProgress: [],
   completed: [],
   notStarted: [],
+  counts: { inProgress: 0, completed: 0, notStarted: 0 },
   streakDays: 0,
+  thisWeek: makeWeek(),
+  certificatesEarned: 0,
+  justCompleted: null,
 };
 
 export const COURSES_IN_PROGRESS: MyCourses = {
@@ -114,7 +134,11 @@ export const COURSES_IN_PROGRESS: MyCourses = {
   inProgress: [makeMyCourse()],
   completed: [],
   notStarted: [],
+  counts: { inProgress: 1, completed: 0, notStarted: 0 },
   streakDays: 5,
+  thisWeek: makeWeek([], { lessons: 4, minutes: 38 }),
+  certificatesEarned: 0,
+  justCompleted: null,
 };
 
 export function makeCertificate(overrides: Partial<Certificate> = {}): Certificate {
@@ -149,14 +173,31 @@ const COURSE_CERTIFICATE = makeCertificate({
   verifyUrl: 'https://app.example.com/certificates/cert-2',
 });
 
+export const FINISHED_COURSE = makeMyCourse({
+  progress: { ...PROGRESS, percent: 100, completedLessons: 48, nextLessonId: null, finished: true },
+  certificate: COURSE_CERTIFICATE,
+  completedAt: '2026-11-20T10:00:00.000Z',
+  rated: false,
+});
+
+/** LV·05: a course finished this week, nothing in progress. */
 export const COURSE_COMPLETED: MyCourses = {
   ...NO_COURSES,
-  completed: [
-    makeMyCourse({
-      progress: { ...PROGRESS, percent: 100, completedLessons: 48, finished: true },
-      certificate: COURSE_CERTIFICATE,
-    }),
-  ],
+  completed: [FINISHED_COURSE],
+  counts: { inProgress: 0, completed: 1, notStarted: 0 },
+  streakDays: 12,
+  thisWeek: makeWeek([0], { lessons: 6, minutes: 70 }),
+  certificatesEarned: 1,
+  justCompleted: {
+    course: {
+      id: 'course-1',
+      slug: 'complete-metabolic-reset-course',
+      title: 'Complete Metabolic Reset Course',
+    },
+    certificate: { id: 'cert-2', number: 'RYH-CR-0417' },
+    upNext: null,
+    rated: false,
+  },
 };
 
 function lesson(number: string, overrides: Partial<OutlineLesson> = {}): OutlineLesson {

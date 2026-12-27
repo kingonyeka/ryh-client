@@ -1,14 +1,5 @@
-import type { ComponentType } from 'react';
-
 import { ButtonLink } from '@/components/ui/ButtonLink';
-import {
-  BrainIcon,
-  HeartPulseIcon,
-  PlayCircleIcon,
-  PlayIcon,
-  WalletIcon,
-  type IconProps,
-} from '@/components/ui/icons';
+import { PlayIcon } from '@/components/ui/icons';
 
 import { courseHref } from '../course-format';
 import type { CourseCard } from '../schemas';
@@ -17,48 +8,7 @@ import { CourseImage } from './CourseImage';
 const TITLE_ID = 'learn-start-title';
 export const COURSE_LIST_ID = 'course-list';
 
-const STEPS: { icon: ComponentType<IconProps>; title: string; text: string }[] = [
-  {
-    icon: PlayCircleIcon,
-    title: '1. Preview free',
-    text: 'Watch every course intro before you pay',
-  },
-  { icon: WalletIcon, title: '2. Unlock once', text: 'One payment, lifetime access' },
-  { icon: BrainIcon, title: '3. Learn your way', text: 'Captions, transcripts and your own notes' },
-  {
-    icon: HeartPulseIcon,
-    title: '4. Get certified',
-    text: 'Download your certificate when you finish',
-  },
-];
-
-/** L·A1's four steps under the welcome. */
-export function HowItWorks() {
-  return (
-    <ol className="mt-8 grid rounded-lg border border-border bg-background md:grid-cols-2 lg:grid-cols-4">
-      {STEPS.map(({ icon: Icon, title, text }) => (
-        <li
-          key={title}
-          // Lines between the steps: a list on phones, 2 × 2 on tablets, one row from 1200px.
-          className="flex gap-4 border-border p-6 not-last:border-b md:border-b md:even:border-l md:nth-[n+3]:border-b-0 lg:border-b-0 lg:not-first:border-l"
-        >
-          <span
-            aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-accent"
-          >
-            <Icon className="size-5" />
-          </span>
-          <span>
-            <span className="block text-body font-bold text-heading">{title}</span>
-            <span className="mt-1 block text-caption text-muted">{text}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-/** L·A1: what Learn is, and a free introduction to start with. */
+/** LV·06: what Learn is, and a free introduction to start with. */
 export function StartHero({ featured }: { featured: CourseCard | undefined }) {
   const introHref = featured ? courseHref(featured.slug) : undefined;
 
