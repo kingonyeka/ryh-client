@@ -22,7 +22,7 @@ export function Breadcrumbs({ week }: { week: number }) {
       <ol className="flex flex-wrap items-center gap-2 text-caption text-muted">
         {crumbs.map(([label, href]) => (
           <li key={label} className="flex items-center gap-2">
-            <Link href={href} className="hover:text-heading hover:underline">
+            <Link href={href} className="hover:text-heading">
               {label}
             </Link>
             <span aria-hidden="true">/</span>

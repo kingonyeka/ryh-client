@@ -143,7 +143,7 @@ export function NotificationPanel({
               type="button"
               onClick={() => markAll.mutate()}
               disabled={markAll.isPending}
-              className="press rounded-sm px-2 py-1 text-caption font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed"
+              className="press rounded-sm px-2 py-1 text-caption font-bold text-accent focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed"
             >
               Mark all read
             </button>

@@ -133,7 +133,7 @@ function DoneCard({ questionList, assessment }: LoadedAssessment) {
       <p className="mx-auto mt-6 max-w-180 md:text-center">
         <Link
           href={PROFILE_HREF}
-          className="rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded-sm text-body-compact font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {DONE.skipReview}
         </Link>

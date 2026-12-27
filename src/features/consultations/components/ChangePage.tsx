@@ -61,7 +61,7 @@ export function ChangePage({
           )}
           <Link
             href={CONSULTATIONS_HREF}
-            className="mt-6 inline-flex items-center gap-2 rounded-md text-body-sm font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="mt-6 inline-flex items-center gap-2 rounded-md text-body-sm font-bold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             <ArrowLeftIcon className="size-5" />
             Consultations

@@ -205,7 +205,7 @@ export function CourseScreen({ slug }: { slug: string }) {
         <nav aria-label="Breadcrumb" className="text-body-sm text-muted">
           <Link
             href="/learn"
-            className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+            className="rounded-sm focus-visible:outline-2 focus-visible:outline-focus"
           >
             Learn
           </Link>

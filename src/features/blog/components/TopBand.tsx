@@ -13,7 +13,7 @@ import { PostCover } from './PostCover';
 import { TopicLine, postDate } from './PostMeta';
 
 const LINK =
-  'rounded-sm group-hover:text-action-text group-hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'rounded-sm group-hover:text-action-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /** The link covering a whole card, so the image and text are one target. */
 function CardLink({ post }: { post: PostSummary }) {

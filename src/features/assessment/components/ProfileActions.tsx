@@ -51,7 +51,7 @@ export function ProfileActions({ assessmentId, isMember }: ProfileActionsProps) 
     <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
       <Link
         href={REVIEW_HREF}
-        className="inline-flex items-center gap-2 rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:px-4"
+        className="inline-flex items-center gap-2 rounded-sm text-body-compact font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:px-4"
       >
         <ArrowLeftIcon className="size-4" />
         Back to my answers

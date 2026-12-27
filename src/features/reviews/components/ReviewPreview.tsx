@@ -55,7 +55,7 @@ export function ReviewPreview({
         <button
           type="button"
           onClick={onEditWords}
-          className="flex items-center gap-2 rounded-sm text-body font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="flex items-center gap-2 rounded-sm text-body font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <PencilIcon className="size-4" />
           Edit words

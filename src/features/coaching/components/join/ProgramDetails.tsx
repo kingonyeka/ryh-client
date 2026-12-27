@@ -118,7 +118,7 @@ export function LockedWeeks({ program }: { program: Program }) {
           type="button"
           aria-expanded={isAll}
           onClick={() => setIsAll((value) => !value)}
-          className="mt-4 press text-caption font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="mt-4 press text-caption font-semibold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {isAll ? 'Show fewer weeks' : `+ ${hidden} more weeks`}
         </button>

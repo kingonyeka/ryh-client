@@ -26,7 +26,7 @@ import type { Assessment, Question, QuestionList } from '../schemas';
 import { useAnswerSaver } from './useAnswerSaver';
 
 const LINK_CLASSES =
-  'rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'rounded-sm text-body-compact font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 export type QuestionProps = {
   questionKey: BuiltQuestionKey;

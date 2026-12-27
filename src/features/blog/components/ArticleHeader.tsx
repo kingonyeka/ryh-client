@@ -11,7 +11,7 @@ import type { Post } from '../schemas';
 import { postDate } from './PostMeta';
 
 const LINK =
-  'rounded-sm text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'rounded-sm text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /** BL4·02's opening: Blog / topic, the title, the subtitle and who wrote (or reviewed) it. */
 export function ArticleHeader({ post }: { post: Post }) {

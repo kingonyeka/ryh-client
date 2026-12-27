@@ -33,7 +33,7 @@ export function Instructions({ detail }: { detail: AssignmentDetail }) {
           <a
             href={template.url}
             download={template.name}
-            className="press px-4 text-body font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="press px-4 text-body font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             Download
             <span className="sr-only"> {template.name}</span>
@@ -141,7 +141,7 @@ export function SubmissionCard({ detail, submission }: SubmissionCardProps) {
               href={file.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="press px-4 text-body font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="press px-4 text-body font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               View
               <span className="sr-only"> {file.name} (opens in a new tab)</span>

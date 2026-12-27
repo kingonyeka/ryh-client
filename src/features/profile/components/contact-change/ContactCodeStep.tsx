@@ -132,7 +132,7 @@ export function ContactCodeStep({ kind, sent, titleId, onClose }: ContactCodeSte
             type="button"
             onClick={handleResend}
             disabled={resend.isPending || confirm.isPending}
-            className="rounded-sm font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
+            className="rounded-sm font-bold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed"
           >
             Send a new code
           </button>

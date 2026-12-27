@@ -27,7 +27,7 @@ export function AuthTopLink() {
     <nav aria-label="Account" className="hidden shrink-0 lg:block">
       <Link
         href={link.href}
-        className="rounded-sm text-body-sm font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="rounded-sm text-body-sm font-bold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {link.label}
       </Link>
@@ -53,7 +53,7 @@ export function AuthBottomLink() {
       {question && `${question} `}
       <Link
         href={link.href}
-        className="rounded-sm font-bold text-heading underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        className="rounded-sm font-bold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
         {action}
       </Link>

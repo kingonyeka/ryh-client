@@ -65,7 +65,7 @@ export function CourseOutline({
         <button
           type="button"
           onClick={() => setOpenIds(new Set(isAllOpen ? [] : modules.map((module) => module.id)))}
-          className="rounded-md px-2 py-1 text-body font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-focus"
+          className="rounded-md px-2 py-1 text-body font-bold text-heading focus-visible:outline-2 focus-visible:outline-focus"
         >
           {isAllOpen ? 'Collapse all' : 'Expand all'}
         </button>

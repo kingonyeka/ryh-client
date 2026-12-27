@@ -13,7 +13,7 @@ const PERCENT = 100;
 const CONTROL_CLASSES =
   'flex size-9 items-center justify-center rounded-md text-heading press hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40';
 const LINK_CLASSES =
-  'rounded-md px-2 py-1 text-body font-bold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-focus';
+  'rounded-md px-2 py-1 text-body font-bold text-accent focus-visible:outline-2 focus-visible:outline-focus';
 
 /** CF·01's grey stage: the certificate, with zoom, full screen and print. */
 export function CertificateViewer({ certificate }: { certificate: Certificate }) {

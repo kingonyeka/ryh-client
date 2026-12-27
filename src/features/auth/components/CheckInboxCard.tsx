@@ -63,7 +63,7 @@ export function CheckInboxCard({
       <div className="mt-5 flex flex-col items-start gap-4 md:items-center">
         <Link
           href={backLink.href}
-          className="rounded-sm text-caption text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded-sm text-caption text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <span aria-hidden="true">← </span>
           {backLink.label}

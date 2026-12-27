@@ -41,7 +41,7 @@ function EventChip({ event }: { event: CalendarEvent }) {
       title={event.title}
       className={cn(
         classes,
-        'hover:underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus',
+        'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus',
       )}
     >
       {content}

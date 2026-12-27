@@ -93,7 +93,7 @@ export function SafetyIntro({ isGuest, from }: SafetyIntroProps) {
             Already have an account?{' '}
             <Link
               href={logInFirstHref(from)}
-              className="rounded-sm font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="rounded-sm font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               Log in{' '}
               <span aria-hidden="true" className="ml-1">

@@ -51,7 +51,7 @@ const HINT_ID = 'verification-code-hint';
 const FIRST_BOX_ID = 'verification-code';
 
 const TEXT_LINK_CLASSES =
-  'self-start rounded-sm text-label font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'self-start rounded-sm text-label font-bold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 /** "2 tries left." from a code_invalid error, or nothing if the API didn't say. */
 function triesLeft(error: unknown) {

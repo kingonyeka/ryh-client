@@ -34,7 +34,7 @@ export function BookingSummaryBar({ booking, secondsLeft, changeHref }: BookingS
         <HoldChip secondsLeft={secondsLeft} label="Held ·" />
         <Link
           href={changeHref}
-          className="rounded-md px-2 py-1 text-body font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="rounded-md px-2 py-1 text-body font-bold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           Change
         </Link>

@@ -78,7 +78,7 @@ export function WeekSection({ label, rows, limit, noun = 'weeks' }: WeekSectionP
           type="button"
           aria-expanded={isAll}
           onClick={() => setIsAll((value) => !value)}
-          className="mt-3 press px-3 text-caption font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="mt-3 press px-3 text-caption font-semibold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           {isAll ? 'Show fewer' : `+ ${hidden} more ${noun} through Week ${last ?? ''}`}
         </button>

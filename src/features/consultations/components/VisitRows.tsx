@@ -38,7 +38,7 @@ export function NextVisitCard({ booking, now }: VisitProps) {
           <h2 className="text-body-lg font-semibold">
             <Link
               href={href}
-              className="rounded-sm hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               {visitType.name}
             </Link>

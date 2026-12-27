@@ -16,7 +16,7 @@ export function ChooseBack() {
   return (
     <Link
       href={back.href}
-      className="inline-flex items-center gap-2 rounded-sm text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      className="inline-flex items-center gap-2 rounded-sm text-body-compact font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
     >
       <ArrowLeftIcon className="size-5" />
       Back to {back.label}

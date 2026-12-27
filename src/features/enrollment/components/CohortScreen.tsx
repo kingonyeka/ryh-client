@@ -128,7 +128,7 @@ export function CohortScreen() {
       <div className="mx-auto max-w-280">
         <Link
           href={from ?? BACK_TO_OPTIONS}
-          className="inline-flex items-center gap-2 rounded-md text-body-compact font-semibold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          className="inline-flex items-center gap-2 rounded-md text-body-compact font-semibold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <ArrowLeftIcon className="size-5" />
           {from ? BACK_LABELS.page : BACK_LABELS.options}

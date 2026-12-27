@@ -28,7 +28,7 @@ const RESEND_COOLDOWN_SECONDS = 30;
 const LABEL_ID = 'booking-code-label';
 const FIRST_BOX_ID = 'booking-code';
 const LINK_CLASSES =
-  'rounded-sm font-bold text-heading hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60';
+  'rounded-sm font-bold text-heading focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60';
 
 type BookingLinkCodeFormProps = {
   challenge: BookingLinkChallenge;
@@ -196,7 +196,7 @@ export function BookingLinkCodeForm({
           type="button"
           onClick={() => submit(false)}
           disabled={!isComplete || confirm.isPending}
-          className="mt-5 self-center rounded-sm text-body-md font-bold text-orange-700 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-5 self-center rounded-sm text-body-md font-bold text-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60"
         >
           Skip for now, I&apos;ll use email links
         </button>
