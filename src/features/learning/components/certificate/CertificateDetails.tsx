@@ -1,5 +1,5 @@
 import { ShieldIcon } from '@/components/ui/icons';
-import { formatDayWithYear } from '@/lib/dates';
+import { formatDate, formatDayWithYear } from '@/lib/dates';
 
 import type { Certificate } from '../../schemas';
 
@@ -8,8 +8,14 @@ function shortLink(url: string | undefined) {
   return url?.replace(/^https?:\/\//, '');
 }
 
-/** CF·01 "Certificate details", and whether it's still valid. */
-export function CertificateDetails({ certificate }: { certificate: Certificate }) {
+type CertificateDetailsProps = {
+  certificate: Certificate;
+  /** CT·03: the owner sees where people can check it. */
+  isOwner: boolean;
+};
+
+/** CT·03–05 "Certificate details"; withdrawn ones say since when. */
+export function CertificateDetails({ certificate, isOwner }: CertificateDetailsProps) {
   const rows = [
     [certificate.kind === 'program' ? 'Program' : 'Course', certificate.title],
     ['Completed', formatDayWithYear(certificate.completedAt)],
@@ -34,8 +40,16 @@ export function CertificateDetails({ certificate }: { certificate: Certificate }
             <dd className="text-body font-semibold text-heading">{value}</dd>
           </div>
         ))}
+        {!isValid && (
+          <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-3">
+            <dt className="text-body text-muted">Status</dt>
+            <dd className="text-body font-semibold text-error-700">
+              Withdrawn{certificate.revokedAt ? ` ${formatDate(certificate.revokedAt)}` : ''}
+            </dd>
+          </div>
+        )}
       </dl>
-      {isValid ? (
+      {isValid && isOwner && (
         <p className="mt-2 flex gap-3 rounded-lg bg-success-50 p-4">
           <ShieldIcon className="mt-0.5 size-5 shrink-0 text-success-800" />
           <span>
@@ -48,13 +62,6 @@ export function CertificateDetails({ certificate }: { certificate: Certificate }
               </span>
             )}
           </span>
-        </p>
-      ) : (
-        <p
-          role="alert"
-          className="mt-2 rounded-lg bg-error-50 p-4 text-label font-bold text-error-800"
-        >
-          This certificate is no longer valid.
         </p>
       )}
     </section>

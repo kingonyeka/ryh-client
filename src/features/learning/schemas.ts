@@ -36,6 +36,9 @@ export const certificateSchema = z.object({
   completedAt: z.string(),
   /** false once revoked. */
   valid: z.boolean().optional(),
+  /** CT·05: when and why it was withdrawn. */
+  revokedAt: z.string().nullish(),
+  revokeReason: z.string().nullish(),
   /** Anyone with this link can check it ("Copy link", "Share"). */
   verifyUrl: z.string().optional(),
   linkedInUrl: z.string().optional(),

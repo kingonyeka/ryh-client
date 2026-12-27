@@ -61,8 +61,8 @@ export function PortalTabs({ variant }: PortalTabsProps) {
           isTop ? 'gap-1 rounded-lg bg-on-brand/10 p-1' : 'justify-between',
         )}
       >
-        {PORTAL_TABS.map(({ label, icon: Icon, href, tourTarget: target }) => {
-          const isCurrent = isUnder(pathname, href);
+        {PORTAL_TABS.map(({ label, icon: Icon, href, tourTarget: target, alsoUnder = [] }) => {
+          const isCurrent = [href, ...alsoUnder].some((path) => isUnder(pathname, path));
           const content = (
             <>
               <span className="relative">

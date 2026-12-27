@@ -1,4 +1,5 @@
 export { CertificateScreen } from './components/certificate/CertificateScreen';
+export { CertificatesScreen } from './components/certificate/CertificatesScreen';
 export { allowedImageUrl } from './components/CourseImage';
 export { CourseScreen } from './components/CourseScreen';
 export { LearnHeader } from './components/LearnHeader';

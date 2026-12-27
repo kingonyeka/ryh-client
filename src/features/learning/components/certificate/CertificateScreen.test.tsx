@@ -7,7 +7,7 @@ import { saveFile } from '@/lib/save-file';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
-import { COURSES_IN_PROGRESS, makeCertificate } from '../../test-data';
+import { COURSE_PRODUCTS, COURSES_IN_PROGRESS, makeCertificate, makeCourse } from '../../test-data';
 import { badgeOf } from './CertificateSheet';
 import { CertificateScreen } from './CertificateScreen';
 
@@ -35,6 +35,22 @@ const COURSE = makeCertificate({
   completedAt: '2027-02-01T10:00:00.000Z',
 });
 
+/** A course they don't have, for "What's next" (CT·03). */
+const GUT = makeCourse({
+  id: 'course-9',
+  slug: 'gut-health-reset',
+  title: 'Gut Health Reset',
+  lessons: 12,
+  purchase: { kind: 'course', refId: 'gut-health-reset' },
+});
+const OWNED = COURSES_IN_PROGRESS.inProgress[0]!;
+const REVOKED = {
+  ...PROGRAM,
+  valid: false,
+  revokedAt: '2026-12-18T10:00:00.000Z',
+  revokeReason: 'Issued by mistake.',
+};
+
 function answer(certificate: unknown, earned = [PROGRAM, COURSE]) {
   jest.mocked(api).mockImplementation(async (path) => {
     if (path === '/certificates/cert-1') {
@@ -43,6 +59,22 @@ function answer(certificate: unknown, earned = [PROGRAM, COURSE]) {
     }
     if (path === '/certificates') return { certificates: earned };
     if (path === '/courses/mine') return COURSES_IN_PROGRESS;
+    if (path === '/courses') return { courses: [{ ...OWNED, hasAccess: true }, GUT] };
+    if (path === '/products') {
+      return {
+        products: [
+          ...COURSE_PRODUCTS,
+          {
+            id: 'id-gut',
+            slug: 'gut-health-reset',
+            kind: 'course',
+            refId: 'gut-health-reset',
+            name: 'Gut Health Reset',
+            prices: [{ currency: 'USD', unitAmount: 44_900 }],
+          },
+        ],
+      };
+    }
     throw new ApiError(404, { status: 404 });
   });
 }
@@ -58,7 +90,7 @@ describe('CertificateScreen', () => {
     jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
   });
 
-  it('shows the member their certificate, with ways to share it (CF·01)', async () => {
+  it('shows the member their certificate, with ways to share it and what is next (CT·03)', async () => {
     const user = userEvent.setup();
     jest.mocked(apiBlob).mockResolvedValue({ blob: new Blob(['%PDF']), filename: 'cert.pdf' });
     answer(PROGRAM);
@@ -70,7 +102,12 @@ describe('CertificateScreen', () => {
     expect(screen.getByText('12-Week Metabolic Reset · awarded to Jane Test')).toBeVisible();
     expect(sheet).toHaveTextContent('This is to celebrate that');
     expect(sheet).toHaveTextContent('12 / 12weeks');
-    expect(screen.getByRole('link', { name: 'Back to Learn' })).toHaveAttribute('href', '/learn');
+    expect(screen.getByRole('link', { name: 'Back to Your certificates' })).toHaveAttribute(
+      'href',
+      '/certificates',
+    );
+    expect(screen.getByText(/Program complete ·/)).toBeVisible();
+    expect(screen.queryByText('Verified certificate', { selector: 'p.text-title' })).toBeNull();
 
     const details = screen.getByRole('region', { name: 'Certificate details' });
     expect(details).toHaveTextContent('Completed');
@@ -90,7 +127,15 @@ describe('CertificateScreen', () => {
       'href',
       '/certificates/cert-2',
     );
-    expect(row).toHaveTextContent('Finish 30 lessons to earn it');
+    expect(row).toHaveTextContent('RYH-MR-1001 · Earned 17 Jan 2027');
+    expect(row).not.toHaveTextContent('to earn it');
+
+    const next = screen.getByRole('region', { name: 'Keep going with Gut Health Reset' });
+    expect(next).toHaveTextContent('12 lessons · $449');
+    expect(within(next).getByRole('link', { name: 'View course' })).toHaveAttribute(
+      'href',
+      '/learn/gut-health-reset',
+    );
 
     await user.click(screen.getByRole('button', { name: 'Download PDF' }));
     await waitFor(() => expect(saveFile).toHaveBeenCalledWith(expect.any(Blob), 'cert.pdf'));
@@ -118,28 +163,66 @@ describe('CertificateScreen', () => {
     expect(print).toHaveBeenCalled();
   });
 
-  it('shows anyone else the certificate, without the member’s tools', async () => {
+  it('shows anyone with the link the certificate check (CT·04)', async () => {
     jest.mocked(getCurrentAccount).mockResolvedValue(null);
     answer(PROGRAM);
     await renderCertificate();
 
+    expect(screen.getByRole('heading', { level: 1, name: 'Certificate check' })).toBeVisible();
+    expect(screen.getByText('Verified certificate')).toBeVisible();
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Certificate of completion' }),
+      screen.getByText(
+        'Reclaim Your Health issued certificate RYH-MR-1001 to Jane Test on 17 Jan 2027.',
+      ),
     ).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Certificate details' })).toBeVisible();
-    expect(screen.queryByRole('link', { name: 'Back to Learn' })).not.toBeInTheDocument();
+    const details = screen.getByRole('region', { name: 'Certificate details' });
+    expect(details).not.toHaveTextContent('Anyone with the link can check it');
+    expect(screen.getByRole('region', { name: 'Who can see this' })).toHaveTextContent(
+      "They don't need an account.",
+    );
+    expect(screen.queryByRole('link', { name: /^Back to/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
     expect(
       screen.queryByRole('region', { name: 'Share your achievement' }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Your certificates' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Keep going with/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Download PDF' })).toBeVisible();
   });
 
-  it('says when a certificate is no longer valid', async () => {
-    answer({ ...PROGRAM, valid: false }, [COURSE]);
-    await renderCertificate();
+  it('says a withdrawn certificate is no longer valid, and who to ask (CT·05)', async () => {
+    jest.mocked(getCurrentAccount).mockResolvedValue(null);
+    answer(REVOKED);
+    renderWithClient(<CertificateScreen id="cert-1" />);
 
-    expect(screen.getByRole('alert')).toHaveTextContent('This certificate is no longer valid.');
+    expect(
+      await screen.findByRole('figure', { name: 'Certificate RYH-MR-1001, no longer valid' }),
+    ).toHaveTextContent('No longer valid');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      "This certificate is no longer validReclaim Your Health withdrew certificate RYH-MR-1001 on 18 Dec 2026. It can't be used as proof of completion.Reason: Issued by mistake.",
+    );
+    expect(screen.getByRole('region', { name: 'Certificate details' })).toHaveTextContent(
+      'StatusWithdrawn 18 Dec 2026',
+    );
+    expect(screen.queryByRole('button', { name: 'Download PDF' })).not.toBeInTheDocument();
+    const questions = screen.getByRole('region', { name: 'Questions about this certificate?' });
+    expect(questions).toHaveTextContent('and quote RYH-MR-1001.');
+    expect(within(questions).getByRole('link')).toHaveAttribute(
+      'href',
+      expect.stringMatching(/^mailto:/),
+    );
+  });
+
+  it('tells the member their own certificate was withdrawn, without the tools', async () => {
+    answer(REVOKED);
+    renderWithClient(<CertificateScreen id="cert-1" />);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Your certificate' }),
+    ).toBeVisible();
+    expect(screen.getByRole('alert')).toHaveTextContent('This certificate is no longer valid');
+    expect(screen.queryByRole('button', { name: 'Share' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Share your achievement' })).toBeNull();
   });
 
   it.each([

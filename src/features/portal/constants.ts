@@ -23,13 +23,21 @@ export type PortalTab = {
   icon: ComponentType<IconProps>;
   /** Only tabs with a page get a link; the rest show as disabled until their page exists. */
   href?: string;
+  /** Other pages that belong to the tab: certificates are part of Learn (CT·01). */
+  alsoUnder?: readonly string[];
 };
 
 /** D·00 / M·LI·06 main navigation. */
 export const PORTAL_TABS: readonly PortalTab[] = [
   { label: 'Home', icon: HomeIcon, href: HOME_ROUTE },
   { label: 'Consultations', icon: CalendarIcon, href: '/consultations' },
-  { label: 'Learn', icon: PlayCircleIcon, href: '/learn', tourTarget: 'tab-learn' },
+  {
+    label: 'Learn',
+    icon: PlayCircleIcon,
+    href: '/learn',
+    tourTarget: 'tab-learn',
+    alsoUnder: ['/certificates'],
+  },
   { label: 'Reports', icon: ReportIcon, href: '/reports', tourTarget: 'tab-reports' },
   { label: 'Messages', icon: MessageIcon, href: '/messages' },
 ];

@@ -20,13 +20,31 @@ type CertificateSheetProps = { certificate: Certificate; className?: string };
 /** CF·01's certificate, as the PDF draws it (the PDF is the official copy). */
 export function CertificateSheet({ certificate, className }: CertificateSheetProps) {
   const badge = badgeOf(certificate);
+  const isRevoked = certificate.valid === false;
 
   return (
     <figure
-      aria-label={`Certificate ${certificate.number}`}
-      className={cn('rounded-lg bg-background p-3 shadow-raised print:shadow-none', className)}
+      aria-label={`Certificate ${certificate.number}${isRevoked ? ', no longer valid' : ''}`}
+      className={cn(
+        'relative rounded-lg bg-background p-3 shadow-raised print:shadow-none',
+        className,
+      )}
     >
-      <div className="rounded-md border-2 border-orange-100 p-6 md:p-10">
+      {isRevoked && (
+        // CT·05's stamp, over the greyed sheet.
+        <span
+          aria-hidden="true"
+          className="absolute bottom-1/4 left-1/5 z-10 -rotate-6 rounded-md bg-error-700 px-5 py-2 text-title font-bold tracking-wide text-on-primary uppercase shadow-raised"
+        >
+          No longer valid
+        </span>
+      )}
+      <div
+        className={cn(
+          'rounded-md border-2 border-orange-100 p-6 md:p-10',
+          isRevoked && 'opacity-60 grayscale',
+        )}
+      >
         <div className="flex items-start justify-between gap-4">
           <Image
             src="/brand/reclaim-logo-dark.png"

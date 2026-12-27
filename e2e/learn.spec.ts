@@ -369,6 +369,12 @@ test('a member opens the certificate of a course they finished', async ({ page }
     'RYH-CR-0417',
   );
   await expect(page.getByRole('link', { name: 'Add to LinkedIn' })).toBeVisible();
+
+  // Your certificates (CT·01): the list, opened from the portal.
+  await page.goto('/certificates');
+  await expect(page.getByRole('heading', { level: 1, name: 'Your certificates' })).toBeVisible();
+  await page.getByRole('link', { name: `View: ${CERTIFICATE?.title ?? ''}` }).click();
+  await expect(page).toHaveURL('/certificates/cert-2');
 });
 
 test('anyone with the link can check a certificate', async ({ page }) => {
@@ -377,12 +383,11 @@ test('anyone with the link can check a certificate', async ({ page }) => {
   await mockPortalApi(page, { ...ANSWERS, '/certificates/cert-2': CERTIFICATE });
   await page.goto('/certificates/cert-2');
 
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Certificate of completion' }),
-  ).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Certificate details' })).toContainText(
-    'Verified certificate',
-  );
-  await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
+  // CT·04: the plain frame (logo and Help), never the member tabs.
+  await expect(page.getByRole('heading', { level: 1, name: 'Certificate check' })).toBeVisible();
+  await expect(page.getByText('Verified certificate')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Who can see this' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Help' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Add to LinkedIn' })).toHaveCount(0);
 });
