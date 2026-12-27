@@ -20,4 +20,3 @@ export const OPTION_PARAM = 'option';
 export const PROFILE_BOOKING_STEPS = ['Consultation', 'Time', 'Details', 'Payment'] as const;
 export const BOOKING_STEPS = ['Choose', 'Time', 'Details', 'Payment'] as const;
 export const PROGRAM_STEPS = ['Choose', 'Cohort', 'Details', 'Payment'] as const;
-export const COURSE_STEPS = ['Choose', 'Details', 'Payment'] as const;

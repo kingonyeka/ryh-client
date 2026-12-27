@@ -1,16 +1,18 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { getProducts } from '@/features/checkout';
+import { getLatestAssessment, getProfile } from '@/features/assessment/api';
+import { makeProfile } from '@/features/assessment/test-data';
+import { clearGuestSession, getProducts, setGuestSession } from '@/features/checkout';
 import { TEST_PRODUCTS } from '@/features/checkout/test-data';
-import { getProgram } from '@/features/enrollment';
+import { ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
 import { TEST_ACCOUNT } from '@/test/account';
 import { renderWithClient } from '@/test/render';
 
-import { getConsultationTypes } from '../api';
-import { TEST_PROGRAM, TEST_TYPES } from '../test-data';
-
+import { getConsultationTypes, joinConsultationWaitlist } from '../api';
+import { TEST_TYPES } from '../test-data';
+import { ChooseFrame } from './ChooseParts';
 import { ChooseScreen } from './ChooseScreen';
 
 const mockReplace = jest.fn();
@@ -19,128 +21,211 @@ let mockSearch = '';
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ replace: mockReplace, push: jest.fn() }),
   useSearchParams: () => new URLSearchParams(mockSearch),
+  usePathname: () => '/book',
 }));
 jest.mock('@/lib/auth', () => ({
   ...jest.requireActual('@/lib/auth'),
   getCurrentAccount: jest.fn(),
 }));
 jest.mock('@/features/checkout/api', () => ({ getProducts: jest.fn() }));
-jest.mock('@/features/enrollment/api', () => ({ getProgram: jest.fn() }));
-jest.mock('../api', () => ({ getConsultationTypes: jest.fn() }));
+jest.mock('@/features/assessment/api', () => ({
+  getProfile: jest.fn(),
+  getLatestAssessment: jest.fn(),
+}));
+jest.mock('../api', () => ({
+  getConsultationTypes: jest.fn(),
+  joinConsultationWaitlist: jest.fn(),
+}));
 
 const sidebar = () => screen.getByRole('complementary');
+
+function renderChoose() {
+  return renderWithClient(
+    <ChooseFrame>
+      <ChooseScreen />
+    </ChooseFrame>,
+  );
+}
 
 describe('ChooseScreen', () => {
   beforeEach(() => {
     jest.resetAllMocks();
+    clearGuestSession();
     mockSearch = '';
     jest.mocked(getCurrentAccount).mockResolvedValue(null);
-    jest.mocked(getConsultationTypes).mockResolvedValue(TEST_TYPES);
+    jest
+      .mocked(getConsultationTypes)
+      .mockResolvedValue({ acceptingBookings: true, types: TEST_TYPES });
     jest.mocked(getProducts).mockResolvedValue(TEST_PRODUCTS);
-    jest.mocked(getProgram).mockResolvedValue(TEST_PROGRAM);
+    jest.mocked(getLatestAssessment).mockResolvedValue(null);
   });
 
-  it('groups the options, with the Fit Consultation picked at first', async () => {
-    renderWithClient(<ChooseScreen />);
+  it('offers Fit and Strategy, with Fit picked and its credit (BK·01)', async () => {
+    renderChoose();
 
-    expect(screen.getByRole('status', { name: 'Loading the options' })).toBeInTheDocument();
-    const fit = await screen.findByRole('radio', { name: /Metabolic Reset Fit Consultation/ });
+    expect(screen.getByRole('heading', { level: 1, name: 'Choose a consultation' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Back to assessment' })).toHaveAttribute(
+      'href',
+      '/assessment',
+    );
+    expect(screen.getByRole('status', { name: 'Loading the consultations' })).toBeInTheDocument();
+    const fit = await screen.findByRole('radio', { name: /Fit Consultation/ });
     expect(fit).toBeChecked();
-    expect(screen.getByRole('region', { name: '1-to-1 consultations' })).toBeInTheDocument();
-    expect(screen.getByText('· 15 places per cohort', { exact: false })).toBeInTheDocument();
-    expect(screen.getAllByRole('radio')).toHaveLength(5);
-
+    expect(screen.getAllByRole('radio')).toHaveLength(2);
     expect(
-      within(sidebar()).getByRole('heading', { name: 'Metabolic Reset Fit Consultation' }),
-    ).toBeInTheDocument();
-    expect(within(sidebar()).getByText('$149 off')).toBeInTheDocument();
-    expect(within(sidebar()).getByRole('link', { name: 'Continue' })).toHaveAttribute(
+      screen.getByText('Your $149 counts toward the 12-week Reset if you join within 90 days.'),
+    ).toBeVisible();
+    expect(screen.queryByText('Recommended for you')).not.toBeInTheDocument();
+
+    const card = within(sidebar());
+    expect(card.getByRole('heading', { name: 'Fit Consultation' })).toBeVisible();
+    expect(card.getByText('30 min video call with Dr. Dieter')).toBeVisible();
+    expect(card.getByText('$149.00 USD')).toBeVisible();
+    expect(card.getByText('$149 off')).toBeVisible();
+    expect(card.getByText('Check the summary and pay $149')).toBeVisible();
+    expect(card.getByRole('link', { name: 'Continue · $149' })).toHaveAttribute(
       'href',
       '/book/time?type=fit',
     );
   });
 
-  it('shows the consultations alone for "Book a consultation" (newest fixes)', async () => {
+  it('picks Strategy in the address bar (BK·02)', async () => {
     const user = userEvent.setup();
-    mockSearch = 'only=consultations&option=reset';
-    renderWithClient(<ChooseScreen />);
+    const { rerender } = renderChoose();
 
-    const group = await screen.findByRole('radiogroup', { name: 'Choose your consultation' });
-    expect(await within(group).findAllByRole('radio')).toHaveLength(2);
-    expect(screen.queryByRole('region', { name: 'Live program' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Courses' })).not.toBeInTheDocument();
-    // A pick that isn't a consultation falls back to the first one.
-    expect(screen.getByRole('radio', { name: /Metabolic Reset Fit Consultation/ })).toBeChecked();
+    await user.click(await screen.findByRole('radio', { name: /Strategy Consultation/ }));
+    expect(mockReplace).toHaveBeenCalledWith('?option=strategy', { scroll: false });
 
-    await user.click(screen.getByRole('radio', { name: /Strategy/ }));
-    expect(mockReplace).toHaveBeenCalledWith('?only=consultations&option=strategy', {
-      scroll: false,
-    });
-  });
-
-  it('keeps the pick in the URL', async () => {
-    const user = userEvent.setup();
-    renderWithClient(<ChooseScreen />);
-
-    await user.click(await screen.findByRole('radio', { name: /12-Week Metabolic Reset/ }));
-
-    expect(mockReplace).toHaveBeenCalledWith('?option=reset', { scroll: false });
-  });
-
-  it('sends a signed-out visitor to the safety check before the program', async () => {
-    mockSearch = 'option=reset';
-    renderWithClient(<ChooseScreen />);
-
-    expect(await screen.findByRole('radio', { name: /12-Week Metabolic Reset/ })).toBeChecked();
-    expect(within(sidebar()).getByText('Choose your cohort')).toBeInTheDocument();
-    expect(within(sidebar()).getByRole('link', { name: 'Continue' })).toHaveAttribute(
+    mockSearch = 'option=strategy';
+    rerender(
+      <ChooseFrame>
+        <ChooseScreen />
+      </ChooseFrame>,
+    );
+    const card = within(sidebar());
+    expect(card.getByRole('heading', { name: 'Strategy Consultation' })).toBeVisible();
+    expect(card.getByText('$397.00 USD')).toBeVisible();
+    expect(card.queryByText(/off$/)).not.toBeInTheDocument();
+    expect(card.getByRole('link', { name: 'Continue · $397' })).toHaveAttribute(
       'href',
-      '/enroll/check',
+      '/book/time?type=strategy',
     );
   });
 
-  it('sends a member straight to the cohorts', async () => {
-    mockSearch = 'option=reset';
+  it("marks what this tab's assessment recommends, and goes back to its results", async () => {
+    setGuestSession({ assessmentId: 'asm-1' });
+    jest.mocked(getProfile).mockResolvedValue(
+      makeProfile({
+        recommendation: {
+          primary: {
+            slug: 'strategy-consultation',
+            kind: 'consultation',
+            title: 'Strategy',
+            blurb: '…',
+            reasons: ['Your answers point to a long-standing pattern.'],
+          },
+          alternatives: [],
+        },
+      }),
+    );
+    renderChoose();
+
+    expect(await screen.findByText('Recommended for you')).toBeVisible();
+    expect(
+      screen.getByText('Based on your assessment: your answers point to a long-standing pattern.'),
+    ).toBeVisible();
+    // Their recommendation is picked first.
+    expect(screen.getByRole('radio', { name: /Strategy Consultation/ })).toBeChecked();
+    expect(getProfile).toHaveBeenCalledWith('asm-1');
+    expect(screen.getByRole('link', { name: 'Back to your results' })).toHaveAttribute(
+      'href',
+      '/assessment/profile',
+    );
+  });
+
+  it("uses a member's latest assessment", async () => {
     jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
-    renderWithClient(<ChooseScreen />);
+    jest.mocked(getLatestAssessment).mockResolvedValue({
+      assessment: { id: 'asm-9' },
+      profile: makeProfile(),
+    });
+    renderChoose();
 
-    await screen.findByRole('radio', { name: /12-Week Metabolic Reset/ });
-    expect(await within(sidebar()).findByRole('link', { name: 'Continue' })).toHaveAttribute(
-      'href',
-      '/enroll/cohort',
-    );
+    expect(await screen.findByText('Recommended for you')).toBeVisible();
+    expect(screen.getByRole('radio', { name: /Fit Consultation/ })).toBeChecked();
   });
 
-  it('sends the courses to the courses page, and offers the assessment', async () => {
-    mockSearch = 'option=course';
-    renderWithClient(<ChooseScreen />);
-
-    await screen.findByRole('radio', { name: /^Complete Course/ });
-    expect(within(sidebar()).getByRole('link', { name: 'Continue' })).toHaveAttribute(
-      'href',
-      '/courses',
-    );
-    expect(screen.getByRole('link', { name: 'Take the free assessment' })).toHaveAttribute(
-      'href',
-      '/assessment',
-    );
-  });
-
-  it('falls back to the first option for an unknown pick', async () => {
-    mockSearch = 'option=nope';
-    renderWithClient(<ChooseScreen />);
-
-    expect(await screen.findByRole('radio', { name: /Fit Consultation/ })).toBeChecked();
-  });
-
-  it('lets people try again when loading fails', async () => {
+  it('greys the cards out and offers the waitlist while bookings are paused (BK·03)', async () => {
     const user = userEvent.setup();
-    jest.mocked(getProducts).mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    renderWithClient(<ChooseScreen />);
+    jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
+    jest
+      .mocked(getConsultationTypes)
+      .mockResolvedValue({ acceptingBookings: false, types: TEST_TYPES });
+    jest.mocked(joinConsultationWaitlist).mockResolvedValue({
+      id: 'w-1',
+      email: TEST_ACCOUNT.email,
+      visitType: 'strategy',
+      position: 4,
+    });
+    renderChoose();
 
-    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load the options");
+    expect(await screen.findByText("Dr. Dieter isn't taking new bookings right now")).toBeVisible();
+    const cards = screen.getByRole('radiogroup', { name: 'Choose your consultation' });
+    for (const radio of within(cards).getAllByRole('radio')) expect(radio).toBeDisabled();
+    expect(screen.queryByRole('link', { name: /Continue/ })).not.toBeInTheDocument();
+
+    const card = within(sidebar());
+    expect(card.getByRole('heading', { name: 'Get the first open times' })).toBeVisible();
+    expect(card.getByRole('radio', { name: 'Fit Consultation · $149' })).toBeChecked();
+    expect(card.getByLabelText('Email')).toHaveValue(TEST_ACCOUNT.email);
+    await user.click(card.getByRole('radio', { name: 'Strategy Consultation · $397' }));
+    await user.click(card.getByRole('button', { name: 'Join the waitlist' }));
+
+    expect(joinConsultationWaitlist).toHaveBeenCalledWith(
+      { email: TEST_ACCOUNT.email, visitType: 'strategy', fullName: TEST_ACCOUNT.fullName },
+      expect.anything(),
+    );
+    expect(await card.findByRole('heading', { name: "You're on the list" })).toBeVisible();
+    expect(
+      card.getByText(
+        `We'll email ${TEST_ACCOUNT.email} the moment a time opens for the Strategy Consultation. You'll still choose your time then.`,
+      ),
+    ).toBeVisible();
+  });
+
+  it('checks the email, and says when bookings opened meanwhile', async () => {
+    const user = userEvent.setup();
+    jest
+      .mocked(getConsultationTypes)
+      .mockResolvedValue({ acceptingBookings: false, types: TEST_TYPES });
+    jest
+      .mocked(joinConsultationWaitlist)
+      .mockRejectedValueOnce(new ApiError(409, { status: 409, code: 'bookings_open' }))
+      .mockRejectedValueOnce(new ApiError(503, { status: 503 }));
+    renderChoose();
+
+    const join = await screen.findByRole('button', { name: 'Join the waitlist' });
+    await user.click(join);
+    expect(screen.getByText('Enter your email address.')).toBeVisible();
+    expect(joinConsultationWaitlist).not.toHaveBeenCalled();
+
+    await user.type(screen.getByLabelText('Email'), 'test@example.com');
+    await user.click(join);
+    expect(await screen.findByText('Bookings just opened again')).toBeVisible();
+    // The types are asked for again, so the page goes back to Choose.
+    expect(getConsultationTypes).toHaveBeenCalledTimes(2);
+
+    await user.click(join);
+    expect(await screen.findByText("We couldn't add you to the waitlist")).toBeVisible();
+  });
+
+  it('offers to try again when the consultations do not load', async () => {
+    const user = userEvent.setup();
+    jest.mocked(getConsultationTypes).mockRejectedValueOnce(new Error('offline'));
+    renderChoose();
+
+    expect(await screen.findByText("We couldn't load the consultations")).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
-
-    expect(await screen.findAllByRole('radio')).toHaveLength(5);
+    expect(await screen.findByRole('radio', { name: /Fit Consultation/ })).toBeChecked();
   });
 });

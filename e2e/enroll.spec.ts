@@ -121,11 +121,12 @@ test('Back returns to the page that opened the check', async ({ page }) => {
   await expect(page).toHaveURL('/coaching');
 });
 
-test('Back goes to the program on Choose when nothing opened the check', async ({ page }) => {
+test("Back goes to the program's page when nothing opened the check", async ({ page }) => {
   await mockIdentityApi(page);
   await mockCoachingApi(page);
   await page.goto('/enroll/check');
   await expect(heading(page, 'Before you start: a few things about you')).toBeVisible();
   await page.getByRole('link', { name: 'Back' }).click();
-  await expect(page).toHaveURL('/book?option=reset');
+  // /book lists the consultations only (Updated Learn, decision 4).
+  await expect(page).toHaveURL('/coaching');
 });

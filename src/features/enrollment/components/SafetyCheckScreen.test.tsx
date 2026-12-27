@@ -108,10 +108,7 @@ describe('SafetyCheckScreen', () => {
     expect(screen.getByText('Private & secure')).toBeVisible();
     expect(screen.queryByText(/HIPAA/)).not.toBeInTheDocument();
     expect(screen.queryByText(/Already have an account/)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
-      'href',
-      '/book?option=reset',
-    );
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/coaching');
   });
 
   it('asks four questions, one at a time, and sends the three the API takes', async () => {
@@ -222,10 +219,7 @@ describe('SafetyCheckScreen', () => {
     mockUrl.query = 'from=%2F%2Fevil.example';
     renderWithClient(<SafetyCheckScreen />);
     await intro();
-    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute(
-      'href',
-      '/book?option=reset',
-    );
+    expect(screen.getByRole('link', { name: 'Back' })).toHaveAttribute('href', '/coaching');
   });
 
   it('starts again after a refresh, which forgets the answers', async () => {

@@ -11,6 +11,7 @@ export { ReviewScreen } from './components/ReviewScreen';
 export { downloadProfilePdf } from './api';
 export { DRIVER_BADGES, driverScoreText } from './driver-levels';
 export { useLatestAssessment } from './hooks/useLatestAssessment';
+export { useRecommendation } from './hooks/useRecommendation';
 export { measurementsOf, type Measurement } from './measurements';
 export {
   BUILT_QUESTIONS,

@@ -6,6 +6,7 @@ import {
   bookingSchema,
   consultationTypesSchema,
   heldBookingSchema,
+  waitlistEntrySchema,
   type VisitType,
 } from './schemas';
 
@@ -18,10 +19,21 @@ function bookingPath(id: string) {
   return `/bookings/${encodeURIComponent(id)}`;
 }
 
-/** Fit and Strategy: names, length and the product that prices them. */
+/** Fit and Strategy (names, length and the product that prices them), and whether bookings are open. */
 export async function getConsultationTypes() {
-  return consultationTypesSchema.parse(await api<unknown>('/consultations/types', { auth: false }))
-    .types;
+  return consultationTypesSchema.parse(await api<unknown>('/consultations/types', { auth: false }));
+}
+
+export type WaitlistRequest = { email: string; fullName?: string; visitType?: VisitType };
+
+/**
+ * BK·03 "Join the waitlist": emailed once bookings open again. Public; signed in, the entry is
+ * linked to the account. Joining again updates it. `409 bookings_open` when they already are.
+ */
+export async function joinConsultationWaitlist(request: WaitlistRequest) {
+  return waitlistEntrySchema.parse(
+    await api<unknown>('/consultations/waitlist', { method: 'POST', body: request }),
+  );
 }
 
 /** A week of times from `from` (YYYY-MM-DD), labelled in `timeZone`. */

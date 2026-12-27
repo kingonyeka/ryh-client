@@ -17,10 +17,13 @@ export const signUpFirstHref = (from?: string | null) =>
   `/signup?next=${encodeURIComponent(withFrom(ENROLL_ROUTES.cohort, from))}`;
 export const SIGN_UP_FIRST = signUpFirstHref();
 
-/** Back when the flow wasn't opened from another page: the program on Choose (checkout). */
-export const BACK_TO_OPTIONS = '/book?option=reset';
-/** The start dates' Back: "Back to options" goes to Choose; any other page is plain "Back". */
-export const BACK_LABELS = { options: 'Back to options', page: 'Back' } as const;
+/**
+ * Back when the flow wasn't opened from another page: the program's own page. /book lists the
+ * consultations only (Updated Learn decision 4, 2026-12-26).
+ */
+export const BACK_TO_OPTIONS = '/coaching';
+/** The start dates' Back: "Back to coaching" goes to the program; any other page is plain "Back". */
+export const BACK_LABELS = { options: 'Back to coaching', page: 'Back' } as const;
 const ENROLL_PREFIX = '/enroll';
 
 /**

@@ -58,7 +58,7 @@ describe('PickTimeScreen', () => {
     clearGuestSession();
     setGuestSession({ assessmentId: 'asm-1', assessmentToken: 'assessment-token' });
     jest.mocked(getCurrentAccount).mockResolvedValue(null);
-    jest.mocked(getConsultationTypes).mockResolvedValue(TEST_TYPES);
+    jest.mocked(getConsultationTypes).mockResolvedValue({ types: TEST_TYPES });
     jest.mocked(getAvailability).mockResolvedValue(TEST_AVAILABILITY);
     mockHold.mockResolvedValue({ booking: makeBooking(), guestToken: 'booking-token' });
     jest.mocked(releaseHold).mockResolvedValue(undefined);

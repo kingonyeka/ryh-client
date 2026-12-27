@@ -447,6 +447,21 @@ export async function mockCheckoutApi(
           credit: null,
           ...(!isMember && { guestToken: ORDER_TOKEN }),
         });
+      // Payments → POST /v1/orders/:id/installments/1/pay → 200 { payment }: a reload carries on
+      // with the same order.
+      case `POST /orders/${ORDER_ID}/installments/1/pay`:
+        return json(route, 200, {
+          payment: {
+            id: 'pay-1',
+            provider: 'stripe',
+            amount: FIT_PRICE,
+            currency: 'USD',
+            mode: 'embedded',
+            clientSecret: STRIPE_SECRET,
+            publishableKey: 'pk_test_e2e',
+            expiresAt: new Date(Date.now() + 1_800_000).toISOString(),
+          },
+        });
       // Payments → GET /v1/orders/:id and POST /v1/orders/:id/sync: the order.
       case `GET /orders/${ORDER_ID}`:
       case `POST /orders/${ORDER_ID}/sync`:

@@ -6,11 +6,11 @@ import { MEMBER_PAYMENT_PATH, mockCheckoutApi, STRIPE_SECRET } from './support/m
 // faked API whose shapes follow references/api-reference.md → Booking a consultation and
 // Payments; the payment goes through staging's test checkout page, as it does there.
 
-/** From the header to "Pay securely", with a time held and details filled in. */
+/** From the header to "Check and pay", with a time held and details filled in. */
 async function bookUntilPayment(page: Page) {
   await page.goto('/');
 
-  // Header → Choose (S1): the Fit Consultation is picked first.
+  // Header → Choose a consultation (BK·01): the Fit Consultation is picked first.
   await page.getByRole('link', { name: 'Book a Consultation' }).first().click();
   await expect(page).toHaveURL(/\/book(\?|$)/);
   await page
@@ -53,13 +53,15 @@ async function bookUntilPayment(page: Page) {
 test('a guest books a Fit Consultation and pays for it', async ({ page }) => {
   test.slow();
   await mockCheckoutApi(page);
-  await bookUntilPayment(page);
-
-  // Pay securely (13) → Stripe's card form → back to the app.
+  // Check and pay (BK·04) opens Stripe's card form by itself → back to the app.
   const checkout = page.waitForRequest(
     (request) => request.method() === 'POST' && request.url().endsWith('/v1/checkout'),
   );
-  await page.getByRole('button', { name: /^Pay \$149/ }).click();
+  await bookUntilPayment(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Check and pay' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Your booking' })).toContainText(
+    'Fit Consultation',
+  );
   const checkoutRequest = await checkout;
   expect(checkoutRequest.headers()['idempotency-key']).toBeTruthy();
   expect(checkoutRequest.postDataJSON()).toMatchObject({
@@ -88,7 +90,6 @@ test('a blocked card form says so, and works once it is let through', async ({ p
     isBlocked ? route.abort('blockedbyclient') : route.fallback(),
   );
   await bookUntilPayment(page);
-  await page.getByRole('button', { name: /^Pay \$149/ }).click();
 
   await expect(page.getByText("The card form didn't load")).toBeVisible();
   isBlocked = false;
@@ -102,11 +103,11 @@ test('a member can reload the payment page, pay and come back', async ({ page })
   test.slow();
   await mockCheckoutApi(page, { isMember: true });
   await page.goto(MEMBER_PAYMENT_PATH);
-  await expect(page.getByRole('button', { name: /^Pay \$149/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /^Pay with Stripe/ })).toBeVisible();
 
+  // The order is in the address bar: the reload carries on with it.
+  await expect(page).toHaveURL(/[?&]order=/);
   await page.reload();
-  await page.getByRole('button', { name: /^Pay \$149/ }).click();
-
   await page.getByRole('button', { name: /^Pay with Stripe/ }).click();
 
   await expect(page).toHaveURL(/\/book\/confirmed\?booking=/);

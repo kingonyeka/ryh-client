@@ -2,8 +2,13 @@ import { screen, waitFor } from '@testing-library/react';
 
 import { clearGuestSession, getGuestSession } from '@/features/checkout';
 import { ApiError } from '@/lib/api-client';
-import { getProducts, getQuote } from '@/features/checkout/api';
-import { TEST_PRODUCTS, TEST_QUOTE } from '@/features/checkout/test-data';
+import { createCheckout, getProducts, getQuote } from '@/features/checkout/api';
+import {
+  EMBEDDED_PAYMENT,
+  makeOrder,
+  TEST_PRODUCTS,
+  TEST_QUOTE,
+} from '@/features/checkout/test-data';
 import { renderWithClient } from '@/test/render';
 
 import { getBooking } from '../api';
@@ -25,6 +30,11 @@ jest.mock('@/features/checkout/api', () => ({
   payInstallment: jest.fn(),
 }));
 jest.mock('../api', () => ({ getBooking: jest.fn() }));
+jest.mock('@stripe/stripe-js/pure', () => ({ loadStripe: () => Promise.resolve(null) }));
+jest.mock('@stripe/react-stripe-js', () => ({
+  EmbeddedCheckoutProvider: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  EmbeddedCheckout: () => <p>Stripe card form</p>,
+}));
 
 // The care team's booking, held for 24 hours with the patient's details in
 // (references/api-reference.md → "Pay for a call the care team booked").
@@ -42,6 +52,9 @@ describe('StaffBookedPayment', () => {
     jest.mocked(getBooking).mockResolvedValue(STAFF_BOOKED);
     jest.mocked(getProducts).mockResolvedValue(TEST_PRODUCTS);
     jest.mocked(getQuote).mockResolvedValue(TEST_QUOTE);
+    jest
+      .mocked(createCheckout)
+      .mockResolvedValue({ order: makeOrder(), payment: EMBEDDED_PAYMENT });
   });
 
   it("keeps a guest's link token, takes it out of the address bar, then shows the call", async () => {
@@ -49,7 +62,7 @@ describe('StaffBookedPayment', () => {
 
     expect(
       await screen.findByText(
-        'Your care team booked this Fit Consultation with Dr. Dieter for you',
+        'Your care team booked this Fit Consultation with Dr. Dieter for you.',
       ),
     ).toBeInTheDocument();
     expect(getGuestSession().bookingToken).toBe('guest-booking-token');
@@ -59,8 +72,9 @@ describe('StaffBookedPayment', () => {
     expect(getBooking).toHaveBeenCalledWith(TEST_BOOKING_ID);
     // Held for a day: the countdown shows hours.
     expect(screen.getByText(/^Time held/)).toHaveTextContent(/Time held 23:5\d:\d\d/);
-    expect(await screen.findByRole('button', { name: /^Pay \$149/ })).toBeEnabled();
+    expect(await screen.findByText('Stripe card form')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Back/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Change/ })).not.toBeInTheDocument();
   });
 
   it('opens straight away for a member (no token)', async () => {
