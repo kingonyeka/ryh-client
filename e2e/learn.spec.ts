@@ -68,44 +68,56 @@ async function openLearn(page: Page, answers: HomeAnswers = ANSWERS) {
 test('a new member finds a course and watches its free previews', async ({ page }) => {
   await openLearn(page);
 
-  const list = page.getByRole('region', { name: 'Pick where to start' });
+  await expect(page.getByRole('tabpanel')).toContainText("You haven't started a course yet");
+  const list = page.getByRole('region', { name: 'Explore courses' });
   await list.getByRole('radio', { name: 'Short courses' }).check({ force: true });
   await expect(list.getByRole('heading', { level: 3 })).toHaveText([
     'Metabolic Masterclass',
     'Strength at Home',
   ]);
-  await list.getByRole('link', { name: 'Preview free: Strength at Home' }).click();
+  await list.getByRole('link', { name: 'View course: Strength at Home' }).click();
 
   await expect(page).toHaveURL('/learn/strength-at-home');
   await expect(page.getByRole('heading', { level: 1, name: 'Strength at Home' })).toBeVisible();
-  const video = page.getByTitle('1.1 Welcome: finding your why');
-  await expect(video).toHaveAttribute('src', /lesson-11$/);
-  await expect(page.getByRole('complementary')).toContainText('$49one-time');
+  await expect(page.getByRole('complementary')).toContainText('$49USD · one payment');
+  await expect(page.getByRole('complementary')).toContainText(
+    'Monthly payments are offered on courses of $400 and up.',
+  );
 
-  await page.getByRole('button', { name: 'Watch next free preview' }).click();
+  // The picture plays the first free preview here (BC·03).
+  await page.getByRole('button', { name: 'Play free preview · 1.1' }).click();
+  await expect(page).toHaveURL('/learn/strength-at-home?lesson=lesson-11');
+  await expect(page.getByTitle('1.1 Welcome: finding your why')).toHaveAttribute(
+    'src',
+    /lesson-11$/,
+  );
+
+  await page.getByRole('button', { name: 'Play preview: 1.2 Lesson 1.2' }).click();
   await expect(page).toHaveURL('/learn/strength-at-home?lesson=lesson-12');
   await expect(page.getByTitle('1.2 How metabolism works')).toBeVisible();
 
-  await page
-    .getByRole('navigation', { name: 'Breadcrumb' })
-    .getByRole('link', { name: 'Learn' })
-    .click();
+  await page.getByRole('link', { name: 'Back to Learn' }).click();
   await expect(page).toHaveURL('/learn');
 });
 
 test('a member carries on with their course from Learn', async ({ page }) => {
   await openLearn(page, { ...ANSWERS, '/courses/mine': COURSES_IN_PROGRESS });
 
-  const hero = page.getByRole('region', { name: '6.2 The 10-minute walk after meals' });
-  await expect(hero).toContainText('38% · 18 of 48 watched');
-  await hero.getByRole('link', { name: 'View course content' }).click();
-
-  await expect(page).toHaveURL('/learn/complete-metabolic-reset-course');
-  await expect(page.getByRole('complementary')).toContainText('You have this course');
-  await expect(page.getByRole('link', { name: 'Continue the course' })).toHaveAttribute(
-    'href',
-    '/learn/complete-metabolic-reset-course/lessons/lesson-12',
+  await expect(page.getByRole('region', { name: 'Your learning this week' })).toContainText(
+    '5-day streak',
   );
+  await expect(page.getByRole('tab', { name: 'In progress 1' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toContainText('38% · 18 of 48 lessons');
+  await expect(
+    panel.getByRole('link', { name: 'Continue Complete Metabolic Reset Course' }),
+  ).toHaveAttribute('href', '/learn/complete-metabolic-reset-course/lessons/lesson-62');
+
+  await page.getByRole('tab', { name: 'Completed 0' }).click();
+  await expect(panel).toContainText('Finish its last 30 lessons to earn your first certificate.');
 });
 
 test('a member watches a lesson, keeps a note and marks it watched', async ({ page }) => {
@@ -155,7 +167,10 @@ test('a member watches a lesson, keeps a note and marks it watched', async ({ pa
     return json({ positionSeconds: 0, completed: false, certificate: null });
   });
   await page.goto('/learn/complete-metabolic-reset-course');
-  await page.getByRole('link', { name: 'Continue the course' }).click();
+  await page
+    .getByRole('complementary')
+    .getByRole('link', { name: /^(Continue|Start) course$/ })
+    .click();
 
   await expect(page).toHaveURL('/learn/complete-metabolic-reset-course/lessons/lesson-12');
   await expect(
@@ -184,7 +199,7 @@ test('on a phone, Learn and a course page fit the screen', async ({ page }) => {
   await openLearn(page);
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 
-  await expect(page.getByRole('region', { name: 'Pick where to start' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Explore courses' })).toBeVisible();
   expect(await fits()).toBe(true);
   await page.goto('/learn/strength-at-home');
   await expect(page.getByRole('complementary')).toBeVisible();
@@ -301,15 +316,15 @@ test('a member buys a course and lands in it', async ({ page }) => {
   await mockCoursePurchase(page);
   await page.goto('/learn/strength-at-home');
 
-  await page.getByRole('link', { name: 'Unlock full course · $49' }).click();
-  await expect(page).toHaveURL('/learn/strength-at-home/unlock');
-  await expect(page.getByRole('region', { name: 'Your order' })).toContainText(
-    'Strength at Home · $49',
-  );
+  // Buy (BC·03) → Unlock your course (BC·05), Stripe's form opening by itself.
   const checkout = page.waitForRequest(
     (sent) => sent.method() === 'POST' && sent.url().endsWith('/v1/checkout'),
   );
-  await page.getByRole('button', { name: /^Pay \$49/ }).click();
+  await page.getByRole('link', { name: 'Buy for $49' }).click();
+  await expect(page).toHaveURL(/\/learn\/strength-at-home\/unlock/);
+  const summary = page.getByRole('region', { name: 'Order summary' });
+  await expect(summary).toContainText('Strength at Home');
+  await expect(summary).toContainText('Total today (USD)$49.00');
   expect((await checkout).postDataJSON()).toEqual({
     country: 'US',
     items: [{ productId: `id-${STRENGTH.slug}` }],
@@ -317,10 +332,15 @@ test('a member buys a course and lands in it', async ({ page }) => {
 
   await page.getByRole('button', { name: `Pay with Stripe pk_test_e2e ${STRIPE_SECRET}` }).click();
 
-  await expect(page).toHaveURL(`/learn/strength-at-home/unlocked?order=${ORDER_ID}`);
-  await expect(page.getByRole('heading', { level: 1, name: "You're in, Jane!" })).toBeVisible();
-  await expect(page.getByText('Payment received · $49')).toBeVisible();
-  await page.getByRole('link', { name: 'Start lesson 1.2' }).click();
+  // Back from Stripe → Your course is unlocked (BC·08).
+  await expect(page).toHaveURL(`/learn/strength-at-home/unlocked?order=${ORDER_ID}`, {
+    timeout: 15_000,
+  });
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Your course is unlocked' }),
+  ).toBeVisible();
+  await expect(page.getByText('$49.00 USD')).toBeVisible();
+  await page.getByRole('link', { name: 'Start learning' }).click();
   await expect(page).toHaveURL('/learn/strength-at-home/lessons/lesson-12');
   await expect(page.getByRole('heading', { level: 1, name: 'How metabolism works' })).toBeVisible();
 });
@@ -335,7 +355,10 @@ test('a member opens the certificate of a course they finished', async ({ page }
     '/certificates/cert-2': CERTIFICATE,
   });
 
-  await page.getByRole('link', { name: 'Certificate for Complete Metabolic Reset Course' }).click();
+  await page
+    .getByRole('region', { name: 'You finished Complete Metabolic Reset Course' })
+    .getByRole('link', { name: 'View certificate' })
+    .click();
 
   await expect(page).toHaveURL('/certificates/cert-2');
   await expect(page.getByRole('heading', { level: 1, name: 'Your certificate' })).toBeVisible();

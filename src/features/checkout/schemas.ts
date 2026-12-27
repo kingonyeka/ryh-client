@@ -46,6 +46,9 @@ export type Credit = z.infer<typeof creditListSchema>['credits'][number];
 
 // Checkout and orders (references/api-reference.md → Payments).
 
+/** A discount code taken off before credits. */
+const discountSchema = z.object({ code: z.string(), amount: z.number() });
+
 /** GET /checkout/quote: what will be charged, in the buyer's currency. */
 export const quoteSchema = z.object({
   currency: z.string(),
@@ -58,6 +61,8 @@ export const quoteSchema = z.object({
   ),
   subtotal: z.number(),
   credit: z.object({ available: z.number(), applied: z.number() }).nullish(),
+  /** A code from "Apply": "20% off", in cents off before credits. */
+  discount: discountSchema.extend({ label: z.string().nullish() }).nullish(),
   total: z.number(),
   dueToday: z.number(),
   installments: z.number().nullish(),
@@ -65,7 +70,10 @@ export const quoteSchema = z.object({
   schedule: z.array(z.object({ number: z.number(), amount: z.number() })).nullish(),
 });
 
-/** A payment to finish: Stripe's form on our page (`embedded`, the only kind the app opens). */
+/**
+ * A payment to finish: Stripe's form on our page (`embedded`, the only kind the app opens), or
+ * `none` when a code left nothing to pay (the order is paid already).
+ */
 export const paymentSchema = z.object({
   id: z.string(),
   provider: z.string(),
@@ -93,7 +101,10 @@ export const orderSchema = z.object({
   /** pending_payment, active, overdue, paid, cancelled or refunded */
   status: z.string(),
   currency: z.string(),
+  /** Before credits. */
+  subtotal: z.number().nullish(),
   total: z.number(),
+  discount: discountSchema.nullish(),
   /** Credits taken off the first payment; kept for this order until it's paid or cancelled. */
   creditApplied: z.number().nullish(),
   /** What has gone through so far (the first payment of a plan). */

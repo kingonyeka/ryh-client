@@ -12,6 +12,7 @@ const MESSAGES: Record<string, string> = {
     'Monthly payments are not available for this. Please go back and pay in full.',
   installment_out_of_order: 'An earlier payment is still due. Please pay that one first.',
   order_not_payable: 'This order was cancelled. Please pick a time again.',
+  price_changed: 'The price changed. Please check the summary and try again.',
 };
 
 /** Friendly words for a payment that couldn't start. Never the raw error. */
@@ -22,5 +23,23 @@ export function paymentErrorMessage(error: unknown) {
   return (
     MESSAGES[getErrorCode(error) ?? ''] ??
     "We couldn't start your payment. Please check your connection and try again."
+  );
+}
+
+const DISCOUNT_MESSAGES: Record<string, string> = {
+  discount_not_found: "We don't recognise that code. Please check it and try again.",
+  discount_not_started: "That code isn't active yet.",
+  discount_expired: 'That code has expired.',
+  discount_used_up: 'That code has been used up.',
+  discount_already_used: "You've already used that code.",
+  discount_new_patients_only: 'That code is for new patients only.',
+  discount_not_applicable: "That code can't be used on this.",
+};
+
+/** "Apply" said no: why, in friendly words. */
+export function discountErrorMessage(error: unknown) {
+  return (
+    DISCOUNT_MESSAGES[getErrorCode(error) ?? ''] ??
+    "We couldn't check that code. Please check your connection and try again."
   );
 }

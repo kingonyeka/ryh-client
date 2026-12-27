@@ -18,7 +18,7 @@ import {
   type StepState,
 } from '@/features/checkout';
 import { ENROLL_ROUTES } from '@/features/enrollment';
-import { courseHref } from '@/features/learning';
+import { courseHref, unlockedHref } from '@/features/learning';
 
 import { usePaymentProgress, type PaymentPhase } from '../hooks/usePaymentProgress';
 import { BOOKING_ROUTES, ORDER_PARAM, TYPE_PARAM } from '../links';
@@ -56,13 +56,22 @@ export function PaymentProcessingScreen() {
     return () => clearTimeout(timer);
   }, []);
 
+  // A course's first payment is followed on its own page (BC·07–09), in the course's frame.
+  const firstCoursePayment =
+    order.data && order.data.payments.length === 0 ? courseOf(order.data) : undefined;
   useEffect(() => {
-    if (!order.data) return;
+    if (!order.data || !firstCoursePayment) return;
+    const params = new URLSearchParams({ [ORDER_PARAM]: order.data.id });
+    router.replace(`${unlockedHref(firstCoursePayment)}?${params.toString()}`);
+  }, [firstCoursePayment, order.data, router]);
+
+  useEffect(() => {
+    if (!order.data || firstCoursePayment) return;
     if (phase !== 'confirmed' && phase !== 'declined') return;
     const outcome = phase === 'confirmed' ? 'paid' : 'declined';
     if (outcome === 'declined') countDecline(order.data.id);
     router.replace(pageAfterPayment(order.data, outcome) ?? orderHref(order.data.id));
-  }, [phase, order.data, router]);
+  }, [phase, order.data, router, firstCoursePayment]);
 
   const paidPage =
     phase === 'reserving' && order.data
