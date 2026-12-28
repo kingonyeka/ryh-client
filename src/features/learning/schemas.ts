@@ -147,7 +147,8 @@ export const myCoursesSchema = z.object({
       upNext: z
         .object({ id: z.string(), slug: z.string(), title: z.string(), lessonsLeft: z.number() })
         .nullable(),
-      rated: z.boolean(),
+      /** Older API versions leave it out: offer "Rate the course" rather than fail the page. */
+      rated: z.boolean().default(false),
     })
     .nullish(),
 });

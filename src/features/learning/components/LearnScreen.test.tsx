@@ -371,6 +371,14 @@ describe('LearnScreen', () => {
     });
   });
 
+  it('still shows a finished course when the API leaves out whether it was rated', async () => {
+    const { rated: _rated, ...justCompleted } = COURSE_COMPLETED.justCompleted!;
+    await renderLearn({ ...BASE, '/courses/mine': { ...COURSE_COMPLETED, justCompleted } });
+
+    expect(screen.queryByText("We couldn't load your courses")).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Rate the course' })).toBeVisible();
+  });
+
   it('lists what comes next after a finished course when one is going (LV·04)', async () => {
     await renderLearn({
       ...BASE,
