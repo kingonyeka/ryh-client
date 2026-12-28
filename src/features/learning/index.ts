@@ -7,7 +7,15 @@ export { LearnScreen } from './components/LearnScreen';
 export { LessonScreen } from './components/player/LessonScreen';
 export { UnlockedScreen } from './components/UnlockedScreen';
 export { UnlockScreen } from './components/UnlockScreen';
-export { courseHref, formatMinutes, lessonHref, unlockedHref, unlockHref } from './course-format';
+export { addNote, deleteNote, editNote, getNotes } from './api';
+export {
+  clock,
+  courseHref,
+  formatMinutes,
+  lessonHref,
+  unlockedHref,
+  unlockHref,
+} from './course-format';
 export { coursePrice } from './course-price';
 export { featuredCourse } from './learn-view';
 export {
@@ -22,10 +30,12 @@ export {
 } from './learn-links';
 export {
   useCertificates,
+  useCourse,
   useCourses,
   useDownloadCertificate,
   useMyCourses,
 } from './hooks/useLearning';
-export type { Certificate, ContinueLesson, MyCourses } from './schemas';
+export { courseNotesKey } from './hooks/useLessonWork';
+export type { Certificate, ContinueLesson, MyCourses, Note } from './schemas';
 export { LessonVideo } from './components/player/LessonVideo';
 export { useVimeoPlayer, type PlayerControl } from './hooks/useVimeoPlayer';

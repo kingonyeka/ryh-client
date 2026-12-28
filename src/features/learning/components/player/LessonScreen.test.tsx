@@ -187,6 +187,14 @@ describe('LessonScreen', () => {
     answer();
   });
 
+  it("opens the video at a note's moment instead of where they left off", async () => {
+    answer();
+    renderWithClient(<LessonScreen slug={SLUG} lessonId="lesson-12" startAt={42} />);
+
+    const video = await screen.findByTitle(/The 10-minute walk after meals$/);
+    expect(video).toHaveAttribute('src', expect.stringMatching(/^[^#]+#t=42s$/));
+  });
+
   it('plays the lesson with where they are in the course (L·A5)', async () => {
     await renderLesson();
 
@@ -403,7 +411,7 @@ describe('LessonScreen', () => {
     await user.click(screen.getByRole('button', { name: 'All lessons · 2' }));
     expect(screen.getByRole('link', { name: 'Open the lesson at 0:42' })).toHaveAttribute(
       'href',
-      `/learn/${SLUG}/lessons/lesson-11`,
+      `/learn/${SLUG}/lessons/lesson-11?t=42`,
     );
     await user.click(screen.getByRole('button', { name: 'Download notes' }));
     await waitFor(() => expect(saveFile).toHaveBeenCalledWith(expect.any(Blob), 'notes.txt'));

@@ -175,6 +175,17 @@ describe('ClassEnded', () => {
 });
 
 describe('ReplayScreen', () => {
+  it("opens at a note's moment instead of where they left off", async () => {
+    answerWith({ ...MEMBER, 'POST /coaching/sessions/ses-2/replay': makeReplayPlay() });
+    renderWithClient(<ReplayScreen sessionId="ses-2" startAt={125} />);
+
+    expect(await screen.findByTitle('Week 2 · Blood sugar basics')).toHaveAttribute(
+      'src',
+      'https://player.vimeo.com/video/900002?h=abc#t=125s',
+    );
+    expect(screen.getByText(/58 min · Starting at 2:05 ·/)).toBeVisible();
+  });
+
   it('plays from where they left off, with the slides and a searchable transcript', async () => {
     const user = userEvent.setup();
     answerWith({

@@ -1,5 +1,6 @@
 import { CalendarIcon, PlayCircleIcon } from '@/components/ui/icons';
 import { listPrice } from '@/features/checkout';
+import { HomeNotesCard } from '@/features/notes';
 
 import { PORTAL_ACTIONS } from '../../constants';
 import { AssessmentHero } from '../AssessmentHero';
@@ -45,6 +46,7 @@ export function NewMemberHome() {
           target="courses-card"
         />
       </div>
+      <HomeNotesCard isNewMember className="mt-7" />
       <HelpBar />
     </>
   );

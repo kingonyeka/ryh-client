@@ -8,6 +8,7 @@ const PAGE_NAMES: readonly [prefix: string, name: string][] = [
   ['/home', 'Home'],
   ['/consultations', 'Consultations'],
   ['/calendar', 'My calendar'],
+  ['/notes', 'My notes'],
   ['/reports', 'My reports'],
   ['/messages', 'Messages'],
   ['/certificates', 'Certificate'],

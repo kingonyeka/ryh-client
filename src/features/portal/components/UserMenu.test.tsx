@@ -54,6 +54,7 @@ describe('UserMenu', () => {
     const profile = screen.getByRole('menuitem', { name: 'Profile & Settings' });
     expect(profile).toHaveAttribute('href', '/profile');
     expect(profile).toHaveFocus();
+    expect(screen.getByRole('menuitem', { name: 'My notes' })).toHaveAttribute('href', '/notes');
     expect(screen.getByRole('menuitem', { name: 'My Calendar' })).toHaveAttribute(
       'href',
       '/calendar',
@@ -75,6 +76,8 @@ describe('UserMenu', () => {
     const logOut = screen.getByRole('menuitem', { name: 'Logout' });
     expect(profile).toHaveFocus();
 
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: 'My notes' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');
     expect(screen.getByRole('menuitem', { name: 'My Calendar' })).toHaveFocus();
     await user.keyboard('{ArrowDown}');

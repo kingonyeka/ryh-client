@@ -7,6 +7,12 @@ import { cn } from '@/lib/utils';
 import { Dialog } from './Dialog';
 import { CloseIcon } from './icons';
 
+/** The panel's place and its slide from the edge, for a Dialog with its own layout. */
+export const DRAWER_CLASSES = cn(
+  'md:my-0 md:mr-0 md:h-full md:max-w-140 md:rounded-none',
+  'motion-safe:transition-transform motion-safe:duration-300 motion-safe:open:starting:translate-y-full md:motion-safe:open:starting:translate-x-full md:motion-safe:open:starting:translate-y-0',
+);
+
 type DrawerProps = {
   isOpen: boolean;
   /** Esc, a click outside, or the close button. */
@@ -40,12 +46,7 @@ export function Drawer({
       isOpen={isOpen}
       onClose={onClose}
       labelledBy={titleId}
-      className={cn(
-        'md:my-0 md:mr-0 md:h-full md:max-w-140 md:rounded-none',
-        // Slides in from its edge.
-        'motion-safe:transition-transform motion-safe:duration-300 motion-safe:open:starting:translate-y-full md:motion-safe:open:starting:translate-x-full md:motion-safe:open:starting:translate-y-0',
-        className,
-      )}
+      className={cn(DRAWER_CLASSES, className)}
     >
       <div className="flex min-h-full flex-col p-6 text-left md:p-8">
         <div className="flex items-start justify-between gap-4">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -8,6 +8,11 @@ type DialogProps = {
   isOpen: boolean;
   /** Esc, a click on the backdrop, or the caller's own close button. */
   onClose: () => void;
+  /**
+   * Takes over Esc and the backdrop click, e.g. to ask about unsaved text first: the dialog stays
+   * open until `isOpen` is false.
+   */
+  onCloseRequest?: () => void;
   /** Id of the dialog's heading. */
   labelledBy: string;
   className?: string;
@@ -19,7 +24,14 @@ type DialogProps = {
  * returns focus when it closes. Centred from `md`; a bottom sheet on small screens. The content
  * mounts only while open, so each opening starts fresh.
  */
-export function Dialog({ isOpen, onClose, labelledBy, className, children }: DialogProps) {
+export function Dialog({
+  isOpen,
+  onClose,
+  onCloseRequest,
+  labelledBy,
+  className,
+  children,
+}: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -32,7 +44,14 @@ export function Dialog({ isOpen, onClose, labelledBy, className, children }: Dia
 
   // The content fills the dialog, so a click that lands on the dialog itself is on the backdrop.
   function handleClick(event: MouseEvent<HTMLDialogElement>) {
-    if (event.target === event.currentTarget) onClose();
+    if (event.target === event.currentTarget) (onCloseRequest ?? onClose)();
+  }
+
+  // Esc. A file input's own "cancel" bubbles up here too, so only the dialog's counts.
+  function handleCancel(event: SyntheticEvent<HTMLDialogElement>) {
+    if (!onCloseRequest || event.target !== event.currentTarget) return;
+    event.preventDefault();
+    onCloseRequest();
   }
 
   return (
@@ -40,6 +59,7 @@ export function Dialog({ isOpen, onClose, labelledBy, className, children }: Dia
       ref={dialogRef}
       aria-labelledby={labelledBy}
       onClose={onClose}
+      onCancel={handleCancel}
       onClick={handleClick}
       className={cn(
         // Opened from a button row that doesn't wrap, it would otherwise inherit that.

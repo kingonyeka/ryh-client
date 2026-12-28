@@ -7,6 +7,7 @@ import {
   CalendarIcon,
   ChevronDownIcon,
   CompassIcon,
+  DocumentIcon,
   GearIcon,
   LogOutIcon,
   ScaleIcon,
@@ -30,8 +31,8 @@ const ITEM_CLASSES = cn(
 
 /**
  * "Tolu ▾" in the portal header (P2·45, Frame 18): a menu button (WAI-ARIA pattern) with Profile &
- * Settings, My Calendar, My weight journey, Help & tour and Logout. Esc or a click outside closes it; the arrow keys move between
- * items.
+ * Settings, My notes (MN·08), My Calendar, My weight journey, Help & tour and Logout. Esc or a
+ * click outside closes it; the arrow keys move between items.
  */
 export function UserMenu({ account }: { account: Account }) {
   const { isOpen, close, buttonRef, menuRef, buttonProps, menuProps } = useMenu();
@@ -70,6 +71,16 @@ export function UserMenu({ account }: { account: Account }) {
           >
             <GearIcon className="size-5" />
             Profile &amp; Settings
+          </Link>
+          <Link
+            href={PORTAL_ACTIONS.notes}
+            role="menuitem"
+            tabIndex={-1}
+            onClick={close}
+            className={cn(ITEM_CLASSES, 'text-foreground')}
+          >
+            <DocumentIcon className="size-5" />
+            My notes
           </Link>
           <Link
             href={PORTAL_ACTIONS.calendar}

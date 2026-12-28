@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { ClockIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/ToastProvider';
 import { cn } from '@/lib/utils';
+import { hrefAt } from '@/lib/video-start';
 
 import { clock, lessonHref } from '../../course-format';
 import { useLessonDownloads, useNoteChanges, useNotes } from '../../hooks/useLessonWork';
@@ -55,7 +56,7 @@ export function NotesTab({ slug, lessonId, control }: NotesTabProps) {
     const atSeconds = note.atSeconds;
     return note.lessonId === lessonId && control
       ? { label, onSeek: () => control.seek(atSeconds) }
-      : { label, href: lessonHref(slug, note.lessonId) };
+      : { label, href: hrefAt(lessonHref(slug, note.lessonId), atSeconds) };
   }
 
   return (
