@@ -162,3 +162,20 @@ for (const [link, destination] of [
     await expect(page).toHaveURL(destination);
   });
 }
+
+// Member pages: only where the link points, without following it to the login page.
+for (const [link, destination] of [
+  ['/plan', '/home#today'],
+  ['/weight', '/progress/weight'],
+  ['/settings/security', '/profile/security'],
+  ['/assessments/asm-1', '/reports/assessment'],
+  ['/coaching/schedule', '/learn/coaching/schedule'],
+  ['/coaching/classes/ses-3', '/learn/coaching/classes/ses-3'],
+  ['/coaching/assignments/3', '/learn/coaching/assignments/3'],
+] as const) {
+  test(`the notification link ${link} points to ${destination}`, async ({ request }) => {
+    const response = await request.get(link, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toBe(destination);
+  });
+}

@@ -36,6 +36,8 @@ const TEST_ROOM = {
   expiresAt: '2027-01-27T02:30:00.000Z',
 };
 
+const mockGetUserMedia = jest.fn();
+
 type Answers = Record<string, unknown>;
 
 const MEMBER: Answers = {
@@ -65,6 +67,11 @@ describe('ClassScreen', () => {
     mockApi.mockReset();
     mockPush.mockReset();
     mockReplace.mockReset();
+    mockGetUserMedia.mockReset().mockRejectedValue(new DOMException('None', 'NotFoundError'));
+    Object.defineProperty(navigator, 'mediaDevices', {
+      configurable: true,
+      value: { getUserMedia: mockGetUserMedia, enumerateDevices: async () => [] },
+    });
     jest.mocked(getCurrentAccount).mockResolvedValue(TEST_ACCOUNT);
   });
 
@@ -216,6 +223,7 @@ describe('ClassScreen', () => {
     });
 
     expect(screen.getByText(/Starts in 2h · join opens at/)).toBeVisible();
+    expect(mockGetUserMedia).toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /Join opens at/ })).toBeDisabled();
   });
 
@@ -243,6 +251,7 @@ describe('ClassScreen', () => {
       }),
     });
     expect(screen.getByText('This class has ended')).toBeVisible();
+    expect(mockGetUserMedia).not.toHaveBeenCalled();
     expect(screen.getByRole('link', { name: 'Watch the replay' })).toHaveAttribute(
       'href',
       '/learn/coaching/replays/ses-3',
