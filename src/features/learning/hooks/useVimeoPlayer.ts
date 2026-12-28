@@ -13,13 +13,14 @@ export type PlayerEvents = {
 /**
  * Connects to Vimeo's player in an iframe the page renders (@vimeo/player, approved 2026-12-18).
  * The library loads only here, in the browser. `time` is the whole second it's at, for the notes'
- * timestamps and the transcript's current line; `seek` jumps there and plays.
+ * timestamps and the transcript's current line (`startAt` until it plays); `seek` jumps there and
+ * plays.
  */
-export function useVimeoPlayer(events: PlayerEvents = {}) {
+export function useVimeoPlayer(events: PlayerEvents = {}, startAt = 0) {
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const player = useRef<Player | null>(null);
   const latest = useRef(events);
-  const [time, setTime] = useState(0);
+  const [time, setTime] = useState(startAt);
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {

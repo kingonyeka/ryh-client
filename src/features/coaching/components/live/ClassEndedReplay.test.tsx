@@ -240,6 +240,54 @@ describe('ReplayScreen', () => {
     );
   });
 
+  it('saves a note at the moment of the recording, and plays from one', async () => {
+    const user = userEvent.setup();
+    answerWith({
+      ...MEMBER,
+      'POST /coaching/sessions/ses-2/replay': makeReplayPlay(),
+      'GET /coaching/notes': {
+        classes: [
+          {
+            sessionId: 'ses-2',
+            week: 2,
+            title: 'Blood sugar basics',
+            startsAt: '2027-01-20T00:00:00.000Z',
+            replayReady: true,
+            notes: [
+              {
+                id: 'k-1',
+                at: 125,
+                atLabel: '2:05',
+                body: 'Fruit with protein.',
+                createdAt: '2027-01-21T00:00:00.000Z',
+                updatedAt: '2027-01-21T00:00:00.000Z',
+              },
+            ],
+          },
+        ],
+      },
+      'POST /coaching/sessions/ses-2/notes': {},
+    });
+    renderWithClient(<ReplayScreen sessionId="ses-2" />);
+
+    const notes = within(await screen.findByRole('region', { name: 'Notes' }));
+    // Not played yet: the moment the recording opens at.
+    expect(notes.getByText('40:00')).toBeVisible();
+    await waitFor(() => expect(mockPlayers).toHaveLength(1));
+    act(() => mockPlayers[0]!.emit('timeupdate', 2416.4));
+    await user.type(notes.getByRole('textbox', { name: 'Add a note' }), 'Walk');
+    await user.click(notes.getByRole('button', { name: 'Save note' }));
+    await waitFor(() =>
+      expect(mockApi).toHaveBeenCalledWith('/coaching/sessions/ses-2/notes', {
+        method: 'POST',
+        body: { body: 'Walk', at: 2416 },
+      }),
+    );
+
+    await user.click(await notes.findByRole('button', { name: 'Play from 2:05' }));
+    expect(mockPlayers[0]).toHaveProperty('setCurrentTime.mock.calls', [[125]]);
+  });
+
   it('says when there is no transcript', async () => {
     answerWith({
       ...MEMBER,

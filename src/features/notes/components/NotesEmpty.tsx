@@ -7,8 +7,6 @@ import { LEARN_HREFS, lessonHref, useMyCourses } from '@/features/learning';
 
 import { SourceTile } from './SourceTile';
 
-// Notes during a call or a class come with the next slice (references/notes/plan.md), so the
-// tips say what works today.
 const TIPS = [
   {
     source: 'courses',
@@ -17,13 +15,13 @@ const TIPS = [
   },
   {
     source: 'consultations',
-    title: 'About a consultation',
-    text: 'Click New note and choose the call. Add one before it or after it ends.',
+    title: 'In a consultation',
+    text: 'Open Notes during the call, or add one after it ends.',
   },
   {
     source: 'classes',
-    title: 'About a coaching class',
-    text: 'Click New note and choose the class the note is about.',
+    title: 'In a coaching class',
+    text: 'Add notes live, or while you watch the recording.',
   },
 ] as const;
 

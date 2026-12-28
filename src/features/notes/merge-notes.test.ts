@@ -46,10 +46,12 @@ describe('mergeNotes', () => {
 
     expect(moment('c-1')).toEqual({
       label: '0:42',
+      seconds: 42,
       href: `/learn/${NOTES_COURSE}/lessons/lesson-62?t=42`,
     });
     expect(moment('k-1')).toEqual({
       label: '34:10',
+      seconds: 2050,
       href: '/learn/coaching/replays/ses-6?t=2050',
     });
     expect(moment('c-4')).toBeUndefined();

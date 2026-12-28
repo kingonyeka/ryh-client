@@ -101,7 +101,7 @@ describe('ClassScreen', () => {
     ).toBeVisible();
     expect(screen.getByText('1 in class')).toBeVisible();
 
-    const panel = screen.getByRole('region', { name: 'Class chat and people' });
+    const panel = screen.getByRole('region', { name: 'Class chat, people and notes' });
     await user.type(
       within(panel).getByRole('textbox', { name: 'Message everyone' }),
       'Hello all{Enter}',
@@ -122,13 +122,59 @@ describe('ClassScreen', () => {
       'Jane (you)',
     );
     await user.click(screen.getByRole('button', { name: 'Chat' }));
-    expect(screen.queryByRole('region', { name: 'Class chat and people' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('region', { name: 'Class chat, people and notes' }),
+    ).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Captions' }));
     await user.click(screen.getByRole('button', { name: 'Unmute' }));
 
     await user.click(screen.getByRole('button', { name: 'Leave class' }));
     await waitFor(() =>
       expect(mockPush).toHaveBeenCalledWith('/learn/coaching/classes/ses-3/ended'),
+    );
+  });
+
+  it('takes private notes during the class, apart from the chat', async () => {
+    const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
+    await renderClass({
+      'GET /coaching/sessions/ses-3': makeClassLobby(in6Minutes),
+      'POST /coaching/sessions/ses-3/join': TEST_ROOM,
+      'GET /coaching/notes': { classes: [] },
+      'POST /coaching/sessions/ses-3/notes': {},
+    });
+    await user.click(screen.getByRole('button', { name: 'Join class' }));
+    await screen.findByText(/Test room:/);
+
+    const notesTool = screen.getByRole('button', { name: 'Notes' });
+    const chatTool = screen.getByRole('button', { name: 'Chat' });
+    await user.type(screen.getByRole('textbox', { name: 'Message everyone' }), 'Hi');
+    await user.click(notesTool);
+    expect(notesTool).toHaveAttribute('aria-pressed', 'true');
+    expect(chatTool).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('tab', { name: 'Notes' })).toHaveAttribute('aria-selected', 'true');
+    expect(await screen.findByText(/No notes yet/)).toBeVisible();
+    // The message box is gone, so a note can't be sent to everyone.
+    expect(screen.queryByRole('textbox', { name: 'Message everyone' })).not.toBeInTheDocument();
+    await user.type(screen.getByRole('textbox', { name: 'Add a note' }), 'Eat');
+
+    await user.click(chatTool);
+    expect(screen.queryByRole('textbox', { name: 'Add a note' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Message everyone' })).toHaveValue('Hi');
+    await user.click(notesTool);
+    await user.click(notesTool);
+    expect(screen.queryByRole('region', { name: /Class chat/ })).not.toBeInTheDocument();
+    await user.click(notesTool);
+
+    await user.type(screen.getByRole('textbox', { name: 'Add a note' }), ' by 8');
+    await user.click(screen.getByRole('button', { name: 'Save note' }));
+    await waitFor(() =>
+      expect(mockApi).toHaveBeenCalledWith('/coaching/sessions/ses-3/notes', {
+        method: 'POST',
+        body: { body: 'Eat by 8' },
+      }),
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('textbox', { name: 'Add a note' })).toHaveValue(''),
     );
   });
 

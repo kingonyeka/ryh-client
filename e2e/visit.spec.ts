@@ -2,9 +2,11 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { consultationAnswers, NEXT_ID } from '../src/features/consultations/test-answers';
 import { makeMemberBooking } from '../src/features/consultations/test-data';
+import { notesStore } from '../src/features/notes/test-data';
 import type { VisitRoom } from '../src/features/visit/schemas';
 import { logIn } from './support/log-in';
 import { mockIdentityApi } from './support/mock-identity-api';
+import { mockNotesApi } from './support/mock-notes-api';
 import { mockPortalApi } from './support/mock-portal-api';
 import { mockVisit } from './support/mock-visit';
 
@@ -34,6 +36,10 @@ async function open(page: Page, room?: Partial<VisitRoom>) {
     '/bookings': { upcoming: [soon], past: [] },
     [`/bookings/${NEXT_ID}`]: soon,
   });
+  const notes = notesStore(new Date());
+  const [consultation] = notes.mine.consultations;
+  if (consultation) Object.assign(consultation, { bookingId: NEXT_ID, notes: [] });
+  await mockNotesApi(page, notes);
   const visit = await mockVisit(page, NEXT_ID, room);
   await page.goto('/login');
   await logIn(page);
@@ -70,6 +76,12 @@ test('a member goes from home through the waiting room to the call, and leaves',
   await page.getByRole('button', { name: 'Answer', exact: true }).click();
   await page.getByRole('button', { name: '4', exact: true }).click();
   await expect(page.getByText('You answered: 4')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  const notes = page.getByRole('complementary', { name: 'Notes' });
+  await notes.getByRole('textbox', { name: 'Add a note' }).fill('Coffee is fine before noon.');
+  await notes.getByRole('button', { name: 'Save note' }).click();
+  await expect(notes.getByRole('list', { name: 'Your notes' })).toContainText('Coffee is fine');
 
   await page.getByRole('button', { name: 'Leave', exact: true }).click();
   await page.getByRole('button', { name: 'Leave call' }).click();

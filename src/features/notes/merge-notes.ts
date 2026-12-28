@@ -14,6 +14,7 @@ const PERSONAL_GROUP = 'personal';
 const HOME_NOTES = 3;
 
 export const consultationGroupId = (bookingId: string) => `consultation-${bookingId}`;
+export const classGroupId = (sessionId: string) => `class-${sessionId}`;
 
 /** "Week 6: Sleep and stress"; the welcome call (week 0) has only its title. */
 export const classPlace = (session: { week: number; title: string }) =>
@@ -39,7 +40,7 @@ function courseGroup(slug: string, title: string, notes: readonly CourseNote[]):
         slug,
         pageHref: href,
         ...(seconds !== undefined && {
-          moment: { label: note.at ?? clock(seconds), href: hrefAt(href, seconds) },
+          moment: { label: note.at ?? clock(seconds), seconds, href: hrefAt(href, seconds) },
         }),
       };
     }),
@@ -77,7 +78,7 @@ function consultationGroup(visit: MyNotes['consultations'][number]): NoteGroup {
 }
 
 function classGroup(session: ClassNotes['classes'][number]): NoteGroup {
-  const id = `class-${session.sessionId}`;
+  const id = classGroupId(session.sessionId);
   const place = classPlace(session);
   const href = session.replayReady ? replayHref(session.sessionId) : undefined;
   return {
@@ -100,7 +101,11 @@ function classGroup(session: ClassNotes['classes'][number]): NoteGroup {
       // Without a recording there's no moment to go to yet.
       ...(href &&
         note.at !== null && {
-          moment: { label: note.atLabel ?? clock(note.at), href: hrefAt(href, note.at) },
+          moment: {
+            label: note.atLabel ?? clock(note.at),
+            seconds: note.at,
+            href: hrefAt(href, note.at),
+          },
         }),
     })),
   };

@@ -11,6 +11,7 @@ import { SearchField } from '@/components/ui/SearchField';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import type { ReplayPlay } from '@/features/enrollment';
 import { clock, LessonVideo, useVimeoPlayer } from '@/features/learning';
+import { SessionNotes } from '@/features/notes';
 import { getErrorCode } from '@/lib/api-client';
 import { formatDate } from '@/lib/dates';
 import { videoUrlAt } from '@/lib/video-start';
@@ -79,10 +80,10 @@ function Transcript({ sessionId }: { sessionId: string }) {
 
 function ReplayView({ replay, startAt }: { replay: ReplayPlay; startAt?: number }) {
   const progress = useReplayProgress(replay.sessionId);
-  const control = useVimeoPlayer(progress);
   // Where they left off when the page opened, or the moment of the note they came from.
   const [savedSeconds] = useState(replay.positionSeconds);
   const seconds = startAt ?? savedSeconds;
+  const control = useVimeoPlayer(progress, seconds);
   const embedUrl = seconds > 0 ? videoUrlAt(replay.playerUrl, seconds) : replay.playerUrl;
   const name = replay.week === 0 ? replay.title : `Week ${replay.week} · ${replay.title}`;
   const slides = replay.slides;
@@ -111,6 +112,12 @@ function ReplayView({ replay, startAt }: { replay: ReplayPlay; startAt?: number 
         </p>
       </div>
       <div className="flex min-w-0 flex-col gap-6">
+        <Card labelledBy="replay-notes-title">
+          <h2 id="replay-notes-title" className="mb-4 text-title text-heading">
+            Notes
+          </h2>
+          <SessionNotes target={{ kind: 'class', sessionId: replay.sessionId }} video={control} />
+        </Card>
         {slides && (
           <Card labelledBy="replay-slides-title">
             <h2 id="replay-slides-title" className="text-title text-heading">

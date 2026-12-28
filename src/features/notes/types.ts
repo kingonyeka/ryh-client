@@ -13,7 +13,7 @@ export type MyNote = {
   /** The lesson, consultation or class, in a few words. */
   place: string;
   /** The moment in a video that can be opened there now. */
-  moment?: { label: string; href: string };
+  moment?: { label: string; seconds: number; href: string };
   /** Consultation notes: when it was written. */
   when?: 'before' | 'during' | 'after';
   /** The day of the class it's about. */
@@ -45,7 +45,11 @@ export type NoteOrder = 'newest' | 'oldest';
 export type NoteTarget =
   | { kind: 'lesson'; slug: string; lessonId: string }
   | { kind: 'consultation'; bookingId: string }
-  | { kind: 'class'; sessionId: string }
+  /** `at`: seconds into the recording. */
+  | { kind: 'class'; sessionId: string; at?: number }
   | { kind: 'personal' };
 
 export type NoteKind = NoteTarget['kind'];
+
+/** What notes can be written during: a consultation, or a class and its recording. */
+export type SessionTarget = Extract<NoteTarget, { kind: 'consultation' | 'class' }>;

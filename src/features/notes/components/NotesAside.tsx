@@ -41,7 +41,7 @@ function NextConsultation({ groups, now, onShowGroup }: Omit<NotesAsideProps, 'c
         {formatDay(next.startsAt)} · {formatTime(next.startsAt)}
       </h2>
       <p className="mt-1 text-caption text-muted">
-        Look over your notes from last time before the call.
+        Look over your notes from last time before the call. You can write new ones during it.
       </p>
       <Button
         variant="secondary"
@@ -95,8 +95,8 @@ export function NotesAside({ groups, counts, now, onShowGroup }: NotesAsideProps
           Go back to the exact moment
         </h2>
         <p className="mt-1 text-caption text-on-brand-muted">
-          Lesson notes save the time in the video. Click the time on a note and the video opens
-          right there.
+          Lesson and class notes save the time in the video. Click the time on a note and the video
+          opens right there.
         </p>
       </section>
       <NextConsultation groups={groups} now={now} onShowGroup={onShowGroup} />

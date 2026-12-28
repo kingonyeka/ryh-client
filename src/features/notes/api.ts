@@ -30,10 +30,11 @@ export async function getClassNotes() {
   return classNotesSchema.parse(await api<unknown>('/coaching/notes'));
 }
 
-export async function addClassNote(sessionId: string, body: string) {
+/** `at`: seconds into the recording, for notes written while watching it. */
+export async function addClassNote(sessionId: string, note: { body: string; at?: number }) {
   await api<unknown>(`/coaching/sessions/${encodeURIComponent(sessionId)}/notes`, {
     method: 'POST',
-    body: { body },
+    body: note,
   });
 }
 

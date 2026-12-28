@@ -38,4 +38,6 @@ export {
 export { courseNotesKey } from './hooks/useLessonWork';
 export type { Certificate, ContinueLesson, MyCourses, Note } from './schemas';
 export { LessonVideo } from './components/player/LessonVideo';
+export { NoteBox } from './components/player/NoteBox';
+export { NoteRow } from './components/player/NoteRow';
 export { useVimeoPlayer, type PlayerControl } from './hooks/useVimeoPlayer';

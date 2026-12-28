@@ -25,7 +25,10 @@ function create(target: NoteTarget, body: string): Promise<unknown> {
     case 'consultation':
       return addMyNote({ body, bookingId: target.bookingId });
     case 'class':
-      return addClassNote(target.sessionId, body);
+      return addClassNote(target.sessionId, {
+        body,
+        ...(target.at !== undefined && { at: target.at }),
+      });
     case 'personal':
       return addMyNote({ body });
   }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { ChevronDownIcon, SendIcon } from '@/components/ui/icons';
+import { SessionNotes } from '@/features/notes';
 import { formatClock } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 
@@ -12,9 +13,14 @@ const CHAT_MAX = 500;
 const ORDINALS = ['1st', '2nd', '3rd'];
 const ordinal = (n: number) => ORDINALS[n - 1] ?? `${n}th`;
 
-type Tab = 'chat' | 'people';
+export type ClassTab = 'chat' | 'people' | 'notes';
 
 type ClassPanelProps = {
+  sessionId: string;
+  tab: ClassTab;
+  onTab: (tab: ClassTab) => void;
+  /** Closing it only hides it, so a half-written note or message is kept. */
+  isOpen: boolean;
   messages: readonly ChatMessage[];
   people: readonly Classmate[];
   onSend: (text: string) => void;
@@ -88,30 +94,45 @@ function People({ people }: { people: readonly Classmate[] }) {
   );
 }
 
-/** MT·06's white panel: Chat and People, your place in the queue, and the message box. */
-export function ClassPanel({ messages, people, onSend, onLowerHand, className }: ClassPanelProps) {
-  const [tab, setTab] = useState<Tab>('chat');
+/** MT·06's white panel: Chat, People and your notes, your place in the queue, and the message box. */
+export function ClassPanel({
+  sessionId,
+  tab,
+  onTab,
+  isOpen,
+  messages,
+  people,
+  onSend,
+  onLowerHand,
+  className,
+}: ClassPanelProps) {
   const [text, setText] = useState('');
   const queue = handOrder(people);
   const place = queue.findIndex((person) => person.isYou) + 1;
-  const tabs: { id: Tab; label: string }[] = [
+  const tabs: { id: ClassTab; label: string }[] = [
     { id: 'chat', label: 'Chat' },
     { id: 'people', label: `People · ${people.length}` },
+    { id: 'notes', label: 'Notes' },
   ];
 
   return (
     <section
-      aria-label="Class chat and people"
+      aria-label="Class chat, people and notes"
+      hidden={!isOpen}
       className={cn('flex min-h-0 flex-col rounded-lg bg-background', className)}
     >
-      <div role="tablist" aria-label="Chat or people" className="flex border-b border-border px-4">
+      <div
+        role="tablist"
+        aria-label="Chat, people or notes"
+        className="flex border-b border-border px-4"
+      >
         {tabs.map(({ id, label }) => (
           <button
             key={id}
             type="button"
             role="tab"
             aria-selected={tab === id}
-            onClick={() => setTab(id)}
+            onClick={() => onTab(id)}
             className={cn(
               'h-12 flex-1 press border-b-2 text-body-sm',
               tab === id
@@ -124,7 +145,11 @@ export function ClassPanel({ messages, people, onSend, onLowerHand, className }:
         ))}
       </div>
       <div role="tabpanel" className="min-h-0 flex-1 overflow-y-auto">
-        {tab === 'chat' ? <Chat messages={messages} /> : <People people={people} />}
+        {isOpen && tab === 'chat' && <Chat messages={messages} />}
+        {tab === 'people' && <People people={people} />}
+        <div hidden={tab !== 'notes'} className="p-4">
+          <SessionNotes target={{ kind: 'class', sessionId }} isShown={isOpen && tab === 'notes'} />
+        </div>
       </div>
       {place > 0 && (
         <p className="flex items-center justify-between gap-3 bg-warning-subtle px-4 py-3 text-caption text-warning-strong">
@@ -138,6 +163,8 @@ export function ClassPanel({ messages, people, onSend, onLowerHand, className }:
         </p>
       )}
       <form
+        // Not under the notes: a private note mustn't end up in the class chat.
+        hidden={tab === 'notes'}
         className="flex gap-2 border-t border-border p-3"
         onSubmit={(event) => {
           event.preventDefault();
