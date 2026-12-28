@@ -38,7 +38,7 @@ export function ExploreSection({ id, courses, priceOf, empty }: ExploreSectionPr
           </h2>
         </div>
         {courses.length > 1 && (
-          <div className="max-w-full overflow-x-auto">
+          <div className="scrollbar-none max-w-full overflow-x-auto">
             <SegmentedControl
               name={`${titleId}-kind`}
               labelledBy={titleId}

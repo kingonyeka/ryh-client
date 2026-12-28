@@ -35,7 +35,7 @@ export function CategoryChips({ counts, current, className }: CategoryChipsProps
 
   return (
     <nav aria-label={BLOG_HERO.categoriesLabel} className={className}>
-      <ul className="-mx-6 flex gap-2 overflow-x-auto px-6 py-1 md:mx-0 md:flex-wrap md:justify-center md:px-0">
+      <ul className="-mx-6 scrollbar-none flex gap-2 overflow-x-auto px-6 py-1 md:mx-0 md:flex-wrap md:justify-center md:px-0">
         {chips.map((chip) => (
           <li key={chip.label} className="shrink-0">
             <Link

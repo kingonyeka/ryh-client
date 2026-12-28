@@ -42,7 +42,7 @@ export function NotesToolbar({
         role="group"
         aria-label="Show notes from"
         // Scrolls sideways on phones; the padding keeps the focus ring from being cut off.
-        className="-mx-6 -my-1 flex min-w-0 gap-3 overflow-x-auto px-6 py-1 md:-mx-1 md:flex-1 md:px-1"
+        className="-mx-6 -my-1 scrollbar-none flex min-w-0 gap-3 overflow-x-auto px-6 py-1 md:-mx-1 md:flex-1 md:px-1"
       >
         {TABS.map((item) => (
           <ChipButton
