@@ -38,13 +38,17 @@ export function ClosingCta() {
           >
             {CLOSING_CTA.assessmentCta}
           </ButtonLink>
+          {/* Another site: a new tab, so the member's place here stays open (user, 2026-12-27). */}
           <ButtonLink
             href={COMMUNITY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
             variant="secondary"
             size="md"
             className={cn(CTA_HALF, 'border-transparent text-label md:h-14 md:px-4')}
           >
             {CLOSING_CTA.communityCta}
+            <span className="sr-only"> {CLOSING_CTA.newTab}</span>
           </ButtonLink>
         </CtaPair>
       </div>

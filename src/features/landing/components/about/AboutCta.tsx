@@ -46,7 +46,8 @@ export function AboutCta() {
             size="md"
             className={cn(
               CTA_HALF,
-              'text-label text-on-brand hover:bg-on-brand/10 active:bg-on-brand/15 md:h-14 md:px-4',
+              // Outlined in white so it reads as a button beside the filled one (user, 2026-12-27).
+              'border border-on-brand text-label text-on-brand hover:bg-on-brand/10 active:bg-on-brand/15 md:h-14 md:px-4',
             )}
           >
             {ABOUT_CTA.contactCta}
