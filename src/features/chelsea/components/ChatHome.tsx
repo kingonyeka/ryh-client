@@ -5,7 +5,6 @@ import {
   SendIcon,
   StarIcon,
   UsersIcon,
-  VideoIcon,
 } from '@/components/ui/icons';
 
 import { CHAT_COPY, POPULAR_QUESTIONS, SHORTCUTS, type ShortcutIcon } from '../content';
@@ -15,7 +14,6 @@ import { ChatChip } from './ChatChips';
 const SHORTCUT_ICONS: Record<ShortcutIcon, typeof StarIcon> = {
   star: StarIcon,
   calendar: CalendarIcon,
-  video: VideoIcon,
   team: UsersIcon,
 };
 
