@@ -3,12 +3,12 @@
 import { useId, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
-import { CloseIcon } from '@/components/ui/icons';
 import { TextareaField } from '@/components/ui/TextareaField';
 
 import { useAnswerQuestion } from '../hooks/useVisitRoom';
 import type { VisitQuestion } from '../schemas';
 import { AskedQuestions, AskQuestion } from './AskQuestion';
+import { CallPanel } from './CallPanel';
 
 const SCALE = ['1', '2', '3', '4', '5'];
 const ANSWER_MAX_LENGTH = 1000;
@@ -99,59 +99,47 @@ function DoctorQuestion({ bookingId, question }: DoctorQuestionProps) {
 type QuestionsPanelProps = {
   bookingId: string;
   questions: readonly VisitQuestion[];
+  isOpen: boolean;
   onClose: () => void;
 };
 
 /** P2·28, P2·29: questions both ways, beside the call (over it on small screens). */
-export function QuestionsPanel({ bookingId, questions, onClose }: QuestionsPanelProps) {
+export function QuestionsPanel({ bookingId, questions, isOpen, onClose }: QuestionsPanelProps) {
   const fromDoctor = questions.filter(({ askedBy }) => askedBy === 'clinician');
   const asked = questions.filter(({ askedBy }) => askedBy === 'patient');
 
   return (
-    <aside
-      aria-label="Questions"
-      className="absolute inset-x-0 top-16 bottom-0 z-20 flex flex-col overflow-y-auto rounded-t-3xl bg-background text-foreground lg:static lg:w-86 lg:shrink-0 lg:rounded-lg"
+    <CallPanel
+      label="Questions"
+      title="Ask a question"
+      subtitle="Dr. Dieter answers at a natural pause"
+      isOpen={isOpen}
+      onClose={onClose}
     >
-      <div className="flex items-start justify-between gap-4 border-b border-border p-5">
-        <div>
-          <h2 className="text-h3 text-heading">Ask a question</h2>
-          <p className="mt-1 text-body-sm text-muted">Dr. Dieter answers at a natural pause</p>
-        </div>
-        <button
-          type="button"
-          aria-label="Close questions"
-          onClick={onClose}
-          className="flex size-9 shrink-0 press items-center justify-center rounded-md border border-border-field text-heading hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          <CloseIcon className="size-4" />
-        </button>
-      </div>
-      <div className="flex flex-col gap-6 p-5">
-        {fromDoctor.length > 0 && (
-          <ul className="flex flex-col gap-3">
-            {fromDoctor.map((question) => (
-              <DoctorQuestion key={question.id} bookingId={bookingId} question={question} />
-            ))}
-          </ul>
-        )}
-        <AskQuestion
-          bookingId={bookingId}
-          placeholder="Or type your own question…"
-          quickQuestions={QUICK_QUESTIONS}
-        />
-        {asked.length > 0 && (
-          <section aria-labelledby="your-questions">
-            <h3
-              id="your-questions"
-              className="mb-3 flex items-center justify-between text-caption font-bold text-muted"
-            >
-              Your questions
-              <span className="rounded-md bg-slate-100 px-2 py-1 text-heading">{asked.length}</span>
-            </h3>
-            <AskedQuestions questions={asked} />
-          </section>
-        )}
-      </div>
-    </aside>
+      {fromDoctor.length > 0 && (
+        <ul className="flex flex-col gap-3">
+          {fromDoctor.map((question) => (
+            <DoctorQuestion key={question.id} bookingId={bookingId} question={question} />
+          ))}
+        </ul>
+      )}
+      <AskQuestion
+        bookingId={bookingId}
+        placeholder="Or type your own question…"
+        quickQuestions={QUICK_QUESTIONS}
+      />
+      {asked.length > 0 && (
+        <section aria-labelledby="your-questions">
+          <h3
+            id="your-questions"
+            className="mb-3 flex items-center justify-between text-caption font-bold text-muted"
+          >
+            Your questions
+            <span className="rounded-md bg-slate-100 px-2 py-1 text-heading">{asked.length}</span>
+          </h3>
+          <AskedQuestions questions={asked} />
+        </section>
+      )}
+    </CallPanel>
   );
 }

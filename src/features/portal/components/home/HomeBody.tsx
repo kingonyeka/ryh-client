@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { Alert } from '@/components/ui/Alert';
 import { RateStarsCard } from '@/features/consultations';
+import { HomeNotesCard } from '@/features/notes';
 import { TodayPlanCard } from '@/features/plan';
 import { WithWeightCard } from '@/features/progress';
 import { formatDay } from '@/lib/dates';
@@ -138,6 +139,7 @@ export function HomeBody({ view, data, now }: HomeBodyProps) {
         <HalfwayBand progress={progress} now={now} />
       )}
       {!isInCourse && view.kind !== 'program-complete' && <RecommendedCourses />}
+      <HomeNotesCard className="mt-6" />
       <SummaryRows />
     </>
   );

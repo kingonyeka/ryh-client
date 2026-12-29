@@ -56,7 +56,7 @@ export function ProductCatalogue({ products = PRODUCTS }: { products?: readonly 
         <div
           role="group"
           aria-label={PRODUCTS_HERO.categoriesLabel}
-          className="-mx-6 flex gap-2 overflow-x-auto px-6 py-1 md:mx-0 md:flex-wrap md:px-0"
+          className="-mx-6 scrollbar-none flex gap-2 overflow-x-auto px-6 py-1 md:mx-0 md:flex-wrap md:px-0"
         >
           {CHIPS.map((chip) => (
             <ChipButton

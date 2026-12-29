@@ -132,6 +132,8 @@ beforeEach(() => {
     if (path === `${VISIT}/join`) {
       return { provider: 'daily', roomUrl: 'https://ryh.daily.co/room', token: 'tok' };
     }
+    if (path === '/notes')
+      return options?.method === 'POST' ? {} : { consultations: [], personal: [] };
     if (path === `${VISIT}/questions`) {
       if (options?.method !== 'POST') return { questions };
       const asked = makeVisitQuestion({ id: `vq-${questions.length + 1}`, prompt: body?.prompt });
@@ -412,6 +414,36 @@ describe('the call', () => {
     );
     await click('Close questions');
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+  });
+
+  it('takes notes, keeping what is written while a question is answered', async () => {
+    await reachCall();
+    await click('Notes');
+    expect(screen.getByRole('button', { name: 'Notes' })).toHaveAttribute('aria-expanded', 'true');
+    const notes = () => within(screen.getByRole('complementary', { name: 'Notes' }));
+    expect(await notes().findByText(/No notes yet/)).toBeVisible();
+    await user.type(notes().getByRole('textbox', { name: 'Add a note' }), 'Walk after');
+
+    questions = [makeVisitQuestion({ id: 'd-1', askedBy: 'clinician', prompt: 'Any allergies?' })];
+    await poll();
+    await user.click(await notes().findByRole('button', { name: 'Answer' }));
+    expect(screen.queryByRole('complementary', { name: 'Notes' })).not.toBeInTheDocument();
+    const answer = () => screen.getByRole('textbox', { name: 'Your answer' });
+    await user.type(answer(), 'None');
+
+    await click('Notes');
+    await user.type(notes().getByRole('textbox', { name: 'Add a note' }), ' meals');
+    await user.click(notes().getByRole('button', { name: 'Save note' }));
+    await waitFor(() =>
+      expect(postsTo('/notes')).toEqual([{ body: 'Walk after meals', bookingId: ID }]),
+    );
+    await waitFor(() =>
+      expect(notes().getByRole('textbox', { name: 'Add a note' })).toHaveValue(''),
+    );
+    await click('Close notes');
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
+    await click(/^Questions, 1/);
+    expect(answer()).toHaveValue('None');
   });
 
   it('reconnects, or goes on with audio only', async () => {

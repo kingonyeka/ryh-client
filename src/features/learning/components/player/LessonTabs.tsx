@@ -45,7 +45,7 @@ export function LessonTabs({ tabs, label }: { tabs: readonly LessonTab[]; label:
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-2 overflow-x-auto border-b border-border pb-2"
+        className="scrollbar-none flex gap-2 overflow-x-auto border-b border-border pb-2"
       >
         {tabs.map((tab, index) => {
           const isSelected = tab.id === current.id;

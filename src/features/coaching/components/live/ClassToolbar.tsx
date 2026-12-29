@@ -5,6 +5,7 @@ import { useState, type ComponentType } from 'react';
 import {
   CaptionsIcon,
   ChevronDownIcon,
+  DocumentIcon,
   HeartPulseIcon,
   MessageIcon,
   MicIcon,
@@ -68,19 +69,21 @@ type ClassToolbarProps = {
   isCameraOn: boolean;
   isHandUp: boolean;
   isChatOpen: boolean;
+  isNotesOpen: boolean;
   showCaptions: boolean;
   onMic: () => void;
   onCamera: () => void;
   onHand: () => void;
   onReact: (emoji: string) => void;
   onChat: () => void;
+  onNotes: () => void;
   onCaptions: () => void;
 };
 
-/** MT·06's controls: mic, camera, hand, reactions, chat and captions. */
+/** MT·06's controls: mic, camera, hand, reactions, chat, notes and captions. */
 export function ClassToolbar(props: ClassToolbarProps) {
   const [isPicking, setIsPicking] = useState(false);
-  const { isMicOn, isCameraOn, isHandUp, isChatOpen, showCaptions } = props;
+  const { isMicOn, isCameraOn, isHandUp, isChatOpen, isNotesOpen, showCaptions } = props;
 
   return (
     <div className="relative flex flex-wrap justify-center gap-4">
@@ -137,6 +140,13 @@ export function ClassToolbar(props: ClassToolbarProps) {
         onClick={props.onChat}
         isOn={isChatOpen}
         ariaPressed={isChatOpen}
+      />
+      <Tool
+        icon={DocumentIcon}
+        label="Notes"
+        onClick={props.onNotes}
+        isOn={isNotesOpen}
+        ariaPressed={isNotesOpen}
       />
       <Tool
         icon={CaptionsIcon}

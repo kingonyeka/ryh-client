@@ -5,6 +5,7 @@ import type { ComponentType } from 'react';
 import {
   CaptionsIcon,
   ClockIcon,
+  DocumentIcon,
   LockIcon,
   MessageIcon,
   MicIcon,
@@ -91,14 +92,25 @@ type ToggleProps = {
   action?: string;
   onClick: () => void;
   isActive?: boolean;
+  /** Opens a panel: whether it's open. */
+  isExpanded?: boolean;
   disabled?: boolean;
 };
 
-function Toggle({ icon: Icon, label, action, onClick, isActive = false, disabled }: ToggleProps) {
+function Toggle({
+  icon: Icon,
+  label,
+  action,
+  onClick,
+  isActive = false,
+  isExpanded,
+  disabled,
+}: ToggleProps) {
   return (
     <button
       type="button"
       aria-label={action}
+      aria-expanded={isExpanded}
       disabled={disabled}
       onClick={onClick}
       className={cn(
@@ -121,28 +133,32 @@ function Toggle({ icon: Icon, label, action, onClick, isActive = false, disabled
   );
 }
 
+/** The panels beside the call: one at a time. */
+export type CallPanelName = 'questions' | 'notes';
+
 type CallToolbarProps = {
   state: CallState;
   reference?: string | null;
   /** A recording they didn't agree to: the camera and mic can't go on. */
   isHeld: boolean;
-  isPanelOpen: boolean;
+  panel: CallPanelName | undefined;
   /** Dr. Dieter's questions still to answer. */
   unanswered: number;
   hasCaptions: boolean;
   onMic: () => void;
   onCamera: () => void;
-  onPanel: () => void;
+  /** Opens it, or closes it when it's open. */
+  onPanel: (name: CallPanelName) => void;
   onCaptions: () => void;
   onLeave: () => void;
 };
 
-/** P2·27: mute, camera, questions, captions and leave. */
+/** P2·27: mute, camera, questions, notes, captions and leave. */
 export function CallToolbar({
   state,
   reference,
   isHeld,
-  isPanelOpen,
+  panel,
   unanswered,
   hasCaptions,
   onMic,
@@ -167,7 +183,7 @@ export function CallToolbar({
       <div
         role="toolbar"
         aria-label="Call controls"
-        className="flex flex-1 items-start gap-2 md:justify-center md:gap-4"
+        className="flex min-w-0 flex-1 flex-wrap items-start gap-x-1 gap-y-2 sm:gap-x-2 md:justify-center md:gap-x-4"
       >
         <Toggle
           icon={state.isMicOn ? MicIcon : MicOffIcon}
@@ -186,14 +202,14 @@ export function CallToolbar({
         />
         <button
           type="button"
-          aria-expanded={isPanelOpen}
+          aria-expanded={panel === 'questions'}
           aria-label={
             unanswered > 0 ? `Questions, ${unanswered} from Dr. Dieter to answer` : 'Ask a question'
           }
-          onClick={onPanel}
+          onClick={() => onPanel('questions')}
           className={cn(
             'relative flex h-12 press items-center gap-2 rounded-md px-4 text-body font-bold md:h-14 md:px-6',
-            isPanelOpen
+            panel === 'questions'
               ? 'bg-background text-heading'
               : 'bg-primary text-on-primary hover:bg-primary-hover',
             FOCUS_CLASSES,
@@ -207,6 +223,13 @@ export function CallToolbar({
             </span>
           )}
         </button>
+        <Toggle
+          icon={DocumentIcon}
+          label="Notes"
+          isActive={panel === 'notes'}
+          isExpanded={panel === 'notes'}
+          onClick={() => onPanel('notes')}
+        />
         {state.isTranscribing && (
           <Toggle
             icon={CaptionsIcon}
@@ -226,7 +249,7 @@ export function CallToolbar({
           )}
         >
           <PhoneOffIcon className="size-5" />
-          Leave
+          <span className="max-md:sr-only">Leave</span>
         </button>
       </div>
     </div>

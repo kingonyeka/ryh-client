@@ -54,13 +54,15 @@ export function ClassScreen({ sessionId }: { sessionId: string }) {
     if (isOutsider) router.replace(COACHING_HREFS.overview);
   }, [isOutsider, router]);
 
-  // The camera and mic are asked for once, when the lobby opens.
+  // The camera and mic are asked for once, when the lobby opens. Not for a class that's over:
+  // "Replay ready" notifications link here too.
+  const canStillJoin = lobby.data && !lobby.data.cancelled && lobby.data.state !== 'ended';
   const hasOpened = useRef(false);
   useEffect(() => {
-    if (hasOpened.current) return;
+    if (!canStillJoin || hasOpened.current) return;
     hasOpened.current = true;
     void open();
-  }, [open]);
+  }, [canStillJoin, open]);
 
   const handleEnd = useCallback(() => router.push(classEndedHref(sessionId)), [router, sessionId]);
 

@@ -19,9 +19,11 @@ import {
   NO_COHORT_OPEN,
 } from '../src/features/enrollment/test-data';
 import { CATALOGUE, COURSE_PRODUCTS } from '../src/features/learning/test-data';
+import { notesStore } from '../src/features/notes/test-data';
 import { NEW_MEMBER, type HomeAnswers } from '../src/features/portal/test-data';
 import { logIn } from './support/log-in';
 import { CORS_HEADERS, mockIdentityApi, mockImageOptimizer } from './support/mock-identity-api';
+import { mockNotesApi } from './support/mock-notes-api';
 import { mockPortalApi } from './support/mock-portal-api';
 
 // Learn's coaching place (references/Coaching, part 1) against a faked coaching service, whose
@@ -376,10 +378,14 @@ test('a member joins the live class, chats, leaves and rates it', async ({ page 
   await page.getByRole('button', { name: 'Join class' }).click();
 
   await expect(page.getByText(/Test room:/)).toBeVisible();
-  const panel = page.getByRole('region', { name: 'Class chat and people' });
+  const panel = page.getByRole('region', { name: 'Class chat, people and notes' });
   await panel.getByRole('textbox', { name: 'Message everyone' }).fill('Hello all');
   await panel.getByRole('textbox', { name: 'Message everyone' }).press('Enter');
   await expect(panel.getByRole('list', { name: 'Messages' })).toContainText('Hello all');
+  await page.getByRole('button', { name: 'Notes', exact: true }).click();
+  await expect(panel.getByRole('textbox', { name: 'Add a note' })).toBeVisible();
+  await expect(panel.getByRole('textbox', { name: 'Message everyone' })).toBeHidden();
+  await page.getByRole('button', { name: 'Chat', exact: true }).click();
   await page.getByRole('button', { name: 'Raise hand' }).click();
   await expect(panel.getByText(/1st to speak/)).toBeVisible();
 
@@ -392,6 +398,30 @@ test('a member joins the live class, chats, leaves and rates it', async ({ page 
   await page.locator('label').filter({ has: fiveStars }).click();
   await expect(fiveStars).toBeChecked();
   await expect(page.getByText(/your rating helps/)).toBeVisible();
+});
+
+test('a member takes notes on a recording, at the moment it is at', async ({ page }) => {
+  const store = notesStore(new Date());
+  const [session] = store.classes.classes;
+  if (session) Object.assign(session, { sessionId: 'ses-2', week: 2, title: 'Blood sugar basics' });
+  await openCoaching(page, MEMBER, async () => {
+    await mockClasses(page);
+    await mockNotesApi(page, store);
+  });
+  await page.goto('/learn/coaching/replays/ses-2');
+
+  const notes = page.getByRole('region', { name: 'Notes' });
+  await expect(notes.getByRole('button', { name: 'Play from 34:10' })).toBeVisible();
+  await notes.getByRole('textbox', { name: 'Add a note' }).fill('Fruit with protein.');
+  await notes.getByRole('button', { name: 'Save note' }).click();
+  // The recording opens where they left off, 40 minutes in.
+  await expect(notes.getByRole('button', { name: 'Play from 40:00' })).toBeVisible();
+  await expect(notes.getByRole('textbox', { name: 'Add a note' })).toHaveValue('');
+
+  await notes.getByRole('button', { name: 'Edit note: Fruit with protein.' }).click();
+  await notes.getByRole('textbox', { name: 'Edit note' }).fill('Fruit, with protein first.');
+  await notes.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(notes.getByText('Fruit, with protein first.')).toBeVisible();
 });
 
 test('a member watches a replay with its transcript', async ({ page }) => {

@@ -1,16 +1,17 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
-import { ClockIcon } from '@/components/ui/icons';
 import { useToast } from '@/components/ui/ToastProvider';
 import { cn } from '@/lib/utils';
+import { hrefAt } from '@/lib/video-start';
 
 import { clock, lessonHref } from '../../course-format';
 import { useLessonDownloads, useNoteChanges, useNotes } from '../../hooks/useLessonWork';
 import type { PlayerControl } from '../../hooks/useVimeoPlayer';
 import type { Note } from '../../schemas';
+import { NoteBox } from './NoteBox';
 import { NoteRow } from './NoteRow';
 
 const MAX_LENGTH = 2000;
@@ -25,7 +26,6 @@ type NotesTabProps = {
 
 /** L·A5: private notes, stamped with the moment in the video. */
 export function NotesTab({ slug, lessonId, control }: NotesTabProps) {
-  const id = useId();
   const toast = useToast();
   const notes = useNotes(slug);
   const { add, edit, remove } = useNoteChanges(slug, lessonId);
@@ -55,63 +55,27 @@ export function NotesTab({ slug, lessonId, control }: NotesTabProps) {
     const atSeconds = note.atSeconds;
     return note.lessonId === lessonId && control
       ? { label, onSeek: () => control.seek(atSeconds) }
-      : { label, href: lessonHref(slug, note.lessonId) };
+      : { label, href: hrefAt(lessonHref(slug, note.lessonId), atSeconds) };
   }
 
   return (
     <div>
-      <div className="rounded-lg border border-primary bg-background p-4">
-        <div className="flex items-start gap-3">
-          {control && (
-            <span className="flex shrink-0 items-center gap-1 rounded-md bg-orange-100 px-2 py-1 text-caption font-bold text-accent">
-              <ClockIcon className="size-4" />
-              <span className="sr-only">At </span>
-              {clock(at ?? control.time)}
-            </span>
-          )}
-          <label htmlFor={`${id}-note`} className="sr-only">
-            Add a note
-          </label>
-          <textarea
-            id={`${id}-note`}
-            value={draft}
-            maxLength={MAX_LENGTH}
-            rows={2}
-            // The moment it's about: when they start writing, not when they save.
-            onFocus={() => {
-              if (control && at === undefined) setAt(control.time);
-            }}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder={control ? 'Add a note at this moment…' : 'Add a note…'}
-            className="min-h-12 w-full resize-y bg-transparent text-body text-foreground placeholder:text-muted focus-visible:outline-none"
-          />
-        </div>
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-caption text-muted">Only you can see your notes</p>
-          <div className="flex gap-2">
-            <Button
-              variant="tertiary"
-              size="sm"
-              onClick={() => {
-                setDraft('');
-                setAt(undefined);
-              }}
-              disabled={!draft}
-            >
-              Cancel
-            </Button>
-            <Button
-              size="sm"
-              onClick={handleSave}
-              disabled={!draft.trim()}
-              isLoading={add.isPending}
-              loadingLabel="Saving your note…"
-            >
-              Save note
-            </Button>
-          </div>
-        </div>
-      </div>
+      <NoteBox
+        draft={draft}
+        time={control && (at ?? control.time)}
+        maxLength={MAX_LENGTH}
+        isSaving={add.isPending}
+        // The moment it's about: when they start writing, not when they save.
+        onFocus={() => {
+          if (control && at === undefined) setAt(control.time);
+        }}
+        onChange={setDraft}
+        onCancel={() => {
+          setDraft('');
+          setAt(undefined);
+        }}
+        onSave={handleSave}
+      />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-title text-heading">Your notes</h3>
@@ -174,7 +138,9 @@ export function NotesTab({ slug, lessonId, control }: NotesTabProps) {
           {shown.map((note) => (
             <NoteRow
               key={note.id}
-              note={note}
+              body={note.body}
+              caption={note.lessonTitle ?? undefined}
+              maxLength={MAX_LENGTH}
               time={timeOf(note)}
               isSaving={edit.isPending || remove.isPending}
               onEdit={(body, done) =>

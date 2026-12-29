@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { Markdown } from '@/components/ui/Markdown';
 import { useToast } from '@/components/ui/ToastProvider';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
+import { videoUrlAt } from '@/lib/video-start';
 
 import { lessonHref, unlockHref } from '../../course-format';
 import { useCourse, useLesson } from '../../hooks/useLearning';
@@ -25,8 +26,15 @@ import { ProgressPanel } from './ProgressPanel';
 import { ResourcesTab } from './ResourcesTab';
 import { TranscriptTab } from './TranscriptTab';
 
+type LessonScreenProps = {
+  slug: string;
+  lessonId: string;
+  /** Seconds: opens the video at a note's moment, not where they left off. */
+  startAt?: number;
+};
+
 /** L·A5 / L·A6 `/learn/:slug/lessons/:id`: one lesson, its notes, transcript and files. */
-export function LessonScreen({ slug, lessonId }: { slug: string; lessonId: string }) {
+export function LessonScreen({ slug, lessonId, startAt }: LessonScreenProps) {
   const router = useRouter();
   const toast = useToast();
   const account = useRequireAccount(lessonHref(slug, lessonId));
@@ -131,7 +139,11 @@ export function LessonScreen({ slug, lessonId }: { slug: string; lessonId: strin
         <div className="min-w-0">
           {data.player ? (
             <LessonVideo
-              embedUrl={data.player.embedUrl}
+              embedUrl={
+                startAt === undefined
+                  ? data.player.embedUrl
+                  : videoUrlAt(data.player.embedUrl, startAt)
+              }
               title={`${header.number} ${header.title}`}
               label={`${header.number} ${header.title}`}
               control={control}

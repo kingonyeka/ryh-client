@@ -142,7 +142,7 @@ export function CourseTabs({ context, defaultTab }: CourseTabsProps) {
           role="tablist"
           aria-label="Your courses"
           onKeyDown={handleKeyDown}
-          className="flex gap-8 overflow-x-auto"
+          className="scrollbar-none flex gap-8 overflow-x-auto"
         >
           {COURSE_TABS.map((tab) => {
             const isCurrent = tab === current;

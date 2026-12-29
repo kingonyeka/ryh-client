@@ -67,7 +67,7 @@ export function CertificatesScreen() {
           <div
             role="group"
             aria-label="Show certificates"
-            className="mt-8 flex gap-3 overflow-x-auto"
+            className="mt-8 scrollbar-none flex gap-3 overflow-x-auto"
           >
             {chips.map((chip) => (
               <ChipButton

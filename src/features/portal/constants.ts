@@ -63,6 +63,7 @@ export const PORTAL_ACTIONS = {
   program: '/coaching',
   payments: '/profile/payments',
   calendar: '/calendar',
+  notes: '/notes',
   weight: '/progress/weight',
   assessmentReport: '/reports/assessment',
   messages: '/messages',

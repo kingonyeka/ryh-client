@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/Button';
 import { UserIcon, VideoOffIcon } from '@/components/ui/icons';
 import type { MemberBooking } from '@/features/consultations';
 import { getErrorCode } from '@/lib/api-client';
@@ -13,10 +12,12 @@ import { isRecordingOn, type Consent } from '../consent';
 import { useCall } from '../hooks/useCall';
 import { useVisitQuestions } from '../hooks/useVisitRoom';
 import type { VisitRoom } from '../schemas';
-import { CallHeader, CallToolbar } from './CallChrome';
+import { CallHeader, CallToolbar, type CallPanelName } from './CallChrome';
 import { LeaveDialog, Reconnecting, RecordingHold, WeakConnectionBanner } from './CallNotices';
 import { Connecting } from './Connecting';
 import { LiveAudio, LiveVideo, NameTag, SelfView } from './LiveVideo';
+import { NotesPanel } from './NotesPanel';
+import { QuestionPrompt } from './QuestionPrompt';
 import { QuestionsPanel } from './QuestionsPanel';
 
 const MINUTE_MS = 60_000;
@@ -82,7 +83,7 @@ export function CallScreen({
     isCameraOn: media.isCameraOn && !isHeldAtStart,
   });
   const questions = useVisitQuestions(bookingId);
-  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const [panel, setPanel] = useState<CallPanelName>();
   const [hasCaptions, setHasCaptions] = useState(true);
   const [isLeaving, setIsLeaving] = useState(false);
   const [isAudioOnly, setIsAudioOnly] = useState(false);
@@ -141,15 +142,9 @@ export function CallScreen({
 
           <div className="absolute inset-x-3 top-3 flex flex-col items-center gap-2 md:inset-x-6 md:top-6">
             {state.isConnectionWeak && state.status === 'joined' && <WeakConnectionBanner />}
-            {unanswered > 0 && !isPanelOpen && (
-              <div
-                role="status"
-                className="flex items-center gap-3 rounded-md bg-background p-3 text-body-sm font-semibold text-heading shadow-raised"
-              >
-                {doctorName} asked you a question
-                <Button size="sm" onClick={() => setIsPanelOpen(true)}>
-                  Answer
-                </Button>
+            {unanswered > 0 && panel !== 'questions' && (
+              <div role="status">
+                <QuestionPrompt doctorName={doctorName} onAnswer={() => setPanel('questions')} />
               </div>
             )}
           </div>
@@ -205,24 +200,31 @@ export function CallScreen({
             </div>
           )}
         </main>
-        {isPanelOpen && (
-          <QuestionsPanel
-            bookingId={bookingId}
-            questions={questions.data ?? []}
-            onClose={() => setIsPanelOpen(false)}
-          />
-        )}
+        <QuestionsPanel
+          bookingId={bookingId}
+          questions={questions.data ?? []}
+          isOpen={panel === 'questions'}
+          onClose={() => setPanel(undefined)}
+        />
+        <NotesPanel
+          bookingId={bookingId}
+          doctorName={doctorName}
+          unanswered={unanswered}
+          isOpen={panel === 'notes'}
+          onAnswer={() => setPanel('questions')}
+          onClose={() => setPanel(undefined)}
+        />
       </div>
       <CallToolbar
         state={state}
         reference={room.reference}
         isHeld={isHeld}
-        isPanelOpen={isPanelOpen}
+        panel={panel}
         unanswered={unanswered}
         hasCaptions={hasCaptions}
         onMic={() => call.setMic(!state.isMicOn)}
         onCamera={() => call.setCamera(!state.isCameraOn)}
-        onPanel={() => setIsPanelOpen(!isPanelOpen)}
+        onPanel={(name) => setPanel(panel === name ? undefined : name)}
         onCaptions={() => setHasCaptions(!hasCaptions)}
         onLeave={() => setIsLeaving(true)}
       />

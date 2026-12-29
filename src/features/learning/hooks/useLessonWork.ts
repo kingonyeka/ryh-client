@@ -23,7 +23,8 @@ import type { Certificate, Watch } from '../schemas';
 /** Save at most this often while a video plays (the API asks for about every 15 seconds). */
 export const SAVE_EVERY_SECONDS = 15;
 
-const notesKey = (slug: string) => ['courses', 'notes', slug] as const;
+/** Also read by My notes, so a change shows in both. */
+export const courseNotesKey = (slug: string) => ['courses', 'notes', slug] as const;
 
 /** Lessons, Learn and Home all show progress: refresh them after it changes. */
 function useRefreshProgress() {
@@ -93,12 +94,12 @@ export function useCompleteLesson(slug: string, lessonId: string) {
 
 /** The member's notes in this course: this lesson's or all of them. */
 export function useNotes(slug: string) {
-  return useQuery({ queryKey: notesKey(slug), queryFn: () => getNotes(slug) });
+  return useQuery({ queryKey: courseNotesKey(slug), queryFn: () => getNotes(slug) });
 }
 
 export function useNoteChanges(slug: string, lessonId: string) {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: notesKey(slug) });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: courseNotesKey(slug) });
   return {
     add: useMutation({
       mutationFn: (note: { body: string; atSeconds?: number }) => addNote(slug, lessonId, note),

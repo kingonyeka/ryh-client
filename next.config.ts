@@ -10,19 +10,26 @@ const securityHeaders = [
 ];
 
 /**
- * Paths in the API's emails that this app names differently, or hasn't built yet (checked against
- * ryh-api's comms catalogue, 2026-12-15). Temporary redirects: delete a line once its page exists.
+ * Paths in the API's emails, texts and notifications that this app names differently, or hasn't
+ * built yet (checked against ryh-api's comms catalogue, 2026-12-28). Temporary redirects: delete a
+ * line once its page exists.
  */
-const emailLinks = [
+const apiLinks = [
   ['/auth/login', '/login'],
   ['/auth/forgot-password', '/forgot-password'],
   ['/settings', '/profile/security'],
+  ['/settings/security', '/profile/security'],
   ['/orders', '/profile/payments'],
   ['/start', '/book'],
   ['/coaching/join', '/enroll/cohort'],
-  ['/coaching/schedule', '/calendar'],
-  ['/coaching/classes/:id', '/calendar'],
-  ['/coaching/assignments/:week', '/home'],
+  ['/coaching/schedule', '/learn/coaching/schedule'],
+  ['/coaching/classes/:id', '/learn/coaching/classes/:id'],
+  ['/coaching/assignments/:week', '/learn/coaching/assignments/:week'],
+  // The plan is Home's Today list (`HOME_TODAY_HREF`).
+  ['/plan', '/home#today'],
+  ['/weight', '/progress/weight'],
+  // A member has one assessment report, so its page takes no id.
+  ['/assessments/:id', '/reports/assessment'],
   // Single videos have no page yet: courses only for now (user).
   ['/videos/:slug', '/learn'],
   ['/consultations/:id/waiting-room', '/consultations/:id/visit'],
@@ -49,7 +56,7 @@ const nextConfig: NextConfig = {
     ],
   },
   async redirects() {
-    return emailLinks.map(([source, destination]) => ({ source, destination, permanent: false }));
+    return apiLinks.map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

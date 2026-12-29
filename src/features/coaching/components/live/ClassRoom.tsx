@@ -17,7 +17,7 @@ import type { ClassMedia } from '../../class-call';
 import { useClassCall } from '../../hooks/useClass';
 import { COACHING_HREFS } from '../../links';
 import { HOME_HREF } from '../shared/PlayerBar';
-import { ClassPanel } from './ClassPanel';
+import { ClassPanel, type ClassTab } from './ClassPanel';
 import { ClassToolbar, LeaveButton } from './ClassToolbar';
 import { LeaveClassDialog } from './LeaveClassDialog';
 import { ClassmateStrip, RoomAudio, Stage } from './RoomStage';
@@ -42,7 +42,8 @@ type ClassRoomProps = {
 /** MT·06: the group class on Daily, laid out as designed. */
 export function ClassRoom({ lobby, join, media, speakerId, onEnd, onRetry }: ClassRoomProps) {
   const { call, state, error } = useClassCall(join, media);
-  const [isChatOpen, setIsChatOpen] = useState(true);
+  const [isPanelOpen, setIsPanelOpen] = useState(true);
+  const [tab, setTab] = useState<ClassTab>('chat');
   const [showCaptions, setShowCaptions] = useState(true);
   const elapsed = Math.min(useElapsed(Date.parse(lobby.startsAt)), lobby.minutes * SECONDS);
   const you = state.people.find((person) => person.isYou);
@@ -66,6 +67,13 @@ export function ClassRoom({ lobby, join, media, speakerId, onEnd, onRetry }: Cla
   useEffect(() => {
     if (state.status === 'over') onEnd();
   }, [state.status, onEnd]);
+
+  /** The toolbar's Chat and Notes: open that side of the panel, or close it when it's showing. */
+  function togglePanel(name: 'chat' | 'notes') {
+    const isShowing = isPanelOpen && (tab === 'notes') === (name === 'notes');
+    setIsPanelOpen(!isShowing);
+    if (!isShowing) setTab(name);
+  }
 
   async function leave() {
     await call?.close();
@@ -152,7 +160,7 @@ export function ClassRoom({ lobby, join, media, speakerId, onEnd, onRetry }: Cla
         <div
           className={cn(
             'grid min-h-0 flex-1 gap-4 px-4 pb-4 md:px-6',
-            isChatOpen && 'lg:grid-cols-[minmax(0,1fr)_22.5rem]',
+            isPanelOpen && 'lg:grid-cols-[minmax(0,1fr)_22.5rem]',
           )}
         >
           <div className="flex min-w-0 flex-col gap-4">
@@ -166,15 +174,17 @@ export function ClassRoom({ lobby, join, media, speakerId, onEnd, onRetry }: Cla
             )}
             <ClassmateStrip people={others} />
           </div>
-          {isChatOpen && (
-            <ClassPanel
-              messages={state.messages}
-              people={state.people}
-              onSend={(text) => call?.sendChat(text)}
-              onLowerHand={() => call?.setHand(false)}
-              className="h-120 text-heading lg:h-auto"
-            />
-          )}
+          <ClassPanel
+            sessionId={lobby.id}
+            tab={tab}
+            onTab={setTab}
+            isOpen={isPanelOpen}
+            messages={state.messages}
+            people={state.people}
+            onSend={(text) => call?.sendChat(text)}
+            onLowerHand={() => call?.setHand(false)}
+            className="h-120 text-heading lg:h-auto"
+          />
         </div>
       )}
 
@@ -192,13 +202,15 @@ export function ClassRoom({ lobby, join, media, speakerId, onEnd, onRetry }: Cla
           isMicOn={state.isMicOn}
           isCameraOn={state.isCameraOn}
           isHandUp={you?.handSince !== null && you?.handSince !== undefined}
-          isChatOpen={isChatOpen}
+          isChatOpen={isPanelOpen && tab !== 'notes'}
+          isNotesOpen={isPanelOpen && tab === 'notes'}
           showCaptions={showCaptions}
           onMic={() => call?.setMic(!state.isMicOn)}
           onCamera={() => call?.setCamera(!state.isCameraOn)}
           onHand={() => call?.setHand(you?.handSince === null)}
           onReact={(emoji) => call?.react(emoji)}
-          onChat={() => setIsChatOpen((value) => !value)}
+          onChat={() => togglePanel('chat')}
+          onNotes={() => togglePanel('notes')}
           onCaptions={() => setShowCaptions((value) => !value)}
         />
         <div className="flex justify-center lg:justify-end">
