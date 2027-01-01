@@ -54,7 +54,7 @@ export function WelcomeDialog({ firstName, steps, onStart, onSkip }: WelcomeDial
 
   return (
     <TourDialog titleId={titleId} onClose={onSkip} className="md:max-w-140">
-      <span className="flex size-18 items-center justify-center rounded-full bg-accent-subtle short:size-14">
+      <span className="flex size-18 items-center justify-center rounded-full bg-brand short:size-14">
         <span className="relative size-10 short:size-8">
           <ContentImage src={brandMark} alt="" fill sizes="40px" className="object-contain" />
         </span>

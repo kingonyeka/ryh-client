@@ -54,13 +54,13 @@ export const POPULAR_QUESTIONS = [
   'Is it safe if I have diabetes?',
 ] as const;
 
-export type ShortcutIcon = 'star' | 'calendar' | 'video' | 'team';
+export type ShortcutIcon = 'star' | 'calendar' | 'team';
 
 /** CW·02's shortcuts: each sends its label, which Chelsea's keyword triggers answer. */
 export const SHORTCUTS: readonly { label: string; icon: ShortcutIcon }[] = [
+  { label: 'Option A', icon: 'star' },
   { label: 'Option B', icon: 'star' },
   { label: 'Book an appointment', icon: 'calendar' },
-  { label: 'Join the Zoom call', icon: 'video' },
   { label: TALK_TO_TEAM_LABEL, icon: 'team' },
 ];
 

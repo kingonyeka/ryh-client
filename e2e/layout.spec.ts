@@ -14,6 +14,18 @@ async function rootFontSize(page: Page) {
   return page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
 }
 
+/** How far the page, and the form's column, could scroll on an auth screen. */
+async function authOverflow(page: Page) {
+  return page.evaluate(() => {
+    const frame = document.querySelector<HTMLElement>('[data-fit-viewport]');
+    const column = frame?.lastElementChild as HTMLElement | null | undefined;
+    return {
+      page: document.documentElement.scrollHeight - window.innerHeight,
+      column: column ? column.scrollHeight - column.clientHeight : -1,
+    };
+  });
+}
+
 async function openSignedIn(page: Page, path: string) {
   await page.goto('/login');
   await logIn(page);
@@ -70,16 +82,29 @@ for (const [width, height] of [
     for (const path of ['/login', '/signup', '/forgot-password']) {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      const overflow = await page.evaluate(() => {
-        const frame = document.querySelector<HTMLElement>('[data-fit-viewport]');
-        const column = frame?.lastElementChild as HTMLElement | null | undefined;
-        return {
-          page: document.documentElement.scrollHeight - window.innerHeight,
-          column: column ? column.scrollHeight - column.clientHeight : -1,
-        };
-      });
-      expect(overflow, path).toEqual({ page: 0, column: 0 });
+      expect(await authOverflow(page), path).toEqual({ page: 0, column: 0 });
     }
+  });
+}
+
+for (const [width, height] of [
+  [1280, 600],
+  [1366, 768],
+  [1920, 961],
+] as const) {
+  test(`log in and sign up don't scroll with errors at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/login');
+    await page.getByLabel('Email address').fill('nobody@example.com');
+    await page.getByRole('textbox', { name: 'Password' }).fill('Wrong-pass-1!');
+    await page.getByRole('button', { name: 'Log in', exact: true }).click();
+    await expect(page.getByText("We couldn't find that account")).toBeVisible();
+    await expect.poll(() => authOverflow(page)).toEqual({ page: 0, column: 0 });
+
+    await page.goto('/signup');
+    await page.getByRole('button', { name: 'Send my code' }).click();
+    await expect(page.getByLabel('Full name')).toHaveAttribute('aria-invalid', 'true');
+    await expect.poll(() => authOverflow(page)).toEqual({ page: 0, column: 0 });
   });
 }
 
