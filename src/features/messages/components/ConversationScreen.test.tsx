@@ -1,5 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
 
 import { api, ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
@@ -16,6 +17,7 @@ import {
   REPORT_CHAT_ID,
 } from '../test-data';
 import { ConversationScreen } from './ConversationScreen';
+import { LiveMessagesProvider } from './LiveMessagesProvider';
 
 const mockReplace = jest.fn();
 
@@ -71,7 +73,7 @@ function showTab(state: 'visible' | 'hidden') {
 
 async function open(answers: Answers = {}) {
   answerWith({ ...messagesAnswers(NOW), ...answers });
-  const view = renderWithClient(<ConversationScreen conversationId={REPORT_CHAT_ID} />);
+  const view = renderLive(<ConversationScreen conversationId={REPORT_CHAT_ID} />);
   await screen.findByRole('log');
   return view;
 }
@@ -79,6 +81,10 @@ async function open(answers: Answers = {}) {
 const box = () => screen.getByRole('textbox', { name: 'Your message' });
 const log = () => screen.getByRole('log');
 const sendButton = () => screen.getByRole('button', { name: 'Send' });
+
+/** Inside the live connection, as the portal's frame has it. */
+const renderLive = (ui: ReactElement) =>
+  renderWithClient(<LiveMessagesProvider>{ui}</LiveMessagesProvider>);
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -177,12 +183,12 @@ describe('ConversationScreen', () => {
   it('says when it is not there, or could not load', async () => {
     const user = userEvent.setup();
     answerWith({ '/messages': makeInbox() });
-    const { unmount } = renderWithClient(<ConversationScreen conversationId="gone" />);
+    const { unmount } = renderLive(<ConversationScreen conversationId="gone" />);
     expect(await screen.findByText("We couldn't find this conversation")).toBeVisible();
     unmount();
 
     answerWith({ [CHAT]: () => Promise.reject(new ApiError(500, {})) });
-    renderWithClient(<ConversationScreen conversationId={REPORT_CHAT_ID} />);
+    renderLive(<ConversationScreen conversationId={REPORT_CHAT_ID} />);
     expect(await screen.findByText("We couldn't load this conversation")).toBeVisible();
     answerWith(messagesAnswers(NOW));
     await user.click(screen.getByRole('button', { name: 'Try again' }));
@@ -191,7 +197,7 @@ describe('ConversationScreen', () => {
 
   it('comes back here after logging in', async () => {
     jest.mocked(getCurrentAccount).mockResolvedValue(null);
-    renderWithClient(<ConversationScreen conversationId="c-1" />);
+    renderLive(<ConversationScreen conversationId="c-1" />);
 
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/login?next=%2Fmessages%2Fc-1'));
     expect(mockLive).not.toHaveBeenCalled();

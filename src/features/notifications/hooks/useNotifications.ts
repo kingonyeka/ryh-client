@@ -14,6 +14,9 @@ import type { NotificationPage } from '../schemas';
 // public).
 export const NOTIFICATIONS_QUERY_KEY = ['notifications'] as const;
 
+/** How often to look for new ones while the tab is on screen (the API can't push them yet). */
+export const NOTIFICATIONS_POLL_MS = 30_000;
+
 type Pages = InfiniteData<NotificationPage, string | undefined>;
 
 /** The bell's list, a page at a time, and the unread count from the newest page. Members only. */
@@ -23,6 +26,9 @@ export function useNotifications() {
     queryFn: ({ pageParam }) => getNotifications(pageParam),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextBefore ?? undefined,
+    refetchInterval: NOTIFICATIONS_POLL_MS,
+    // Coming back to the tab looks at once, however fresh the list is.
+    refetchOnWindowFocus: 'always',
   });
 }
 
@@ -50,6 +56,8 @@ function useUpdateNotifications() {
         markInCache(pages, isMarked, unread),
       ),
     current: () => queryClient.getQueryData<Pages>(NOTIFICATIONS_QUERY_KEY),
+    /** A check already on its way would bring back the old count. */
+    stopChecking: () => void queryClient.cancelQueries({ queryKey: NOTIFICATIONS_QUERY_KEY }),
     refresh: () => queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY }),
   };
 }
@@ -60,6 +68,7 @@ export function useMarkNotificationRead() {
   return useMutation({
     mutationFn: markNotificationRead,
     onMutate: (id: string) => {
+      cache.stopChecking();
       const pages = cache.current();
       const item = pages?.pages.flatMap((page) => page.notifications).find((n) => n.id === id);
       const unread = pages?.pages[0]?.unreadCount ?? 0;
@@ -76,6 +85,7 @@ export function useMarkAllNotificationsRead() {
   const cache = useUpdateNotifications();
   return useMutation({
     mutationFn: markAllNotificationsRead,
+    onMutate: () => cache.stopChecking(),
     onSuccess: ({ unreadCount }) => cache.update(() => true, unreadCount),
   });
 }

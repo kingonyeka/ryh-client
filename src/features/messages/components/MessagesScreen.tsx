@@ -12,7 +12,6 @@ import { useNow } from '@/hooks/useNow';
 import { useRequireAccount } from '@/hooks/useRequireAccount';
 
 import { useInbox } from '../hooks/useInbox';
-import { useLiveMessages } from '../hooks/useLiveMessages';
 import {
   besideInboxHref,
   CONVERSATION_PARAM,
@@ -25,6 +24,7 @@ import type { Inbox } from '../schemas';
 import { NO_ACCESS_COPY } from '../send-errors';
 import { ConversationPane } from './ConversationPane';
 import { InboxList } from './InboxList';
+import { useLiveConversation } from './LiveMessagesProvider';
 import { NewMessageDialog } from './NewMessageDialog';
 import { NoAccess } from './NoAccess';
 
@@ -95,7 +95,7 @@ export function MessagesScreen() {
   const rows = inbox.data?.conversations ?? [];
   const openRow = rows.find(({ id }) => id === requested) ?? rows[0];
   const openId = isWide ? openRow?.id : undefined;
-  const live = useLiveMessages({ isEnabled: isMember, openId });
+  const live = useLiveConversation(openId);
   const failed = [account, inbox].find((query) => query.isLoadingError);
 
   const canMessage = inbox.data?.canMessage ?? false;

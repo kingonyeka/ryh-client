@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import { PageEntrance } from '@/components/ui/PageEntrance';
 import { ChelseaWidget } from '@/features/chelsea';
+import { LiveMessagesProvider } from '@/features/messages';
 import { AnnouncementBar } from '@/features/platform';
 import { TourProvider } from '@/features/tour';
 
@@ -16,13 +17,15 @@ import { PortalTabs } from './PortalTabs';
 export function PortalShell({ children }: { children: ReactNode }) {
   return (
     <TourProvider isLearnLive={IS_LEARN_LIVE}>
-      <div className="flex min-h-screen flex-col bg-surface pb-24 lg:pb-0">
-        <AnnouncementBar />
-        <PortalHeader />
-        <PageEntrance className="flex flex-1 flex-col">{children}</PageEntrance>
-        <PortalTabs variant="bottom" />
-        <ChelseaWidget audience="member" />
-      </div>
+      <LiveMessagesProvider>
+        <div className="flex min-h-screen flex-col bg-surface pb-24 lg:pb-0">
+          <AnnouncementBar />
+          <PortalHeader />
+          <PageEntrance className="flex flex-1 flex-col">{children}</PageEntrance>
+          <PortalTabs variant="bottom" />
+          <ChelseaWidget audience="member" />
+        </div>
+      </LiveMessagesProvider>
     </TourProvider>
   );
 }
