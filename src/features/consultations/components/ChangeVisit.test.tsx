@@ -131,6 +131,18 @@ describe('RescheduleScreen (RS·01)', () => {
     );
   });
 
+  it('says the limits staff set, not fixed ones', async () => {
+    answerWith(visit({ visit: { cancellation: { freeUntilHours: 48, maxReschedules: 3 } } }));
+    renderWithClient(<RescheduleScreen bookingId={ID} />);
+
+    expect(await screen.findByText(/You can move this visit until/)).toHaveTextContent(
+      'Each visit can be moved 3 times.',
+    );
+    expect(
+      screen.getByText('Reschedule or cancel for free up to 48 hours before your visit.'),
+    ).toBeVisible();
+  });
+
   it('shows other time zones, and keeps the choice for the next steps', async () => {
     mockQuery = `startsAt=${NEW_TIME}`;
     answerWith(visit());
@@ -165,6 +177,21 @@ describe('RescheduleScreen (RS·01)', () => {
   it.each([
     ['less than 24 hours before', { changeBy: NOW.toISOString() }, "It's less than 24 hours to go"],
     ['after two moves', { canReschedule: false }, "You've moved this visit twice"],
+    [
+      'past the limit staff set',
+      { changeBy: NOW.toISOString(), cancellation: { freeUntilHours: 48, maxReschedules: 1 } },
+      "It's less than 48 hours to go",
+    ],
+    [
+      'after the only move staff allow',
+      { canReschedule: false, cancellation: { freeUntilHours: 48, maxReschedules: 1 } },
+      "You've moved this visit once",
+    ],
+    [
+      'when staff switched moving off',
+      { canReschedule: false, cancellation: { freeUntilHours: 24, maxReschedules: 0 } },
+      "This visit can't be moved here",
+    ],
     ['once it started', { state: 'waiting' }, "This visit can't be changed any more"],
   ])('explains why it cannot be moved %s', async (_, state, title) => {
     answerWith(visit({ visit: state }));

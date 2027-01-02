@@ -158,7 +158,7 @@ describe('PickTimeScreen', () => {
     await user.click(time(/^9:00 AM/));
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Times need to be at least 2 hours away.',
+      'That time is too soon to book. Please pick a later one.',
     );
   });
 
@@ -266,6 +266,25 @@ describe('PickTimeScreen', () => {
     await waitFor(() =>
       expect(getAvailability).toHaveBeenLastCalledWith('fit', '2026-12-04', 'America/New_York'),
     );
+  });
+
+  it('stops at the last week with times, however far ahead staff open bookings', async () => {
+    const closed = TEST_AVAILABILITY.days.map((day) => ({ ...day, open: 0, slots: [] }));
+    jest.mocked(getAvailability).mockResolvedValue({
+      ...TEST_AVAILABILITY,
+      // More than 60 days ahead, the limit the page used to assume.
+      from: '2027-03-01',
+      to: '2027-03-07',
+    });
+    const { unmount } = renderWithClient(<PickTimeScreen />);
+    expect(await screen.findByRole('button', { name: 'Next week' })).toBeEnabled();
+    unmount();
+
+    jest
+      .mocked(getAvailability)
+      .mockResolvedValue({ ...TEST_AVAILABILITY, days: closed, nextAvailable: null });
+    await renderPicker();
+    expect(time('Next week')).toBeDisabled();
   });
 
   it('lets people try again when the times fail to load', async () => {

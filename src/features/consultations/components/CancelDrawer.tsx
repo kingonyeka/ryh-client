@@ -88,8 +88,8 @@ export function CancelDrawer({ booking: current, now, isOpen, onClose }: CancelD
         isOpen={isOpen}
         onClose={onClose}
         eyebrow={visitType.shortName}
-        title={closedTitle(state)}
-        footer={<FreeChangeNote />}
+        title={closedTitle(state, booking)}
+        footer={<FreeChangeNote booking={booking} />}
       >
         <ChangeClosed booking={booking} now={now} state={state} onKeep={onClose} />
       </Drawer>

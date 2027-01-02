@@ -9,6 +9,7 @@ import { AddToCalendarButton } from '@/features/calendar-sync';
 import { reportHref, type ReportSummary } from '@/features/reports';
 import { daysUntil, formatClock, formatDay, formatTime, formatWait } from '@/lib/dates';
 
+import { changeRules, hoursText, timesText } from '../change-visit';
 import type { MemberBooking } from '../schemas';
 import { canJoin, visitHref } from '../visit-state';
 import { RescheduleAction } from './ChangeActions';
@@ -123,9 +124,11 @@ function VisitDetails({ booking }: { booking: MemberBooking }) {
 }
 
 /** What can still be changed, and until when. Dr. Dieter's own move has its own banner. */
-function ChangeNote({ booking: { visit } }: { booking: MemberBooking }) {
+function ChangeNote({ booking }: { booking: MemberBooking }) {
+  const { visit } = booking;
   if (!visit || visit.rebookRequested) return null;
   const { changeBy, canCancel, canReschedule } = visit;
+  const { freeUntilHours, maxReschedules } = changeRules(booking);
   const contact = (
     <Link href={CONTACT_HREF} className={LINK_CLASSES}>
       contact us
@@ -134,8 +137,8 @@ function ChangeNote({ booking: { visit } }: { booking: MemberBooking }) {
   if (!canCancel) {
     return (
       <p className="rounded-lg bg-surface px-4 py-3.5 text-caption text-foreground">
-        It&apos;s less than 24 hours away, so it can&apos;t be changed here any more. If something
-        came up, {contact}.
+        It&apos;s less than {hoursText(freeUntilHours)} away, so it can&apos;t be changed here any
+        more. If something came up, {contact}.
       </p>
     );
   }
@@ -143,7 +146,15 @@ function ChangeNote({ booking: { visit } }: { booking: MemberBooking }) {
     <p className="rounded-lg bg-success-subtle px-4 py-3.5 text-caption text-success-strong">
       Free to {canReschedule ? 'reschedule or cancel' : 'cancel'} until {formatDay(changeBy)},{' '}
       {formatClock(changeBy)}.
-      {!canReschedule && <> You&apos;ve moved it twice. To move it again, {contact}.</>}
+      {!canReschedule &&
+        (maxReschedules > 0 ? (
+          <>
+            {' '}
+            You&apos;ve moved it {timesText(maxReschedules)}. To move it again, {contact}.
+          </>
+        ) : (
+          <> To move it, {contact}.</>
+        ))}
     </p>
   );
 }

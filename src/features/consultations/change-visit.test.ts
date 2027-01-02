@@ -31,7 +31,7 @@ describe('what can still be changed', () => {
 
   it('can still be cancelled after two moves', () => {
     const movedTwice = makeMemberBooking({ visit: { canReschedule: false } });
-    expect(rescheduleState(movedTwice, EARLY)).toBe('moved-twice');
+    expect(rescheduleState(movedTwice, EARLY)).toBe('no-moves-left');
     expect(cancelState(movedTwice, EARLY)).toBe('open');
   });
 

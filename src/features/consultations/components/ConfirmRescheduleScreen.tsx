@@ -38,8 +38,8 @@ import { FreeChangeNote, QuietChip } from './ChangeParts';
 const TITLE = 'Confirm your new time';
 
 const TIME_ERRORS: Partial<Record<string, string>> = {
-  slot_too_soon: 'Times need to be at least 2 hours away. Go back and pick a later one.',
-  slot_too_far: 'You can book up to 60 days ahead. Go back and pick an earlier one.',
+  slot_too_soon: 'That time is too soon to book. Go back and pick a later one.',
+  slot_too_far: 'That time is too far ahead. Go back and pick an earlier one.',
   slot_unavailable: "Dr. Dieter isn't working then any more. Go back and pick another time.",
   visit_type_unavailable: "This consultation can't be moved right now. Please contact us.",
   bookings_paused: "Dr. Dieter isn't taking bookings right now. Please try again later.",
@@ -92,7 +92,7 @@ function Confirm({ booking: current, now, startsAt, timeZone }: ConfirmProps) {
   if (state !== 'open' && !move.isPending && !isLeaving) {
     return (
       <>
-        <h1 className="text-h2 text-heading md:text-h1">{closedTitle(state)}</h1>
+        <h1 className="text-h2 text-heading md:text-h1">{closedTitle(state, booking)}</h1>
         <div className="mt-6 flex flex-col gap-5 rounded-lg border border-border bg-background p-5 md:p-8">
           <ChangeClosed booking={booking} now={now} state={state} />
         </div>
@@ -187,7 +187,7 @@ function Confirm({ booking: current, now, startsAt, timeZone }: ConfirmProps) {
           </Button>
         </div>
       </div>
-      <FreeChangeNote className="mt-6 justify-center" />
+      <FreeChangeNote booking={booking} className="mt-6 justify-center" />
     </>
   );
 }

@@ -6,10 +6,12 @@ import { z } from 'zod';
 export const visitSchema = z.object({
   /** scheduled → waiting → admitted → in_progress → completed; or no_show, missed. */
   state: z.string(),
-  /** The last moment to move or cancel it (24 hours before). */
+  /** The last moment to move or cancel it (`cancellation.freeUntilHours` before). */
   changeBy: z.string(),
   canReschedule: z.boolean(),
   canCancel: z.boolean(),
+  /** The rules staff set: how late it can be changed for free, and how often moved. */
+  cancellation: z.object({ freeUntilHours: z.number(), maxReschedules: z.number() }).optional(),
   /** Dr. Dieter locked the date: the member was asked to pick a new time. */
   rebookRequested: z.boolean(),
   /** When the waiting room opens (15 minutes before). */

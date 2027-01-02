@@ -4,7 +4,7 @@ import { ClockIcon, MessageIcon, VideoIcon } from '@/components/ui/icons';
 import { newMessageHref } from '@/features/messages';
 import { minutesUntil } from '@/lib/dates';
 
-import type { ChangeState } from '../change-visit';
+import { changeRules, hoursText, timesText, type ChangeState } from '../change-visit';
 import type { MemberBooking } from '../schemas';
 import { consultationHref } from '../visit-state';
 import { CurrentBooking } from './ChangeParts';
@@ -14,25 +14,44 @@ const MINUTES_PER_HOUR = 60;
 /** Why it can't be changed here. */
 export type ClosedState = Exclude<ChangeState, 'open'>;
 
-const COPY: Record<ClosedState, { title: string; heading: string; body: string }> = {
-  'too-late': {
-    title: "It's less than 24 hours to go",
-    heading: 'Changes now go through the care team',
-    body: "Can't make it, or need a different time? Send a message and the care team will talk you through your options.",
-  },
-  'moved-twice': {
-    title: "You've moved this visit twice",
-    heading: 'Another move goes through the care team',
-    body: 'Two moves is the most you can make here. Send a message and the care team will help. You can still cancel it yourself until 24 hours before.',
-  },
-  closed: {
-    title: "This visit can't be changed any more",
-    heading: 'It has started, finished or been cancelled',
-    body: 'Its page shows where it stands now. If something went wrong, the care team will help.',
-  },
-};
+function closedCopy(state: ClosedState, booking: MemberBooking) {
+  const { freeUntilHours, maxReschedules } = changeRules(booking);
+  const limit = hoursText(freeUntilHours);
+  switch (state) {
+    case 'too-late':
+      return {
+        title: `It's less than ${limit} to go`,
+        heading: 'Changes now go through the care team',
+        body: "Can't make it, or need a different time? Send a message and the care team will talk you through your options.",
+      };
+    case 'no-moves-left': {
+      const canCancel = `You can still cancel it yourself until ${limit} before.`;
+      // Staff can switch moving off altogether.
+      if (maxReschedules === 0) {
+        return {
+          title: "This visit can't be moved here",
+          heading: 'Moving it goes through the care team',
+          body: `Send a message and the care team will help. ${canCancel}`,
+        };
+      }
+      const times = timesText(maxReschedules);
+      return {
+        title: `You've moved this visit ${times}`,
+        heading: 'Another move goes through the care team',
+        body: `A visit can be moved ${times} here. Send a message and the care team will help. ${canCancel}`,
+      };
+    }
+    case 'closed':
+      return {
+        title: "This visit can't be changed any more",
+        heading: 'It has started, finished or been cancelled',
+        body: 'Its page shows where it stands now. If something went wrong, the care team will help.',
+      };
+  }
+}
 
-export const closedTitle = (state: ClosedState) => COPY[state].title;
+export const closedTitle = (state: ClosedState, booking: MemberBooking) =>
+  closedCopy(state, booking).title;
 
 /** 18 "hours", or 45 "minutes" in the last hour */
 function timeLeft(startsAt: string, now: Date) {
@@ -52,7 +71,7 @@ type ChangeClosedProps = {
 
 /** RS·06: it can't be changed here any more, and what to do instead. */
 export function ChangeClosed({ booking, now, state, onKeep }: ChangeClosedProps) {
-  const { heading, body } = COPY[state];
+  const { heading, body } = closedCopy(state, booking);
   const { count, unit } = timeLeft(booking.startsAt, now);
   const isTooLate = state === 'too-late';
   const isClosed = state === 'closed';

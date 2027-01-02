@@ -38,6 +38,7 @@ export function makeMemberBooking({
             changeBy: new Date(start - DAY_MS).toISOString(),
             canReschedule: true,
             canCancel: true,
+            cancellation: { freeUntilHours: 24, maxReschedules: 2 },
             rebookRequested: false,
             checkInFrom: new Date(start - WAITING_ROOM_MINUTES * MINUTE_MS).toISOString(),
             canCheckIn: false,

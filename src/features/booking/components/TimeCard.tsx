@@ -9,15 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 
 import type { Availability } from '../schemas';
-import {
-  addDays,
-  BOOKING_WINDOW_DAYS,
-  DAYS_PER_WEEK,
-  daysBetween,
-  firstOpenDay,
-  todayIn,
-  weekdayName,
-} from '../time';
+import { addDays, DAYS_PER_WEEK, firstOpenDay, todayIn, weekdayName } from '../time';
 
 import { SlotGrid } from './SlotGrid';
 import { WeekCalendar } from './WeekCalendar';
@@ -134,7 +126,8 @@ export function TimeCard({
         selectedDate={shownDate}
         bookedDate={slots.bookedAt ? todayIn(data.timeZone, new Date(slots.bookedAt)) : undefined}
         canGoBack={data.from > today}
-        canGoForward={daysBetween(today, addDays(data.from, DAYS_PER_WEEK)) <= BOOKING_WINDOW_DAYS}
+        // How far ahead is a booking rule staff change: the API has no next free time past it.
+        canGoForward={!isWeekEmpty || data.nextAvailable !== null}
         onSelectDate={setChosenDate}
         onPreviousWeek={() => {
           const previous = addDays(data.from, -DAYS_PER_WEEK);

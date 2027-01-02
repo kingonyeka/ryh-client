@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { CalendarIcon, ShieldIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
-import { formatWhen } from '../change-visit';
+import { changeRules, formatWhen, hoursText, timesText } from '../change-visit';
+import type { MemberBooking } from '../schemas';
 
 type CurrentBookingProps = { startsAt: string; timeZone?: string; children?: ReactNode };
 
@@ -37,16 +38,17 @@ export function QuietChip({ className, children }: { className?: string; childre
   );
 }
 
-/** The rule, under every step. */
 /**
  * The rules, before they pick (newest fixes): until when it can be moved, and how often. The API
  * doesn't say how many moves are left (backend request), only when none are (`canReschedule`).
  */
 export function MoveRules({
+  booking,
   changeBy,
   timeZone,
   className,
 }: {
+  booking: MemberBooking;
   changeBy: string;
   timeZone?: string;
   className?: string;
@@ -56,17 +58,25 @@ export function MoveRules({
       <CalendarIcon className="mt-0.5 size-4 shrink-0 text-muted" />
       <span>
         You can move this visit until <strong>{formatWhen(changeBy, timeZone)}</strong>. Each visit
-        can be moved twice.
+        can be moved {timesText(changeRules(booking).maxReschedules)}.
       </span>
     </p>
   );
 }
 
-export function FreeChangeNote({ className }: { className?: string }) {
+/** The rule, under every step. */
+export function FreeChangeNote({
+  booking,
+  className,
+}: {
+  booking: MemberBooking;
+  className?: string;
+}) {
   return (
     <p className={cn('flex items-center gap-2 text-caption text-muted', className)}>
       <ShieldIcon className="size-4 shrink-0 text-success-500" />
-      Reschedule or cancel for free up to 24 hours before your visit.
+      Reschedule or cancel for free up to {hoursText(changeRules(booking).freeUntilHours)} before
+      your visit.
     </p>
   );
 }

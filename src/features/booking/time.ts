@@ -5,8 +5,6 @@ import type { AvailabilityDay, Slot } from './schemas';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 export const DAYS_PER_WEEK = 7;
-/** Bookings open up to 60 days ahead (references/api-reference.md). */
-export const BOOKING_WINDOW_DAYS = 60;
 
 export const DEFAULT_TIME_ZONE = 'America/New_York';
 
@@ -98,11 +96,6 @@ export function todayIn(timeZone: string, now = new Date()) {
 export function addDays(isoDate: string, days: number) {
   const date = new Date(`${isoDate}T00:00:00Z`);
   return new Date(date.getTime() + days * MS_PER_DAY).toISOString().slice(0, 10);
-}
-
-/** Whole days from `from` to `to` (both YYYY-MM-DD). */
-export function daysBetween(from: string, to: string) {
-  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / MS_PER_DAY);
 }
 
 const utcFormat = (options: Intl.DateTimeFormatOptions) =>
