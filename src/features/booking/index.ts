@@ -13,5 +13,5 @@ export { TimeCard } from './components/TimeCard';
 export { useAvailability } from './hooks/useBookingData';
 export { SLOT_TAKEN, suggestionsFrom } from './hooks/useHoldTime';
 export { orderHref, pageAfterPayment } from './payment-routes';
-export { addDays, DEFAULT_TIME_ZONE, timeZoneOptions, todayIn } from './time';
+export { addDays, DEFAULT_TIME_ZONE, timeZoneOptions, todayIn, zoneHint } from './time';
 export { UnfinishedPaymentBanner, UnfinishedPayments } from './components/UnfinishedPayments';

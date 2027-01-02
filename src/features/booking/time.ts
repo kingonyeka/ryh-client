@@ -20,12 +20,69 @@ export const TIME_ZONES = [
   { value: 'Africa/Lagos', label: 'Lagos (WAT)' },
 ] as const;
 
-/** The list for the select, with the viewer's zone added (first) if it isn't already there. */
+/** Dr. Dieter's zone: the admin sets his hours in it. */
+export const CLINIC_TIME_ZONE = 'America/Chicago';
+
+const zoneLabel = (zone: string) =>
+  TIME_ZONES.find((known) => known.value === zone)?.label ??
+  zone.split('/').pop()?.replace(/_/g, ' ') ??
+  zone;
+
+/**
+ * The list for the select: the viewer's zone first (added if it isn't already there) and marked
+ * "your time"; Dr. Dieter's zone marked too.
+ */
 export function timeZoneOptions(viewerZone: string | undefined) {
+  const mark = (zone: string, label: string) => {
+    const notes = [
+      zone === viewerZone && 'your time',
+      zone === CLINIC_TIME_ZONE && "Dr. Dieter's time",
+    ].filter(Boolean);
+    return { value: zone, label: notes.length ? `${label} · ${notes.join(', ')}` : label };
+  };
   const known = TIME_ZONES.some((zone) => zone.value === viewerZone);
-  if (!viewerZone || known) return [...TIME_ZONES];
-  const city = viewerZone.split('/').pop()?.replace(/_/g, ' ') ?? viewerZone;
-  return [{ value: viewerZone, label: `${city} (your time)` }, ...TIME_ZONES];
+  const options = TIME_ZONES.map((zone) => mark(zone.value, zone.label));
+  if (!viewerZone) return options;
+  if (known) {
+    return [
+      ...options.filter((zone) => zone.value === viewerZone),
+      ...options.filter((zone) => zone.value !== viewerZone),
+    ];
+  }
+  return [mark(viewerZone, zoneLabel(viewerZone)), ...options];
+}
+
+/** How many hours `timeZone`'s clocks are ahead of `of`'s at `now` (negative: behind). */
+export function hoursAhead(timeZone: string, of: string, now = new Date()) {
+  const clock = (zone: string) => {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: zone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: 'numeric',
+    }).formatToParts(now);
+    const read = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find((part) => part.type === type)?.value);
+    return Date.UTC(read('year'), read('month') - 1, read('day'), read('hour'), read('minute'));
+  };
+  return (clock(timeZone) - clock(of)) / (60 * 60 * 1000);
+}
+
+/**
+ * The line under the time zone: which zone the times are in, and how it relates to Dr. Dieter's
+ * (the admin shows his hours in his zone, so a Lagos "Sunday 1 am" is his Saturday evening).
+ */
+export function zoneHint(timeZone: string, now = new Date()) {
+  if (timeZone === CLINIC_TIME_ZONE) return "Times are in Dr. Dieter's time, Central Time (CT).";
+  const gap = hoursAhead(timeZone, CLINIC_TIME_ZONE, now);
+  const shown = `Times are in ${zoneLabel(timeZone)}.`;
+  if (gap === 0) return `${shown} That's the same as Dr. Dieter's time (CT).`;
+  const hours = Math.abs(gap);
+  const unit = hours === 1 ? 'hour' : 'hours';
+  return `${shown} Dr. Dieter is on Central Time (CT), ${hours} ${unit} ${gap > 0 ? 'behind' : 'ahead'}.`;
 }
 
 /** Today's date in `timeZone`. */

@@ -20,7 +20,7 @@ import { SLOT_TAKEN, suggestionsFrom, useHoldTime } from '../hooks/useHoldTime';
 import { useAvailability, useBooking } from '../hooks/useBookingData';
 import { BOOKING_PARAM, BOOKING_ROUTES, TYPE_PARAM, bookingStepHref } from '../links';
 import { VISIT_TYPES, type SuggestedTime, type VisitType } from '../schemas';
-import { DEFAULT_TIME_ZONE, timeZoneOptions, todayIn } from '../time';
+import { DEFAULT_TIME_ZONE, timeZoneOptions, todayIn, zoneHint } from '../time';
 
 import { HoldBanner, HoldExpiredBanner, SlotTakenBanner } from './HoldBanners';
 import { TimeCard } from './TimeCard';
@@ -128,7 +128,8 @@ export function PickTimeScreen() {
           <SelectField
             label="Time zone"
             labelClassName="sr-only"
-            className="md:w-60"
+            className="md:w-80"
+            hint={zoneHint(timeZone ?? DEFAULT_TIME_ZONE)}
             options={timeZoneOptions(viewerZone)}
             value={timeZone ?? DEFAULT_TIME_ZONE}
             onChange={(event) => {
