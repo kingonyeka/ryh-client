@@ -20,6 +20,7 @@ import {
   SlotTakenBanner,
   TimeCard,
   timeZoneOptions,
+  zoneHint,
   todayIn,
   useAvailability,
 } from '@/features/booking';
@@ -131,7 +132,8 @@ function PickTime({ booking, now }: { booking: MemberBooking; now: Date }) {
         <SelectField
           label="Time zone"
           labelClassName="sr-only"
-          className="md:w-60"
+          className="md:w-80"
+          hint={zoneHint(timeZone)}
           options={timeZoneOptions(viewerZone)}
           value={timeZone}
           onChange={(event) => changeZone(event.target.value)}

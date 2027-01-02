@@ -5,6 +5,7 @@ import {
   firstOpenDay,
   groupByPeriod,
   timeZoneOptions,
+  zoneHint,
   todayIn,
   weekLabel,
   weekdayName,
@@ -38,13 +39,40 @@ describe('dates', () => {
 });
 
 describe('timeZoneOptions', () => {
-  it("adds the viewer's own zone first when it isn't listed", () => {
+  it("puts the viewer's zone first and marks it, and marks Dr. Dieter's", () => {
     expect(timeZoneOptions('Asia/Kolkata')[0]).toEqual({
       value: 'Asia/Kolkata',
-      label: 'Kolkata (your time)',
+      label: 'Kolkata · your time',
     });
-    expect(timeZoneOptions('America/New_York')[0]?.label).toBe('Eastern Time (ET)');
+    const lagos = timeZoneOptions('Africa/Lagos');
+    expect(lagos[0]).toEqual({ value: 'Africa/Lagos', label: 'Lagos (WAT) · your time' });
+    expect(lagos).toHaveLength(6);
+    expect(lagos.find((zone) => zone.value === 'America/Chicago')?.label).toBe(
+      "Central Time (CT) · Dr. Dieter's time",
+    );
+    expect(timeZoneOptions('America/Chicago')[0]?.label).toBe(
+      "Central Time (CT) · your time, Dr. Dieter's time",
+    );
     expect(timeZoneOptions(undefined)).toHaveLength(6);
+  });
+});
+
+describe('zoneHint', () => {
+  const winter = new Date('2027-01-02T13:00:00Z');
+
+  it("says which zone the times are in and how far that is from Dr. Dieter's", () => {
+    expect(zoneHint('Africa/Lagos', winter)).toBe(
+      'Times are in Lagos (WAT). Dr. Dieter is on Central Time (CT), 7 hours behind.',
+    );
+    expect(zoneHint('America/Denver', winter)).toBe(
+      'Times are in Mountain Time (MT). Dr. Dieter is on Central Time (CT), 1 hour ahead.',
+    );
+    expect(zoneHint('America/Chicago', winter)).toBe(
+      "Times are in Dr. Dieter's time, Central Time (CT).",
+    );
+    expect(zoneHint('America/Mexico_City', winter)).toBe(
+      "Times are in Mexico City. That's the same as Dr. Dieter's time (CT).",
+    );
   });
 });
 
