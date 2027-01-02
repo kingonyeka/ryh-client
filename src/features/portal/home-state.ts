@@ -19,6 +19,8 @@ export type HomeData = {
   enrolment?: Enrolment | null;
   certificates?: readonly Certificate[];
   courses?: MyCourses;
+  /** They've submitted the free assessment, so it's no longer where to start. */
+  hasAssessment?: boolean;
 };
 
 export type HomeView =
@@ -28,7 +30,7 @@ export type HomeView =
   | { kind: 'program-complete'; certificate: Certificate }
   /** In the program or a course, with nothing more pressing. */
   | { kind: 'course' }
-  /** Has been here before, with nothing booked or in progress. */
+  /** Has been here before (or taken the assessment), with nothing booked or in progress. */
   | { kind: 'returning' }
   | { kind: 'new' };
 
@@ -68,6 +70,11 @@ export function hasCourse({ enrolment, courses }: HomeData) {
   return Boolean(enrolment || courses?.continue || courses?.inProgress.length);
 }
 
+/** They've booked a consultation before, whatever came of it. */
+export function hasBooked({ bookings }: HomeData) {
+  return Boolean(bookings?.past.length || bookings?.upcoming.length);
+}
+
 /** Which version of Home to show: the most pressing thing first (D·01 to D·04, then D·00). */
 export function pickHomeView(data: HomeData, now: Date, timeZone?: string): HomeView {
   const booking = nextBooking(data, now);
@@ -88,7 +95,8 @@ export function pickHomeView(data: HomeData, now: Date, timeZone?: string): Home
   if (hasCourse(data)) return { kind: 'course' };
 
   const hasHistory =
-    Boolean(data.bookings?.past.length || data.bookings?.upcoming.length) ||
+    Boolean(data.hasAssessment) ||
+    hasBooked(data) ||
     Boolean(data.certificates?.length) ||
     Boolean(data.courses?.completed.length || data.courses?.notStarted.length);
   return { kind: hasHistory ? 'returning' : 'new' };

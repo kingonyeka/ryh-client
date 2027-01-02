@@ -1,5 +1,6 @@
 'use client';
 
+import { useLatestAssessment } from '@/features/assessment';
 import { useBookings } from '@/features/consultations';
 import { useCoachingMe, useEnrolment } from '@/features/enrollment';
 import { useCertificates, useMyCourses } from '@/features/learning';
@@ -16,23 +17,27 @@ export function useHome(isEnabled: boolean) {
   const enrolment = useEnrolment(coaching.data?.currentEnrolmentId ?? undefined);
   const certificates = useCertificates(isEnabled);
   const courses = useMyCourses(isEnabled);
+  const assessment = useLatestAssessment(isEnabled);
 
-  const queries = [bookings, coaching, enrolment, certificates, courses];
+  const queries = [bookings, coaching, enrolment, certificates, courses, assessment];
   const data: HomeData = {
     bookings: bookings.data,
     enrolment: enrolment.data,
     certificates: certificates.data,
     courses: courses.data,
+    hasAssessment: Boolean(assessment.data),
   };
+
+  // Asked, and nothing came back. Unlike isLoadingError it stays true while it's asked again: the
+  // sections below read some of the same answers, and asking again mustn't hide the page.
+  const failed = queries.filter((query) => query.isFetched && query.data === undefined);
 
   return {
     data,
     // isLoading, not isPending: a member outside the program never loads an enrolment.
-    isLoading: queries.some((query) => query.isLoading),
-    hasFailed: queries.some((query) => query.isLoadingError),
-    isRetrying: queries.some((query) => query.isLoadingError && query.isFetching),
-    retry: () => {
-      queries.filter((query) => query.isLoadingError).forEach((query) => void query.refetch());
-    },
+    isLoading: queries.some((query) => query.isLoading && !query.isFetched),
+    hasFailed: failed.length > 0,
+    isRetrying: failed.some((query) => query.isFetching),
+    retry: () => failed.forEach((query) => void query.refetch()),
   };
 }

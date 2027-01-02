@@ -3,6 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import { LATEST_ASSESSMENT_QUERY_KEY } from '@/features/assessment';
 import { claimGuestAssessment } from '@/features/checkout';
 import {
   ACCOUNT_QUERY_KEY,
@@ -24,7 +25,12 @@ export function useStartSession() {
       startSession(session);
       queryClient.removeQueries({ queryKey: ACCOUNT_QUERY_KEY });
       forgetMemberData(queryClient);
-      void claimGuestAssessment();
+      void claimGuestAssessment().then((hasMoved) => {
+        // Home may have asked before it moved, and been told there is none.
+        if (hasMoved) {
+          void queryClient.invalidateQueries({ queryKey: LATEST_ASSESSMENT_QUERY_KEY });
+        }
+      });
     },
     [queryClient],
   );
