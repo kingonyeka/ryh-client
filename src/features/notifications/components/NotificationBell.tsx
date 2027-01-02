@@ -6,23 +6,36 @@ import { BellIcon } from '@/components/ui/icons';
 import { useHeaderMenu } from '@/hooks/useHeaderMenu';
 import { cn } from '@/lib/utils';
 
+import { useNewNotificationToast } from '../hooks/useNewNotificationToast';
 import { useNotifications } from '../hooks/useNotifications';
 import { NotificationPanel } from './NotificationPanel';
 
 /** More than this shows as "9+". */
 const MAX_BADGE = 9;
 
+type NotificationBellProps = {
+  /** Whether the page already shows what a notification's link leads to: then no toast. */
+  isOnScreen?: (link: string) => boolean;
+  className?: string;
+};
+
 /**
  * The portal header's bell: the unread count, and the list when pressed (opening it checks for
- * new ones). Esc, a click outside or opening a notification closes it.
+ * new ones). New ones also come up as a toast, whose "View" opens the list. Esc, a click outside or opening a notification closes it.
  */
-export function NotificationBell({ className }: { className?: string }) {
+export function NotificationBell({ isOnScreen, className }: NotificationBellProps) {
   const panelId = useId();
-  const { isOpen, toggle, close, buttonRef, panelRef } = useHeaderMenu<HTMLDivElement>();
+  const { isOpen, open, toggle, close, buttonRef, panelRef } = useHeaderMenu<HTMLDivElement>();
   const list = useNotifications();
   const unreadCount = list.data?.pages[0]?.unreadCount ?? 0;
   const items = list.data?.pages.flatMap((page) => page.notifications);
   const { refetch } = list;
+  useNewNotificationToast({
+    newest: list.data?.pages[0]?.notifications,
+    isListOpen: isOpen,
+    isOnScreen,
+    onView: open,
+  });
 
   useEffect(() => {
     if (!isOpen) return;

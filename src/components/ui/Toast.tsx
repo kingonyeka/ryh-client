@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -7,6 +7,8 @@ import { CheckIcon } from './icons';
 export type ToastProps = HTMLAttributes<HTMLDivElement> & {
   title: string;
   description?: string;
+  /** Instead of the green tick, for news rather than something that worked. */
+  icon?: ReactNode;
   /** A follow-up such as Undo: beside the text from `md`, below it on small screens (PF·01b). */
   action?: { label: string; onClick: () => void };
   /** A second follow-up after `action`, in white (C·A3: "View my plan" then Undo). */
@@ -22,6 +24,7 @@ const ACTION_CLASSES =
 export function Toast({
   title,
   description,
+  icon,
   action,
   secondaryAction,
   progress,
@@ -37,8 +40,13 @@ export function Toast({
       )}
       {...props}
     >
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-success-solid text-on-brand">
-        <CheckIcon className="size-4" strokeWidth={2.5} />
+      <span
+        className={cn(
+          'flex size-7 shrink-0 items-center justify-center rounded-full',
+          icon ? 'bg-primary text-on-primary' : 'bg-success-solid text-on-brand',
+        )}
+      >
+        {icon ?? <CheckIcon className="size-4" strokeWidth={2.5} />}
       </span>
       <div>
         <p className="text-label font-bold text-on-brand">{title}</p>

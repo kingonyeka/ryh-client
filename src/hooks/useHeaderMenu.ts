@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 /**
  * A button in the header that opens a panel under it. Esc (focus goes back to the button), a
@@ -14,6 +14,14 @@ export function useHeaderMenu<Panel extends HTMLElement>() {
   const isOpen = openedOn === pathname;
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<Panel>(null);
+  const pathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
+
+  /** Opens it on the page showing now, even from a toast that outlived the page it came up on. */
+  const open = useCallback(() => setOpenedOn(pathnameRef.current), []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -44,6 +52,7 @@ export function useHeaderMenu<Panel extends HTMLElement>() {
     isOpen,
     buttonRef,
     panelRef,
+    open,
     toggle: () => setOpenedOn(isOpen ? null : pathname),
     close: () => setOpenedOn(null),
   };

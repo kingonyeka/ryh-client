@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 import { logIn } from './support/log-in';
-import { mockIdentityApi } from './support/mock-identity-api';
+import { CORS_HEADERS, mockIdentityApi } from './support/mock-identity-api';
 
 // The bell in the portal header (references/api-reference.md → Notifications), against the
 // mocked API: one unread notification that links to Profile, one read one without a link.
@@ -39,4 +39,37 @@ test('mark all read clears the count, and Esc closes the list', async ({ page })
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await expect(page.getByRole('button', { name: 'Notifications', exact: true })).toBeFocused();
+});
+
+test('a new notification comes up as a toast without a refresh', async ({ page }) => {
+  await page.clock.install();
+  await mockIdentityApi(page);
+  let hasNews = false;
+  await page.route(/\/v1\/notifications\?/, (route) => {
+    if (!hasNews || route.request().method() !== 'GET') return route.fallback();
+    const note = { category: null, body: null, createdAt: new Date().toISOString() };
+    return route.fulfill({
+      status: 200,
+      headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        notifications: [
+          { ...note, id: 'note-new', title: 'Replay ready', link: '/learn', readAt: null },
+          { ...note, id: 'note-photo', title: 'Add a photo', link: '/profile', readAt: null },
+        ],
+        unreadCount: 2,
+        nextBefore: null,
+      }),
+    });
+  });
+  await page.goto('/login');
+  await logIn(page);
+  await expect(page.getByRole('button', { name: 'Notifications, 1 unread' })).toBeVisible();
+  await expect(page.getByText(/new notification/)).toHaveCount(0);
+
+  hasNews = true;
+  await page.clock.runFor(31_000);
+  await expect(page.getByRole('button', { name: 'Notifications, 2 unread' })).toBeVisible();
+  await expect(page.getByText('1 new notification')).toBeVisible();
+  await page.getByRole('button', { name: 'View' }).click();
+  await expect(page.getByRole('region', { name: 'Notifications' })).toContainText('Replay ready');
 });

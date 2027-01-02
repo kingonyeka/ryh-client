@@ -32,6 +32,8 @@ export type ToastAction = { label: string; onClick: () => void };
 type ToastMessage = {
   title: string;
   description?: string;
+  /** Instead of the green tick. */
+  icon?: ReactNode;
   action?: ToastAction;
   /** Shown after `action` (C·A3: "View my plan", then Undo). */
   secondaryAction?: ToastAction;
@@ -201,6 +203,7 @@ function ToastItem({ toast, onDismiss, onRemoved }: ToastItemProps) {
         <Toast
           title={toast.title}
           description={toast.description}
+          icon={toast.icon}
           action={closing(toast.action)}
           secondaryAction={closing(toast.secondaryAction)}
           progress={{ durationMs: TOAST_DURATION_MS, isPaused: isPaused || isLeaving }}
