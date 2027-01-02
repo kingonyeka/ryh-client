@@ -28,6 +28,11 @@ export async function getCourses() {
   return courseListSchema.parse(await api<unknown>('/courses')).courses;
 }
 
+/** The catalogue as anyone sees it, for the public pages (nobody's access or progress). */
+export async function getPublicCourses() {
+  return courseListSchema.parse(await api<unknown>('/courses', { auth: false })).courses;
+}
+
 export async function getCourse(slug: string) {
   return courseDetailSchema.parse(await api<unknown>(coursePath(slug)));
 }

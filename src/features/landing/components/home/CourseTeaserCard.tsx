@@ -1,16 +1,16 @@
 import Image from 'next/image';
 
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { PlayIcon } from '@/components/ui/icons';
 import { PriceText } from '@/features/checkout';
 
 import type { CourseCard as Course } from '../../types';
+import { CoursePreviewButton } from '../courses/CoursePreviewButton';
 
 type CourseTeaserCardProps = { course: Course; actionLabel: string };
 
 /**
  * A1 "Learn at your own pace." (redrawn): photo with a "Free preview" pill and a play disc, the
- * course, its price, then a ruled footer with "Watch the free intro" (coming soon).
+ * course, its price, then a ruled footer with "Watch the free intro".
  */
 export function CourseTeaserCard({ course, actionLabel }: CourseTeaserCardProps) {
   return (
@@ -27,7 +27,7 @@ export function CourseTeaserCard({ course, actionLabel }: CourseTeaserCardProps)
         <span className="absolute top-3 left-3 flex h-8 items-center rounded-full bg-background px-4 text-caption text-navy-900">
           {course.badge.label}
         </span>
-        {/* Decorative: the intro isn't playable yet (the button below says so). */}
+        {/* Decorative: the intro plays from the button below. */}
         <span
           aria-hidden="true"
           className="absolute inset-0 m-auto flex size-12 items-center justify-center rounded-full bg-background text-navy-800 shadow-low"
@@ -49,12 +49,13 @@ export function CourseTeaserCard({ course, actionLabel }: CourseTeaserCardProps)
         </p>
       </div>
       <div className="border-t border-border px-6 py-6">
-        <ComingSoonButton
+        <CoursePreviewButton
+          slug={course.slug}
           variant="secondary"
           className="w-full border-navy-500 bg-surface text-label text-navy-800 enabled:hover:bg-surface enabled:active:bg-surface"
         >
           {actionLabel}
-        </ComingSoonButton>
+        </CoursePreviewButton>
       </div>
     </article>
   );

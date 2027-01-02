@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import type { ComponentType } from 'react';
 
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import {
   ClockIcon,
   PlayCircleIcon,
@@ -14,6 +13,8 @@ import { cn } from '@/lib/utils';
 
 import { FEATURED_COURSE } from '../../content/courses';
 import { CTA_HALF, CtaPair } from '../shared/CtaPair';
+
+import { CoursePreviewButton } from './CoursePreviewButton';
 
 const FACT_ICONS: readonly ComponentType<IconProps>[] = [PlayCircleIcon, ClockIcon, StarIcon];
 
@@ -40,10 +41,13 @@ export function FeaturedCourse() {
         <span className="absolute top-6 left-6 flex h-8 items-center rounded-md bg-background px-3 text-caption font-semibold text-action-text">
           {course.badge}
         </span>
-        <ComingSoonButton className="absolute inset-0 m-auto size-18 rounded-full px-0">
+        <CoursePreviewButton
+          slug={course.slug}
+          className="absolute inset-0 m-auto size-18 rounded-full px-0"
+        >
           <PlayIcon className="size-7" />
           <span className="sr-only">{course.playLabel}</span>
-        </ComingSoonButton>
+        </CoursePreviewButton>
       </div>
       <div className="bg-brand-deep px-6 py-10 md:px-12 md:py-12">
         <p className="text-eyebrow text-primary uppercase">{course.eyebrow}</p>
@@ -70,10 +74,15 @@ export function FeaturedCourse() {
           </span>
         </p>
         <CtaPair className="mt-8 md:gap-4">
-          <ComingSoonButton className={cn(CTA_HALF, 'min-h-12 text-label md:h-10 md:w-46 md:px-4')}>
+          <CoursePreviewButton
+            slug={course.slug}
+            isPageOnly
+            className={cn(CTA_HALF, 'min-h-12 text-label md:h-10 md:w-46 md:px-4')}
+          >
             {course.startCta}
-          </ComingSoonButton>
-          <ComingSoonButton
+          </CoursePreviewButton>
+          <CoursePreviewButton
+            slug={course.slug}
             variant="secondary"
             className={cn(
               CTA_HALF,
@@ -81,7 +90,7 @@ export function FeaturedCourse() {
             )}
           >
             {course.previewCta}
-          </ComingSoonButton>
+          </CoursePreviewButton>
         </CtaPair>
       </div>
     </article>

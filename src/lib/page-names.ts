@@ -15,6 +15,7 @@ const PAGE_NAMES: readonly [prefix: string, name: string][] = [
   ['/profile/payments', 'Payments'],
   ['/profile', 'Profile'],
   ['/orders', 'Order'],
+  ['/courses', 'Courses'],
 ];
 
 /** Pages worth going back to: not a step of a checkout, sign-in or the call itself. */

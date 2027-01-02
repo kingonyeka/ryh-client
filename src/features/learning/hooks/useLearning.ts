@@ -12,6 +12,7 @@ import {
   getCourses,
   getLesson,
   getMyCourses,
+  getPublicCourses,
 } from '../api';
 import type { Certificate } from '../schemas';
 
@@ -39,6 +40,17 @@ export function useCertificate(id: string) {
 /** The catalogue. Signed in, it also says which courses they have and how far they are. */
 export function useCourses(isEnabled = true) {
   return useQuery({ queryKey: COURSES_QUERY_KEY, queryFn: getCourses, enabled: isEnabled });
+}
+
+/** Whether a course is published with a free preview. False until that's known. */
+export function useHasPreview(slug: string | undefined) {
+  const courses = useQuery({
+    // Apart from the member's catalogue, which also says what they have.
+    queryKey: ['public-courses'],
+    queryFn: getPublicCourses,
+    enabled: Boolean(slug),
+  });
+  return courses.data?.some((course) => course.slug === slug && course.freePreviews > 0) ?? false;
 }
 
 export function useCourse(slug: string, isEnabled = true) {
