@@ -10,16 +10,16 @@ import { BackLink } from '@/components/ui/BackLink';
 import { useBackTarget } from '@/hooks/usePageHistory';
 
 import { useInbox } from '../hooks/useInbox';
-import { useLiveMessages } from '../hooks/useLiveMessages';
 import { conversationHref, MESSAGES_HREF } from '../links';
 import { ConversationPane } from './ConversationPane';
+import { useLiveConversation } from './LiveMessagesProvider';
 
 /** P2·33 `/messages/:id`: one conversation on its own page, where the API's emails lead. */
 export function ConversationScreen({ conversationId }: { conversationId: string }) {
   const back = useBackTarget({ href: MESSAGES_HREF, label: 'Messages' });
   const account = useRequireAccount(conversationHref(conversationId));
   const isMember = Boolean(account.data);
-  const live = useLiveMessages({ isEnabled: isMember, openId: conversationId });
+  const live = useLiveConversation(conversationId);
   const inbox = useInbox(isMember);
   const now = useNow();
   const replyHours = inbox.data?.replyHours;

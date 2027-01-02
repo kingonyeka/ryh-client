@@ -1,8 +1,11 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Logo } from '@/components/ui/Logo';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { isMessageOnScreen } from '@/features/messages';
 import { NotificationBell } from '@/features/notifications';
 import { useAccount } from '@/hooks/useAccount';
 
@@ -15,13 +18,16 @@ import { UserMenu } from './UserMenu';
  */
 export function PortalHeader() {
   const account = useAccount();
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-30 flex h-18 shrink-0 items-center justify-between gap-4 bg-brand px-6 md:px-8 lg:px-page print:hidden">
       <Logo className="h-8 lg:h-10" />
       <PortalTabs variant="top" />
       <div className="flex items-center gap-3">
-        {account.data && <NotificationBell />}
+        {account.data && (
+          <NotificationBell isOnScreen={(link) => isMessageOnScreen(link, pathname)} />
+        )}
         {account.data ? (
           <UserMenu account={account.data} />
         ) : account.isSuccess ? (

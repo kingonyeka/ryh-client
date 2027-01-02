@@ -150,3 +150,25 @@ test('a member starts a conversation about a payment', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Billing' })).toBeVisible();
   expect(topic).toBe('billing');
 });
+
+test('a message that arrives on another page shows on the tab without a refresh', async ({
+  page,
+}) => {
+  const answers: Record<string, unknown> = { '/messages': makeInbox({ unread: 0 }) };
+  const live = await openHome(page, answers);
+  const tab = page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: /Messages/ });
+  await expect(tab).toHaveAccessibleName('Messages');
+  await expect.poll(() => live.received.length).toBeGreaterThan(0);
+
+  // mockPortalApi copied `answers`, so the newer inbox is layered over it.
+  await mockPortalApi(page, { ...NEW_MEMBER, '/messages': makeInbox({ unread: 1 }) });
+  live.push({
+    type: 'message.created',
+    conversationId: REPORT_CHAT_ID,
+    message: fromTeam({ id: 'm-live' }),
+    unread: 1,
+  });
+  await expect(tab).toHaveAccessibleName('1 unread Messages');
+});

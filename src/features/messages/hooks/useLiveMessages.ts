@@ -1,7 +1,9 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { NOTIFICATIONS_QUERY_KEY } from '@/features/notifications';
 
 import { markRead } from '../api';
 import { openLiveMessages } from '../live-socket';
@@ -20,32 +22,30 @@ const TYPING_EVERY_MS = 2000;
 /** How often to ask for new messages while the live connection is down. */
 const POLL_MS = 30_000;
 
+/** The bell's "New message from…" is written a moment after the message itself. */
+const BELL_DELAY_MS = 2000;
+
 export type Typing = { conversationId: string; name: string };
 
-type UseLiveMessagesOptions = {
-  isEnabled: boolean;
-  /** The conversation on screen: replies to it are read as they arrive. */
-  openId?: string;
-};
-
-/** New messages, "Read" and "typing…" as they happen, while a messages page is open. */
-export function useLiveMessages({ isEnabled, openId }: UseLiveMessagesOptions) {
+/**
+ * New messages, "Read" and "typing…" as they happen. One connection for every signed-in page: use
+ * it through LiveMessagesProvider.
+ */
+export function useLiveMessages(isEnabled: boolean) {
   const queryClient = useQueryClient();
   const [isLive, setIsLive] = useState(false);
   const [typing, setTyping] = useState<Typing>();
   const connection = useRef<ReturnType<typeof openLiveMessages>>(undefined);
   const lastTypingAt = useRef(0);
-  const openIdRef = useRef(openId);
+  /** The conversation on screen: replies to it are read as they arrive. */
+  const openIdRef = useRef<string>(undefined);
   /** Arrived while the tab was hidden: read once it's looked at. */
   const unseenIn = useRef<string>(undefined);
 
   useEffect(() => {
-    openIdRef.current = openId;
-  }, [openId]);
-
-  useEffect(() => {
     if (!isEnabled) return;
     let typingTimer: ReturnType<typeof setTimeout> | undefined;
+    let bellTimer: ReturnType<typeof setTimeout> | undefined;
 
     async function read(id: string) {
       unseenIn.current = undefined;
@@ -57,6 +57,11 @@ export function useLiveMessages({ isEnabled, openId }: UseLiveMessagesOptions) {
     async function handleNewMessage(id: string, isFromStaff: boolean) {
       if (isFromStaff) {
         setTyping(undefined);
+        clearTimeout(bellTimer);
+        bellTimer = setTimeout(
+          () => void queryClient.invalidateQueries({ queryKey: NOTIFICATIONS_QUERY_KEY }),
+          BELL_DELAY_MS,
+        );
         if (id === openIdRef.current) {
           if (document.visibilityState === 'visible') await read(id);
           else unseenIn.current = id;
@@ -99,6 +104,7 @@ export function useLiveMessages({ isEnabled, openId }: UseLiveMessagesOptions) {
 
     return () => {
       clearTimeout(typingTimer);
+      clearTimeout(bellTimer);
       document.removeEventListener('visibilitychange', handleVisibility);
       live.close();
     };
@@ -120,7 +126,11 @@ export function useLiveMessages({ isEnabled, openId }: UseLiveMessagesOptions) {
     connection.current?.typing(conversationId);
   }, []);
 
-  return { typing, sendTyping };
+  const setOpenId = useCallback((id: string | undefined) => {
+    openIdRef.current = id;
+  }, []);
+
+  return useMemo(() => ({ typing, sendTyping, setOpenId }), [typing, sendTyping, setOpenId]);
 }
 
 export type LiveMessages = ReturnType<typeof useLiveMessages>;

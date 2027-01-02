@@ -21,3 +21,10 @@ export function newMessageTopic(params: URLSearchParams): Topic | undefined {
   const topic = params.get(TOPIC_PARAM);
   return isTopic(topic) ? topic : 'consultation';
 }
+
+/**
+ * Whether the page at `pathname` already shows what a notification's `link` is about: that
+ * conversation, or the inbox, which moves it to the top.
+ */
+export const isMessageOnScreen = (link: string, pathname: string) =>
+  link.startsWith(`${MESSAGES_HREF}/`) && (pathname === link || pathname === MESSAGES_HREF);

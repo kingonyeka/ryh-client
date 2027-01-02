@@ -1,5 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactElement } from 'react';
 
 import { api, ApiError } from '@/lib/api-client';
 import { getCurrentAccount } from '@/lib/auth';
@@ -14,6 +15,7 @@ import {
   messagesAnswers,
   REPORT_CHAT_ID,
 } from '../test-data';
+import { LiveMessagesProvider } from './LiveMessagesProvider';
 import { MessagesScreen } from './MessagesScreen';
 
 const mockPush = jest.fn();
@@ -52,6 +54,10 @@ function onDesktop() {
   window.matchMedia = jest.fn().mockReturnValue({ matches: true }) as typeof window.matchMedia;
 }
 
+/** Inside the live connection, as the portal's frame has it. */
+const renderLive = (ui: ReactElement) =>
+  renderWithClient(<LiveMessagesProvider>{ui}</LiveMessagesProvider>);
+
 beforeEach(() => {
   jest.resetAllMocks();
   mockSearch = '';
@@ -63,7 +69,7 @@ beforeEach(() => {
 describe('MessagesScreen', () => {
   it('lists the conversations on phones without opening, and so reading, any', async () => {
     answerWith(messagesAnswers(NOW));
-    renderWithClient(<MessagesScreen />);
+    renderLive(<MessagesScreen />);
 
     expect(screen.getByRole('status', { name: 'Loading your messages' })).toBeInTheDocument();
     const row = await screen.findByRole('link', { name: /Your consultation report/ });
@@ -77,7 +83,7 @@ describe('MessagesScreen', () => {
   it('opens the newest beside the inbox on wide screens, and reads it', async () => {
     onDesktop();
     answerWith(messagesAnswers(NOW));
-    renderWithClient(<MessagesScreen />);
+    renderLive(<MessagesScreen />);
 
     expect(await screen.findByRole('log')).toHaveTextContent('a small, protein-rich meal is fine');
     const inbox = within(screen.getByRole('region', { name: 'Inbox' }));
@@ -92,7 +98,7 @@ describe('MessagesScreen', () => {
     onDesktop();
     mockSearch = `conversation=${BILLING_CHAT_ID}`;
     answerWith(messagesAnswers(NOW));
-    renderWithClient(<MessagesScreen />);
+    renderLive(<MessagesScreen />);
 
     expect(await screen.findByRole('log')).toHaveTextContent('Your receipt is ready to download.');
   });
@@ -100,7 +106,7 @@ describe('MessagesScreen', () => {
   it('searches the conversations', async () => {
     const user = userEvent.setup();
     answerWith(messagesAnswers(NOW));
-    renderWithClient(<MessagesScreen />);
+    renderLive(<MessagesScreen />);
 
     const search = await screen.findByRole('searchbox', { name: 'Search messages' });
     await user.type(search, 'billing receipt');
@@ -117,7 +123,7 @@ describe('MessagesScreen', () => {
       '/messages': makeInbox({ conversations: [] }),
       'POST /messages': makeConversation({ id: 'c-new' }),
     });
-    renderWithClient(<MessagesScreen />);
+    renderLive(<MessagesScreen />);
 
     expect(await screen.findByRole('heading', { name: 'No messages yet' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'New message' }));
@@ -149,7 +155,7 @@ describe('MessagesScreen', () => {
         new ApiError(403, { code: 'messaging_not_available', detail: 'Messages ended' }),
       );
     answerWith({ '/messages': makeInbox(), 'POST /messages': post });
-    renderWithClient(<MessagesScreen />);
+    renderLive(<MessagesScreen />);
 
     const dialog = within(await screen.findByRole('dialog', { name: 'New message' }));
     const box = dialog.getByRole('textbox', { name: 'Your message' });
@@ -164,7 +170,7 @@ describe('MessagesScreen', () => {
   it('explains who can write to someone who never paid', async () => {
     mockSearch = 'new=1';
     answerWith({ '/messages': makeInbox({ conversations: [], canMessage: false }) });
-    renderWithClient(<MessagesScreen />);
+    renderLive(<MessagesScreen />);
 
     expect(await screen.findByRole('link', { name: 'Book a consultation' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'New message' })).not.toBeInTheDocument();
@@ -174,7 +180,7 @@ describe('MessagesScreen', () => {
   it('offers to try again', async () => {
     const user = userEvent.setup();
     answerWith({});
-    renderWithClient(<MessagesScreen />);
+    renderLive(<MessagesScreen />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load your messages");
     answerWith(messagesAnswers(NOW));
