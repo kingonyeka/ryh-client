@@ -195,6 +195,45 @@ describe('PortalHome', () => {
     });
   });
 
+  describe('a new member who has taken the assessment', () => {
+    const ASSESSED = {
+      ...NEW_MEMBER,
+      '/assessments/latest': returningAnswers(NOW)['/assessments/latest'],
+    };
+
+    it('moves on to booking and their results instead of asking for it again', async () => {
+      await renderHome(ASSESSED, 'Good morning, Jane');
+
+      expect(
+        screen.queryByRole('link', { name: 'Take the free assessment' }),
+      ).not.toBeInTheDocument();
+      expect(screen.getByRole('region', { name: 'Consultations' })).toHaveTextContent(
+        'No consultations booked yet',
+      );
+      expect(
+        await screen.findByRole('region', { name: 'Courses that match your profile' }),
+      ).toBeVisible();
+      const records = await screen.findByRole('region', { name: 'Your records' });
+      expect(
+        within(records).getByRole('link', { name: 'View your assessment profile' }),
+      ).toHaveAttribute('href', '/reports/assessment');
+    });
+
+    it("doesn't ask for it when it couldn't be checked", async () => {
+      mockApi.mockImplementation(async (path) => {
+        const answer = NEW_MEMBER[path] ?? NEW_MEMBER[path.split('?')[0] ?? ''];
+        if (answer !== undefined) return answer;
+        throw new ApiError(path === '/assessments/latest' ? 500 : 404, {});
+      });
+      renderWithClient(<PortalHome />);
+
+      expect(await screen.findByText("Some of your home page didn't load")).toBeVisible();
+      expect(
+        screen.queryByRole('link', { name: 'Take the free assessment' }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   describe('a consultation coming up (D·03)', () => {
     it('counts down to it', async () => {
       await renderHome(nextVisitAnswers(NOW), 'Good morning, Jane');

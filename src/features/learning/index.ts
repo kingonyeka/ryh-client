@@ -11,6 +11,7 @@ export { addNote, deleteNote, editNote, getNotes } from './api';
 export {
   clock,
   courseHref,
+  coursePreviewHref,
   formatMinutes,
   lessonHref,
   unlockedHref,
@@ -33,6 +34,7 @@ export {
   useCourse,
   useCourses,
   useDownloadCertificate,
+  useHasPreview,
   useMyCourses,
 } from './hooks/useLearning';
 export { courseNotesKey } from './hooks/useLessonWork';

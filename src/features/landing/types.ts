@@ -90,8 +90,10 @@ export type CourseCard = {
   priceNote: string;
   /** Corner label on the photo; `accent` = orange. */
   badge: { label: string; isAccent?: boolean };
-  /** Where the button goes; none = not built yet (coming soon). */
-  action: { label: string; href?: string };
+  /** Its course page, for the preview; none = not in the catalogue yet (coming soon). */
+  slug?: string;
+  /** The button's words. */
+  action: { label: string };
   image: { src: StaticImageData; alt: string };
 };
 

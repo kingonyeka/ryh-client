@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 
 import { PORTAL_ACTIONS } from '../../constants';
 import {
+  hasBooked,
   hasCourse,
   isPaused,
   nextBooking,
@@ -113,7 +114,7 @@ export function HomeBody({ view, data, now }: HomeBodyProps) {
       )}
       {view.kind === 'returning' && (
         <div className="mt-6">
-          <ConsultationCard isReturning />
+          <ConsultationCard isReturning={hasBooked(data)} />
         </div>
       )}
       {/* The weight card sits beside the week's lessons (D·02), else beside the course (D·01). */}

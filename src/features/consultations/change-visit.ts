@@ -4,16 +4,30 @@ import { formatDay, formatTime } from '@/lib/dates';
 import type { MemberBooking } from './schemas';
 import { consultationHref } from './visit-state';
 
-// Moving and cancelling a visit (references/api-reference.md → The visit): free until 24 hours
-// before, moved twice at most. When Dr. Dieter locks the date, neither limit applies.
+// Moving and cancelling a visit (references/api-reference.md → The visit): free until some hours
+// before, moved a few times at most. Staff set both limits, and the visit carries them. When
+// Dr. Dieter locks the date, neither applies.
 
 export type ChangeState =
   | 'open'
-  /** Less than 24 hours to go: only the care team can change it. */
+  /** Past the free limit: only the care team can change it. */
   | 'too-late'
-  | 'moved-twice'
+  /** Moved as often as the rules allow. */
+  | 'no-moves-left'
   /** Started, over or not booked. */
   | 'closed';
+
+/** The API's own defaults, for a visit that came without its rules. */
+const DEFAULT_RULES = { freeUntilHours: 24, maxReschedules: 2 };
+
+export const changeRules = ({ visit }: MemberBooking) => visit?.cancellation ?? DEFAULT_RULES;
+
+/** "24 hours", "1 hour" */
+export const hoursText = (hours: number) => `${hours} hour${hours === 1 ? '' : 's'}`;
+
+const FEW_TIMES: Partial<Record<number, string>> = { 1: 'once', 2: 'twice' };
+/** "once", "twice", "3 times" */
+export const timesText = (times: number) => FEW_TIMES[times] ?? `${times} times`;
 
 export function cancelState({ visit, startsAt }: MemberBooking, now: Date): ChangeState {
   const isAhead = Date.parse(startsAt) > now.getTime();
@@ -26,13 +40,13 @@ export function cancelState({ visit, startsAt }: MemberBooking, now: Date): Chan
 
 export function rescheduleState(booking: MemberBooking, now: Date): ChangeState {
   const state = cancelState(booking, now);
-  return state === 'open' && !booking.visit?.canReschedule ? 'moved-twice' : state;
+  return state === 'open' && !booking.visit?.canReschedule ? 'no-moves-left' : state;
 }
 
 /** What a refused change says about the visit. */
 export const CLOSED_BY_ERROR: Partial<Record<string, Exclude<ChangeState, 'open'>>> = {
   too_late_to_change: 'too-late',
-  reschedule_limit: 'moved-twice',
+  reschedule_limit: 'no-moves-left',
   visit_started: 'closed',
   visit_not_booked: 'closed',
 };

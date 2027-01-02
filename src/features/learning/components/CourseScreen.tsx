@@ -10,10 +10,12 @@ import { Button } from '@/components/ui/Button';
 import { CHECKOUT_CURRENCY, useProducts } from '@/features/checkout';
 import { useBackTarget } from '@/hooks/usePageHistory';
 import { useNow } from '@/hooks/useNow';
-import { useRequireAccount } from '@/hooks/useRequireAccount';
+import { useAccount } from '@/hooks/useAccount';
 import { getErrorCode } from '@/lib/api-client';
+import { SIGNED_OUT_ROUTE } from '@/lib/auth';
+import { withNext } from '@/lib/next-path';
 
-import { courseHref, lessonHref, unlockHref } from '../course-format';
+import { ANY_PREVIEW, courseHref, LESSON_PARAM, lessonHref, unlockHref } from '../course-format';
 import { coursePlans, PAY_IN_FULL, PLAN_PARAM } from '../course-plans';
 import { courseProduct } from '../course-price';
 import { useCourse, useLesson } from '../hooks/useLearning';
@@ -28,8 +30,9 @@ import { CourseSkeleton } from './CourseSkeleton';
 import { CourseVideo } from './CourseVideo';
 import { isPlayable } from './OutlineLessonRow';
 
-const LESSON_PARAM = 'lesson';
 const NOT_FOUND = 'course_not_found';
+const LEARN = { href: '/learn', label: 'Learn' };
+const PUBLIC_COURSES = { href: '/courses', label: 'Courses' };
 
 const lessonsOf = (course: CourseDetail) => course.modules.flatMap((module) => module.lessons);
 
@@ -41,12 +44,16 @@ function firstPreview(course: CourseDetail) {
 
 /** BC·01–04: a course, its free previews, and how to buy it (or the way in once it's theirs). */
 export function CourseScreen({ slug }: { slug: string }) {
-  // Learn, Home, a certificate or a report can open a course: Back returns there.
-  const back = useBackTarget({ href: '/learn', label: 'Learn' });
   const router = useRouter();
   const asked = useSearchParams().get(LESSON_PARAM);
-  const account = useRequireAccount(courseHref(slug));
-  const course = useCourse(slug, Boolean(account.data));
+  // Anyone may look and watch the previews; signed in, it also says what they have. So it waits
+  // until that's known.
+  const account = useAccount();
+  const course = useCourse(slug, !account.isPending);
+  // Learn, Home, a certificate or a report can open a course: Back returns there. Learn itself is
+  // for members, so visitors go to the public list.
+  const home = account.data === null ? PUBLIC_COURSES : LEARN;
+  const back = useBackTarget(home);
   const products = useProducts();
   const now = useNow();
   const [installments, setInstallments] = useState(PAY_IN_FULL);
@@ -54,7 +61,9 @@ export function CourseScreen({ slug }: { slug: string }) {
   // A preview plays here once asked for (?lesson=); the picture shows until then.
   const playing =
     course.data && !course.data.access.hasAccess
-      ? lessonsOf(course.data).find((lesson) => lesson.id === asked && isPlayable(lesson))
+      ? lessonsOf(course.data).find(
+          (lesson) => isPlayable(lesson) && (asked === ANY_PREVIEW || lesson.id === asked),
+        )
       : undefined;
   const lesson = useLesson(slug, playing?.id);
   // Watching a preview counts too ("Your 2 preview lessons are already marked as watched").
@@ -75,7 +84,7 @@ export function CourseScreen({ slug }: { slug: string }) {
       return (
         <Alert tone="warning" title="We couldn't find this course" className="mt-8 max-w-140">
           It may have been taken down.{' '}
-          <Link href="/learn" className="font-bold underline">
+          <Link href={home.href} className="font-bold underline">
             See every course
           </Link>
         </Alert>
@@ -155,6 +164,18 @@ export function CourseScreen({ slug }: { slug: string }) {
             buyHref={buyHref}
             today={now}
           />
+          {/* "Your course is ready" emails open this page too, for people who are logged out. */}
+          {account.data === null && (
+            <p className="mt-4 text-center text-body text-muted">
+              Already have this course?{' '}
+              <Link
+                href={withNext(SIGNED_OUT_ROUTE, courseHref(slug))}
+                className="font-bold text-heading underline"
+              >
+                Log in
+              </Link>
+            </p>
+          )}
         </div>
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <CourseModules course={data} playingId={playing?.id} onPlay={play} />

@@ -13,6 +13,7 @@ const NOT_THE_MEMBERS: ReadonlySet<unknown> = new Set([
   'coaching-program',
   'consultation-types',
   'products',
+  'public-courses',
   'stripe-js',
   'booking-link',
   'password-reset',

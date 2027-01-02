@@ -57,14 +57,18 @@ export function UnlockScreen({ slug }: { slug: string }) {
   const rememberOrder = useRememberOrder();
   const isDeclined = Boolean(openOrderId) && searchParams.get('declined') === '1';
   const declines = useDeclineCount(openOrderId);
-  const account = useRequireAccount(unlockHref(slug));
+  // Visitors come here from the public course page: the plan they picked survives logging in.
+  const plan = searchParams.get(PLAN_PARAM);
+  const account = useRequireAccount(
+    plan ? `${unlockHref(slug)}?${PLAN_PARAM}=${encodeURIComponent(plan)}` : unlockHref(slug),
+  );
   const course = useCourse(slug, Boolean(account.data));
   const products = useProducts();
   const today = useNow();
   const country = buyerCountry(account.data);
   const product = course.data ? courseProduct(products.data, course.data) : undefined;
   const plans = coursePlans(product, CHECKOUT_CURRENCY);
-  const asked = Number(searchParams.get(PLAN_PARAM));
+  const asked = Number(plan);
   const installments =
     order?.installmentCount ?? (plans?.monthly?.installments === asked ? asked : PAY_IN_FULL);
   const [code, setCode] = useState<string>();

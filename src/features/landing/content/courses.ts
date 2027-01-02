@@ -8,6 +8,9 @@ import type { ComparisonValue, CourseCard } from '../types';
 // TODO(catalogue): courses, prices and lesson counts from the catalogue API once it exists.
 // Values from frame 04.
 
+/** The course behind it in the video service (and its product's `refId`). */
+const COMPLETE_COURSE_SLUG = 'complete-course';
+
 export const COURSES_HERO = {
   title: 'Learn at your own pace.',
   intro:
@@ -19,6 +22,7 @@ export const COURSES_HERO = {
 export const FEATURED_COURSE = {
   eyebrow: 'Most popular · Self-paced',
   title: 'The Complete Metabolic Course',
+  slug: COMPLETE_COURSE_SLUG,
   description:
     'All 55 lessons across seven modules: insulin, gut health, food, movement, sleep, stress and the medication module. Included free with the 12-week program.',
   facts: ['55 lessons', '6h 15m', 'Audio versions'],
@@ -39,6 +43,7 @@ export const COURSE_CARDS: readonly CourseCard[] = [
     id: 'complete-course',
     eyebrow: 'Self-paced',
     title: 'The Complete Metabolic Course',
+    slug: COMPLETE_COURSE_SLUG,
     meta: '55 lessons · 6h 15m',
     price: 'course',
     priceNote: 'Lifetime access',

@@ -126,7 +126,12 @@ function PickTime({ booking, now }: { booking: MemberBooking; now: Date }) {
             {visitType.minutes}-min video call with {clinician.name}
           </p>
           {booking.visit && (
-            <MoveRules changeBy={booking.visit.changeBy} timeZone={timeZone} className="mt-3" />
+            <MoveRules
+              booking={booking}
+              changeBy={booking.visit.changeBy}
+              timeZone={timeZone}
+              className="mt-3"
+            />
           )}
         </div>
         <SelectField
@@ -192,7 +197,7 @@ function PickTime({ booking, now }: { booking: MemberBooking; now: Date }) {
             <ArrowLeftIcon className="size-5" />
             Back
           </ButtonLink>
-          <FreeChangeNote className="md:text-body" />
+          <FreeChangeNote booking={booking} className="md:text-body" />
           {picked ? (
             <ButtonLink href={confirmHref(id, { startsAt: picked, zone })} className="px-8">
               Continue
@@ -234,7 +239,7 @@ export function RescheduleScreen({ bookingId }: { bookingId: string }) {
             <p className="text-caption font-bold text-muted">
               {booking.visitType.shortName} · Reschedule
             </p>
-            <h1 className="mt-1 text-h2 text-heading md:text-h1">{closedTitle(state)}</h1>
+            <h1 className="mt-1 text-h2 text-heading md:text-h1">{closedTitle(state, booking)}</h1>
             <div className="mt-6 flex flex-col gap-5 rounded-lg border border-border bg-background p-5 md:p-8">
               <ChangeClosed booking={booking} now={now} state={state} />
             </div>

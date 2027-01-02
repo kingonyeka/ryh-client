@@ -64,6 +64,13 @@ export const lessonKindLabel = (kind: string) => (kind === 'reading' ? 'Reading'
 /** Where a course lives. */
 export const courseHref = (slug: string) => `/learn/${encodeURIComponent(slug)}`;
 
+/** The preview playing on a course's page: a lesson's id, or `ANY_PREVIEW`. */
+export const LESSON_PARAM = 'lesson';
+/** The first free preview, from a page that doesn't know the lessons. */
+export const ANY_PREVIEW = 'preview';
+export const coursePreviewHref = (slug: string) =>
+  `${courseHref(slug)}?${LESSON_PARAM}=${ANY_PREVIEW}`;
+
 /** CF·01: a certificate's own page (also the link people are sent). */
 export const certificateHref = (id: string) => `/certificates/${encodeURIComponent(id)}`;
 

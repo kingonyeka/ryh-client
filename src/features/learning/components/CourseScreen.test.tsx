@@ -315,6 +315,39 @@ describe('CourseScreen', () => {
     resetPageHistory();
   });
 
+  describe('without an account', () => {
+    beforeEach(() => {
+      resetPageHistory();
+      jest.mocked(getCurrentAccount).mockResolvedValue(null);
+    });
+
+    it('shows the course and its price, and goes back to the public courses', async () => {
+      await renderCourse(makeCourseDetail({ progress: null }));
+
+      expect(await screen.findByRole('link', { name: 'Back to Courses' })).toHaveAttribute(
+        'href',
+        '/courses',
+      );
+      expect(await screen.findByRole('link', { name: 'Buy for $297' })).toHaveAttribute(
+        'href',
+        `/learn/${SLUG}/unlock`,
+      );
+      // An owner who opens the "Your course is ready" email logged out.
+      expect(screen.getByRole('link', { name: 'Log in' })).toHaveAttribute(
+        'href',
+        `/login?next=${encodeURIComponent(`/learn/${SLUG}`)}`,
+      );
+      expect(mockReplace).not.toHaveBeenCalled();
+    });
+
+    it('plays the first preview when a public page asks for one', async () => {
+      mockSearch = 'lesson=preview';
+      await renderCourse(makeCourseDetail({ progress: null }));
+
+      expect(await player()).toHaveAttribute('src', expect.stringContaining('#lesson-11'));
+    });
+  });
+
   it('says when the course is gone', async () => {
     await renderCourse(() => {
       throw new ApiError(404, { code: 'course_not_found', status: 404 });

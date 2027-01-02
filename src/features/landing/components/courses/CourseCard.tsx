@@ -1,18 +1,14 @@
 import Image from 'next/image';
 
-import { ButtonLink } from '@/components/ui/ButtonLink';
-import { ComingSoonButton } from '@/components/ui/ComingSoonButton';
 import { PriceText } from '@/features/checkout';
 import { cn } from '@/lib/utils';
 
 import type { CourseCard as Course } from '../../types';
 
-const BUTTON_CLASSES = 'h-10 w-full border-subtle text-label';
+import { CoursePreviewButton } from './CoursePreviewButton';
 
 /** One course in "All courses" (04). */
 export function CourseCard({ course }: { course: Course }) {
-  const label = course.action.label;
-
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-background">
       <div className="relative h-50 shrink-0">
@@ -44,15 +40,13 @@ export function CourseCard({ course }: { course: Course }) {
           <PriceText text={course.priceNote} />
         </p>
         <div className="mt-auto pt-5">
-          {course.action.href ? (
-            <ButtonLink href={course.action.href} variant="secondary" className={BUTTON_CLASSES}>
-              {label}
-            </ButtonLink>
-          ) : (
-            <ComingSoonButton variant="secondary" className={BUTTON_CLASSES}>
-              {label}
-            </ComingSoonButton>
-          )}
+          <CoursePreviewButton
+            slug={course.slug}
+            variant="secondary"
+            className="h-10 w-full border-subtle text-label"
+          >
+            {course.action.label}
+          </CoursePreviewButton>
         </div>
       </div>
     </article>

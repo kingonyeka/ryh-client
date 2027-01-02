@@ -1,15 +1,67 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { CATALOGUE, makeCourse } from '@/features/learning/test-data';
+import { api } from '@/lib/api-client';
 import { renderWithClient } from '@/test/render';
 
 import { CoursesPage } from './CoursesPage';
+
+jest.mock('@/lib/api-client', () => ({
+  ...jest.requireActual('@/lib/api-client'),
+  api: jest.fn(),
+}));
+
+const COMPLETE_COURSE = makeCourse({ slug: 'complete-course', freePreviews: 1 });
+
+function answerWith(courses: unknown[]) {
+  jest.mocked(api).mockImplementation(async (path) => {
+    if (path === '/courses') return { courses };
+    throw new Error(`Not answered here: ${path}`);
+  });
+}
 
 function grid() {
   return within(screen.getByRole('region', { name: 'All courses' }));
 }
 
 describe('CoursesPage', () => {
+  beforeEach(() => answerWith(CATALOGUE));
+
+  it('opens the Complete Course with its free preview, for anyone', async () => {
+    answerWith([COMPLETE_COURSE]);
+    renderWithClient(<CoursesPage />);
+
+    const featured = within(screen.getByRole('article', { name: 'The Complete Metabolic Course' }));
+    for (const name of ['Preview free', 'Play the free preview']) {
+      expect(await featured.findByRole('link', { name })).toHaveAttribute(
+        'href',
+        '/learn/complete-course?lesson=preview',
+      );
+    }
+    expect(featured.getByRole('link', { name: 'Start the course' })).toHaveAttribute(
+      'href',
+      '/learn/complete-course',
+    );
+    expect(grid().getByRole('link', { name: 'Preview' })).toHaveAttribute(
+      'href',
+      '/learn/complete-course?lesson=preview',
+    );
+    // The masterclass isn't in the catalogue yet.
+    expect(grid().getByRole('button', { name: 'Preview (coming soon)' })).toBeVisible();
+    expect(api).toHaveBeenCalledWith('/courses', { auth: false });
+  });
+
+  it('keeps the buttons waiting while the course has no preview', async () => {
+    answerWith([makeCourse({ slug: 'complete-course', freePreviews: 0 })]);
+    const { queryClient } = renderWithClient(<CoursesPage />);
+
+    await waitFor(() =>
+      expect(queryClient.getQueryState(['public-courses'])?.status).toBe('success'),
+    );
+    expect(screen.queryByRole('link', { name: 'Preview free' })).not.toBeInTheDocument();
+  });
+
   it('opens with one h1 and the featured course', () => {
     renderWithClient(<CoursesPage />);
 

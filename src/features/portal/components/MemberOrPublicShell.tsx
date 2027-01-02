@@ -9,7 +9,7 @@ import { useAccount } from '@/hooks/useAccount';
 import { PortalShell } from './PortalShell';
 
 /**
- * Pages anyone with the link may open (CT·04 "Certificate check"): members get the portal with
+ * Pages anyone with the link may open (CT·04 "Certificate check", a course and its previews): members get the portal with
  * its tabs; everyone else the plain frame with the logo and Help. Plain until the session is
  * known, so a visitor never sees the member tabs.
  */

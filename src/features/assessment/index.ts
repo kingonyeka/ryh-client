@@ -12,6 +12,7 @@ export { downloadProfilePdf } from './api';
 export { DRIVER_BADGES, driverScoreText } from './driver-levels';
 export { useLatestAssessment } from './hooks/useLatestAssessment';
 export { useRecommendation } from './hooks/useRecommendation';
+export { LATEST_ASSESSMENT_QUERY_KEY } from './query-keys';
 export { measurementsOf, type Measurement } from './measurements';
 export {
   BUILT_QUESTIONS,

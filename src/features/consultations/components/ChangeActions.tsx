@@ -57,7 +57,7 @@ export function RescheduleAction({
         isOpen={isOpen}
         onClose={close}
         eyebrow={booking.visitType.shortName}
-        title={closedTitle(state)}
+        title={closedTitle(state, booking)}
       >
         <ChangeClosed booking={booking} now={now} state={state} onKeep={close} />
       </Drawer>

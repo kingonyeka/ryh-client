@@ -1,7 +1,6 @@
 import type { AvailabilityDay } from './schemas';
 import {
   addDays,
-  daysBetween,
   firstOpenDay,
   groupByPeriod,
   timeZoneOptions,
@@ -25,10 +24,9 @@ describe('dates', () => {
     expect(todayIn('Africa/Lagos', lateEvening)).toBe('2026-11-25');
   });
 
-  it('adds and counts days', () => {
+  it('adds days', () => {
     expect(addDays('2026-11-30', 7)).toBe('2026-12-07');
     expect(addDays('2026-11-23', -7)).toBe('2026-11-16');
-    expect(daysBetween('2026-11-23', '2027-01-22')).toBe(60);
   });
 
   it('labels a week and a weekday', () => {

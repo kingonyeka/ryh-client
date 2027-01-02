@@ -26,8 +26,8 @@ import { HoldBanner, HoldExpiredBanner, SlotTakenBanner } from './HoldBanners';
 import { TimeCard } from './TimeCard';
 
 const SLOT_ERRORS: Record<string, string> = {
-  slot_too_soon: 'Times need to be at least 2 hours away.',
-  slot_too_far: 'You can book up to 60 days ahead.',
+  slot_too_soon: 'That time is too soon to book. Please pick a later one.',
+  slot_too_far: 'That time is too far ahead. Please pick an earlier one.',
   slot_unavailable: "Dr. Dieter isn't working then.",
   visit_type_unavailable: "This consultation can't be booked right now.",
   bookings_paused: 'Bookings are paused right now. Please try again later.',
